@@ -1,0 +1,196 @@
+import Sidenote from "../../../components/Sidenote.astro";
+import Wide from "../../../components/Wide.astro";
+import Accordion from "../../../components/Accordion.astro";
+import HtmlEmbed from "../../../components/HtmlEmbed.astro";
+import Stack from "../../../components/Stack.astro";
+import Video from "../../../components/Video.astro";
+import cabinetVideo from "../../video_demos/cabinet.mp4?url";
+import makeCoffeeVideo from "../../video_demos/make_coffee.mp4?url";
+import microwaveVideo from "../../video_demos/microwave.mp4?url";
+import molmoAct2RuntimeVideo from "../../video_demos/molmoact2_runtime.mp4?url";
+import openPromptingVideo from "../../video_demos/open_prompting_5x.mp4?url";
+import pickVideo from "../../video_demos/pick.mp4?url";
+import pickLunchVideo from "../../video_demos/pick_lunch.mp4?url";
+import tomatoVideo from "../../video_demos/tomato.mp4?url";
+
+## PI052: a policy that uses both systems
+
+The columns, the recipes, and the pipeline all exist to feed a policy. **PI052** is our reproduction of the System 1 / System 2 hierarchy from the [π0.5 paper](https://arxiv.org/abs/2504.16054): a single VLA that plans in language and acts through flow matching, trained end to end on the annotated data.
+
+### What PI052 adds over PI05
+
+PI05 is a strong flow-matching VLA built on **PaliGemma**, a vision-language backbone (a SigLIP image encoder feeding a Gemma language model). PI05 consumes a task string and predicts actions, but it neither supervises nor decodes text through `lm_head`; with the default config, its VLM can still receive gradients from the action objective. PI052 adds an explicit language-generation path:
+
+- **Supervised `lm_head`.** The PaliGemma language head learns to generate the active low-level subtask, a memory update, or a VQA answer, not just consume a prompt.
+- **Multi-objective, dual-head training.** By default PI052 combines flow matching (`flow_loss_weight`), language cross-entropy (`text_loss_weight`), and FAST discrete-action cross-entropy (`fast_action_loss_weight`). The text term also carries a small configurable z-loss regularizer.
+
+In one line: **PI05 is trained to act from language; PI052 also learns to generate language.**
+
+<Sidenote>
+  We use PI052 (sometimes written π0.5.2 in our notes) for the language-enabled variant, to distinguish it from the action-only <code>PI05Policy</code> already in LeRobot.
+</Sidenote>
+
+**However you don't even have to train System 2.** Because System 1 is trained to follow subtasks in natural language, an external VLM can supply them instead. The shipped CLI exposes manual direct-subtask control; connecting an off-the-shelf VLM as the planner requires a small adapter or external orchestration. Training the head into PI052 is the tightly-coupled option.
+
+This is the same boundary the [WALL-WM](https://arxiv.org/abs/2606.01955) authors draw, arguing that a manipulation policy should not burn parameters re-learning reasoning a frontier agent already does:
+
+<blockquote style="font-size: 0.85rem;">
+  <p>…should a high-frequency manipulation model compete for parameters on over-high-level task reasoning that a general agent can already perform? </p>
+  <p>WALL-WM, <a href="https://arxiv.org/abs/2606.01955">Li et al. (2026)</a></p>
+</blockquote>
+
+That is exactly what the diverse-subtask annotations buy: they make **action-text generalization over semantic events** the thing the low-level policy is trained to nail, so the high-level planner can be any capable agent you point at it.
+
+<Wide>
+<HtmlEmbed
+  id="planner-swap"
+  src="language/planner-swap.html"
+  title="Swap the planner, keep the policy"
+  frameless
+/>
+</Wide>
+
+### The multi-rate runtime
+
+At inference the action, subtask, and memory streams run at different rates but share one model and one clock:
+
+<Sidenote>
+  The runtime is <strong>policy-agnostic</strong>: a generic <code>LanguageConditionedRuntime</code> (under <code>src/lerobot/runtime/</code>) drives one tick loop, and each policy plugs in through a <code>BaseLanguageAdapter</code>. PI052 supplies a <code>PI052PolicyAdapter</code>, resolved from the checkpoint's policy type through a small registry, so a new language-conditioned policy joins without touching the loop.
+</Sidenote>
+
+The generic adapter has an interjection hook that can update a plan when the model emits one. The shipped speech recipe instead trains a `say`-only response, and RoboCasa treats a typed line as a new task or direct subtask. The policy-agnostic `lerobot-rollout` CLI supports interactive prompts in simulation and on real robots.
+
+### Try it yourself
+
+You can point the runtime at a checkpoint and **prompt it right now**. Type a task in plain language and watch the policy generate a subtask and act, in simulation or on a real arm.
+
+This is a subtask-conditioned model running in RoboCasa, shown at **5× speed**. We prompt it with each next subtask instead of asking an internal planner to choose one:
+
+<Video src={openPromptingVideo} />
+
+It still makes plenty of mistakes. The point is that the dataset format, recipes, and runtime introduced in this post give you the full loop for training language-conditioned policies, trying different supervision, and iterating on what fails. In RoboCasa, type a new high-level task at any time. `/pause`, `/resume`, and `/reset` control the simulation. With `--sim.direct_subtask`, typed prompts become the current subtask and bypass PI052's planner.
+
+**First-time install.** Clone LeRobot and install it with the PI0.5 policy extras into a fresh environment:
+
+```bash
+git clone https://github.com/huggingface/lerobot.git
+cd lerobot
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[pi]"   # PI0/PI0.5/PI052 model dependencies
+```
+
+The `lerobot-rollout` entry point ships with the base package. The RoboCasa simulator ships separately. Follow the [RoboCasa install guide](https://robocasa.ai/) for the `--sim` path below; real hardware needs the dependencies for that robot.
+
+Then, once per shell:
+
+```bash
+cd /path/to/lerobot && source .venv/bin/activate
+export MUJOCO_GL=egl   # sim only: use the MuJoCo GPU renderer
+```
+
+<Accordion title="Run in simulation (RoboCasa)">
+
+```bash
+lerobot-rollout \
+  --policy.path=lerobot/pi052_robocasa \
+  --sim \
+  --sim.task=CloseFridge \
+  --sim.split=pretrain \
+  --task="close the fridge" \
+  --disable_memory \
+  --sim.render_size=384 \
+  --sim.views=robot0_agentview_left,robot0_eye_in_hand,robot0_agentview_right \
+  --mode=action \
+  --ctrl_hz=20
+```
+
+Without `--sim.direct_subtask`, `"close the fridge"` is a high-level task and PI052 generates the active low-level subtask itself. Add `--sim.direct_subtask` when **you want to be the high-level planner**: what you type is then sent directly to the action policy as the active subtask, bypassing PI052's language planner. For example, prompt it with `"move to the fridge handle"` and then `"pull the door closed"` to steer the rollout step by step.
+
+Open `http://localhost:8010`. Type a new high-level task at any time; `/pause`, `/resume`, and `/reset` control the simulation.
+
+The full simulator flag reference is tracked with the [PI052 policy and runtime](https://github.com/huggingface/lerobot/pull/3491).
+
+</Accordion>
+
+#### Prompt a real SO-100/SO-101
+
+The same runtime supports real-robot rollouts and live prompting. **MolmoAct2** is a low-level language-conditioned policy without its own high-level planner (that is the role of **MolmoAct2-ER**). With `--direct_subtask`, you become the planner and type each next subtask yourself. Install its dependencies first:
+
+```bash
+pip install -e ".[molmoact2]"
+```
+
+The released [`lerobot/MolmoAct2-SO100_101-LeRobot`](https://huggingface.co/lerobot/MolmoAct2-SO100_101-LeRobot) checkpoint then runs on an SO-100 or SO-101 without additional training:
+
+```bash
+lerobot-rollout \
+  --policy.path=lerobot/MolmoAct2-SO100_101-LeRobot \
+  --policy.device=cuda \
+  --robot.type=so101_follower \
+  --robot.port=/dev/ttyACM1 \
+  --robot.cameras='{"cam0":{"type":"opencv","index_or_path":"/dev/video0","width":640,"height":480,"fps":30,"fourcc":"MJPG","backend":200},"cam1":{"type":"opencv","index_or_path":"/dev/video2","width":640,"height":480,"fps":30,"fourcc":"MJPG","backend":200}}' \
+  --direct_subtask \
+  --rerun \
+  --robot.max_relative_target='{"shoulder_pan":5,"shoulder_lift":5,"elbow_flex":5,"wrist_flex":5,"wrist_roll":5,"gripper":5}'
+```
+
+The robot starts paused. Typing a subtask starts execution; use `/pause` and `/resume` afterward. Check the workspace and configured motion limits before sending commands. The clip below shows that prompting loop.
+
+<div style="max-width: 640px; margin: 0 auto;">
+  <Video src={molmoAct2RuntimeVideo} />
+</div>
+
+### Training recipes shipped with PI052
+
+Three recipes already ship, each a different blend of objectives from the recipe chapter:
+
+| Recipe | Blend |
+|:---|:---|
+| `subtask.yaml` | Subtask prediction plus low-level action execution, without memory |
+| `subtask_mem.yaml` | Subtask prediction, low-level action execution, and memory updates |
+| `subtask_mem_vqa_speech.yaml` | The full blend: actions, subtasks, memory, VQA, and `say` targets |
+
+These are starting points. We encourage you to try different recipes, change the objective mix and prompts, and create your own recipe for the behavior you want to teach.
+
+### Faster PI052 training
+
+We also optimized PI052's training path without changing model precision. In a matched flow-only check on one RTX 5090, the default path cut a whole model step (forward, backward, and gradient clipping) from **142.516 ms to 53.875 ms (2.645× faster)** and reduced peak allocated memory from **17.749 GB to 11.250 GB**, a saving of **6.499 GB (36.6%)**.
+
+The optional backends use that same whole-step measurement and the same original path as their baseline. Compiled no-grad vision reached **2.710×**, FlashRT AdaRMS **2.822×**, and manual attention **2.948×** for all queries or **2.881×** for action queries only. Combining FlashRT, compiled vision, and all-query manual attention reduced the model step to **43.863 ms: 3.249× faster** than the original path.
+
+<Wide>
+<HtmlEmbed
+  id="pi052-training-speedups"
+  src="language/pi052-training-speedups.html"
+  title="PI052 whole-model training-step speedups"
+  desc="Whole-model flow-step speedups on one RTX 5090, all relative to the same original path. Default optimized PI052 reaches 2.645× and the compatible FlashRT, compiled-vision, and manual-attention stack reaches 3.249×."
+  frameless
+/>
+</Wide>
+
+The measurement used one real two-camera training sample, batch size 1, five independent flow draws, BF16 transformer/action execution, FP32 vision, gradient checkpointing off, three warmups, and seven measured steps. Optimizer execution is excluded from every bar so the original and optimized paths remain directly comparable; these are training-step numbers, not action-rollout latency. The default improvements batch the five flow draws, reuse attention masks and RoPE values, choose the CE implementation by target shape, skip the mathematically dead VLM/vision backward pass on flow-only knowledge-insulation steps, and use native per-layer SigLIP checkpointing when checkpointing is enabled. Optional backends remain off by default and should be profiled on the target GPU; FlashRT AdaRMS and manual attention require knowledge insulation. Compiled text CE is not shown because it applies to text-objective steps rather than this flow-only comparison.
+
+Many thanks to [Liang Su](https://github.com/LiangSu8899) for driving this optimization work, and to the [FlashRT](https://huggingface.co/flashrt) project for the optional fused AdaRMS training kernels.
+
+### Watching it learn to talk
+
+Teacher-forced predictions show the same language head learning both short imperative subtasks and longer memory updates, selected by the active recipe branch. These logs are a useful training signal, but rollout performance is the real test; implementation and training details live with the [PI052 policy](https://github.com/huggingface/lerobot/pull/3491).
+
+### Results in RoboCasa
+
+The [`lerobot/pi052_robocasa`](https://huggingface.co/lerobot/pi052_robocasa) checkpoint reaches **51.1% success on RoboCasa Seen**. The rollouts below show the policy planning subtasks in language and executing them in simulation.
+
+<Wide>
+<div style="max-width: 960px; margin: 0 auto;">
+<Stack layout="3-column" gap="medium">
+  <div><Video src={microwaveVideo} /><strong>Microwave</strong></div>
+  <div><Video src={cabinetVideo} /><strong>Cabinet</strong></div>
+  <div><Video src={makeCoffeeVideo} /><strong>Make coffee</strong></div>
+  <div><Video src={pickLunchVideo} /><strong>Pick lunch</strong></div>
+  <div><Video src={pickVideo} /><strong>Pick</strong></div>
+  <div><Video src={tomatoVideo} /><strong>Tomato</strong></div>
+</Stack>
+</div>
+</Wide>
+
+There are still plenty of failures, often because the language head predicts the wrong subtask and sends an otherwise capable action policy in the wrong direction. That is exactly where recipes matter: we encourage you to try different objective mixes and prompts, then share what works and what fails.

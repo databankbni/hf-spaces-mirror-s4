@@ -1,0 +1,35 @@
+import Note from "../../../components/Note.astro";
+
+Tell a robot "put the kettle on the stove and turn it on," then change your mind halfway through: "actually, use the front burner." A useful robot should update its plan, remember that it already filled the kettle, answer questions about what it sees, and occasionally talk back. None of that fits in one task label.
+
+Until now, a LeRobot dataset has known exactly one sentence about each episode: its `task`. Richer behavior needs **language throughout the trajectory**: the plan, active subtask, memory, visual questions and answers, interjections, and tool calls.
+
+This article follows that language from raw robot video to model-ready training examples:
+
+- Two optional **LeRobotDataset columns** store persistent state and frame-level events without breaking existing datasets.
+- The automatic **annotation pipeline** (`lerobot-annotate`) watches each episode with a vision-language model and fills those columns.
+- **Recipes** select annotations in time and render policy-agnostic chat messages for different training objectives.
+- **Tool schemas and invocations** let datasets supervise structured actions such as `say(...)`.
+
+These interfaces are our best effort to consolidate how task annotation and language training work across the field. They may not be optimal for every future policy. The priority is a flexible boundary: annotation records what happened and when, recipes define what to learn, and policies remain free to choose how those messages become tokens and losses.
+
+--------
+
+Everything here is open source and shipping in LeRobot. **Docs**: [language and recipes](https://huggingface.co/docs/lerobot/main/en/language_and_recipes), [annotation pipeline](https://huggingface.co/docs/lerobot/main/en/annotation_pipeline), [tools](https://huggingface.co/docs/lerobot/main/en/tools).
+
+The article reads in data-flow order: storage → automatic annotation → recipes and tools. Each section also stands on its own if you want to jump directly to the format, pipeline, or training objective you need.
+
+<Note variant="info" emoji="🤖" title="Read with an agent">
+
+Read the interactive article here, or give the agent-readable version to your preferred assistant and explore it through questions.
+
+- **Interactive article:** read the full post and explore the figures.
+- **Agent-readable article:** use [llm.txt](/llm.txt), which contains the complete post in reading order with figure descriptions and links.
+
+Copy this prompt and add your question:
+
+```text
+Read https://lerobot-robots-that-talk.hf.space/llm.txt, explain how language is stored, annotated, and turned into policy-agnostic training messages, then answer my question with intuition first and specific evidence from the article; distinguish shipped features from experiments and future work, define technical terms, and state when the evidence is insufficient. My question:
+```
+
+</Note>

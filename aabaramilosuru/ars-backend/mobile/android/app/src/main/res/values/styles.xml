@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- LaunchTheme: native splash shown by Android while Flutter engine loads.
+         windowBackground uses the warm-dark launch_background drawable so the
+         pre-Flutter window background matches the Dart-side #0F0F12 underlay
+         — eliminates the "black flash" reported on cold start. -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <!-- Android 12+ SplashScreen API: keep the same color behind the icon
+             to prevent the system from forcing a default white/black background
+             during the system splash. -->
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">#0F0F12</item>
+    </style>
+
+    <!-- NormalTheme: applied once Flutter is running. Use a SOLID color
+         (no drawable overdraw) that matches the warm-dark underlay. -->
+    <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">#0F0F12</item>
+    </style>
+</resources>

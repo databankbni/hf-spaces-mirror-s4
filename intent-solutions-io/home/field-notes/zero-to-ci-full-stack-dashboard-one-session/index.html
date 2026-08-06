@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="generator" content="Astro v5.18.2">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- SEO -->
+    <title>Zero to CI: Full-Stack Dashboard in One Session | Field Notes</title>
+
+
+
+<link rel="canonical" href="https://startaitools.com/posts/zero-to-ci-full-stack-dashboard-one-session/">
+
+<meta name="description" content="11 commits from empty repo to green CI. Building the Braves Booth Intelligence dashboard with opinionated stack choices and a CAD agent side quest.">
+
+<meta name="robots" content="index, follow">
+
+<meta property="og:title" content="Zero to CI: Full-Stack Dashboard in One Session | Field Notes">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://intentsolutions.io/og-image.svg">
+<meta property="og:url" content="https://startaitools.com/posts/zero-to-ci-full-stack-dashboard-one-session/">
+
+<meta property="og:description" content="11 commits from empty repo to green CI. Building the Braves Booth Intelligence dashboard with opinionated stack choices and a CAD agent side quest.">
+
+
+
+<meta property="og:site_name" content="intent solutions io">
+
+
+
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="twitter:title" content="Zero to CI: Full-Stack Dashboard in One Session | Field Notes">
+<meta name="twitter:image" content="https://intentsolutions.io/og-image.svg">
+
+<meta name="twitter:description" content="11 commits from empty repo to green CI. Building the Braves Booth Intelligence dashboard with opinionated stack choices and a CAD agent side quest.">
+
+
+
+
+    <!-- Site-level structured data (Organization + WebSite) -->
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","name":"Intent Solutions","url":"https://intentsolutions.io/","logo":"https://intentsolutions.io/favicon.svg","sameAs":["https://github.com/jeremylongshore","https://linkedin.com/in/jeremylongshore","https://claudecodeplugins.io"]},{"@context":"https://schema.org","@type":"WebSite","name":"Intent Solutions","url":"https://intentsolutions.io/"}]</script>
+
+    <!-- Umami analytics — self-hosted at analytics.intentsolutions.io (Intent
+         Solutions VPS). Replaces the Firebase Analytics block on 2026-06-10 to
+         remove the last GCP dependency from the marketing site. Umami auto-
+         tracks page views; emit custom events with window.umami.track(name, props). -->
+    <script defer src="https://analytics.intentsolutions.io/script.js" data-website-id="474bce85-f97d-409c-aba5-1e1ff36ee571" data-domains="intentsolutions.io"></script>
+  <link rel="stylesheet" href="/_astro/a2a.CeHTlFWO.css">
+<style>.nav-panel[data-astro-cid-4lunwx2e]{position:absolute;top:100%;left:50%;transform:translate(-50%) translateY(6px);padding-top:10px;opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s;z-index:60}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-panel[data-astro-cid-4lunwx2e]{opacity:1;visibility:visible;transform:translate(-50%) translateY(0)}.nav-panel-inner[data-astro-cid-4lunwx2e]{min-width:270px;background:#09090bf5;border:1px solid rgba(63,63,70,.6);border-radius:.75rem;padding:.5rem;box-shadow:0 20px 50px #0000008c,0 0 0 1px #f973160f;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}.nav-item[data-astro-cid-4lunwx2e]{display:flex;flex-direction:column;gap:.1rem;padding:.55rem .7rem;border-radius:.5rem;text-decoration:none;transition:background .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover{background:#f9731614}.nav-item-label[data-astro-cid-4lunwx2e]{font-size:.86rem;font-weight:600;color:#e4e4e7;transition:color .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover .nav-item-label[data-astro-cid-4lunwx2e]{color:#ff8a2a}.nav-item-desc[data-astro-cid-4lunwx2e]{font-size:.72rem;color:#71717a}.nav-ext[data-astro-cid-4lunwx2e]{font-size:.7rem;color:#71717a;margin-left:.3rem}.nav-chevron[data-astro-cid-4lunwx2e]{transition:transform .18s ease}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-chevron[data-astro-cid-4lunwx2e]{transform:rotate(180deg)}.burger-bar[data-astro-cid-4lunwx2e]{display:block;width:18px;height:1.6px;background:currentColor;border-radius:2px;transition:transform .2s ease,opacity .2s ease}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(1){transform:translateY(6.6px) rotate(45deg)}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(2){opacity:0}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(3){transform:translateY(-6.6px) rotate(-45deg)}
+</style></head>
+  <body>
+    
+  <nav class="sticky top-0 z-50 backdrop-blur-md bg-zinc-950/70 border-b border-zinc-800/60" data-astro-cid-4lunwx2e>
+  <div class="container mx-auto px-6 sm:px-8" data-astro-cid-4lunwx2e>
+    <div class="flex items-center justify-between h-16" data-astro-cid-4lunwx2e>
+      <a href="/" class="home-link" aria-label="Intent Solutions home" style="gap: 0.6rem;" data-astro-cid-4lunwx2e>
+        <!-- Brand mark — actual logo render -->
+        <img src="/images/logo-mark.png" alt="" width="28" height="28" aria-hidden="true" style="flex-shrink: 0; display: block;" data-astro-cid-4lunwx2e>
+        <span class="hidden sm:inline-block font-display font-bold tracking-tight text-zinc-50" style="font-size: 1.02rem; line-height: 1;" data-astro-cid-4lunwx2e>
+          Intent<span style="color: #FF7A1A;" data-astro-cid-4lunwx2e>&nbsp;Solutions</span>
+        </span>
+      </a>
+
+      <!-- Desktop navigation -->
+      <div class="hidden lg:flex items-center gap-1" data-astro-cid-4lunwx2e>
+        <div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Solutions
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/#solutions" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Claude Code Systems
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Custom setups, plugins &amp; team training</span>
+                    </a><a href="/agents" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        AI Agents
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Intent Agent Models for any workflow</span>
+                    </a><a href="/private-ai" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Private AI
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>ChatGPT-class AI on your own cloud</span>
+                    </a><a href="/automation" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Automation
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>n8n workflows that erase manual work</span>
+                    </a><a href="/cloud" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Cloud &amp; Data
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Google Cloud-native architectures</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Resources
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/field-notes" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Field Notes
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Notes from the build</span>
+                    </a><a href="/projects" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Projects
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Shipped work &amp; case studies</span>
+                    </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Demos
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Click through working systems</span>
+                    </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Plugin Marketplace
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>270+ Claude Code plugins</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Work With Us
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/learn" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Learn
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Executive onramps &amp; team enablement</span>
+                    </a><a href="/colab" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Colab
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Implementation partner in your repo</span>
+                    </a><a href="/resellers" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Resellers
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Distribution partner program</span>
+                    </a><a href="/#contact" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Contact
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Start a conversation</span>
+                    </a>
+                </div>
+              </div>
+            </div>
+
+        <a href="/about" class="px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>About</a>
+
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm ml-4" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+      </div>
+
+      <!-- Mobile / tablet: CTA + hamburger -->
+      <div class="lg:hidden flex items-center gap-2" data-astro-cid-4lunwx2e>
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm whitespace-nowrap" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+        <button type="button" id="nav-burger" class="flex flex-col items-center justify-center w-11 h-11 gap-[5px] rounded-md text-zinc-300" aria-expanded="false" aria-controls="nav-mobile" aria-label="Open menu" data-astro-cid-4lunwx2e>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="nav-mobile" class="lg:hidden hidden border-t border-zinc-800/60 bg-zinc-950/95 backdrop-blur-md" data-astro-cid-4lunwx2e>
+    <div class="container mx-auto px-6 py-5 flex flex-col gap-5" data-astro-cid-4lunwx2e>
+      <div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Solutions
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/#solutions" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Claude Code Systems
+                </a><a href="/agents" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  AI Agents
+                </a><a href="/private-ai" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Private AI
+                </a><a href="/automation" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Automation
+                </a><a href="/cloud" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Cloud &amp; Data
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Resources
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/field-notes" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Field Notes
+                </a><a href="/projects" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Projects
+                </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Demos ↗
+                </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Plugin Marketplace ↗
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Work With Us
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/learn" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Learn
+                </a><a href="/colab" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Colab
+                </a><a href="/resellers" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Resellers
+                </a><a href="/#contact" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Contact
+                </a>
+            </div>
+          </div>
+      <a href="/about" class="py-1 text-sm font-medium text-zinc-200" data-astro-cid-4lunwx2e>About</a>
+    </div>
+  </div>
+</nav>
+
+
+
+<script type="module">function d(){const n=document.getElementById("nav-burger"),a=document.getElementById("nav-mobile");n&&a&&!n.dataset.bound&&(n.dataset.bound="1",n.addEventListener("click",()=>{const e=n.getAttribute("aria-expanded")==="true";n.setAttribute("aria-expanded",String(!e)),n.setAttribute("aria-label",e?"Open menu":"Close menu"),a.classList.toggle("hidden",e)})),document.querySelectorAll(".nav-group").forEach(e=>{const t=e.querySelector(".nav-trigger");!t||t.dataset.bound||(t.dataset.bound="1",t.addEventListener("click",s=>{s.stopPropagation();const r=e.classList.contains("open");document.querySelectorAll(".nav-group.open").forEach(o=>{o.classList.remove("open"),o.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")}),e.classList.toggle("open",!r),t.setAttribute("aria-expanded",String(!r))}))}),document.documentElement.dataset.navBound||(document.documentElement.dataset.navBound="1",document.addEventListener("click",()=>{document.querySelectorAll(".nav-group.open").forEach(e=>{e.classList.remove("open"),e.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}),document.addEventListener("keydown",e=>{e.key==="Escape"&&document.querySelectorAll(".nav-group.open").forEach(t=>{t.classList.remove("open"),t.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}))}document.addEventListener("DOMContentLoaded",d);document.addEventListener("astro:page-load",d);</script>
+
+  <main class="min-h-screen bg-zinc-950">
+    <article class="py-16 sm:py-24">
+      <div class="container mx-auto px-6 sm:px-8 max-w-3xl">
+        <a href="/field-notes/" class="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-300 transition-smooth mb-10">
+          &larr; Field Notes
+        </a>
+
+        <header class="mb-12">
+          <div class="flex flex-wrap items-center gap-3 text-sm text-zinc-500 mb-4">
+            <time datetime="2026-03-01">March 1, 2026</time>
+            
+                <span class="text-zinc-700">&middot;</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      full-stack
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      react
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      typescript
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      fastapi
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      docker
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ci-cd
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span>
+                </div>
+              
+          </div>
+          <h1 class="text-h1 font-bold text-zinc-50 mb-4">Zero to CI: Full-Stack Dashboard in One Session</h1>
+          <p class="text-body-lg text-zinc-400">11 commits from empty repo to green CI. Building the Braves Booth Intelligence dashboard with opinionated stack choices and a CAD agent side quest.</p>
+        </header>
+
+        <div class="prose-field-notes">
+          <p>Empty directory at 8 AM. Green CI pipeline by dinner. 30 commits across two projects. Here’s how the day went.</p>
+<h2 id="the-project-braves-booth-intelligence">The Project: Braves Booth Intelligence</h2>
+<p>The Atlanta Braves radio broadcast team needs real-time data during games. Statcast metrics, park factors, cohost context, narrative threads — all on a dark dashboard optimized for a broadcast booth where you glance, grab a number, and keep talking.</p>
+<p>This isn’t a web app that happens to show baseball data. It’s a broadcast operations tool. That distinction drives every technical decision.</p>
+<h2 id="the-stack-and-why-each-piece">The Stack (and Why Each Piece)</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Layer</th><th>Choice</th><th>Why Not the Alternative</th></tr></thead><tbody><tr><td>Frontend</td><td>React 18 + Vite 6 + TypeScript 5.7</td><td>Next.js is overkill — no SSR needed for a booth dashboard</td></tr><tr><td>CSS</td><td>Tailwind v4</td><td>CSS-first config, no <code>tailwind.config.js</code></td></tr><tr><td>Backend</td><td>Fastify 5 + pino</td><td>Express is slow and has no built-in schema validation</td></tr><tr><td>Database</td><td>SQLite + better-sqlite3</td><td>No network round trips. WAL mode. Broadcast can’t wait for Postgres</td></tr><tr><td>Data</td><td>FastAPI + pybaseball</td><td>Statcast is Python-native. Don’t fight it</td></tr><tr><td>Infra</td><td>Docker Compose</td><td>Three services, health checks, one command</td></tr><tr><td>CI</td><td>GitHub Actions</td><td>4 parallel jobs, nothing fancy</td></tr></tbody></table>
+<p>The most controversial choice is SQLite for a “real” application. But think about it: the broadcast booth is a single-user environment. The data is small — one team’s season stats, narrative logs, cohost preferences. WAL mode gives you concurrent reads during writes. And when your database is a file on disk, your latency floor is zero network hops.</p>
+<h2 id="commit-1-specification-first">Commit 1: Specification First</h2>
+<p>Before writing a line of application code, I wrote 12 specification documents. Firebase hosting config. Project journal. Architecture decisions.</p>
+<p>This isn’t ceremony. It’s insurance. When you’re building fast, specs keep you from solving the wrong problem at full speed.</p>
+<h2 id="commits-2-5-frontend-in-four-steps">Commits 2-5: Frontend in Four Steps</h2>
+<h3 id="tailwind-v4s-css-first-config">Tailwind v4’s CSS-First Config</h3>
+<p>Tailwind v4 killed the JavaScript config file. Design tokens live in CSS where they belong:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="css"><code><span class="line"><span style="color:#F97583">@import</span><span style="color:#9ECBFF"> "tailwindcss"</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">@theme</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  --color-braves-navy: </span><span style="color:#FDAEB7;font-style:italic">#13274F</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">  --color-braves-red: </span><span style="color:#FDAEB7;font-style:italic">#CE1141;</span></span>
+<span class="line"><span style="color:#E1E4E8">  --color-braves-gold: </span><span style="color:#FDAEB7;font-style:italic">#EAAA00;</span></span>
+<span class="line"><span style="color:#E1E4E8">  --color-braves-white: </span><span style="color:#FDAEB7;font-style:italic">#FFFFFF;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  --color-surface-primary: </span><span style="color:#FDAEB7;font-style:italic">#0F1419</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">  --color-surface-secondary: </span><span style="color:#FDAEB7;font-style:italic">#1A1F2E</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">  --color-surface-tertiary: </span><span style="color:#FDAEB7;font-style:italic">#242B3D</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  --font-display: "Bebas Neue", </span><span style="color:#85E89D">sans-serif</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">  --font-body: "DM Sans", </span><span style="color:#85E89D">sans-serif</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">  --font-data: "DM Mono", monospace;</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>Three font families: Bebas Neue for big display numbers (batting average, ERA), DM Sans for readable body text, DM Mono for tabular data that needs to align in columns. The dark surface palette is designed for low-light broadcast booths — navy-black backgrounds with high-contrast data.</p>
+<p>The component architecture is three pieces: <code>Panel</code> (a dark card with header), <code>StatDisplay</code> (number + label + optional delta), and <code>DashboardGrid</code> (3-column responsive layout). That’s it. A broadcast tool doesn’t need a component library.</p>
+<h2 id="commits-6-8-backend-with-opinions">Commits 6-8: Backend with Opinions</h2>
+<p>Fastify 5 over Express isn’t just a speed argument (though it’s 2-3x faster on benchmarks). Fastify gives you JSON Schema validation on routes out of the box. Every request and response has a schema. If the broadcast tool sends malformed data, you find out at the boundary — not three layers deep in a service.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> Fastify </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "fastify"</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> pino </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "pino"</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">const</span><span style="color:#79B8FF"> server</span><span style="color:#F97583"> =</span><span style="color:#B392F0"> Fastify</span><span style="color:#E1E4E8">({</span></span>
+<span class="line"><span style="color:#E1E4E8">  logger: </span><span style="color:#B392F0">pino</span><span style="color:#E1E4E8">({ level: </span><span style="color:#9ECBFF">"info"</span><span style="color:#E1E4E8"> }),</span></span>
+<span class="line"><span style="color:#E1E4E8">});</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">server.</span><span style="color:#B392F0">get</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"/health"</span><span style="color:#E1E4E8">, {</span></span>
+<span class="line"><span style="color:#E1E4E8">  schema: {</span></span>
+<span class="line"><span style="color:#E1E4E8">    response: {</span></span>
+<span class="line"><span style="color:#79B8FF">      200</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#E1E4E8">        type: </span><span style="color:#9ECBFF">"object"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">        properties: {</span></span>
+<span class="line"><span style="color:#E1E4E8">          status: { type: </span><span style="color:#9ECBFF">"string"</span><span style="color:#E1E4E8"> },</span></span>
+<span class="line"><span style="color:#E1E4E8">          timestamp: { type: </span><span style="color:#9ECBFF">"string"</span><span style="color:#E1E4E8"> },</span></span>
+<span class="line"><span style="color:#E1E4E8">        },</span></span>
+<span class="line"><span style="color:#E1E4E8">      },</span></span>
+<span class="line"><span style="color:#E1E4E8">    },</span></span>
+<span class="line"><span style="color:#E1E4E8">  },</span></span>
+<span class="line"><span style="color:#B392F0">  handler</span><span style="color:#E1E4E8">: </span><span style="color:#F97583">async</span><span style="color:#E1E4E8"> () </span><span style="color:#F97583">=></span><span style="color:#E1E4E8"> ({</span></span>
+<span class="line"><span style="color:#E1E4E8">    status: </span><span style="color:#9ECBFF">"healthy"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    timestamp: </span><span style="color:#F97583">new</span><span style="color:#B392F0"> Date</span><span style="color:#E1E4E8">().</span><span style="color:#B392F0">toISOString</span><span style="color:#E1E4E8">(),</span></span>
+<span class="line"><span style="color:#E1E4E8">  }),</span></span>
+<span class="line"><span style="color:#E1E4E8">});</span></span></code></pre>
+<p>The SQLite schema is three tables: <code>cohost_profiles</code> (who’s in the booth tonight), <code>narrative_log</code> (story threads to reference during broadcast), and <code>preferences</code> (display settings per host). WAL mode is non-negotiable:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#E1E4E8">PRAGMA journal_mode </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> WAL;</span></span>
+<span class="line"><span style="color:#E1E4E8">PRAGMA synchronous </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> NORMAL;</span></span></code></pre>
+<p>WAL means readers never block writers. During a live broadcast, the frontend can poll for updates while the backend writes new Statcast data. No locks. No contention.</p>
+<h3 id="single-source-of-truth">Single Source of Truth</h3>
+<p>One decision that pays dividends across every service:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#79B8FF">  "teamId"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">144</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "teamName"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"Atlanta Braves"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "abbreviation"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"ATL"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "league"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"NL"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "division"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"East"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "stadium"</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#79B8FF">    "name"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"Truist Park"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">    "coordinates"</span><span style="color:#E1E4E8">: { </span><span style="color:#79B8FF">"lat"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">33.8911</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">"lon"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">-84.4681</span><span style="color:#E1E4E8"> },</span></span>
+<span class="line"><span style="color:#79B8FF">    "elevation_ft"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">1050</span></span>
+<span class="line"><span style="color:#E1E4E8">  },</span></span>
+<span class="line"><span style="color:#79B8FF">  "parkFactors"</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#79B8FF">    "overall"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">97</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">    "hr"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">95</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">    "h"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">99</span></span>
+<span class="line"><span style="color:#E1E4E8">  },</span></span>
+<span class="line"><span style="color:#79B8FF">  "brand"</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#79B8FF">    "primary"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"#13274F"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">    "secondary"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"#CE1141"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">    "accent"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"#EAAA00"</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>Every service reads <code>team-config.json</code>. The frontend pulls brand colors from it. The backend uses <code>teamId</code> for API calls. The Python service uses stadium coordinates for weather lookups. One file, three consumers, zero drift.</p>
+<h2 id="commit-9-python-microservice-for-data-science">Commit 9: Python Microservice for Data Science</h2>
+<p>Why not just call the MLB API from Node? Because pybaseball exists. It wraps Statcast, Baseball Reference, and FanGraphs data in clean Python DataFrames. Fighting that with <code>node-fetch</code> and manual parsing would be insane.</p>
+<p>FastAPI on port 8001 handles exactly one concern: fetching and shaping baseball data. The Node backend calls it when it needs fresh Statcast numbers. Clean boundary, right tool for the job.</p>
+<h2 id="commit-10-docker-compose">Commit 10: Docker Compose</h2>
+<p>Three services, all health-checked:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#85E89D">services</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  frontend</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">    build</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">./frontend</span></span>
+<span class="line"><span style="color:#85E89D">    ports</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">"5173:5173"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#85E89D">    depends_on</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">      backend</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">        condition</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">service_healthy</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D">  backend</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">    build</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">./backend</span></span>
+<span class="line"><span style="color:#85E89D">    ports</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">"3001:3001"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#85E89D">    volumes</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">      - </span><span style="color:#9ECBFF">sqlite_data:/app/data</span></span>
+<span class="line"><span style="color:#E1E4E8">      - </span><span style="color:#9ECBFF">./backend/team-config.json:/app/team-config.json:ro</span></span>
+<span class="line"><span style="color:#85E89D">    healthcheck</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">      test</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">"CMD"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"wget"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"-qO-"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"http://localhost:3001/health"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#85E89D">      interval</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">10s</span></span>
+<span class="line"><span style="color:#85E89D">      timeout</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">3s</span></span>
+<span class="line"><span style="color:#85E89D">      retries</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">3</span></span>
+<span class="line"><span style="color:#85E89D">    depends_on</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">      python-service</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">        condition</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">service_healthy</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D">  python-service</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">    build</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">./python-service</span></span>
+<span class="line"><span style="color:#85E89D">    ports</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">"8001:8001"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#85E89D">    healthcheck</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">      test</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">"CMD"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"curl"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"-f"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"http://localhost:8001/health"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#85E89D">      interval</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">10s</span></span>
+<span class="line"><span style="color:#85E89D">      timeout</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">3s</span></span>
+<span class="line"><span style="color:#85E89D">      retries</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">3</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D">volumes</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  sqlite_data</span><span style="color:#E1E4E8">:</span></span></code></pre>
+<p>The SQLite database lives on a named volume. Container restarts don’t lose data. The <code>team-config.json</code> is bind-mounted read-only — the backend reads it but never writes it. Health checks cascade: Python starts first, backend waits for Python, frontend waits for backend.</p>
+<p>A <code>Makefile</code> wraps the common operations: <code>make dev</code>, <code>make test</code>, <code>make lint</code>, <code>make typecheck</code>, <code>make clean</code>. Nobody should have to remember Docker Compose flags.</p>
+<h2 id="commit-11-ci-pipeline">Commit 11: CI Pipeline</h2>
+<p>Four parallel GitHub Actions jobs: frontend (build + typecheck + lint), backend (test + typecheck + lint), python (test + lint), docker-build (compose build to verify Dockerfiles aren’t broken). They run independently because they share no state. A CSS typo in the frontend shouldn’t block backend tests.</p>
+<p>Total time from empty repo to green CI: one working session.</p>
+<h2 id="side-quest-cad-agent-license-gating-and-dwg-support">Side Quest: CAD Agent License Gating and DWG Support</h2>
+<p>The other 19 commits went to <a href="https://github.com/jeremylongshore/cad-dxf-agent">cad-dxf-agent</a>. Three PRs shipped:</p>
+<p><strong>PR #58 — Titleblock auto-detection.</strong> Engineering drawings have title blocks (the bordered info box in the corner). Our comparison engine was flagging title block text as “changes” when it wasn’t. Now the system auto-detects title blocks by scanning for entities on TITLE, SEAL, REVISION, and BORDER layers, then injects them as exclusion regions. If a profile excludes more than 80% of entities, it warns you — that’s almost certainly misconfigured.</p>
+<p><strong>PR #59 — License gate + DWG support.</strong> Two features that sound unrelated but shipped together because they both touch the auth boundary. The license check hits Firestore with a 5-minute cache and fails closed — if the license service is down, access is denied. Every authenticated endpoint goes through <code>get_licensed_user()</code>. DWG uploads now work via server-side ODA File Converter with SHA-256 checksum verification on the converter binary. Gemini code review caught two issues: guard empty UID with an early 403, and wrap synchronous Firestore calls in <code>run_in_threadpool</code>.</p>
+<p><strong>PR #60 — Close 10 remaining beads.</strong> Backend got file hashes in bundle metadata, alignment results saved to bundles, match explanations with feature scores, diff summaries with per-layer counts, and xref/dynamic block detection. The frontend revision wizard got fully wired: profile selector with DWG support, alignment preview with confidence bars, per-operation approve/reject with bulk actions, and full keyboard navigation with ARIA roles. 1,150 tests pass.</p>
+<h2 id="the-pattern">The Pattern</h2>
+<p>This was a 30-commit day across two very different projects. One greenfield, one mature. What they share: strong opinions about tooling, specs before code, and CI that runs before you merge.</p>
+<p>The braves dashboard went from nothing to a running 3-service Docker Compose stack with CI in one session. Not because of any framework magic. Because every choice was deliberate: SQLite over Postgres (right tool for single-user broadcast), Fastify over Express (schemas at the boundary), Tailwind v4 over Tailwind v3 (CSS-first config), a Python microservice instead of cramming pybaseball into Node.</p>
+<p>Speed comes from not deliberating. Pick your tools, commit to them, build forward.</p>
+<hr>
+<h2 id="related-posts">Related Posts</h2>
+<ul>
+<li><a href="https://startaitools.com/posts/deterministic-dxf-comparison-engine-one-day-build/">Building a Deterministic DXF Comparison Engine in One Day</a> — the same cad-dxf-agent project, earlier in its lifecycle</li>
+<li><a href="https://startaitools.com/posts/react-native-mobile-app-one-session/">Building a Complete React Native Mobile App in One Session</a> — another zero-to-done build with opinionated stack choices</li>
+<li><a href="https://startaitools.com/posts/production-release-engineering-v450/">Production Release Engineering: Shipping v4.5.0</a> — what CI looks like at scale with 38 commits and 739 skills</li>
+</ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZHlEDc" prefix="r1" component-url="/_astro/Footer.D_bfTucM.js" component-export="default" renderer-url="/_astro/client.B_PwMJWB.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;Footer&quot;,&quot;value&quot;:true}" await-children><footer style="background:rgb(9 9 11);border-top:1px solid rgba(39,39,42,0.6);padding:4.5rem 0 2rem"><div style="max-width:72rem;margin:0 auto;padding:0 2rem"><div class="footer-top" style="display:grid;grid-template-columns:1.4fr 0.8fr 0.9fr 1.4fr;gap:2.5rem;margin-bottom:3.5rem"><div><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem"><span style="width:0.5rem;height:0.5rem;border-radius:50%;background:rgb(251 146 60);box-shadow:0 0 8px rgba(249,115,22,0.55);flex-shrink:0"></span><span style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:0.04em;color:rgb(228 228 231)">Intent <span style="color:#FF7A1A">Solutions</span></span></div><p style="font-size:0.875rem;color:rgb(82 82 91);line-height:1.7;max-width:22rem;margin-bottom:1.5rem">creating industries that don&#x27;t exist</p><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgb(63 63 70);margin:0">gulf shores, alabama</p></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Services</p><a href="/learn" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Learn</a><a href="/colab" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Colab</a><a href="/agents" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Agents</a><a href="/private-ai" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Private AI</a><a href="/automation" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Automation</a><a href="/cloud" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cloud &amp; Data</a><a href="/resellers" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Resellers</a></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Resources</p><a href="/field-notes" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Field Notes</a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Claude Code Plugins</a><a href="https://github.com/jeremylongshore" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">GitHub</a><a href="https://huggingface.co/intent-solutions-io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Hugging Face</a><a href="https://whop.com/claude-code-cowork-accelerator/" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cowork Accelerator</a><div style="margin-top:1.25rem"><a href="mailto:jeremy@intentsolutions.io" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">jeremy@intentsolutions.io</a></div></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">FAQ</p><div style="display:flex;flex-direction:column"><details class="footer-faq"><summary><span>What exactly is a Claude Code setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>We configure Claude Code for your specific tech stack, team size, and workflows — custom CLAUDE.md files, curated plugin packs, slash commands, MCP connections, and hooks, tuned so your team gets value from day one.</p></details><details class="footer-faq"><summary><span>Do I need to know how to code?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Not at all. The Learn track is built for decision-makers and team leads — we show you what Claude Code can do and how it fits your org, no coding required.</p></details><details class="footer-faq"><summary><span>What&#x27;s included in the discovery call?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>A 30-minute conversation where we learn about your team, workflows, and goals. You&#x27;ll get honest recommendations — or an honest &#x27;not a fit.&#x27; No pressure, no pitch deck.</p></details><details class="footer-faq"><summary><span>What happens after the initial setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Every engagement includes a support window. We stay available for questions, plugin tweaks, and workflow adjustments — enterprise clients get ongoing retainers with quarterly workshops.</p></details></div></div></div><div aria-hidden="true" style="height:1px;background:linear-gradient(to right, transparent, rgba(39,39,42,0.8), transparent);margin-bottom:1.75rem"></div><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem"><p style="font-size:0.75rem;color:rgb(63 63 70);margin:0">© 2025 intent solutions io. all rights reserved.</p><div style="display:flex;align-items:center;gap:1.5rem"><a href="/terms" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Terms of Service</a><a href="/privacy" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Privacy Policy</a><a href="/acceptable-use" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Acceptable Use</a></div></div></div></footer><!--astro:end--></astro-island>
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Zero to CI: Full-Stack Dashboard in One Session","description":"11 commits from empty repo to green CI. Building the Braves Booth Intelligence dashboard with opinionated stack choices and a CAD agent side quest.","datePublished":"2026-03-01","author":{"@type":"Person","name":"Jeremy Longshore"},"publisher":{"@type":"Organization","name":"intent solutions io","url":"https://intentsolutions.io"},"mainEntityOfPage":"https://startaitools.com/posts/zero-to-ci-full-stack-dashboard-one-session/"}</script>
+
+  </body></html>

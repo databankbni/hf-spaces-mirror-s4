@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Admin Panel — yt3</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d0d1a;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,'Inter',system-ui,sans-serif;min-height:100vh}
+
+/* ── Login gate ── */
+#gate{position:fixed;inset:0;background:#0d0d1a;display:flex;align-items:center;justify-content:center;z-index:500}
+#gate.hide{display:none}
+.gate-box{width:360px;padding:36px 30px;background:#1a1a2e;border:1.5px solid #2d2d44;border-radius:16px;text-align:center}
+.gate-box h2{font-size:18px;color:#fff;margin-bottom:6px}
+.gate-box p{font-size:12.5px;color:#718096;margin-bottom:20px}
+.gate-box input{width:100%;padding:12px 14px;background:#0d0d1a;border:2px solid #2d2d44;border-radius:10px;color:#fff;font-size:14px;outline:none;margin-bottom:12px;display:block}
+.gate-box input:focus{border-color:#e94560}
+.gate-box button{width:100%;padding:12px;background:#e94560;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;margin-top:4px}
+.gate-box button:hover{background:#c53030}
+.gate-box button:disabled{opacity:.5;cursor:not-allowed}
+.gate-err{color:#f56565;font-size:12px;margin-top:10px;min-height:14px}
+.captcha-wrap{margin:8px 0 12px;text-align:center}
+.captcha-wrap img{border-radius:8px;border:1.5px solid #2d2d44;width:220px;height:72px;object-fit:contain;background:#0d0d1a}
+.cap-refresh{font-size:11.5px;color:#718096;cursor:pointer;margin-top:6px;display:inline-block;text-decoration:underline}
+.cap-refresh:hover{color:#e94560}
+.cap-fallback{font-size:18px;font-weight:700;color:#e94560;letter-spacing:3px;padding:12px 0;font-family:monospace}
+
+/* ── Dashboard ── */
+#dash{display:none;max-width:1100px;margin:0 auto;padding:24px 20px 80px}
+#dash.show{display:block}
+
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:10px}
+header h1{font-size:22px;font-weight:800;color:#fff}
+header h1 span{color:#e94560}
+.hdr-right{display:flex;align-items:center;gap:12px;font-size:12px;color:#718096}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#38a169;display:inline-block;margin-right:5px;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.logout-btn{background:none;border:1px solid #2d2d44;color:#a0aec0;padding:6px 12px;border-radius:8px;font-size:11.5px;cursor:pointer}
+.logout-btn:hover{border-color:#e94560;color:#fff}
+
+/* ── Stat cards ── */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:24px}
+.stat-card{background:#1a1a2e;border:1.5px solid #252538;border-radius:14px;padding:16px 18px}
+.stat-card .lbl{font-size:11px;color:#718096;text-transform:uppercase;letter-spacing:.4px}
+.stat-card .val{font-size:24px;font-weight:800;color:#fff;margin-top:6px}
+.stat-card .sub{font-size:11px;color:#4a5568;margin-top:3px}
+.stat-card.warn .val{color:#f6ad55}
+.stat-card.err  .val{color:#f56565}
+
+/* RAM card — big percent */
+.ram-pct{font-size:30px;font-weight:900;letter-spacing:-1px;margin-top:4px}
+.ram-pct.ok{color:#68d391}
+.ram-pct.mid{color:#f6ad55}
+.ram-pct.hi{color:#f56565}
+
+.gauge-wrap{margin-top:9px}
+.gauge-bg{height:6px;border-radius:3px;background:#2d2d44;overflow:hidden}
+.gauge-fill{height:100%;border-radius:3px;background:#38a169;transition:width .4s ease,background .4s ease}
+.gauge-fill.mid{background:#f6ad55}
+.gauge-fill.hi{background:#f56565}
+
+/* ── Section shared styles ── */
+section{margin-bottom:28px}
+section h3{font-size:13.5px;color:#a0aec0;margin-bottom:12px;font-weight:700;letter-spacing:.2px}
+
+table{width:100%;border-collapse:collapse;background:#1a1a2e;border:1.5px solid #252538;border-radius:14px;overflow:hidden}
+thead th{text-align:left;font-size:11px;color:#718096;text-transform:uppercase;letter-spacing:.4px;padding:11px 16px;background:#16213e;border-bottom:1.5px solid #252538}
+tbody td{padding:10px 16px;font-size:13px;color:#e2e8f0;border-bottom:1px solid #20202f}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#16213e}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+.tag-get{color:#63b3ed}
+.tag-post{color:#68d391}
+.tag-del{color:#f56565}
+.err-count{color:#f56565;font-weight:700}
+.err-count.zero{color:#4a5568;font-weight:400}
+.muted{color:#4a5568}
+
+/* ── Config grid ── */
+.config-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.config-item{background:#16213e;border:1.5px solid #252538;border-radius:10px;padding:12px 14px;font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.config-key{color:#718096}
+.config-val{color:#e2e8f0;font-weight:600;text-align:right}
+.config-val.ok{color:#68d391}
+.config-val.err{color:#f56565}
+
+/* ── Key Manager ── */
+.key-panel{background:#1a1a2e;border:1.5px solid #252538;border-radius:14px;padding:20px}
+.key-gen-row{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.key-gen-row input{flex:1;min-width:180px;padding:11px 14px;background:#0d0d1a;border:2px solid #2d2d44;border-radius:10px;color:#fff;font-size:13px;outline:none}
+.key-gen-row input:focus{border-color:#e94560}
+.key-gen-btn{padding:11px 20px;background:#e94560;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.key-gen-btn:hover{background:#c53030}
+.key-gen-btn:disabled{opacity:.5;cursor:not-allowed}
+.key-gen-result{font-family:ui-monospace,SFMono-Regular,monospace;font-size:12.5px;background:#0d0d1a;border:1.5px solid #2d2d44;border-radius:8px;padding:10px 14px;color:#68d391;word-break:break-all;margin-bottom:14px;display:none;position:relative}
+.copy-btn{position:absolute;right:10px;top:10px;background:#2d2d44;border:none;color:#a0aec0;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer}
+.copy-btn:hover{background:#e94560;color:#fff}
+.key-list{overflow-x:auto}
+.key-table{min-width:600px}
+.status-active{color:#68d391;font-weight:700}
+.status-inactive{color:#f56565;font-weight:700}
+.revoke-btn{padding:4px 10px;background:transparent;border:1px solid #f56565;color:#f56565;border-radius:6px;font-size:11.5px;cursor:pointer;transition:background .15s}
+.revoke-btn:hover{background:#f56565;color:#fff}
+.revoke-btn:disabled{opacity:.4;cursor:not-allowed}
+.key-note{font-size:11.5px;color:#4a5568;margin-top:10px}
+
+/* ── API Key Tester ── */
+.tester-panel{background:#1a1a2e;border:1.5px solid #252538;border-radius:14px;padding:20px}
+.tester-row{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.tester-row input{flex:1;min-width:240px;padding:11px 14px;background:#0d0d1a;border:2px solid #2d2d44;border-radius:10px;color:#fff;font-size:13px;font-family:ui-monospace,SFMono-Regular,monospace;outline:none}
+.tester-row input:focus{border-color:#63b3ed}
+.tester-btn{padding:11px 20px;background:#2b6cb0;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.tester-btn:hover{background:#2c5282}
+.tester-btn:disabled{opacity:.5;cursor:not-allowed}
+.test-result{display:none;border-radius:10px;overflow:hidden;font-size:13px}
+.test-result.show{display:block}
+.tr-header{display:flex;align-items:center;gap:10px;padding:12px 16px;font-weight:700}
+.tr-header.ok{background:#1c3a2a;border-bottom:1.5px solid #276749}
+.tr-header.fail{background:#3a1c1c;border-bottom:1.5px solid #744242}
+.tr-header.warn{background:#3a2f1c;border-bottom:1.5px solid #74621c}
+.tr-icon{font-size:18px}
+.tr-body{background:#0d0d1a;padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tr-row{display:flex;flex-direction:column;gap:3px}
+.tr-lbl{font-size:10.5px;color:#718096;text-transform:uppercase;letter-spacing:.4px}
+.tr-val{font-size:13px;color:#e2e8f0;font-weight:600}
+.tr-val.ok{color:#68d391}
+.tr-val.fail{color:#f56565}
+.tr-val.warn{color:#f6ad55}
+.tr-val.mono{font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px}
+.tr-full{grid-column:1/-1}
+.db-health-row{grid-column:1/-1;background:#16213e;border-radius:8px;padding:10px 12px;font-size:12px;font-family:ui-monospace,SFMono-Regular,monospace;color:#718096;word-break:break-all}
+.test-note{font-size:11.5px;color:#4a5568;margin-top:10px}
+</style>
+</head>
+<body>
+
+<!-- ── Login Gate ─────────────────────────────────────────── -->
+<div id="gate">
+  <div class="gate-box">
+    <h2>🔐 Admin Panel</h2>
+    <p>Enter your admin PIN and solve the captcha.</p>
+    <input type="password" id="pin-input" placeholder="Admin PIN" autocomplete="current-password"/>
+    <div class="captcha-wrap">
+      <img id="captcha-img" src="" alt="captcha" style="display:none"/>
+      <div id="captcha-fb" class="cap-fallback" style="display:none"></div>
+      <div class="cap-refresh" onclick="loadCaptcha()">↻ Refresh captcha</div>
+    </div>
+    <input type="text" id="captcha-input" placeholder="Captcha answer" autocomplete="off" inputmode="numeric"/>
+    <button id="sign-in-btn" onclick="submitLogin()">Sign In</button>
+    <div class="gate-err" id="gate-err"></div>
+  </div>
+</div>
+
+<!-- ── Dashboard ─────────────────────────────────────────── -->
+<div id="dash">
+  <header>
+    <h1>yt3 <span>Admin</span></h1>
+    <div class="hdr-right">
+      <span><span class="live-dot"></span>Live</span>
+      <span id="last-updated">–</span>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <!-- Stat cards -->
+  <div class="grid">
+    <div class="stat-card">
+      <div class="lbl">Requests</div>
+      <div class="val" id="s-total">–</div>
+    </div>
+    <div class="stat-card">
+      <div class="lbl">Errors</div>
+      <div class="val" id="s-errors">–</div>
+    </div>
+    <div class="stat-card">
+      <div class="lbl">Uptime</div>
+      <div class="val" id="s-uptime">–</div>
+    </div>
+    <div class="stat-card">
+      <div class="lbl">Active Keys</div>
+      <div class="val" id="s-keys">–</div>
+    </div>
+    <div class="stat-card">
+      <div class="lbl">RapidAPI Keys</div>
+      <div class="val" id="s-rapid">–</div>
+    </div>
+
+    <!-- RAM card — prominent percentage -->
+    <div class="stat-card">
+      <div class="lbl">RAM Usage</div>
+      <div class="ram-pct" id="s-ram-pct">–</div>
+      <div class="sub" id="s-ram-sub" style="margin-top:2px"></div>
+      <div class="gauge-wrap">
+        <div class="gauge-bg"><div class="gauge-fill" id="g-ram" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="lbl">CPU</div>
+      <div class="val" id="s-cpu">–</div>
+      <div class="gauge-wrap">
+        <div class="gauge-bg"><div class="gauge-fill" id="g-cpu" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="lbl">Disk</div>
+      <div class="val" id="s-disk">–</div>
+      <div class="sub" id="s-disk-sub"></div>
+      <div class="gauge-wrap">
+        <div class="gauge-bg"><div class="gauge-fill" id="g-disk" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Endpoint table -->
+  <section>
+    <h3>Endpoint Breakdown</h3>
+    <table>
+      <thead><tr>
+        <th>Endpoint</th><th>Calls</th><th>Errors</th><th>Avg ms</th><th>Last 5 min</th>
+      </tr></thead>
+      <tbody id="ep-tbody"><tr><td colspan="5" class="muted" style="padding:16px">Loading…</td></tr></tbody>
+    </table>
+  </section>
+
+  <!-- API Key Manager -->
+  <section>
+    <h3>API Key Manager</h3>
+    <div class="key-panel">
+      <div class="key-gen-row">
+        <input type="text" id="key-label" placeholder="Key label (e.g. my-app, client-1)" maxlength="80"/>
+        <button class="key-gen-btn" id="gen-btn" onclick="generateKey()">＋ Generate Key</button>
+      </div>
+      <div class="key-gen-result" id="key-result">
+        <span id="key-result-text"></span>
+        <button class="copy-btn" onclick="copyKey()">Copy</button>
+      </div>
+      <div class="key-list">
+        <table class="key-table">
+          <thead><tr>
+            <th>Key</th><th>Label</th><th>Status</th><th>Calls</th><th>Uploads</th><th>Created</th><th>Action</th>
+          </tr></thead>
+          <tbody id="key-tbody"><tr><td colspan="7" class="muted" style="padding:16px">Loading…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="key-note">Keys prefixed <span class="mono" style="color:#e94560">tg-</span> are valid for X-API-Key header or ?apikey= query param on all protected endpoints.</div>
+    </div>
+  </section>
+
+  <!-- API Key Tester -->
+  <section>
+    <h3>API Key Tester</h3>
+    <div class="tester-panel">
+      <div class="tester-row">
+        <input type="text" id="test-key-input" placeholder="tg-… paste a key or click Test ▶ next to any key above"
+               autocomplete="off" spellcheck="false"/>
+        <button class="tester-btn" id="test-btn" onclick="testKey()">▶ Test Key</button>
+      </div>
+      <div class="test-result" id="test-result">
+        <div class="tr-header" id="tr-header">
+          <span class="tr-icon" id="tr-icon"></span>
+          <span id="tr-title"></span>
+        </div>
+        <div class="tr-body">
+          <div class="tr-row">
+            <div class="tr-lbl">Key (prefix)</div>
+            <div class="tr-val mono" id="tr-key-prefix">–</div>
+          </div>
+          <div class="tr-row">
+            <div class="tr-lbl">DB Valid</div>
+            <div class="tr-val" id="tr-db-valid">–</div>
+          </div>
+          <div class="tr-row">
+            <div class="tr-lbl">DB Check</div>
+            <div class="tr-val" id="tr-db-ms">–</div>
+          </div>
+          <div class="tr-row">
+            <div class="tr-lbl">Search Probe</div>
+            <div class="tr-val" id="tr-search-ok">–</div>
+          </div>
+          <div class="tr-row tr-full">
+            <div class="tr-lbl">Search Latency</div>
+            <div class="tr-val" id="tr-search-ms">–</div>
+          </div>
+          <div class="tr-row tr-full" id="tr-err-row" style="display:none">
+            <div class="tr-lbl">Error</div>
+            <div class="tr-val fail mono" id="tr-err-msg"></div>
+          </div>
+          <div class="db-health-row" id="tr-db-health"></div>
+        </div>
+      </div>
+      <div class="test-note">Tests: (1) DB lookup — validates key exists &amp; active in CockroachDB; (2) live <span class="mono">/api/search</span> probe — confirms the full pipeline works end-to-end.</div>
+    </div>
+  </section>
+
+  <!-- Config health -->
+  <section>
+    <h3>Configuration</h3>
+    <div class="config-grid" id="cfg-grid"></div>
+  </section>
+</div>
+
+<script>
+const TOKEN_KEY = 'yt3_admin_token';
+let _adminPin = '';
+let _captchaToken = '';
+let pollTimer = null;
+
+// ── Captcha ──────────────────────────────────────────────────────────────────
+async function loadCaptcha() {
+  document.getElementById('captcha-input').value = '';
+  document.getElementById('gate-err').textContent = '';
+  try {
+    const r = await fetch('/api/admin/captcha');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    _captchaToken = d.token;
+    const img = document.getElementById('captcha-img');
+    const fb  = document.getElementById('captcha-fb');
+    if (d.image) {
+      img.src = d.image; img.style.display = 'block'; fb.style.display = 'none';
+    } else {
+      fb.textContent = d.fallback_expr || ''; fb.style.display = 'block'; img.style.display = 'none';
+    }
+  } catch (e) {
+    document.getElementById('gate-err').textContent = 'Could not load captcha: ' + e.message;
+  }
+}
+loadCaptcha();
+
+// ── Login ─────────────────────────────────────────────────────────────────────
+async function submitLogin() {
+  const pin = document.getElementById('pin-input').value.trim();
+  const ans = document.getElementById('captcha-input').value.trim();
+  const err = document.getElementById('gate-err');
+  const btn = document.getElementById('sign-in-btn');
+  if (!pin) { err.textContent = 'Enter your admin PIN.'; return; }
+  if (!ans) { err.textContent = 'Enter the captcha answer.'; return; }
+  if (!_captchaToken) { err.textContent = 'No captcha loaded — click ↻'; return; }
+  btn.disabled = true; err.textContent = '';
+  try {
+    const r = await fetch('/api/admin/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin, captcha_token: _captchaToken, captcha_answer: ans }),
+    });
+    if (!r.ok) {
+      const b = await r.json().catch(() => ({}));
+      err.textContent = b.detail || 'Invalid PIN or captcha.';
+      await loadCaptcha(); return;
+    }
+    _adminPin = pin;
+    sessionStorage.setItem(TOKEN_KEY, pin);
+    document.getElementById('gate').classList.add('hide');
+    document.getElementById('dash').classList.add('show');
+    document.getElementById('pin-input').value = '';
+    startDash();
+  } catch (e) {
+    err.textContent = 'Server error: ' + e.message;
+  } finally { btn.disabled = false; }
+}
+
+function logout() {
+  sessionStorage.removeItem(TOKEN_KEY);
+  _adminPin = '';
+  document.getElementById('gate').classList.remove('hide');
+  document.getElementById('dash').classList.remove('show');
+  document.getElementById('gate-err').textContent = '';
+  document.getElementById('pin-input').value = '';
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  loadCaptcha();
+}
+
+// ── Dashboard init ────────────────────────────────────────────────────────────
+function startDash() {
+  loadStats();
+  loadKeys();
+  pollTimer = setInterval(() => { loadStats(); }, 10000);
+}
+
+// ── Formatting helpers ────────────────────────────────────────────────────────
+function fmtUp(s) {
+  if (s < 60) return Math.round(s) + 's';
+  if (s < 3600) return Math.round(s / 60) + 'm';
+  return (s / 3600).toFixed(1) + 'h';
+}
+function gc(p) { return p >= 80 ? 'hi' : p >= 50 ? 'mid' : ''; }
+function setGauge(id, pct) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.width = Math.min(pct, 100) + '%';
+  el.className = 'gauge-fill ' + gc(pct);
+}
+function fmtDate(iso) {
+  if (!iso) return '–';
+  try { return new Date(iso).toLocaleDateString(undefined, { year: '2-digit', month: 'short', day: 'numeric' }); }
+  catch { return iso.slice(0, 10); }
+}
+
+// ── Stats ─────────────────────────────────────────────────────────────────────
+async function loadStats() {
+  const token = _adminPin || sessionStorage.getItem(TOKEN_KEY);
+  if (!token) return;
+  try {
+    const r = await fetch(`/api/admin/stats?token=${encodeURIComponent(token)}`);
+    if (r.status === 401) { showGate('Session expired — please log in again.'); return; }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+
+    document.getElementById('s-total').textContent  = (d.total_requests || 0).toLocaleString();
+    document.getElementById('s-errors').textContent = (d.total_errors || 0).toLocaleString();
+    document.getElementById('s-uptime').textContent = fmtUp(d.uptime_seconds || 0);
+    document.getElementById('last-updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+
+    const cfg = d.config || {};
+    document.getElementById('s-keys').textContent  = cfg.active_api_keys ?? '–';
+    document.getElementById('s-rapid').textContent = cfg.rapidapi_keys_available ?? '–';
+
+    // RAM card — big standalone percentage
+    const sys = d.system || {};
+    if (sys.available) {
+      const rp   = (sys.mem_percent || 0).toFixed(1);
+      const rpEl = document.getElementById('s-ram-pct');
+      rpEl.textContent = rp + '%';
+      rpEl.className = 'ram-pct ' + gc(sys.mem_percent || 0);
+      document.getElementById('s-ram-sub').textContent =
+        (sys.mem_used_mb || 0).toFixed(0) + ' / ' + (sys.mem_total_mb || 0).toFixed(0) + ' MB';
+
+      document.getElementById('s-cpu').textContent =
+        (sys.cpu_percent || 0).toFixed(1) + '%';
+      document.getElementById('s-disk').textContent =
+        (sys.disk_percent || 0).toFixed(1) + '%';
+      document.getElementById('s-disk-sub').textContent =
+        (sys.disk_used_gb || 0).toFixed(1) + ' / ' + (sys.disk_total_gb || 0).toFixed(1) + ' GB';
+
+      setGauge('g-ram',  sys.mem_percent  || 0);
+      setGauge('g-cpu',  sys.cpu_percent  || 0);
+      setGauge('g-disk', sys.disk_percent || 0);
+    }
+
+    // Endpoint table
+    const tbody = document.getElementById('ep-tbody');
+    const eps   = d.endpoints || [];
+    if (!eps.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="muted" style="padding:16px">No requests recorded yet.</td></tr>';
+    } else {
+      tbody.innerHTML = eps.map(ep => {
+        const parts  = ep.endpoint.split(' ');
+        const method = parts[0] || 'GET';
+        const path   = parts.slice(1).join(' ');
+        const errCls = ep.errors > 0 ? 'err-count' : 'err-count zero';
+        return `<tr>
+          <td><span class="tag-${method.toLowerCase()}">${method}</span>
+              <span class="mono" style="margin-left:6px">${path}</span></td>
+          <td>${ep.count.toLocaleString()}</td>
+          <td class="${errCls}">${ep.errors}</td>
+          <td>${ep.avg_ms.toFixed(0)}</td>
+          <td>${ep.requests_last_5min}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    // Config grid
+    const cfgGrid = document.getElementById('cfg-grid');
+    const cfgRows = [
+      ['TG_APIKEY',       cfg.tg_apikey_from_env     ? '✓ from env' : '⚠ fallback', cfg.tg_apikey_from_env],
+      ['TG_STREAM_KEY',   cfg.tg_stream_key_from_env ? '✓ from env' : '⚠ fallback', cfg.tg_stream_key_from_env],
+      ['RapidAPI Keys',   (cfg.rapidapi_keys_available ?? 0) + ' from env',          (cfg.rapidapi_keys_available ?? 0) > 0],
+      ['ADMIN_TOKEN',     cfg.admin_token_from_env   ? '✓ from env' : '⚠ fallback', cfg.admin_token_from_env],
+      ['Active API Keys', cfg.active_api_keys ?? '–',                                (cfg.active_api_keys ?? 0) > 0],
+    ];
+    cfgGrid.innerHTML = cfgRows.map(([k, v, ok]) => `
+      <div class="config-item">
+        <span class="config-key">${k}</span>
+        <span class="config-val ${ok === true ? 'ok' : ok === false ? 'err' : ''}">${v}</span>
+      </div>`).join('');
+
+  } catch (e) {
+    console.error('loadStats:', e);
+  }
+}
+
+// ── Key Manager ───────────────────────────────────────────────────────────────
+async function loadKeys() {
+  const token = _adminPin || sessionStorage.getItem(TOKEN_KEY);
+  if (!token) return;
+  const tbody = document.getElementById('key-tbody');
+  tbody.innerHTML = '<tr><td colspan="7" class="muted" style="padding:14px">Loading keys…</td></tr>';
+  try {
+    const r = await fetch(`/api/admin/keys?token=${encodeURIComponent(token)}`);
+    if (!r.ok) { tbody.innerHTML = '<tr><td colspan="7" class="muted" style="padding:14px">Failed to load.</td></tr>'; return; }
+    const d    = await r.json();
+    const keys = d.keys || [];
+    if (!keys.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="muted" style="padding:14px">No keys yet — generate one above.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = keys.map(k => {
+      const masked = k.key.slice(0, 12) + '…' + k.key.slice(-4);
+      const statusCls = k.active ? 'status-active' : 'status-inactive';
+      const statusTxt = k.active ? '● Active' : '○ Inactive';
+      const revokeBtn = k.active
+        ? `<button class="revoke-btn" onclick="revokeKey('${escAttr(k.key)}', this)">Revoke</button>`
+        : '<span class="muted">–</span>';
+      const testBtn = `<button class="tester-btn" style="padding:4px 10px;font-size:11.5px;background:#2b6cb0"
+                         onclick="testKeyInline('${escAttr(k.key)}')">Test ▶</button>`;
+      return `<tr>
+        <td class="mono" title="${escAttr(k.key)}">${masked}</td>
+        <td>${esc(k.label || '–')}</td>
+        <td class="${statusCls}">${statusTxt}</td>
+        <td>${(k.calls || 0).toLocaleString()}</td>
+        <td>${(k.uploads || 0).toLocaleString()}</td>
+        <td>${fmtDate(k.created_at)}</td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap">${revokeBtn}${testBtn}</td>
+      </tr>`;
+    }).join('');
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="7" class="muted" style="padding:14px">Error: ${esc(e.message)}</td></tr>`;
+  }
+}
+
+async function generateKey() {
+  const token = _adminPin || sessionStorage.getItem(TOKEN_KEY);
+  if (!token) return;
+  const label   = document.getElementById('key-label').value.trim();
+  const btn     = document.getElementById('gen-btn');
+  const resultEl = document.getElementById('key-result');
+  const resultTxt = document.getElementById('key-result-text');
+  btn.disabled = true; btn.textContent = 'Generating…';
+  resultEl.style.display = 'none';
+  try {
+    const r = await fetch('/api/admin/keys', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, label: label || 'generated' }),
+    });
+    if (!r.ok) {
+      const b = await r.json().catch(() => ({}));
+      alert('Failed: ' + (b.detail || 'Unknown error')); return;
+    }
+    const d = await r.json();
+    resultTxt.textContent = d.key;
+    resultEl.style.display = 'block';
+    document.getElementById('key-label').value = '';
+    await loadKeys(); // refresh list
+  } catch (e) {
+    alert('Error: ' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '＋ Generate Key';
+  }
+}
+
+function copyKey() {
+  const txt = document.getElementById('key-result-text').textContent;
+  navigator.clipboard.writeText(txt).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = '✓'; setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+  }).catch(() => { alert('Copy failed — please select and copy manually.'); });
+}
+
+async function revokeKey(key, btnEl) {
+  if (!confirm('Revoke key ' + key.slice(0, 12) + '…? This cannot be undone.')) return;
+  const token = _adminPin || sessionStorage.getItem(TOKEN_KEY);
+  btnEl.disabled = true; btnEl.textContent = '…';
+  try {
+    const r = await fetch(
+      `/api/admin/keys/${encodeURIComponent(key)}?token=${encodeURIComponent(token)}`,
+      { method: 'DELETE' }
+    );
+    if (!r.ok) { alert('Failed to revoke.'); btnEl.disabled = false; btnEl.textContent = 'Revoke'; return; }
+    await loadKeys();
+  } catch (e) {
+    alert('Error: ' + e.message); btnEl.disabled = false; btnEl.textContent = 'Revoke';
+  }
+}
+
+// ── API Key Tester ────────────────────────────────────────────────────────────
+function testKeyInline(key) {
+  // Pre-fill tester input and scroll to it
+  document.getElementById('test-key-input').value = key;
+  document.getElementById('test-result').classList.remove('show');
+  document.querySelector('.tester-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  testKey();
+}
+
+async function testKey() {
+  const token = _adminPin || sessionStorage.getItem(TOKEN_KEY);
+  if (!token) return;
+  const key = document.getElementById('test-key-input').value.trim();
+  if (!key) { alert('Paste a key into the tester field first.'); return; }
+
+  const btn = document.getElementById('test-btn');
+  const res = document.getElementById('test-result');
+  btn.disabled = true; btn.textContent = 'Testing…';
+  res.classList.remove('show');
+
+  try {
+    const r = await fetch(
+      `/api/admin/test-key?token=${encodeURIComponent(token)}&key=${encodeURIComponent(key)}`
+    );
+    const d = await r.json();
+
+    // Header state
+    const header = document.getElementById('tr-header');
+    const icon   = document.getElementById('tr-icon');
+    const title  = document.getElementById('tr-title');
+    if (!d.db_valid) {
+      header.className = 'tr-header fail';
+      icon.textContent = '✗'; title.textContent = 'Key invalid — not found in database or inactive';
+    } else if (!d.search_ok) {
+      header.className = 'tr-header warn';
+      icon.textContent = '⚠'; title.textContent = 'Key valid but search probe failed';
+    } else {
+      header.className = 'tr-header ok';
+      icon.textContent = '✓'; title.textContent = 'Key valid — DB lookup and search probe both passed';
+    }
+
+    // Fill fields
+    document.getElementById('tr-key-prefix').textContent = d.key_prefix || '–';
+    const dbV = document.getElementById('tr-db-valid');
+    dbV.textContent = d.db_valid ? 'Yes' : 'No';
+    dbV.className   = 'tr-val ' + (d.db_valid ? 'ok' : 'fail');
+    document.getElementById('tr-db-ms').textContent = d.db_check_ms != null ? d.db_check_ms + ' ms' : '–';
+
+    const srchV = document.getElementById('tr-search-ok');
+    srchV.textContent = d.search_status || '–';
+    srchV.className   = 'tr-val ' + (d.search_ok ? 'ok' : (d.db_valid ? 'warn' : 'fail'));
+    document.getElementById('tr-search-ms').textContent = d.search_ms != null ? d.search_ms + ' ms' : '–';
+
+    const errRow = document.getElementById('tr-err-row');
+    if (d.search_error) {
+      document.getElementById('tr-err-msg').textContent = d.search_error;
+      errRow.style.display = '';
+    } else {
+      errRow.style.display = 'none';
+    }
+
+    // DB health
+    const h = d.db_health || {};
+    document.getElementById('tr-db-health').textContent = h.connected === false
+      ? '⚠ DB connection failed: ' + (h.error || 'unknown')
+      : `✓ CockroachDB connected · ssl=${h.ssl_mode || '?'} · active keys: ${h.active_keys ?? '?'} / ${h.total_keys ?? '?'} total`;
+
+    res.classList.add('show');
+  } catch (e) {
+    alert('Test request failed: ' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '▶ Test Key';
+  }
+}
+
+// ── Utils ─────────────────────────────────────────────────────────────────────
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function escAttr(s) {
+  return String(s || '').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function showGate(msg) {
+  document.getElementById('gate').classList.remove('hide');
+  document.getElementById('dash').classList.remove('show');
+  document.getElementById('gate-err').textContent = msg || '';
+  document.getElementById('pin-input').value = '';
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  loadCaptcha();
+}
+
+// ── Keyboard shortcuts ────────────────────────────────────────────────────────
+document.getElementById('pin-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('captcha-input').focus();
+});
+document.getElementById('captcha-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') submitLogin();
+});
+
+// ── Auto-restore session ──────────────────────────────────────────────────────
+(function init() {
+  const token = sessionStorage.getItem(TOKEN_KEY);
+  if (token) {
+    _adminPin = token;
+    document.getElementById('gate').classList.add('hide');
+    document.getElementById('dash').classList.add('show');
+    startDash();
+  }
+})();
+</script>
+</body>
+</html>

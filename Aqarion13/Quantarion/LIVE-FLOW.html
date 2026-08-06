@@ -1,0 +1,20 @@
+<!-- 888-RELAY LIVE COUNTER -->
+<div id="relay-dashboard" style="background:#000;color:#0f0;font-family:monospace">
+  <h3>🔴 888-RELAY FEDERATION</h3>
+  <div>φ³⁷⁷ C: <span id="C">0.380</span></div>
+  <div>Relays: <span id="R">888</span>/888</div>
+  <div>Nodes: <span id="N">15.2M</span></div>
+  <div>Status: <span id="status">🟡 RESEARCH</span></div>
+</div>
+
+<script>
+let progress = 0.380;
+setInterval(() => {
+  progress += 0.005; // 0.5% per update
+  let R = 888 + Math.floor(Math.random()*20);
+  document.getElementById('C').textContent = progress.toFixed(3);
+  document.getElementById('R').textContent = R;
+  document.getElementById('status').textContent = 
+    progress >= 1.027 ? '🟢 PRODUCTION' : '🟡 RESEARCH';
+}, 3000);
+</script>

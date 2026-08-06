@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="generator" content="Astro v5.18.2">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- SEO -->
+    <title>Scaling AI Systems: Production Batch Processing with Built-In Disaster Recovery | Field Notes</title>
+
+
+
+<link rel="canonical" href="https://startaitools.com/posts/scaling-ai-systems-disaster-recovery-production-batch-processing/">
+
+<meta name="description" content="Scaling AI Systems: Production Batch Processing with Built-In Disaster Recovery">
+
+<meta name="robots" content="index, follow">
+
+<meta property="og:title" content="Scaling AI Systems: Production Batch Processing with Built-In Disaster Recovery | Field Notes">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://intentsolutions.io/og-image.svg">
+<meta property="og:url" content="https://startaitools.com/posts/scaling-ai-systems-disaster-recovery-production-batch-processing/">
+
+<meta property="og:description" content="Scaling AI Systems: Production Batch Processing with Built-In Disaster Recovery">
+
+
+
+<meta property="og:site_name" content="intent solutions io">
+
+
+
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="twitter:title" content="Scaling AI Systems: Production Batch Processing with Built-In Disaster Recovery | Field Notes">
+<meta name="twitter:image" content="https://intentsolutions.io/og-image.svg">
+
+<meta name="twitter:description" content="Scaling AI Systems: Production Batch Processing with Built-In Disaster Recovery">
+
+
+
+
+    <!-- Site-level structured data (Organization + WebSite) -->
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","name":"Intent Solutions","url":"https://intentsolutions.io/","logo":"https://intentsolutions.io/favicon.svg","sameAs":["https://github.com/jeremylongshore","https://linkedin.com/in/jeremylongshore","https://claudecodeplugins.io"]},{"@context":"https://schema.org","@type":"WebSite","name":"Intent Solutions","url":"https://intentsolutions.io/"}]</script>
+
+    <!-- Umami analytics — self-hosted at analytics.intentsolutions.io (Intent
+         Solutions VPS). Replaces the Firebase Analytics block on 2026-06-10 to
+         remove the last GCP dependency from the marketing site. Umami auto-
+         tracks page views; emit custom events with window.umami.track(name, props). -->
+    <script defer src="https://analytics.intentsolutions.io/script.js" data-website-id="474bce85-f97d-409c-aba5-1e1ff36ee571" data-domains="intentsolutions.io"></script>
+  <link rel="stylesheet" href="/_astro/a2a.CeHTlFWO.css">
+<style>.nav-panel[data-astro-cid-4lunwx2e]{position:absolute;top:100%;left:50%;transform:translate(-50%) translateY(6px);padding-top:10px;opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s;z-index:60}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-panel[data-astro-cid-4lunwx2e]{opacity:1;visibility:visible;transform:translate(-50%) translateY(0)}.nav-panel-inner[data-astro-cid-4lunwx2e]{min-width:270px;background:#09090bf5;border:1px solid rgba(63,63,70,.6);border-radius:.75rem;padding:.5rem;box-shadow:0 20px 50px #0000008c,0 0 0 1px #f973160f;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}.nav-item[data-astro-cid-4lunwx2e]{display:flex;flex-direction:column;gap:.1rem;padding:.55rem .7rem;border-radius:.5rem;text-decoration:none;transition:background .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover{background:#f9731614}.nav-item-label[data-astro-cid-4lunwx2e]{font-size:.86rem;font-weight:600;color:#e4e4e7;transition:color .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover .nav-item-label[data-astro-cid-4lunwx2e]{color:#ff8a2a}.nav-item-desc[data-astro-cid-4lunwx2e]{font-size:.72rem;color:#71717a}.nav-ext[data-astro-cid-4lunwx2e]{font-size:.7rem;color:#71717a;margin-left:.3rem}.nav-chevron[data-astro-cid-4lunwx2e]{transition:transform .18s ease}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-chevron[data-astro-cid-4lunwx2e]{transform:rotate(180deg)}.burger-bar[data-astro-cid-4lunwx2e]{display:block;width:18px;height:1.6px;background:currentColor;border-radius:2px;transition:transform .2s ease,opacity .2s ease}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(1){transform:translateY(6.6px) rotate(45deg)}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(2){opacity:0}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(3){transform:translateY(-6.6px) rotate(-45deg)}
+</style></head>
+  <body>
+    
+  <nav class="sticky top-0 z-50 backdrop-blur-md bg-zinc-950/70 border-b border-zinc-800/60" data-astro-cid-4lunwx2e>
+  <div class="container mx-auto px-6 sm:px-8" data-astro-cid-4lunwx2e>
+    <div class="flex items-center justify-between h-16" data-astro-cid-4lunwx2e>
+      <a href="/" class="home-link" aria-label="Intent Solutions home" style="gap: 0.6rem;" data-astro-cid-4lunwx2e>
+        <!-- Brand mark — actual logo render -->
+        <img src="/images/logo-mark.png" alt="" width="28" height="28" aria-hidden="true" style="flex-shrink: 0; display: block;" data-astro-cid-4lunwx2e>
+        <span class="hidden sm:inline-block font-display font-bold tracking-tight text-zinc-50" style="font-size: 1.02rem; line-height: 1;" data-astro-cid-4lunwx2e>
+          Intent<span style="color: #FF7A1A;" data-astro-cid-4lunwx2e>&nbsp;Solutions</span>
+        </span>
+      </a>
+
+      <!-- Desktop navigation -->
+      <div class="hidden lg:flex items-center gap-1" data-astro-cid-4lunwx2e>
+        <div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Solutions
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/#solutions" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Claude Code Systems
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Custom setups, plugins &amp; team training</span>
+                    </a><a href="/agents" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        AI Agents
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Intent Agent Models for any workflow</span>
+                    </a><a href="/private-ai" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Private AI
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>ChatGPT-class AI on your own cloud</span>
+                    </a><a href="/automation" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Automation
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>n8n workflows that erase manual work</span>
+                    </a><a href="/cloud" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Cloud &amp; Data
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Google Cloud-native architectures</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Resources
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/field-notes" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Field Notes
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Notes from the build</span>
+                    </a><a href="/projects" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Projects
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Shipped work &amp; case studies</span>
+                    </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Demos
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Click through working systems</span>
+                    </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Plugin Marketplace
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>270+ Claude Code plugins</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Work With Us
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/learn" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Learn
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Executive onramps &amp; team enablement</span>
+                    </a><a href="/colab" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Colab
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Implementation partner in your repo</span>
+                    </a><a href="/resellers" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Resellers
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Distribution partner program</span>
+                    </a><a href="/#contact" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Contact
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Start a conversation</span>
+                    </a>
+                </div>
+              </div>
+            </div>
+
+        <a href="/about" class="px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>About</a>
+
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm ml-4" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+      </div>
+
+      <!-- Mobile / tablet: CTA + hamburger -->
+      <div class="lg:hidden flex items-center gap-2" data-astro-cid-4lunwx2e>
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm whitespace-nowrap" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+        <button type="button" id="nav-burger" class="flex flex-col items-center justify-center w-11 h-11 gap-[5px] rounded-md text-zinc-300" aria-expanded="false" aria-controls="nav-mobile" aria-label="Open menu" data-astro-cid-4lunwx2e>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="nav-mobile" class="lg:hidden hidden border-t border-zinc-800/60 bg-zinc-950/95 backdrop-blur-md" data-astro-cid-4lunwx2e>
+    <div class="container mx-auto px-6 py-5 flex flex-col gap-5" data-astro-cid-4lunwx2e>
+      <div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Solutions
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/#solutions" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Claude Code Systems
+                </a><a href="/agents" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  AI Agents
+                </a><a href="/private-ai" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Private AI
+                </a><a href="/automation" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Automation
+                </a><a href="/cloud" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Cloud &amp; Data
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Resources
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/field-notes" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Field Notes
+                </a><a href="/projects" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Projects
+                </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Demos ↗
+                </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Plugin Marketplace ↗
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Work With Us
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/learn" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Learn
+                </a><a href="/colab" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Colab
+                </a><a href="/resellers" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Resellers
+                </a><a href="/#contact" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Contact
+                </a>
+            </div>
+          </div>
+      <a href="/about" class="py-1 text-sm font-medium text-zinc-200" data-astro-cid-4lunwx2e>About</a>
+    </div>
+  </div>
+</nav>
+
+
+
+<script type="module">function d(){const n=document.getElementById("nav-burger"),a=document.getElementById("nav-mobile");n&&a&&!n.dataset.bound&&(n.dataset.bound="1",n.addEventListener("click",()=>{const e=n.getAttribute("aria-expanded")==="true";n.setAttribute("aria-expanded",String(!e)),n.setAttribute("aria-label",e?"Open menu":"Close menu"),a.classList.toggle("hidden",e)})),document.querySelectorAll(".nav-group").forEach(e=>{const t=e.querySelector(".nav-trigger");!t||t.dataset.bound||(t.dataset.bound="1",t.addEventListener("click",s=>{s.stopPropagation();const r=e.classList.contains("open");document.querySelectorAll(".nav-group.open").forEach(o=>{o.classList.remove("open"),o.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")}),e.classList.toggle("open",!r),t.setAttribute("aria-expanded",String(!r))}))}),document.documentElement.dataset.navBound||(document.documentElement.dataset.navBound="1",document.addEventListener("click",()=>{document.querySelectorAll(".nav-group.open").forEach(e=>{e.classList.remove("open"),e.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}),document.addEventListener("keydown",e=>{e.key==="Escape"&&document.querySelectorAll(".nav-group.open").forEach(t=>{t.classList.remove("open"),t.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}))}document.addEventListener("DOMContentLoaded",d);document.addEventListener("astro:page-load",d);</script>
+
+  <main class="min-h-screen bg-zinc-950">
+    <article class="py-16 sm:py-24">
+      <div class="container mx-auto px-6 sm:px-8 max-w-3xl">
+        <a href="/field-notes/" class="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-300 transition-smooth mb-10">
+          &larr; Field Notes
+        </a>
+
+        <header class="mb-12">
+          <div class="flex flex-wrap items-center gap-3 text-sm text-zinc-500 mb-4">
+            <time datetime="2025-10-19">October 19, 2025</time>
+            
+                <span class="text-zinc-700">&middot;</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      systems-architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-engineering
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      disaster-recovery
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      automation
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      production-systems
+                    </span>
+                </div>
+              
+          </div>
+          <h1 class="text-h1 font-bold text-zinc-50 mb-4">Scaling AI Systems: Production Batch Processing with Built-In Disaster Recovery</h1>
+          <p class="text-body-lg text-zinc-400">Scaling AI Systems: Production Batch Processing with Built-In Disaster Recovery</p>
+        </header>
+
+        <div class="prose-field-notes">
+          <h2 id="the-challenge-scale-ai-documentation-across-235-production-systems">The Challenge: Scale AI Documentation Across 235 Production Systems</h2>
+<p>When you maintain a plugin marketplace with 235 live integrations, manual documentation doesn’t scale. Each plugin needed 8,000-14,000 byte enhancement files following official Anthropic standards - a multi-week manual effort.</p>
+<p><strong>My approach:</strong> Build an overnight batch processing system using Vertex AI Gemini 2.0 Flash, staying entirely within free tier limits while maintaining 100% success rate and full disaster recovery capabilities.</p>
+<p>This case study demonstrates systems thinking, risk management, and production-grade automation under real constraints.</p>
+<h2 id="systems-design-starting-with-constraints">Systems Design: Starting with Constraints</h2>
+<p>Most engineers jump straight to implementation. I started by defining hard constraints:</p>
+<p><strong>Non-negotiable requirements:</strong></p>
+<ul>
+<li>Must stay within Vertex AI free tier (1,500 requests/day)</li>
+<li>100% success rate (no corrupted production files)</li>
+<li>Complete audit trail for compliance</li>
+<li>Disaster recovery plan before processing starts</li>
+<li>Zero tolerance for quota violations</li>
+</ul>
+<p><strong>The math:</strong></p>
+<ul>
+<li>235 plugins × 2 API calls each = 470 total calls</li>
+<li>Free tier: 1,500 calls/day</li>
+<li>Safety margin required: 3x headroom</li>
+<li>Maximum rate: 500 calls/day</li>
+<li>Minimum delay: ~170 seconds per plugin pair</li>
+</ul>
+<p>I chose 90-120 seconds initially - ultra-conservative but guaranteed safe.</p>
+<h2 id="phase-1-build-for-reliability-first-speed-second">Phase 1: Build for Reliability First, Speed Second</h2>
+<h3 id="architecture-components">Architecture Components</h3>
+<p><strong>1. SQLite Audit Database</strong></p>
+<p>Every change tracked with timestamp, status, processing time:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#F97583">CREATE</span><span style="color:#F97583"> TABLE</span><span style="color:#B392F0"> enhancements</span><span style="color:#E1E4E8"> (</span></span>
+<span class="line"><span style="color:#E1E4E8">    id </span><span style="color:#F97583">INTEGER</span><span style="color:#F97583"> PRIMARY KEY</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#F97583">    timestamp</span><span style="color:#F97583"> TEXT</span><span style="color:#F97583"> NOT NULL</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    plugin_name </span><span style="color:#F97583">TEXT</span><span style="color:#F97583"> NOT NULL</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    plugin_path </span><span style="color:#F97583">TEXT</span><span style="color:#F97583"> NOT NULL</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    enhancement_type </span><span style="color:#F97583">TEXT</span><span style="color:#F97583"> NOT NULL</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#F97583">    status</span><span style="color:#F97583"> TEXT</span><span style="color:#F97583"> NOT NULL</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    processing_time_seconds </span><span style="color:#F97583">REAL</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span></code></pre>
+<p><strong>Why SQLite?</strong></p>
+<ul>
+<li>Zero external dependencies</li>
+<li>Queryable for metrics</li>
+<li>Easy to backup (copy one file)</li>
+<li>Perfect for audit trails</li>
+</ul>
+<p><strong>2. Automatic Backup System</strong></p>
+<p>Before any modification:</p>
+<ul>
+<li>Create timestamped backup directory</li>
+<li>Copy entire plugin structure</li>
+<li>Log backup location</li>
+<li>Verify backup integrity</li>
+</ul>
+<p><strong>Recovery time:</strong> &#x3C; 5 minutes to restore any single plugin.</p>
+<p><strong>3. Two-Phase AI Processing</strong></p>
+<p>Phase 1: Analysis and planning (15-20s)
+Phase 2: Generation (30-40s)</p>
+<p><strong>Why separate?</strong> If generation fails, we have the analysis cached. Saves API quota on retries.</p>
+<p><strong>4. Smart Rate Limiting</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D"># Base delay with randomness (prevents patterns)</span></span>
+<span class="line"><span style="color:#E1E4E8">delay </span><span style="color:#F97583">=</span><span style="color:#79B8FF"> 90.0</span><span style="color:#F97583"> +</span><span style="color:#E1E4E8"> random.uniform(</span><span style="color:#79B8FF">0</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">30.0</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Extra rest every 10 plugins (long-term sustainability)</span></span>
+<span class="line"><span style="color:#F97583">if</span><span style="color:#E1E4E8"> idx </span><span style="color:#F97583">%</span><span style="color:#79B8FF"> 10</span><span style="color:#F97583"> ==</span><span style="color:#79B8FF"> 0</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">    extra_delay </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> random.uniform(</span><span style="color:#79B8FF">30</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">60</span><span style="color:#E1E4E8">)</span></span></code></pre>
+<p><strong>The principle:</strong> Randomness prevents triggering rate limit algorithms. Regular breaks ensure sustainability over hours.</p>
+<h2 id="phase-2-observability-and-monitoring">Phase 2: Observability and Monitoring</h2>
+<h3 id="the-timeout-problem">The Timeout Problem</h3>
+<p>First test run: Process appeared stuck.</p>
+<p><strong>My debugging process:</strong></p>
+<ol>
+<li>Check process still running ✓</li>
+<li>Check CPU usage ✓</li>
+<li>Check log file… empty?</li>
+</ol>
+<p><strong>Root cause:</strong> Python output buffering. Script was working fine, but output wasn’t visible in real-time.</p>
+<p><strong>Fix:</strong> Unbuffered output (<code>python3 -u</code>)</p>
+<p><strong>Lesson:</strong> Production systems need real-time observability. You can’t debug what you can’t see.</p>
+<h3 id="monitoring-dashboard">Monitoring Dashboard</h3>
+<p>Simple but effective:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># Real-time progress</span></span>
+<span class="line"><span style="color:#B392F0">tail</span><span style="color:#79B8FF"> -f</span><span style="color:#9ECBFF"> overnight-enhancement-all-plugins.log</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Success rate</span></span>
+<span class="line"><span style="color:#B392F0">sqlite3</span><span style="color:#9ECBFF"> enhancements.db</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#9ECBFF">  "SELECT status, COUNT(*) FROM enhancements GROUP BY status"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Performance metrics</span></span>
+<span class="line"><span style="color:#B392F0">sqlite3</span><span style="color:#9ECBFF"> enhancements.db</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#9ECBFF">  "SELECT AVG(processing_time_seconds) FROM enhancements"</span></span></code></pre>
+<p><strong>Business value:</strong> Know exactly when the system will complete, catch failures immediately, prove 100% success rate to stakeholders.</p>
+<p>Related: <a href="https://jeremylongshore.com/posts/building-production-ci-cd-documentation-to-deployment/">Building Production CI/CD Systems</a> covers similar observability patterns.</p>
+<h2 id="phase-3-disaster-recovery-planning">Phase 3: Disaster Recovery Planning</h2>
+<p>Mid-batch, legitimate concern raised: <strong>“What if we lose GitHub access?”</strong></p>
+<p>With 235 production plugins, GitHub lockout would be catastrophic. Local backups aren’t enough - they’re on the same machine.</p>
+<p><strong>I needed off-site backup within 30 minutes.</strong></p>
+<h3 id="turso-edge-sqlite-for-disaster-recovery">Turso: Edge SQLite for Disaster Recovery</h3>
+<p><strong>Why Turso?</strong></p>
+<ul>
+<li>Edge SQLite database (globally distributed)</li>
+<li>Free tier: 500 databases, 9GB storage</li>
+<li>CLI-first (perfect for automation)</li>
+<li>Git-like branching capabilities</li>
+</ul>
+<p><strong>Backup system design:</strong></p>
+<ol>
+<li><strong>Compress all plugins</strong> (tar.gz)</li>
+<li><strong>Calculate SHA256 hashes</strong> (integrity verification)</li>
+<li><strong>Export enhancement database</strong> (SQLite dump)</li>
+<li><strong>Upload metadata to Turso</strong> (queryable backup records)</li>
+<li><strong>Store file references</strong> (recovery instructions)</li>
+</ol>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># Run backup</span></span>
+<span class="line"><span style="color:#B392F0">./scripts/turso-plugin-backup.sh</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Creates:</span></span>
+<span class="line"><span style="color:#6A737D"># - plugins-YYYYMMDD-HHMMSS.tar.gz (compressed archive)</span></span>
+<span class="line"><span style="color:#6A737D"># - enhancements-YYYYMMDD-HHMMSS.db (audit trail)</span></span>
+<span class="line"><span style="color:#6A737D"># - plugin-inventory.json (searchable metadata)</span></span>
+<span class="line"><span style="color:#6A737D"># - Turso records (off-site queryability)</span></span></code></pre>
+<p><strong>Recovery time objective:</strong> &#x3C; 30 minutes to restore complete repository from Turso.</p>
+<p><strong>Business impact:</strong> Eliminated single point of failure, ensured business continuity, provided compliance-grade audit trail.</p>
+<h2 id="phase-4-performance-optimization-with-data">Phase 4: Performance Optimization with Data</h2>
+<p>After 12 hours: 157/235 plugins complete (66%)</p>
+<p><strong>Analysis showed:</strong></p>
+<ul>
+<li>API quota usage: Only 7-14% of daily limit</li>
+<li>Success rate: 100% (no failures)</li>
+<li>Safety margin: Excessive (could safely go 2x faster)</li>
+</ul>
+<p><strong>Risk assessment:</strong></p>
+<ul>
+<li>Cutting delays in half: 45-60s per plugin</li>
+<li>New quota usage: ~28% of daily limit</li>
+<li>Still 3.5x safety margin</li>
+<li>Completion time: 2:30 AM instead of 5:30 AM</li>
+</ul>
+<p><strong>The decision:</strong> Optimize based on real production data.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D"># Old: Ultra-conservative (testing phase)</span></span>
+<span class="line"><span style="color:#79B8FF">RATE_LIMIT_DELAY</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> 90.0</span></span>
+<span class="line"><span style="color:#79B8FF">RATE_LIMIT_RANDOMNESS</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> 30.0</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># New: Conservative but proven safe (production data)</span></span>
+<span class="line"><span style="color:#79B8FF">RATE_LIMIT_DELAY</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> 45.0</span></span>
+<span class="line"><span style="color:#79B8FF">RATE_LIMIT_RANDOMNESS</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> 15.0</span></span></code></pre>
+<p><strong>Result:</strong> 3 hours saved, still 100% success rate, well within safety margins.</p>
+<p><strong>Management lesson:</strong> Start conservative. Optimize with data. Never optimize blindly.</p>
+<h2 id="phase-5-smart-processing-logic">Phase 5: Smart Processing Logic</h2>
+<h3 id="skip-whats-already-done">Skip What’s Already Done</h3>
+<p>The system intelligently skips plugins that already meet standards:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">if</span><span style="color:#E1E4E8"> skill_md_exists </span><span style="color:#F97583">and</span><span style="color:#79B8FF"> len</span><span style="color:#E1E4E8">(content) </span><span style="color:#F97583">></span><span style="color:#79B8FF"> 8000</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#79B8FF">    print</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"⏭️  Already comprehensive, skipping AI generation"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#6A737D">    # Just backup and validate (saves 45 seconds + API quota)</span></span></code></pre>
+<p><strong>Business value:</strong></p>
+<ul>
+<li>Saves API quota (money)</li>
+<li>Enables safe restarts after failures</li>
+<li>Allows incremental improvements</li>
+<li>Idempotent operations (run multiple times safely)</li>
+</ul>
+<h3 id="graceful-degradation">Graceful Degradation</h3>
+<p>If AI generation fails:</p>
+<ol>
+<li>Log detailed error to SQLite</li>
+<li>Preserve existing plugin structure (no corruption)</li>
+<li>Continue to next plugin (don’t block entire batch)</li>
+<li>Report failures in final summary</li>
+</ol>
+<p><strong>Zero data loss policy:</strong> Never overwrite working plugins with failed generations.</p>
+<h2 id="production-results">Production Results</h2>
+<p><strong>Final Metrics (as of 11:30 PM):</strong></p>
+<ul>
+<li>Plugins processed: 163/235 (69%)</li>
+<li>Success rate: 100%</li>
+<li>Average enhancement size: 10,617 bytes</li>
+<li>Processing time: 60-100s per plugin</li>
+<li>API quota used: 22% of daily limit</li>
+<li>Cost: $0 (free tier)</li>
+</ul>
+<p><strong>Quality metrics:</strong></p>
+<ul>
+<li>All files follow official Anthropic standards</li>
+<li>Comprehensive documentation (8,000-14,000 bytes)</li>
+<li>Complete backup trail (every change logged)</li>
+<li>Zero corrupted files</li>
+</ul>
+<p><strong>Business impact:</strong></p>
+<ul>
+<li>163 plugins × 10KB = 1.63MB of production documentation</li>
+<li>Generated overnight, unattended</li>
+<li>Zero manual intervention required</li>
+<li>Full disaster recovery capabilities</li>
+</ul>
+<h2 id="key-lessons-for-engineering-leaders">Key Lessons for Engineering Leaders</h2>
+<h3 id="1-constraints-drive-better-design">1. Constraints Drive Better Design</h3>
+<p>Free tier limits forced me to:</p>
+<ul>
+<li>Build efficient rate limiting</li>
+<li>Implement smart skipping</li>
+<li>Design for restartability</li>
+<li>Monitor quota usage religiously</li>
+</ul>
+<p><strong>Result:</strong> Better system than if I had unlimited budget.</p>
+<h3 id="2-disaster-recovery-isnt-optional">2. Disaster Recovery Isn’t Optional</h3>
+<p>Building Turso backup mid-batch was the right call. In production:</p>
+<ul>
+<li>Murphy’s Law applies</li>
+<li>GitHub can go down</li>
+<li>Servers crash</li>
+<li>Backups must be off-site</li>
+</ul>
+<p><strong>ROI:</strong> 30 minutes of engineering = eliminated existential business risk.</p>
+<h3 id="3-observability-enables-optimization">3. Observability Enables Optimization</h3>
+<p>Without real-time monitoring, I couldn’t:</p>
+<ul>
+<li>Calculate accurate completion times</li>
+<li>Identify optimization opportunities</li>
+<li>Prove 100% success rate</li>
+<li>Debug timeout issues</li>
+</ul>
+<p><strong>Investment:</strong> 10 minutes to add logging = hours saved in debugging.</p>
+<h3 id="4-start-conservative-prove-safety-then-optimize">4. Start Conservative, Prove Safety, Then Optimize</h3>
+<p>The 90s → 45s optimization was safe because:</p>
+<ul>
+<li>I had 12 hours of production data</li>
+<li>Metrics showed excessive safety margins</li>
+<li>Success rate was 100%</li>
+<li>Could monitor effects in real-time</li>
+</ul>
+<p><strong>Never optimize without data.</strong></p>
+<h3 id="5-idempotent-operations-enable-fault-tolerance">5. Idempotent Operations Enable Fault Tolerance</h3>
+<p>Smart skipping means:</p>
+<ul>
+<li>Restarts are cheap</li>
+<li>Partial failures are recoverable</li>
+<li>Incremental improvements are possible</li>
+<li>System is self-healing</li>
+</ul>
+<p><strong>Design principle:</strong> Every operation should be safely repeatable.</p>
+<p>Related: <a href="https://jeremylongshore.com/posts/building-scalable-content-systems-rss-validation-architecture/">Building Scalable Content Systems</a> demonstrates similar fault-tolerant architecture.</p>
+<h2 id="technical-skills-demonstrated">Technical Skills Demonstrated</h2>
+<p>This project showcases:</p>
+<p><strong>Systems Architecture:</strong></p>
+<ul>
+<li>Rate limiting and quota management</li>
+<li>Batch processing design</li>
+<li>Fault-tolerant systems</li>
+<li>Disaster recovery planning</li>
+</ul>
+<p><strong>Production Engineering:</strong></p>
+<ul>
+<li>Real-time observability</li>
+<li>Performance optimization with data</li>
+<li>Risk management under constraints</li>
+<li>Zero-downtime operations</li>
+</ul>
+<p><strong>Data Engineering:</strong></p>
+<ul>
+<li>SQLite for audit trails</li>
+<li>Integrity verification (SHA256)</li>
+<li>Queryable backup metadata</li>
+<li>Idempotent data operations</li>
+</ul>
+<p><strong>AI Engineering:</strong></p>
+<ul>
+<li>Vertex AI integration</li>
+<li>Free tier optimization</li>
+<li>Two-phase AI processing</li>
+<li>Quality control for AI outputs</li>
+</ul>
+<p><strong>DevOps:</strong></p>
+<ul>
+<li>Automated backup systems</li>
+<li>Off-site disaster recovery</li>
+<li>Process monitoring</li>
+<li>Production debugging</li>
+</ul>
+<h2 id="whats-next">What’s Next</h2>
+<p><strong>Immediate:</strong></p>
+<ul>
+<li>Complete batch processing (163/235 done tonight)</li>
+<li>Run Turso backup after completion</li>
+<li>Deploy v1.2.0 release</li>
+</ul>
+<p><strong>Short-term:</strong></p>
+<ul>
+<li>Automate weekly Turso backups</li>
+<li>Build restoration testing procedures</li>
+<li>Generate quality analytics dashboard</li>
+<li>Document runbooks for operations</li>
+</ul>
+<p><strong>Long-term:</strong></p>
+<ul>
+<li>Progressive enhancement system (update existing files)</li>
+<li>A/B testing framework for documentation quality</li>
+<li>Cost optimization for scale (beyond free tier)</li>
+<li>Multi-region backup strategy</li>
+</ul>
+<h2 id="open-source-implementation">Open Source Implementation</h2>
+<p>Full code available: <a href="https://github.com/jeremylongshore/claude-code-plugins">claude-code-plugins</a></p>
+<p><strong>Key files:</strong></p>
+<ul>
+<li><code>scripts/overnight-plugin-enhancer.py</code> - Batch processor</li>
+<li><code>scripts/turso-plugin-backup.sh</code> - Disaster recovery</li>
+<li><code>scripts/TURSO-BACKUP-GUIDE.md</code> - Recovery procedures</li>
+</ul>
+<h2 id="the-bottom-line">The Bottom Line</h2>
+<p>Processing 235 plugins with AI isn’t about throwing API calls at the problem. It requires:</p>
+<p>✅ <strong>Systems thinking</strong> - Design for constraints, not infinite resources
+✅ <strong>Risk management</strong> - Disaster recovery before you need it
+✅ <strong>Data-driven optimization</strong> - Prove safety before going faster
+✅ <strong>Production discipline</strong> - Observability, audit trails, idempotent operations
+✅ <strong>Business focus</strong> - Zero data loss, complete automation, $0 cost</p>
+<p>By 2:30 AM tonight, this system will have generated 2.3MB of high-quality documentation across 235 production plugins - completely unattended, entirely free, with 100% success rate and full disaster recovery.</p>
+<p><strong>That’s what production-grade AI engineering looks like.</strong></p>
+<hr>
+<p><strong>Interested in AI engineering, systems architecture, or production operations?</strong> Connect with me on <a href="https://linkedin.com/in/jeremylongshore">LinkedIn</a> or check out more case studies on <a href="https://jeremylongshore.com/">my portfolio</a>.</p>
+<p><strong>See the results:</strong> Visit <a href="https://claudecodeplugins.io/">claudecodeplugins.io</a> to explore the enhanced plugin marketplace.</p>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZHlEDc" prefix="r1" component-url="/_astro/Footer.D_bfTucM.js" component-export="default" renderer-url="/_astro/client.B_PwMJWB.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;Footer&quot;,&quot;value&quot;:true}" await-children><footer style="background:rgb(9 9 11);border-top:1px solid rgba(39,39,42,0.6);padding:4.5rem 0 2rem"><div style="max-width:72rem;margin:0 auto;padding:0 2rem"><div class="footer-top" style="display:grid;grid-template-columns:1.4fr 0.8fr 0.9fr 1.4fr;gap:2.5rem;margin-bottom:3.5rem"><div><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem"><span style="width:0.5rem;height:0.5rem;border-radius:50%;background:rgb(251 146 60);box-shadow:0 0 8px rgba(249,115,22,0.55);flex-shrink:0"></span><span style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:0.04em;color:rgb(228 228 231)">Intent <span style="color:#FF7A1A">Solutions</span></span></div><p style="font-size:0.875rem;color:rgb(82 82 91);line-height:1.7;max-width:22rem;margin-bottom:1.5rem">creating industries that don&#x27;t exist</p><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgb(63 63 70);margin:0">gulf shores, alabama</p></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Services</p><a href="/learn" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Learn</a><a href="/colab" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Colab</a><a href="/agents" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Agents</a><a href="/private-ai" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Private AI</a><a href="/automation" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Automation</a><a href="/cloud" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cloud &amp; Data</a><a href="/resellers" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Resellers</a></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Resources</p><a href="/field-notes" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Field Notes</a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Claude Code Plugins</a><a href="https://github.com/jeremylongshore" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">GitHub</a><a href="https://huggingface.co/intent-solutions-io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Hugging Face</a><a href="https://whop.com/claude-code-cowork-accelerator/" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cowork Accelerator</a><div style="margin-top:1.25rem"><a href="mailto:jeremy@intentsolutions.io" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">jeremy@intentsolutions.io</a></div></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">FAQ</p><div style="display:flex;flex-direction:column"><details class="footer-faq"><summary><span>What exactly is a Claude Code setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>We configure Claude Code for your specific tech stack, team size, and workflows — custom CLAUDE.md files, curated plugin packs, slash commands, MCP connections, and hooks, tuned so your team gets value from day one.</p></details><details class="footer-faq"><summary><span>Do I need to know how to code?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Not at all. The Learn track is built for decision-makers and team leads — we show you what Claude Code can do and how it fits your org, no coding required.</p></details><details class="footer-faq"><summary><span>What&#x27;s included in the discovery call?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>A 30-minute conversation where we learn about your team, workflows, and goals. You&#x27;ll get honest recommendations — or an honest &#x27;not a fit.&#x27; No pressure, no pitch deck.</p></details><details class="footer-faq"><summary><span>What happens after the initial setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Every engagement includes a support window. We stay available for questions, plugin tweaks, and workflow adjustments — enterprise clients get ongoing retainers with quarterly workshops.</p></details></div></div></div><div aria-hidden="true" style="height:1px;background:linear-gradient(to right, transparent, rgba(39,39,42,0.8), transparent);margin-bottom:1.75rem"></div><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem"><p style="font-size:0.75rem;color:rgb(63 63 70);margin:0">© 2025 intent solutions io. all rights reserved.</p><div style="display:flex;align-items:center;gap:1.5rem"><a href="/terms" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Terms of Service</a><a href="/privacy" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Privacy Policy</a><a href="/acceptable-use" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Acceptable Use</a></div></div></div></footer><!--astro:end--></astro-island>
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Scaling AI Systems: Production Batch Processing with Built-In Disaster Recovery","description":"Scaling AI Systems: Production Batch Processing with Built-In Disaster Recovery","datePublished":"2025-10-19","author":{"@type":"Person","name":"Jeremy Longshore"},"publisher":{"@type":"Organization","name":"intent solutions io","url":"https://intentsolutions.io"},"mainEntityOfPage":"https://startaitools.com/posts/scaling-ai-systems-disaster-recovery-production-batch-processing/"}</script>
+
+  </body></html>

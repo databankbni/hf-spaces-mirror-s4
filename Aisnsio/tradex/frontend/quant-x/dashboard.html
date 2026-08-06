@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="theme-color" content="#0b0f17">
+<title>Command Deck — Quant X</title>
+<meta name="description" content="Quant X Command Deck — live demo. The AI quant's cockpit: campaigns, vault, brain, data engine, portfolios and morning briefings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TRADEX // QUANT X — COMMAND DECK (demo app)
+   All data on this page is SIMULATED demo data.
+   ============================================================ */
+:root{
+  --bg:#0b0f17;--bg-raise:#0f1521;--bg-panel:#111928;--bg-deep:#080c12;
+  --line:#1d2737;--line-bright:#2a3a52;
+  --ink:#e8eef7;--ink-2:#9aa8bc;--ink-3:#5f6f86;
+  --accent:#22d3ee;--accent-dim:rgba(34,211,238,.12);--accent-line:rgba(34,211,238,.35);
+  --pos:#34d399;--neg:#f87171;--warn:#fbbf24;--violet:#a78bfa;
+  --radius:12px;--radius-sm:9px;
+  --font-d:'Space Grotesk',system-ui,-apple-system,sans-serif;
+  --font-m:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sbw:228px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-d);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent);color:#04141a}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+svg{display:block}
+.mono{font-family:var(--font-m)}
+
+/* ---------- app shell ---------- */
+.app{display:grid;grid-template-columns:var(--sbw) 1fr;min-height:100vh}
+.sidebar{
+  background:var(--bg-deep);border-right:1px solid var(--line);
+  padding:18px 14px;display:flex;flex-direction:column;gap:4px;
+  position:sticky;top:0;height:100vh;overflow-y:auto;z-index:40;
+}
+.sb-logo{font-family:var(--font-m);font-weight:700;font-size:15.5px;letter-spacing:.05em;padding:6px 10px 20px;white-space:nowrap}
+.sb-logo .sl{color:var(--accent)}
+.sb-logo .vx{color:var(--ink-3);font-weight:500}
+.sb-sec{font-family:var(--font-m);font-size:9.5px;letter-spacing:.22em;color:var(--ink-3);text-transform:uppercase;padding:14px 10px 7px}
+.sb-item{
+  display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:9px;
+  color:var(--ink-2);font-size:14px;font-weight:500;cursor:pointer;border:1px solid transparent;
+  transition:background .15s,color .15s;white-space:nowrap;
+}
+.sb-item svg{width:17px;height:17px;stroke:currentColor;flex:none}
+.sb-item:hover{background:var(--bg-panel);color:var(--ink)}
+.sb-item.on{background:var(--accent-dim);border-color:var(--accent-line);color:var(--accent)}
+.sb-item .bdg{margin-left:auto;font-family:var(--font-m);font-size:10px;font-weight:700;background:var(--accent);color:#04141a;border-radius:12px;padding:1px 7px}
+.sb-item .bdg.gray{background:var(--line-bright);color:var(--ink-2)}
+.sb-foot{margin-top:auto;padding:12px 10px;border-top:1px solid var(--line)}
+.tierchip{display:flex;align-items:center;gap:9px;font-family:var(--font-m);font-size:11px;color:var(--ink-2)}
+.tierchip b{color:var(--warn);letter-spacing:.08em}
+.tierchip i{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
+.sb-exit{display:block;margin-top:10px;font-family:var(--font-m);font-size:11px;color:var(--ink-3);letter-spacing:.06em}
+.sb-exit:hover{color:var(--accent)}
+
+/* ---------- topbar ---------- */
+.maincol{min-width:0;display:flex;flex-direction:column}
+.topbar{
+  display:flex;align-items:center;gap:16px;padding:0 22px;height:58px;
+  border-bottom:1px solid var(--line);background:rgba(11,15,23,.85);backdrop-filter:blur(12px);
+  position:sticky;top:0;z-index:30;
+}
+.tb-burger{display:none;background:none;border:1px solid var(--line-bright);border-radius:8px;color:var(--ink);padding:5px 9px;cursor:pointer;font-family:var(--font-m);font-size:14px}
+.tb-title{font-weight:700;font-size:16.5px;letter-spacing:-.01em}
+.tb-crumb{font-family:var(--font-m);font-size:10.5px;color:var(--ink-3);letter-spacing:.14em;text-transform:uppercase}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.tb-clock{font-family:var(--font-m);font-size:12px;color:var(--ink-2);letter-spacing:.05em}
+.tb-clock b{color:var(--ink)}
+.tb-live{font-family:var(--font-m);font-size:10.5px;color:var(--pos);display:flex;align-items:center;gap:7px;letter-spacing:.1em;border:1px solid rgba(52,211,153,.3);background:rgba(52,211,153,.07);border-radius:20px;padding:5px 12px;white-space:nowrap}
+.tb-live i{width:7px;height:7px;border-radius:50%;background:var(--pos);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.tb-user{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--violet));display:flex;align-items:center;justify-content:center;font-family:var(--font-m);font-weight:700;color:#04141a;font-size:12px;flex:none}
+.demo-strip{background:linear-gradient(90deg,rgba(251,191,36,.12),rgba(34,211,238,.08));border-bottom:1px solid var(--line);font-family:var(--font-m);font-size:11px;color:var(--ink-2);text-align:center;padding:6px 14px;letter-spacing:.05em}
+.demo-strip b{color:var(--warn)}
+
+/* ---------- views ---------- */
+.view{display:none;padding:22px;max-width:1460px;width:100%;margin:0 auto}
+.view.on{display:block;animation:fadein .3s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.vhead{margin-bottom:18px;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.vhead h1{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.vhead p{color:var(--ink-3);font-family:var(--font-m);font-size:11.5px;letter-spacing:.06em}
+.vhead .spacer{margin-left:auto}
+
+/* generic cards / panels */
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g2-31{grid-template-columns:1.6fr 1fr}
+.g2-13{grid-template-columns:1fr 1.6fr}
+.grid>*{min-width:0}
+.card{border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-raise);padding:16px}
+.card h4{font-family:var(--font-m);font-size:10.5px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h4 .tag{margin-left:auto;font-size:9.5px;color:var(--accent);background:var(--accent-dim);padding:3px 8px;border-radius:20px;letter-spacing:.08em;white-space:nowrap}
+.card h4 .tag.warn{color:var(--warn);background:rgba(251,191,36,.1)}
+.kpi .v{font-family:var(--font-m);font-size:26px;font-weight:700;line-height:1.1}
+.kpi .v small{font-size:13px;color:var(--ink-3);font-weight:500}
+.kpi .sub{font-family:var(--font-m);font-size:11px;color:var(--ink-3);margin-top:6px}
+.kpi .sub .up{color:var(--pos)}.kpi .sub .dn{color:var(--neg)}
+.mt{margin-top:14px}
+
+/* buttons, chips, inputs */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:13.5px;padding:9px 16px;border-radius:9px;border:1px solid transparent;cursor:pointer;transition:all .15s;white-space:nowrap;background:none;color:var(--ink-2)}
+.btn:active{transform:translateY(1px)}
+.btn-acc{background:var(--accent);color:#04141a}
+.btn-acc:hover{box-shadow:0 4px 20px rgba(34,211,238,.35)}
+.btn-ghost{border-color:var(--line-bright)}
+.btn-ghost:hover{color:var(--ink);border-color:var(--ink-3)}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:8px}
+.chiprow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{font-family:var(--font-m);font-size:11px;letter-spacing:.06em;padding:6px 12px;border-radius:20px;border:1px solid var(--line-bright);color:var(--ink-2);cursor:pointer;background:none;transition:all .15s}
+.chip:hover{color:var(--ink);border-color:var(--ink-3)}
+.chip.on{background:var(--accent-dim);border-color:var(--accent-line);color:var(--accent)}
+.search{font-family:var(--font-m);font-size:12px;background:var(--bg-panel);border:1px solid var(--line-bright);border-radius:9px;color:var(--ink);padding:8px 12px;min-width:170px}
+.search::placeholder{color:var(--ink-3)}
+.search:focus{outline:none;border-color:var(--accent-line)}
+
+/* tables */
+.twrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-family:var(--font-m);font-size:12px}
+th{text-align:left;font-size:9.5px;letter-spacing:.14em;color:var(--ink-3);text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--line);font-weight:500;white-space:nowrap;cursor:pointer;user-select:none}
+th .arr{color:var(--accent)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
+tbody tr{transition:background .12s;cursor:pointer}
+tbody tr:hover{background:rgba(34,211,238,.05)}
+tbody tr:last-child td{border-bottom:none}
+td.sym,.sym{color:var(--ink);font-weight:600}
+td.score{color:var(--accent);font-weight:700}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.wr{color:var(--warn)}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:10px;letter-spacing:.06em;font-weight:600}
+.pill.ok{background:rgba(52,211,153,.12);color:var(--pos)}
+.pill.wt{background:rgba(251,191,36,.12);color:var(--warn)}
+.pill.bad{background:rgba(248,113,113,.12);color:var(--neg)}
+.pill.info{background:var(--accent-dim);color:var(--accent)}
+.pill.gray{background:var(--bg-panel);color:var(--ink-3);border:1px solid var(--line)}
+
+/* charts */
+.chart-wrap{position:relative}
+.chart-tip{
+  position:absolute;pointer-events:none;background:var(--bg-deep);border:1px solid var(--line-bright);
+  border-radius:8px;padding:8px 11px;font-family:var(--font-m);font-size:11px;color:var(--ink-2);
+  box-shadow:0 10px 30px rgba(0,0,0,.5);display:none;z-index:5;white-space:nowrap;
+}
+.chart-tip b{color:var(--ink)}
+.chart-tip .cv{color:var(--accent);font-weight:700}
+.axis text{fill:var(--ink-3);font-family:var(--font-m);font-size:9.5px}
+.gridline{stroke:var(--line);stroke-width:1}
+.crosshair{stroke:var(--line-bright);stroke-width:1;stroke-dasharray:3 3}
+
+/* gauntlet bars */
+.gate{display:flex;align-items:center;gap:10px;font-family:var(--font-m);font-size:11.5px;color:var(--ink-2);margin-bottom:9px}
+.gate:last-child{margin-bottom:0}
+.gate .nm{width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gate .bar{flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.gate .bar i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .8s ease}
+.gate .pct{width:46px;text-align:right;color:var(--ink-3);font-size:10.5px}
+
+/* feed board */
+.feedrow{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-family:var(--font-m);font-size:12px}
+.feedrow:last-child{border-bottom:none}
+.feedrow .st{width:8px;height:8px;border-radius:50%;background:var(--pos);flex:none}
+.feedrow .st.stale{background:var(--warn)}
+.feedrow .nm{color:var(--ink);font-weight:600;width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feedrow .meta{color:var(--ink-3);font-size:10.5px;margin-left:auto;white-space:nowrap}
+
+/* activity log */
+.log{font-family:var(--font-m);font-size:11.5px;display:flex;flex-direction:column;gap:0;max-height:280px;overflow-y:auto}
+.log .ln{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);color:var(--ink-2);line-height:1.45}
+.log .ln:last-child{border-bottom:none}
+.log .t{color:var(--ink-3);flex:none;width:44px}
+.log .k{flex:none;width:64px;font-weight:700;letter-spacing:.04em}
+.log .k.k-kill{color:var(--neg)}.log .k.k-pass{color:var(--pos)}.log .k.k-sys{color:var(--accent)}.log .k.k-card{color:var(--violet)}.log .k.k-warn{color:var(--warn)}
+
+/* regime banner */
+.regime{display:flex;gap:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-raise);overflow:hidden;flex-wrap:wrap}
+.regime>div{flex:1 1 160px;padding:14px 18px;border-right:1px solid var(--line);min-width:150px}
+.regime>div:last-child{border-right:none}
+.regime .k{font-family:var(--font-m);font-size:9.5px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase;margin-bottom:5px}
+.regime .v{font-family:var(--font-m);font-size:14px;font-weight:700}
+.regime .v .g{color:var(--pos)}.regime .v .r{color:var(--neg)}.regime .v .c{color:var(--accent)}.regime .v .w{color:var(--warn)}
+
+/* campaign cards */
+.camp{border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-raise);padding:16px;cursor:pointer;transition:border-color .2s,transform .2s}
+.camp:hover{border-color:var(--accent-line);transform:translateY(-2px)}
+.camp .cn{font-family:var(--font-m);font-size:13px;font-weight:700;margin-bottom:2px}
+.camp .cm{font-family:var(--font-m);font-size:10.5px;color:var(--ink-3);margin-bottom:12px}
+.camp .prog{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:10px}
+.camp .prog i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.camp .cs{display:flex;gap:14px;font-family:var(--font-m);font-size:10.5px;color:var(--ink-2);flex-wrap:wrap}
+.camp .cs b{color:var(--ink)}
+
+/* brain cards */
+.kgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.kc{border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(160deg,#121b2c,#0e1523);padding:16px;cursor:pointer;transition:border-color .2s,transform .2s}
+.kc:hover{border-color:var(--accent-line);transform:translateY(-2px)}
+.kc .kd{font-family:var(--font-m);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:9px;display:flex;align-items:center;gap:7px;color:var(--accent)}
+.kc .kd::before{content:"";width:7px;height:7px;border-radius:2px;background:currentColor}
+.kc h3{font-size:14.5px;font-weight:600;margin-bottom:6px;line-height:1.3}
+.kc p{font-family:var(--font-m);font-size:11px;color:var(--ink-2);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.kc .km{margin-top:11px;padding-top:10px;border-top:1px solid var(--line);font-family:var(--font-m);font-size:9.5px;color:var(--ink-3);display:flex;gap:12px;letter-spacing:.05em;flex-wrap:wrap}
+.kc .km .hot{color:var(--pos)}
+
+/* heatmap */
+.hm{border-collapse:separate;border-spacing:3px;font-family:var(--font-m)}
+.hm th{border:none;cursor:default;padding:4px 6px;text-align:center;font-size:10px}
+.hm td{border:none;border-radius:5px;text-align:center;font-size:10px;font-weight:600;padding:0;width:52px;height:36px;cursor:default;color:var(--ink)}
+.hm td span{opacity:.95}
+
+/* meters */
+.meter{margin-bottom:14px}
+.meter .mh{display:flex;justify-content:space-between;font-family:var(--font-m);font-size:11px;color:var(--ink-2);margin-bottom:6px}
+.meter .mh b{color:var(--ink)}
+.meter .mb{height:7px;border-radius:4px;background:var(--line);overflow:hidden}
+.meter .mb i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.meter .mb i.w{background:var(--warn)}
+
+/* briefing */
+.bday{border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-raise);margin-bottom:14px;overflow:hidden}
+.bday .bh{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line);background:rgba(11,15,23,.4);cursor:pointer}
+.bday .bh .d{font-family:var(--font-m);font-size:12.5px;font-weight:700}
+.bday .bh .m{font-family:var(--font-m);font-size:10.5px;color:var(--ink-3)}
+.bday .bh .tg{margin-left:auto;display:flex;gap:8px;align-items:center}
+.bday .bb{padding:16px}
+.surv{border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg-panel);padding:13px 14px;display:flex;align-items:center;gap:13px;margin-bottom:9px;flex-wrap:wrap}
+.surv:last-child{margin-bottom:0}
+.surv .id{font-family:var(--font-m);font-size:11px;color:var(--ink-3);width:84px;flex:none}
+.surv .id b{display:block;color:var(--ink);font-size:12.5px}
+.surv .st2{flex:1;font-family:var(--font-m);font-size:11px;color:var(--ink-2);line-height:1.6;min-width:180px}
+.surv .st2 .g{color:var(--pos)}.surv .st2 .c{color:var(--accent)}
+.sbtn{font-family:var(--font-m);font-size:10.5px;letter-spacing:.08em;padding:7px 12px;border-radius:8px;border:1px solid var(--line-bright);background:none;color:var(--ink-2);cursor:pointer;transition:all .15s}
+.sbtn.ap:hover{border-color:var(--pos);color:var(--pos)}
+.sbtn.rj:hover{border-color:var(--neg);color:var(--neg)}
+.sbtn.done-ap{border-color:var(--pos);color:var(--pos);background:rgba(52,211,153,.1)}
+.sbtn.done-rj{border-color:var(--neg);color:var(--neg);background:rgba(248,113,113,.1)}
+.tgmsg{background:var(--bg-panel);border:1px solid var(--line);border-radius:4px 12px 12px 12px;padding:13px 15px;font-size:13px;color:var(--ink-2);line-height:1.6;font-family:var(--font-d)}
+.tgmsg b{color:var(--ink)}
+.tgmsg .mono{font-size:11.5px;color:var(--accent)}
+
+/* settings */
+.setrow{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.setrow:last-child{border-bottom:none}
+.setrow .si{width:38px;height:38px;border-radius:10px;background:var(--accent-dim);border:1px solid var(--accent-line);display:flex;align-items:center;justify-content:center;flex:none}
+.setrow .si svg{width:17px;height:17px;stroke:var(--accent)}
+.setrow .sn{min-width:170px}
+.setrow .sn b{display:block;font-size:14px}
+.setrow .sn span{font-family:var(--font-m);font-size:10.5px;color:var(--ink-3)}
+.setrow .sr{margin-left:auto;display:flex;align-items:center;gap:10px}
+.tgl{width:40px;height:22px;border-radius:12px;background:var(--line-bright);position:relative;cursor:pointer;border:none;transition:background .2s;flex:none}
+.tgl::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--ink-2);transition:left .2s,background .2s}
+.tgl.on{background:var(--accent)}
+.tgl.on::after{left:21px;background:#04141a}
+
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(4,7,12,.7);backdrop-filter:blur(6px);z-index:80;display:none;align-items:flex-start;justify-content:center;padding:5vh 18px;overflow-y:auto}
+.modal-bg.open{display:flex}
+.modal{width:100%;max-width:760px;border:1px solid var(--line-bright);border-radius:16px;background:var(--bg-raise);box-shadow:0 40px 120px rgba(0,0,0,.6);animation:fadein .25s ease}
+.mo-head{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.mo-head .sym{font-family:var(--font-m);font-weight:700;font-size:17px}
+.mo-head .idc{font-family:var(--font-m);font-size:11px;color:var(--ink-3)}
+.mo-head .score-badge{font-family:var(--font-m);font-size:12.5px;font-weight:700;color:var(--accent);border:1px solid var(--accent-line);background:var(--accent-dim);border-radius:8px;padding:4px 10px}
+.mo-x{margin-left:auto;background:none;border:1px solid var(--line-bright);border-radius:8px;color:var(--ink-2);font-family:var(--font-m);font-size:13px;padding:5px 11px;cursor:pointer}
+.mo-x:hover{color:var(--neg);border-color:var(--neg)}
+.mo-body{padding:18px 20px}
+.pstats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.pst .k{font-family:var(--font-m);font-size:9.5px;letter-spacing:.12em;color:var(--ink-3);text-transform:uppercase}
+.pst .v{font-family:var(--font-m);font-size:14.5px;font-weight:700;margin-top:3px}
+.gatechecks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.gc{font-family:var(--font-m);font-size:10.5px;color:var(--ink-2);display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.gc i{width:14px;height:14px;border-radius:4px;background:rgba(52,211,153,.15);color:var(--pos);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;flex:none}
+.ptags{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.ptag{font-family:var(--font-m);font-size:9.5px;letter-spacing:.08em;color:var(--ink-2);border:1px solid var(--line-bright);border-radius:20px;padding:4px 10px}
+.mo-foot{display:flex;gap:10px;padding:14px 20px;border-top:1px solid var(--line);flex-wrap:wrap;align-items:center}
+.mo-foot .note{font-family:var(--font-m);font-size:10px;color:var(--ink-3);margin-left:auto}
+
+/* empty state */
+.empty{padding:34px;text-align:center;color:var(--ink-3);font-family:var(--font-m);font-size:12px;letter-spacing:.05em}
+
+/* responsive */
+@media(max-width:1120px){
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(2,1fr)}
+  .g2-31,.g2-13{grid-template-columns:1fr}
+  .kgrid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:860px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sbw);transform:translateX(-100%);transition:transform .25s ease;box-shadow:30px 0 80px rgba(0,0,0,.5)}
+  .sidebar.open{transform:none}
+  .tb-burger{display:block}
+  .tb-clock{display:none}
+  .view{padding:16px}
+}
+@media(max-width:620px){
+  .g4,.g3,.g2,.kgrid{grid-template-columns:1fr}
+  .gatechecks{grid-template-columns:1fr 1fr}
+  .pstats{grid-template-columns:repeat(2,1fr)}
+  .tb-title{font-size:14.5px}
+  .tb-live{display:none}
+}
+/* @CSS-END */
+</style>
+</head>
+<body data-qx="app">
+<div class="app">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo">QUANT<span class="sl"> //</span> <span class="vx">X</span></div>
+    <div class="sb-sec">Operate</div>
+    <a class="sb-item" data-view="deck"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Command Deck</a>
+    <a class="sb-item" data-view="briefing"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M21 5L11 12l-3-2-5 3 8 4 10-12z"/></svg>Briefings<span class="bdg" id="bdg-brief">3</span></a>
+    <a class="sb-item" data-view="campaigns"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>Campaigns</a>
+    <div class="sb-sec">Research</div>
+    <a class="sb-item" data-view="vault"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M12 10v2l1.5 1.5"/></svg>Vault<span class="bdg gray" id="bdg-vault">41</span></a>
+    <a class="sb-item" data-view="brain"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M9 4a3 3 0 0 0-3 3v1a3 3 0 0 0-2 3c0 1 .5 2 1.3 2.5A3 3 0 0 0 8 19h1M15 4a3 3 0 0 1 3 3v1a3 3 0 0 1 2 3c0 1-.5 2-1.3 2.5A3 3 0 0 1 16 19h-1"/><path d="M12 4v16"/></svg>Brain</a>
+    <a class="sb-item" data-view="data"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>Data engine</a>
+    <div class="sb-sec">Deploy</div>
+    <a class="sb-item" data-view="portfolio"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 19V10M10 19V5M16 19v-7M21 19H3"/></svg>Portfolios</a>
+    <a class="sb-item" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.5-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.5 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.5 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.5-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>Settings</a>
+    <div class="sb-foot">
+      <div class="tierchip"><i></i><span>PLAN&nbsp;</span><b>DESK</b><span class="mono" style="margin-left:auto;color:var(--ink-3)">3 SEATS</span></div>
+      <div data-qx-switch="quantx" style="margin:10px 0"></div>
+      <a class="sb-exit mono" href="/quant-x/">← BACK TO SITE</a>
+      <a class="sb-exit mono" href="#" data-qx-signout>SIGN OUT</a>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <div class="maincol">
+    <div class="demo-strip" id="qx-datastrip"><b>CONNECTING…</b> — checking the engine feed.</div>
+    <div class="topbar">
+      <button class="tb-burger" id="tbburger" aria-label="Menu">≡</button>
+      <div>
+        <div class="tb-crumb" id="tbcrumb">QUANT X // OPERATE</div>
+        <div class="tb-title" id="tbtitle">Command Deck</div>
+      </div>
+      <div class="tb-right">
+        <span class="tb-clock mono" id="tbclock">— CT</span>
+        <span class="tb-live"><i></i><span id="tbsession">GLOBEX OPEN</span></span>
+        <div class="tb-user">NK</div>
+      </div>
+    </div>
+
+    <!-- ============ VIEW: COMMAND DECK ============ -->
+    <main class="view" id="view-deck">
+      <div class="regime" style="margin-bottom:14px" id="regimebar"></div>
+      <div class="grid g4" style="margin-bottom:14px">
+        <div class="card kpi"><h4>Strategies bred — total</h4><div class="v mono" id="kpi-bred">—</div><div class="sub" id="kpi-bred-sub">waiting for engine…</div></div>
+        <div class="card kpi"><h4>Survivors — current run</h4><div class="v mono" style="color:var(--pos)" id="kpi-surv">—</div><div class="sub" id="kpi-surv-sub">waiting for engine…</div></div>
+        <div class="card kpi"><h4>Vault — validated strategies</h4><div class="v mono" id="kpi-vault">—</div><div class="sub" id="kpi-vault-sub">waiting for engine…</div></div>
+        <div class="card kpi"><h4>Awaiting your sign-off</h4><div class="v mono" style="color:var(--warn)" id="kpi-pending">3</div><div class="sub">nothing trades without approval</div></div>
+      </div>
+      <div class="grid g2-31" style="margin-bottom:14px">
+        <div class="card">
+          <h4>Top survivors — equity <span class="tag" id="eqtag">DEMO</span></h4>
+          <div class="chart-wrap" id="eqchart"></div>
+        </div>
+        <div class="card">
+          <h4>Campaign progress <span class="tag" id="gauntag">—</span></h4>
+          <div id="gauntbars"></div>
+          <div class="mt mono" style="font-size:11px;color:var(--ink-3)" id="gauntsum"></div>
+        </div>
+      </div>
+      <div class="grid g2-13">
+        <div class="card">
+          <h4>Data feeds <span class="tag">14/14 LIVE</span></h4>
+          <div id="feedmini"></div>
+        </div>
+        <div class="card">
+          <h4>Engine activity <span class="tag" id="logtag">DEMO</span></h4>
+          <div class="log" id="livelog"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ============ VIEW: CAMPAIGNS ============ -->
+    <main class="view" id="view-campaigns">
+      <div class="vhead">
+        <div><h1>Campaigns</h1><p>BREEDING RUNS ACROSS SYMBOL UNIVERSES</p></div>
+        <div class="spacer"></div>
+        <button class="btn btn-acc btn-sm" id="newcamp">+ New campaign</button>
+      </div>
+      <div class="grid g3" id="campgrid"></div>
+      <div class="card mt">
+        <h4>Survivors per generation — <span id="campselname">NQ_ORB_RTH_0930_1100</span> <span class="tag">CLICK A CAMPAIGN TO SWITCH</span></h4>
+        <div class="chart-wrap" id="genchart"></div>
+      </div>
+    </main>
+
+    <!-- ============ VIEW: VAULT ============ -->
+    <main class="view" id="view-vault">
+      <div class="vhead">
+        <div><h1>Vault</h1><p>EVERY SURVIVOR, PASSPORTED &amp; RANKED</p></div>
+        <div class="spacer"></div>
+        <input class="search" id="vsearch" placeholder="search id / style…">
+      </div>
+      <div class="chiprow" style="margin-bottom:14px" id="vchips">
+        <button class="chip on" data-sym="ALL">ALL</button>
+        <button class="chip" data-sym="NQ">NQ</button>
+        <button class="chip" data-sym="ES">ES</button>
+        <button class="chip" data-sym="CL">CL</button>
+        <button class="chip" data-sym="GC">GC</button>
+        <button class="chip" data-sym="ZN">ZN</button>
+        <button class="chip" data-sym="6E">6E</button>
+        <button class="chip" data-sym="RTY">RTY</button>
+        <span class="mono" style="font-size:10.5px;color:var(--ink-3);margin-left:auto" id="vcount"></span>
+      </div>
+      <div class="card" style="padding:6px 10px">
+        <div class="twrap">
+          <table id="vtable">
+            <thead><tr>
+              <th data-k="id">ID</th><th data-k="sym">Symbol</th><th data-k="tf">TF</th><th data-k="style">Style</th>
+              <th data-k="score">Score <span class="arr">▼</span></th><th data-k="ret">Return</th><th data-k="dd">Max DD</th>
+              <th data-k="win">Win %</th><th data-k="trades">Trades</th><th data-k="oos">OOS</th><th data-k="status">Status</th>
+            </tr></thead>
+            <tbody id="vbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="mono" style="font-size:10px;color:var(--ink-3);margin-top:10px">Click any row to open its passport. Simulated demo data — backtested/hypothetical figures, not live results.</p>
+    </main>
+
+    <!-- ============ VIEW: BRAIN ============ -->
+    <main class="view" id="view-brain">
+      <div class="vhead">
+        <div><h1>Brain</h1><p>KNOWLEDGE VAULT — 383 CARDS · 1,912 LINKS</p></div>
+        <div class="spacer"></div>
+        <button class="btn btn-ghost btn-sm" id="addresearch">⇪ Add research</button>
+      </div>
+      <div class="grid g4" style="margin-bottom:14px">
+        <div class="card kpi"><h4>Knowledge cards</h4><div class="v mono">383</div><div class="sub">380 curated + 3 yours</div></div>
+        <div class="card kpi"><h4>Cross-links</h4><div class="v mono">1,912</div><div class="sub">avg 5.0 per card</div></div>
+        <div class="card kpi"><h4>Strategies bred from cards</h4><div class="v mono">4,812</div><div class="sub">lifetime · all campaigns</div></div>
+        <div class="card kpi"><h4>Cards retested this week</h4><div class="v mono">47</div><div class="sub">2 down-weighted</div></div>
+      </div>
+      <div class="chiprow" style="margin-bottom:14px" id="bchips"></div>
+      <div class="kgrid" id="kgrid"></div>
+    </main>
+
+    <!-- ============ VIEW: DATA ENGINE ============ -->
+    <main class="view" id="view-data">
+      <div class="vhead">
+        <div><h1>Data engine</h1><p>14 FEED FAMILIES · 40+ ENGINEERED FEATURES PER SYMBOL · POINT-IN-TIME CORRECT</p></div>
+      </div>
+      <div class="grid g4" style="margin-bottom:14px">
+        <div class="card kpi"><h4>Feed families live</h4><div class="v mono" style="color:var(--pos)">14<small> /14</small></div><div class="sub">all nominal</div></div>
+        <div class="card kpi"><h4>Features refreshed</h4><div class="v mono">612</div><div class="sub">last session · all symbols</div></div>
+        <div class="card kpi"><h4>History depth</h4><div class="v mono">25y</div><div class="sub">roll-adjusted continuous</div></div>
+        <div class="card kpi"><h4>Lookahead violations</h4><div class="v mono" style="color:var(--pos)">0</div><div class="sub">enforced at ingestion</div></div>
+      </div>
+      <div class="card">
+        <h4>Feed status board</h4>
+        <div class="twrap">
+          <table id="feedtable">
+            <thead><tr><th>Feed family</th><th>Status</th><th>Freshness</th><th>Coverage</th><th>Features</th><th>Example signals</th></tr></thead>
+            <tbody id="feedbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="mono" style="font-size:10px;color:var(--ink-3);margin-top:10px">Feeds are bundled for research &amp; validation. Live execution uses your platform's own data connection.</p>
+    </main>
+
+    <!-- ============ VIEW: PORTFOLIO ============ -->
+    <main class="view" id="view-portfolio">
+      <div class="vhead">
+        <div><h1>Portfolios</h1><p>BUILT NOT TO SINK TOGETHER</p></div>
+        <div class="spacer"></div>
+        <div class="chiprow">
+          <button class="chip on">DESK_ALPHA</button><button class="chip">OVERNIGHT_CARRY</button><button class="chip">MICRO_STARTER</button>
+        </div>
+      </div>
+      <div class="grid g2-31" style="margin-bottom:14px">
+        <div class="card">
+          <h4>Members — DESK_ALPHA <span class="tag">DIVERSITY A−</span></h4>
+          <div class="twrap">
+            <table>
+              <thead><tr><th>Member</th><th>Symbol</th><th>Style</th><th>Weight</th><th>Contracts</th><th>Day margin</th></tr></thead>
+              <tbody id="pmembers"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Risk envelope</h4>
+          <div class="meter"><div class="mh"><span>Day margin used</span><b>$7,140 / $15,000</b></div><div class="mb"><i style="width:48%"></i></div></div>
+          <div class="meter"><div class="mh"><span>Overnight margin if held</span><b>$11,890 / $15,000</b></div><div class="mb"><i class="w" style="width:79%"></i></div></div>
+          <div class="meter"><div class="mh"><span>Max modeled portfolio DD</span><b>−4.2% / −6.0% cap</b></div><div class="mb"><i style="width:70%"></i></div></div>
+          <div class="meter"><div class="mh"><span>Prop trailing-DD headroom</span><b>$2,860</b></div><div class="mb"><i style="width:57%"></i></div></div>
+          <div class="mt mono" style="font-size:10.5px;color:var(--ink-3)">PROP GUARD <b style="color:var(--accent)">ON</b> — trailing DD, daily loss &amp; consistency rules enforced in sizing.</div>
+        </div>
+      </div>
+      <div class="grid g2">
+        <div class="card">
+          <h4>Return correlation matrix <span class="tag">LOWER = BETTER MIX</span></h4>
+          <div class="twrap" id="hmwrap"></div>
+          <p class="mono" style="font-size:10px;color:var(--ink-3);margin-top:10px">Diverging scale: <span style="color:var(--accent)">cyan −1</span> · gray 0 · <span style="color:var(--neg)">red +1</span>. Values printed in each cell.</p>
+        </div>
+        <div class="card">
+          <h4>Portfolio equity — simulated OOS composite</h4>
+          <div class="chart-wrap" id="pfchart"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ============ VIEW: BRIEFING ============ -->
+    <main class="view" id="view-briefing">
+      <div class="vhead">
+        <div><h1>Morning briefings</h1><p>SURVIVORS ONLY · ONE-TAP SIGN-OFF · 06:30 CT VIA TELEGRAM</p></div>
+      </div>
+      <div id="brieflist"></div>
+    </main>
+
+    <!-- ============ VIEW: SETTINGS ============ -->
+    <main class="view" id="view-settings">
+      <div class="vhead"><div><h1>Settings</h1><p>PLATFORMS · DELIVERY · RISK RAILS</p></div></div>
+      <div class="grid g2">
+        <div class="card">
+          <h4>Execution platforms</h4>
+          <div class="setrow"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><div class="sn"><b>NinjaTrader</b><span>DESKTOP · STRATEGY EXPORT</span></div><div class="sr"><span class="pill">BRIDGE AVAILABLE</span></div></div>
+          <div class="setrow"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 17l6-10 4 6 2-3 4 7z"/></svg></div><div class="sn"><b>Tradovate</b><span>CLOUD API</span></div><div class="sr"><span class="pill">VIA NINJATRADER</span></div></div>
+          <div class="setrow"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/></svg></div><div class="sn"><b>Rithmic</b><span>VIA NINJATRADER</span></div><div class="sr"><span class="pill">VIA NINJATRADER</span></div></div>
+        </div>
+        <div class="card">
+          <h4>Briefing delivery</h4>
+          <div class="setrow"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M21 5L11 12l-3-2-5 3 8 4 10-12z"/></svg></div><div class="sn"><b>Telegram</b><span>@NICK_FUTURES · 06:30 CT</span></div><div class="sr"><button class="tgl" disabled aria-label="Telegram briefings toggle"></button><span class="mono" style="font-size:9.5px;color:var(--ink-3)">SOON</span></div></div>
+          <div class="setrow"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 8l9 6 9-6"/></svg></div><div class="sn"><b>Email digest</b><span>WEEKLY VAULT SUMMARY</span></div><div class="sr"><button class="tgl" disabled aria-label="Email digest toggle"></button><span class="mono" style="font-size:9.5px;color:var(--ink-3)">SOON</span></div></div>
+          <div class="setrow"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10 21a2 2 0 0 0 4 0"/></svg></div><div class="sn"><b>Decay alerts</b><span>PUSH WHEN EDGE FADES</span></div><div class="sr"><button class="tgl" disabled aria-label="Decay alerts toggle"></button><span class="mono" style="font-size:9.5px;color:var(--ink-3)">SOON</span></div></div>
+        </div>
+        <div class="card">
+          <h4>Risk rails <span class="tag warn">HARD LIMITS</span></h4>
+          <div class="setrow"><div class="sn" style="min-width:220px"><b>Require sign-off before deploy</b><span>NOTHING TRADES WITHOUT APPROVAL</span></div><div class="sr"><button class="tgl on" style="pointer-events:none;opacity:.7" aria-label="Sign-off required (always on)"></button><span class="mono" style="font-size:9.5px;color:var(--ink-3)">ALWAYS ON</span></div></div>
+          <div class="setrow"><div class="sn" style="min-width:220px"><b>Prop-firm guard</b><span>TRAILING DD · DAILY LOSS · CONSISTENCY</span></div><div class="sr"><button class="tgl" disabled aria-label="Prop-firm guard toggle"></button><span class="mono" style="font-size:9.5px;color:var(--ink-3)">NOT YET ARMED</span></div></div>
+          <div class="setrow"><div class="sn" style="min-width:220px"><b>Kill switch on decay</b><span>AUTO-PAUSE FLAGGED STRATEGIES</span></div><div class="sr"><button class="tgl" disabled aria-label="Kill switch toggle"></button><span class="mono" style="font-size:9.5px;color:var(--ink-3)">NOT YET ARMED</span></div></div>
+        </div>
+        <div class="card">
+          <h4>Plan</h4>
+          <div class="setrow"><div class="sn"><b>Quant X Desk</b><span>PRIORITY COMPUTE · MULTI-ACCOUNT · API · 3 SEATS</span></div><div class="sr"><a class="btn btn-ghost btn-sm" href="pricing.html">Manage plan</a></div></div>
+          <div class="setrow"><div class="sn"><b>Compute priority</b><span>5× BREEDING SPEED — TONIGHT'S QUEUE: POSITION 1</span></div><div class="sr"><span class="pill info">PRIORITY</span></div></div>
+        </div>
+      </div>
+    </main>
+
+  </div>
+</div>
+
+<!-- ============ INSPECTOR MODAL ============ -->
+<div class="modal-bg" id="modalbg">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Strategy passport">
+    <div class="mo-head">
+      <span class="sym" id="mo-sym">NQ</span>
+      <span class="idc" id="mo-id">VX-8241 · GEN 41 · M5</span>
+      <span class="score-badge" id="mo-score">SCORE 88.4</span>
+      <button class="mo-x" id="mo-close">ESC</button>
+    </div>
+    <div class="mo-body">
+      <div class="chart-wrap" id="mo-chart"></div>
+      <div class="pstats" id="mo-stats"></div>
+      <div class="gatechecks" id="mo-gates"></div>
+      <div class="ptags" id="mo-tags"></div>
+    </div>
+    <div class="mo-foot">
+      <button class="btn btn-acc btn-sm">→ Export: NinjaTrader</button>
+      
+      
+      <span class="note">DEMO — export disabled</span>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   QUANT X COMMAND DECK — demo logic. All data simulated.
+   ============================================================ */
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+/* ---------- seeded RNG for stable demo data ---------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rng=mulberry32(20260804);
+const pick=arr=>arr[Math.floor(rng()*arr.length)];
+
+/* ---------- clock & session (Chicago time) ---------- */
+function tickClock(){
+  try{
+    const now=new Date(), fmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,weekday:'short'});
+    const parts=Object.fromEntries(fmt.formatToParts(now).map(p=>[p.type,p.value]));
+    $('#tbclock').innerHTML=`${parts.weekday} <b>${parts.hour}:${parts.minute}:${parts.second}</b> CT`;
+    const h=+parts.hour+(+parts.minute)/60, wd=parts.weekday;
+    let s='GLOBEX OPEN';
+    if(wd==='Sat')s='MARKET CLOSED';
+    else if(h>=8.5&&h<15.25)s='RTH SESSION';
+    else if(h>=15.25&&h<17)s='SETTLEMENT';
+    $('#tbsession').textContent=s;
+  }catch(e){$('#tbclock').textContent='';}
+}
+tickClock();setInterval(tickClock,1000);
+
+/* ---------- chart helpers (single-series, cyan; crosshair+tooltip) ---------- */
+function lineChart(el,data,{h=240,fmt=v=>v.toFixed(1)+'%',label='equity'}={}){
+  const host=typeof el==='string'?$(el):el;if(!host)return;
+  const w=Math.max(host.clientWidth||560,280),padL=46,padR=12,padT=12,padB=24;
+  const min=Math.min(...data),max=Math.max(...data),span=(max-min)||1;
+  const X=i=>padL+(i/(data.length-1))*(w-padL-padR);
+  const Y=v=>padT+(1-(v-min)/span)*(h-padT-padB);
+  const pts=data.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`);
+  const ticks=4,grid=[],labs=[];
+  for(let t=0;t<=ticks;t++){const v=min+span*t/ticks,y=Y(v);
+    grid.push(`<line class="gridline" x1="${padL}" y1="${y}" x2="${w-padR}" y2="${y}"/>`);
+    labs.push(`<text x="${padL-7}" y="${y+3}" text-anchor="end">${fmt(v)}</text>`);}
+  host.innerHTML=`<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto" aria-label="${label} line chart">
+    <g class="axis">${grid.join('')}${labs.join('')}</g>
+    <defs><linearGradient id="lg-${host.id}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity=".22"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient></defs>
+    <path d="M${pts.join(' L')} L${X(data.length-1)},${h-padB} L${padL},${h-padB} Z" fill="url(#lg-${host.id})"/>
+    <path d="M${pts.join(' L')}" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <line class="crosshair" id="ch-${host.id}" y1="${padT}" y2="${h-padB}" x1="-10" x2="-10"/>
+    <circle id="dot-${host.id}" r="4" fill="#22d3ee" stroke="#0b0f17" stroke-width="2" cx="-10" cy="-10"/>
+    <rect id="ov-${host.id}" x="${padL}" y="${padT}" width="${w-padL-padR}" height="${h-padT-padB}" fill="transparent"/>
+  </svg><div class="chart-tip" id="tip-${host.id}"></div>`;
+  const svg=host.querySelector('svg'),ov=$('#ov-'+host.id),tip=$('#tip-'+host.id),ch=$('#ch-'+host.id),dot=$('#dot-'+host.id);
+  function move(ev){
+    const r=svg.getBoundingClientRect(),sx=w/r.width;
+    const mx=(ev.clientX-r.left)*sx;
+    const i=Math.max(0,Math.min(data.length-1,Math.round((mx-padL)/(w-padL-padR)*(data.length-1))));
+    const x=X(i),y=Y(data[i]);
+    ch.setAttribute('x1',x);ch.setAttribute('x2',x);dot.setAttribute('cx',x);dot.setAttribute('cy',y);
+    tip.style.display='block';tip.innerHTML=`<b>session ${i-data.length+1}</b><br><span class="cv">${fmt(data[i])}</span> ${label}`;
+    const hr=host.getBoundingClientRect();
+    let tx=(x/sx)+14;if(tx+tip.offsetWidth>hr.width-8)tx=(x/sx)-tip.offsetWidth-14;
+    tip.style.left=tx+'px';tip.style.top=Math.max(4,(y/sx)-14)+'px';
+  }
+  ov.addEventListener('mousemove',move);
+  ov.addEventListener('mouseleave',()=>{tip.style.display='none';ch.setAttribute('x1',-10);ch.setAttribute('x2',-10);dot.setAttribute('cx',-10);dot.setAttribute('cy',-10)});
+}
+function barChart(el,data,{h=220,label='survivors'}={}){
+  const host=typeof el==='string'?$(el):el;if(!host)return;
+  const w=Math.max(host.clientWidth||560,280),padL=34,padR=10,padT=14,padB=26;
+  const max=Math.max(...data.map(d=>d.v))||1;
+  const bw=(w-padL-padR)/data.length;
+  const Y=v=>padT+(1-v/max)*(h-padT-padB);
+  const grid=[],labs=[];
+  for(let t=0;t<=3;t++){const v=max*t/3,y=Y(v);
+    grid.push(`<line class="gridline" x1="${padL}" y1="${y}" x2="${w-padR}" y2="${y}"/>`);
+    labs.push(`<text x="${padL-7}" y="${y+3}" text-anchor="end">${Math.round(v)}</text>`);}
+  const maxI=data.reduce((m,d,i)=>d.v>data[m].v?i:m,0);
+  const bars=data.map((d,i)=>{
+    const x=padL+i*bw+bw*0.18,wd=bw*0.64,y=Y(d.v);
+    return `<rect data-i="${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${wd.toFixed(1)}" height="${Math.max(2,h-padB-y).toFixed(1)}" rx="3.5" fill="#22d3ee" opacity="${i===maxI?1:.55}"/>`+
+      (i===maxI?`<text x="${(x+wd/2).toFixed(1)}" y="${y-6}" text-anchor="middle" style="fill:#e8eef7;font-family:var(--font-m);font-size:10px;font-weight:700">${d.v}</text>`:'');
+  }).join('');
+  const xt=data.map((d,i)=>i%Math.ceil(data.length/8)===0?`<text x="${(padL+i*bw+bw/2).toFixed(1)}" y="${h-8}" text-anchor="middle">${d.k}</text>`:'').join('');
+  host.innerHTML=`<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto" aria-label="${label} bar chart">
+    <g class="axis">${grid.join('')}${labs.join('')}${xt}</g>${bars}</svg><div class="chart-tip" id="tip-${host.id}"></div>`;
+  const svg=host.querySelector('svg'),tip=$('#tip-'+host.id);
+  svg.addEventListener('mousemove',ev=>{
+    const t=ev.target;if(t.tagName!=='rect'||!t.dataset.i){tip.style.display='none';return}
+    const d=data[+t.dataset.i],r=svg.getBoundingClientRect(),hr=host.getBoundingClientRect();
+    tip.style.display='block';tip.innerHTML=`<b>${d.k}</b><br><span class="cv">${d.v}</span> ${label}`;
+    let tx=ev.clientX-hr.left+12;if(tx+tip.offsetWidth>hr.width-8)tx-=tip.offsetWidth+24;
+    tip.style.left=tx+'px';tip.style.top=(ev.clientY-hr.top-40)+'px';
+  });
+  svg.addEventListener('mouseleave',()=>tip.style.display='none');
+}
+function walk(n,drift,vol,start=0,seed){const out=[];let v=start;const r=mulberry32(seed??Math.floor(rng()*1e9));
+  for(let i=0;i<n;i++){v+=drift+(r()-0.47)*vol;out.push(v)}return out}
+const EQ=walk(120,0.16,0.9,0,42); /* DESK_ALPHA composite — shared by Deck & Portfolios */
+const moCache={};
+
+/* ---------- demo data ---------- */
+const STYLES=['ORB fade','Delta trend','Curve momentum','Asia revert','Auction drift','Session break','VA rotation','COT extreme','Vol crush','Month-end bid','Gap fill','Delta div fade','IB extension','Roll spread','Internals thrust'];
+const SYMS=['NQ','ES','CL','GC','ZN','6E','RTY'];
+const TFS=['M1','M5','M15','M30','H1','H4'];
+const pinned=[
+  {id:'VX-8241',sym:'NQ',tf:'M5', style:'ORB fade',score:88.4,ret:21.7,dd:3.1,win:61,trades:412,oos:14.2,status:'PASS 9/9'},
+  {id:'VX-7906',sym:'ES',tf:'M15',style:'Delta trend',score:84.1,ret:16.3,dd:2.4,win:58,trades:287,oos:11.8,status:'PASS 9/9'},
+  {id:'VX-8012',sym:'CL',tf:'M30',style:'Curve momentum',score:81.7,ret:19.9,dd:4.6,win:54,trades:198,oos:12.1,status:'PASS 9/9'},
+  {id:'VX-7788',sym:'GC',tf:'H1', style:'Asia revert',score:79.2,ret:13.4,dd:2.9,win:63,trades:156,oos:9.6,status:'PASS 9/9'},
+  {id:'VX-8177',sym:'ZN',tf:'H1', style:'Auction drift',score:77.5,ret:9.8,dd:1.8,win:66,trades:231,oos:7.3,status:'PASS 9/9'},
+  {id:'VX-8203',sym:'6E',tf:'M15',style:'Session break',score:74.9,ret:11.2,dd:3.3,win:57,trades:324,oos:8.1,status:'DECAY WATCH'},
+];
+const vault=[...pinned];
+for(let i=0;i<35;i++){
+  const score=+(74-i*0.7-rng()*1.5).toFixed(1);
+  vault.push({id:'VX-'+(7100+Math.floor(rng()*900)),sym:pick(SYMS),tf:pick(TFS),style:pick(STYLES),
+    score,ret:+(6+rng()*14).toFixed(1),dd:+(1.5+rng()*4.5).toFixed(1),win:Math.floor(48+rng()*20),
+    trades:Math.floor(90+rng()*380),oos:+(3+rng()*9).toFixed(1),
+    status:rng()<0.06?'DECAY WATCH':'PASS 9/9'});
+}
+const campaigns=[
+  {n:'NQ_ORB_RTH_0930_1100',u:'NQ · MNQ',gen:41,cand:1240,sv:19,best:88.4,prog:100,st:'BREEDING'},
+  {n:'ES_DELTA_TREND_RTH',u:'ES · MES',gen:38,cand:1105,sv:14,best:84.1,prog:100,st:'BREEDING'},
+  {n:'CL_CURVE_MOMO',u:'CL · MCL',gen:29,cand:960,sv:11,best:81.7,prog:76,st:'GAUNTLET'},
+  {n:'GC_ASIA_REVERT',u:'GC · MGC',gen:33,cand:1010,sv:9,best:79.2,prog:100,st:'BREEDING'},
+  {n:'RATES_AUCTION_ZN_ZB',u:'ZN · ZB',gen:22,cand:720,sv:7,best:77.5,prog:41,st:'GAUNTLET'},
+  {n:'FX_SESSION_BREAK_6E',u:'6E · 6J',gen:26,cand:840,sv:6,best:74.9,prog:100,st:'PAUSED'},
+];
+const FEEDS=[
+  ['Tick price & volume','8s','25y · all sessions',9,'opening drive, settlement drift'],
+  ['Volume profile','42s','25y · RTH+ETH',6,'POC shift, naked VPOC, value overlap'],
+  ['Order flow & delta','8s','6y tick-level',7,'cum delta div, absorption, imbalance'],
+  ['Book depth (DOM)','2s','4y snapshots',4,'ladder thinning, defended levels'],
+  ['Open interest','daily','25y',3,'OI confirm, blow-off divergence'],
+  ['COT positioning','weekly','25y',4,'commercial extreme, spec crowding'],
+  ['Term structure','4m','25y curves',5,'contango slope, calendar spread z'],
+  ['Continuous contracts','roll','25y back-adj',2,'gap-free series, roll drag model'],
+  ['Seasonality','daily','25y',4,'month-end bid, expiry cycle, DOW'],
+  ['Macro calendar','live','25y stamped',3,'FOMC/CPI/NFP/EIA/WASDE windows'],
+  ['Session structure','8s','25y',6,'ORB, IB, overnight inventory'],
+  ['Volatility regime','1m','25y',4,'VIX curve state, RV/IV spread'],
+  ['Market internals','5s','15y',3,'$TICK thrust, ADD, VOLD'],
+  ['Cross-asset web','1m','25y',4,'ES–ZN beta, DX shock, CL–GC ratio'],
+];
+const DOMAINS=['All','Regime','Trend','Mean reversion','Volatility','Order flow','Seasonality','Intermarket','Risk'];
+const CARDS=[
+  {d:'Order flow',t:'Delta divergence at value-area edges',p:'Extension beyond value with stalling cumulative delta implies responsive absorption; fade toward POC in balanced regimes only.',links:7,bred:89,sv:3},
+  {d:'Regime',t:'VIX term structure as a regime gate',p:'Mean reversion on index futures degrades when the VIX curve inverts. Gate entries on contango slope; hand off to trend logic on inversion.',links:19,bred:216,sv:8},
+  {d:'Intermarket',t:'Backwardation as a momentum filter',p:'Energy trend entries filtered by curve state: backwardation confirms tightness; contango rallies are structurally suspect.',links:11,bred:142,sv:5},
+  {d:'Seasonality',t:'Month-end bid in treasuries',p:'Index-extension buying pressures ZB/ZN into month-end; effect strongest when the auction calendar is light.',links:6,bred:64,sv:2},
+  {d:'Order flow',t:'Absorption at overnight inventory extremes',p:'When overnight inventory is 100% long and RTH opens above value, early responsive selling that gets absorbed flags continuation.',links:9,bred:77,sv:3},
+  {d:'Trend',t:'IB extension with internals thrust',p:'Initial-balance breaks carry when $TICK thrust and ADD breadth confirm; fade the break when breadth diverges.',links:12,bred:131,sv:4},
+  {d:'Mean reversion',t:'Asia-session mean reversion in gold',p:'GC overnight range extremes revert toward London open when DX is flat and no tier-1 macro prints in the window.',links:8,bred:96,sv:4},
+  {d:'Volatility',t:'Compression before scheduled releases',p:'Realized vol compresses into FOMC/CPI; breakout systems must widen stops or stand down inside the T−90m window.',links:14,bred:108,sv:3},
+  {d:'Risk',t:'Correlation budgeting per book',p:'Cap pairwise return correlation at 0.25 and total correlated exposure per regime bucket; reject members that breach.',links:16,bred:0,sv:0},
+  {d:'Intermarket',t:'COT commercial extremes as fade context',p:'When commercials reach a 3y positioning extreme, counter-trend setups gain expectancy; never as a standalone trigger.',links:10,bred:88,sv:2},
+  {d:'Regime',t:'Roll-week behavior shifts',p:'Liquidity migrates across contracts during roll week; microstructure signals degrade — down-weight order-flow cards.',links:5,bred:41,sv:1},
+  {d:'Trend',t:'Curve-confirmed breakouts in energy',p:'CL breakouts aligned with steepening backwardation carry ~2× the follow-through of contango breakouts.',links:9,bred:117,sv:4},
+];
+const members=[
+  ['VX-8241','NQ','ORB fade','22%','2 MNQ','$1,420'],
+  ['VX-7906','ES','Delta trend','18%','1 ES','$1,680'],
+  ['VX-8012','CL','Curve momentum','20%','1 CL','$1,560'],
+  ['VX-7788','GC','Asia revert','16%','1 GC','$1,240'],
+  ['VX-8177','ZN','Auction drift','14%','2 ZN','$800'],
+  ['VX-8203','6E','Session break','10%','1 6E','$440'],
+];
+const CORR=[
+ [1,.11,.16,.09,.13,.12],[.11,1,.09,.14,.18,.10],[.16,.09,1,.12,-.06,.08],
+ [.09,.14,.12,1,.15,-.04],[.13,.18,-.06,.15,1,.19],[.12,.10,.08,-.04,.19,1]];
+/* ---------- renderers ---------- */
+function renderRegime(){
+  $('#regimebar').innerHTML=`
+   <div><div class="k">Regime read</div><div class="v"><span class="g">RISK-ON</span> · VIX CONTANGO</div></div>
+   <div><div class="k">ES commercials (COT)</div><div class="v"><span class="r">−41k</span> LIGHTENING</div></div>
+   <div><div class="k">CL term structure</div><div class="v"><span class="g">BACKWARDATION +0.84</span></div></div>
+   <div><div class="k">Next tier-1 macro</div><div class="v"><span class="w">CPI · T−9 SESSIONS</span></div></div>
+   <div><div class="k">$TICK 15m avg</div><div class="v"><span class="g">+412</span> BREADTH OK</div></div>`;
+}
+const GATES=[['G1 rationale',100],['G2 in-sample',100],['G3 out-of-sample',100],['G4 walk-forward',100],['G5 regime stress',72],['G6 cost reality',41],['G7 monte carlo',12],['G8 correlation',0],['G9 paper parity',0]];
+function renderGauntlet(){
+  $('#gauntbars').innerHTML=GATES.map(([n,p])=>`<div class="gate"><span class="nm">${n}</span><span class="bar"><i style="width:${p}%"></i></span><span class="pct">${p===100?'DONE':p===0?'QUEUE':p+'%'}</span></div>`).join('');
+  $('#gauntsum').innerHTML='1,240 candidates in · <b style="color:var(--neg)">1,061 killed</b> so far · 179 still alive';
+}
+function renderFeedMini(){
+  $('#feedmini').innerHTML=FEEDS.slice(0,7).map(f=>`<div class="feedrow"><span class="st"></span><span class="nm">${f[0]}</span><span class="meta">${freshTxt(f[1])} · ${f[3]} features</span></div>`).join('')
+  +`<div class="feedrow" style="border-top:1px dashed var(--line)"><span style="font-size:10.5px;color:var(--ink-3)" class="mono">+ 7 more families — see Data engine</span></div>`;
+}
+let LOG0=[
+ ['02:41','KILL','VX-8307 (ES M5) dies at G7 — equity fragile under permutation'],
+ ['02:39','PASS','VX-8311 (CL M30) clears G5 — survived 2020 crash replay'],
+ ['02:36','KILL','VX-8309 (NQ M1) dies at G6 — edge gone at 2× slippage'],
+ ['02:31','CARD','Card #0412 spawned 14 new candidates (delta div × seasonality)'],
+ ['02:27','KILL','VX-8305 (GC H1) dies at G8 — 0.81 corr with VX-7788'],
+ ['02:22','SYS','G5 regime stress: replaying 2022 hiking cycle across 179 alive'],
+ ['02:14','WARN','VX-8203 (6E) decay score slipping — flagged for rotation review'],
+ ['02:08','PASS','VX-8299 (ZN H1) clears G4 walk-forward — 6/6 windows positive'],
+];
+function renderLog(){
+  $('#livelog').innerHTML=LOG0.map(l=>`<div class="ln"><span class="t">${l[0]}</span><span class="k k-${l[1].toLowerCase()}">${l[1]}</span><span>${l[2]}</span></div>`).join('');
+}
+function freshTxt(v){return /^\d/.test(v)?`fresh ${v} ago`:v.toUpperCase()}
+function renderCampaigns(){
+  $('#campgrid').innerHTML=campaigns.map((c,i)=>`<div class="camp" data-i="${i}">
+    <div style="display:flex;align-items:center;gap:8px"><div class="cn">${c.n}</div>
+    <span class="pill ${c.st==='PAUSED'?'gray':c.st==='GAUNTLET'?'wt':'info'}" style="margin-left:auto">${c.st}</span></div>
+    <div class="cm">${c.u} · GEN ${c.gen}</div>
+    <div class="prog"><i style="width:${c.prog}%"></i></div>
+    <div class="cs"><span>bred <b>${c.cand.toLocaleString()}</b></span><span>survivors <b style="color:var(--pos)">${c.sv}</b></span><span>best <b style="color:var(--accent)">${c.best}</b></span></div>
+  </div>`).join('');
+  $$('#campgrid .camp').forEach(el=>el.addEventListener('click',()=>{
+    const c=campaigns[+el.dataset.i];$('#campselname').textContent=c.n;drawGenChart(c);
+  }));
+}
+function drawGenChart(c){
+  const r=mulberry32(c.gen*999);
+  const data=Array.from({length:Math.min(c.gen,20)},(_,i)=>({k:'g'+(c.gen-Math.min(c.gen,20)+i+1),v:Math.max(0,Math.round(2+r()*4+i*0.55+(r()-0.5)*3))}));
+  data[data.length-1].v=c.sv;
+  barChart('#genchart',data,{label:'survivors'});
+}
+/* vault table */
+let vSort={k:'score',dir:-1},vSym='ALL',vQ='';
+function renderVault(){
+  let rows=vault.filter(s=>(vSym==='ALL'||s.sym===vSym)&&(!vQ||(s.id+' '+s.style).toLowerCase().includes(vQ)));
+  rows.sort((a,b)=>{const va=a[vSort.k],vb=b[vSort.k];return(typeof va==='string'?va.localeCompare(vb):va-vb)*vSort.dir});
+  $('#vbody').innerHTML=rows.map(s=>`<tr data-id="${s.id}">
+    <td>${s.id}</td><td class="sym">${s.sym}</td><td>${s.tf}</td><td>${s.style}</td>
+    <td class="score">${s.score.toFixed(1)}</td><td class="pos">+${s.ret.toFixed(1)}%</td><td>−${s.dd.toFixed(1)}%</td>
+    <td>${s.win}%</td><td>${s.trades}</td><td class="pos">+${s.oos.toFixed(1)}%</td>
+    <td><span class="pill ${s.status==='PASS 9/9'?'ok':'wt'}">${s.status}</span></td></tr>`).join('')||`<tr><td colspan="11"><div class="empty">no strategies match</div></td></tr>`;
+  $('#vcount').textContent=rows.length+' / '+vault.length+' STRATEGIES';
+  $$('#vbody tr').forEach(tr=>tr.addEventListener('click',()=>{const s=vault.find(x=>x.id===tr.dataset.id);if(s)openModal(s)}));
+  $$('#vtable th').forEach(th=>{th.querySelector('.arr')?.remove();if(th.dataset.k===vSort.k){const a=document.createElement('span');a.className='arr';a.textContent=vSort.dir<0?' ▼':' ▲';th.appendChild(a)}});
+}
+$('#vsearch').addEventListener('input',e=>{vQ=e.target.value.trim().toLowerCase();renderVault()});
+$$('#vchips .chip').forEach(ch=>ch.addEventListener('click',()=>{
+  $$('#vchips .chip').forEach(c=>c.classList.remove('on'));ch.classList.add('on');vSym=ch.dataset.sym;renderVault();
+}));
+$$('#vtable th').forEach(th=>th.addEventListener('click',()=>{
+  const k=th.dataset.k;if(!k)return;
+  vSort=vSort.k===k?{k,dir:-vSort.dir}:{k,dir:-1};renderVault();
+}));
+/* brain */
+let bDom='All';
+function renderBrainChips(){
+  $('#bchips').innerHTML=DOMAINS.map(d=>`<button class="chip${d===bDom?' on':''}" data-d="${d}">${d.toUpperCase()}</button>`).join('');
+  $$('#bchips .chip').forEach(ch=>ch.addEventListener('click',()=>{bDom=ch.dataset.d;renderBrainChips();renderCards()}));
+}
+function renderCards(){
+  const list=CARDS.filter(c=>bDom==='All'||c.d===bDom);
+  $('#kgrid').innerHTML=list.map(c=>`<div class="kc">
+    <div class="kd">${c.d}</div><h3>${c.t}</h3><p>${c.p}</p>
+    <div class="km"><span>LINKS ${c.links}</span><span>BRED ${c.bred}</span><span class="${c.sv>0?'hot':''}">SURVIVORS ${c.sv}</span></div>
+  </div>`).join('')||`<div class="empty">no cards in this domain (demo subset)</div>`;
+}
+$('#addresearch').addEventListener('click',()=>alert('DEMO — in the product this opens the research dropzone:\ndrop PDFs, books, notes; Quant X reads and distills them into cards overnight.'));
+$('#newcamp').addEventListener('click',()=>alert('DEMO — in the product this opens the campaign wizard:\npick symbols, timeframes, session windows and card domains to breed from.'));
+/* data engine */
+function renderFeedTable(){
+  $('#feedbody').innerHTML=FEEDS.map((f,i)=>`<tr style="cursor:default">
+    <td class="sym">${f[0]}</td>
+    <td><span class="pill ok">LIVE</span></td>
+    <td>${freshTxt(f[1])}</td><td>${f[2]}</td><td>${f[3]}</td>
+    <td style="color:var(--ink-3)">${f[4]}</td></tr>`).join('');
+}
+/* portfolio */
+function renderPortfolio(){
+  $('#pmembers').innerHTML=members.map(m=>`<tr style="cursor:default"><td>${m[0]}</td><td class="sym">${m[1]}</td><td>${m[2]}</td><td>${m[3]}</td><td>${m[4]}</td><td>${m[5]}</td></tr>`).join('');
+  /* heatmap — diverging: cyan (−1) · neutral gray (0) · red (+1), values printed */
+  const lab=members.map(m=>m[1]);
+  const cell=v=>{
+    const t=Math.max(-1,Math.min(1,v));
+    const neutral=[42,53,71], cyan=[34,211,238], red=[248,113,113];
+    const mix=(a,b,k)=>a.map((x,i)=>Math.round(x+(b[i]-x)*k));
+    const c=t>=0?mix(neutral,red,Math.min(1,Math.abs(t)*1.6)):mix(neutral,cyan,Math.min(1,Math.abs(t)*1.6));
+    return `rgb(${c[0]},${c[1]},${c[2]})`;
+  };
+  let html='<table class="hm"><tr><th></th>'+lab.map(l=>`<th>${l}</th>`).join('')+'</tr>';
+  CORR.forEach((row,i)=>{
+    html+=`<tr><th>${lab[i]}</th>`+row.map((v,j)=>i===j
+      ?`<td style="background:var(--bg-panel);color:var(--ink-3)"><span>1.00</span></td>`
+      :`<td style="background:${cell(v)}" title="${lab[i]} vs ${lab[j]}: ${v.toFixed(2)}"><span>${v.toFixed(2).replace('0.','.')}</span></td>`).join('')+'</tr>';
+  });
+  $('#hmwrap').innerHTML=html+'</table>';
+  lineChart('#pfchart',EQ,{h:220,fmt:v=>(v>=0?'+':'')+v.toFixed(1)+'%',label:'composite'});
+}
+/* briefings */
+const BRIEFS=[
+ {d:'TODAY · 06:30 CT',bred:1240,died:1234,note:'Regime: VIX contango · ES commercials lightening shorts · CPI in 9 sessions. Vault health: 41 live · 2 on decay watch · portfolio corr 0.14.',
+  s:[{id:'VX-8241',sym:'NQ · M5',t:'ORB fade w/ delta filter',ret:'+21.7%',dd:'−3.1%'},
+     {id:'VX-8244',sym:'CL · M30',t:'Backwardation momentum',ret:'+18.2%',dd:'−4.0%'},
+     {id:'VX-8249',sym:'GC · H1',t:'Asia-session mean revert',ret:'+12.9%',dd:'−2.5%'}]},
+ {d:'YESTERDAY',bred:1187,died:1183,note:'Quiet tape into month-end. One decay flag raised on 6E session break.',
+  s:[{id:'VX-8228',sym:'ES · M15',t:'IB extension w/ internals',ret:'+14.6%',dd:'−2.8%',done:'ap'},
+     {id:'VX-8231',sym:'ZN · H1',t:'Month-end bid drift',ret:'+8.9%',dd:'−1.6%',done:'ap'},
+     {id:'VX-8226',sym:'NQ · M1',t:'Scalp delta burst',ret:'+19.4%',dd:'−5.9%',done:'rj'},
+     {id:'VX-8234',sym:'CL · M5',t:'Inventory-day fade',ret:'+11.2%',dd:'−4.4%',done:'rj'}]},
+ {d:'MON — AUG 3',bred:1152,died:1149,note:'Regime flip risk flagged: VIX curve flattening. Trend cards down-weighted for the session.',
+  s:[{id:'VX-8219',sym:'GC · M30',t:'DX-shock revert',ret:'+10.8%',dd:'−2.2%',done:'ap'},
+     {id:'VX-8217',sym:'RTY · M15',t:'Breadth thrust follow',ret:'+13.1%',dd:'−3.6%',done:'ap'},
+     {id:'VX-8214',sym:'6E · H1',t:'London open break',ret:'+9.7%',dd:'−3.9%',done:'rj'}]},
+];
+function renderBriefs(){
+  $('#brieflist').innerHTML=BRIEFS.map((b,bi)=>`<div class="bday">
+    <div class="bh"><span class="d">${b.d}</span><span class="m">bred ${b.bred.toLocaleString()} · died ${b.died.toLocaleString()} · <b style="color:var(--pos)">${b.s.length} survivors</b></span>
+      <span class="tg">${bi===0?'<span class="pill wt">AWAITING SIGN-OFF</span>':'<span class="pill gray">ARCHIVED</span>'}</span></div>
+    <div class="bb">
+      <div class="tgmsg" style="margin-bottom:12px">${bi===0?'Good morning. ':''}${b.note}</div>
+      ${b.s.map((s,si)=>`<div class="surv">
+        <div class="id"><b>${s.id}</b>${s.sym}</div>
+        <div class="st2">${s.t} · <span class="g">${s.ret}</span> · DD ${s.dd} · <span class="c">9/9 gates</span></div>
+        <div style="display:flex;gap:8px">
+          <button class="sbtn ap${s.done==='ap'?' done-ap':''}" data-b="${bi}" data-s="${si}">${s.done==='ap'?'✓ APPROVED':'✓ APPROVE'}</button>
+          <button class="sbtn rj${s.done==='rj'?' done-rj':''}" data-b="${bi}" data-s="${si}">${s.done==='rj'?'✕ REJECTED':'✕ REJECT'}</button>
+        </div></div>`).join('')}
+    </div></div>`).join('');
+  $$('#brieflist .sbtn').forEach(b=>b.addEventListener('click',()=>{
+    const brief=BRIEFS[+b.dataset.b],s=brief.s[+b.dataset.s];
+    if(+b.dataset.b!==0&&s.done)return; /* archived stay fixed */
+    const ap=b.classList.contains('ap');
+    if(!s.done)updatePending(-1);
+    s.done=ap?'ap':'rj';renderBriefs();updateBadges();
+  }));
+}
+let pending=3;
+function updatePending(d){pending=Math.max(0,pending+d)}
+function updateBadges(){
+  $('#bdg-brief').textContent=pending;$('#bdg-brief').style.display=pending?'':'none';
+  const k=$('#kpi-pending');if(k){k.textContent=pending;k.style.color=pending?'var(--warn)':'var(--pos)'}
+}
+/* modal */
+function openModal(s){
+  $('#mo-sym').textContent=s.sym;
+  $('#mo-id').textContent=`${s.id} · ${s.tf} · ${s.style.toUpperCase()}`;
+  $('#mo-score').textContent='SCORE '+s.score.toFixed(1);
+  $('#mo-stats').innerHTML=[
+    ['Return','+'+s.ret.toFixed(1)+'%','pos'],['Max DD','−'+s.dd.toFixed(1)+'%',''],
+    ['Win rate',s.win+'%',''],['Trades',s.trades,''],
+    ['OOS return','+'+s.oos.toFixed(1)+'%','pos'],['Profit factor',(1.3+s.score/100).toFixed(2),''],
+    ['Monte Carlo','p '+(0.001+(100-s.score)/2000).toFixed(3),''],['Decay',s.status==='DECAY WATCH'?'WATCH':'STABLE',s.status==='DECAY WATCH'?'wr':'pos'],
+  ].map(x=>`<div class="pst"><div class="k">${x[0]}</div><div class="v ${x[2]}">${x[1]}</div></div>`).join('');
+  $('#mo-gates').innerHTML=['Rationale','In-sample','Out-of-sample','Walk-forward','Regime stress','Cost reality','Monte Carlo','Correlation','Paper parity']
+    .map(g=>`<div class="gc"><i>✓</i>${g}</div>`).join('');
+  $('#mo-tags').innerHTML=['REGIME: RISK-ON','SESSION: '+(['M1','M5','M15','M30'].includes(s.tf)?'RTH':'GLOBEX'),'CARDS: #0412 #0158','GEN 41','MICRO-READY']
+    .map(t=>`<span class="ptag">${t}</span>`).join('');
+  $('#modalbg').classList.add('open');
+  moCache[s.id]=moCache[s.id]||walk(90,s.ret/90*1.6,0.8,0,parseInt(s.id.slice(3),10));
+  lineChart('#mo-chart',moCache[s.id],{h:180,fmt:v=>(v>=0?'+':'')+v.toFixed(1)+'%',label:'OOS equity'});
+}
+$('#mo-close').addEventListener('click',()=>$('#modalbg').classList.remove('open'));
+$('#modalbg').addEventListener('click',e=>{if(e.target.id==='modalbg')$('#modalbg').classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modalbg').classList.remove('open')});
+
+/* ---------- router ---------- */
+const TITLES={deck:['Command Deck','QUANT X // OPERATE'],briefing:['Morning briefings','QUANT X // OPERATE'],campaigns:['Campaigns','QUANT X // OPERATE'],vault:['Vault','QUANT X // RESEARCH'],brain:['Brain','QUANT X // RESEARCH'],data:['Data engine','QUANT X // RESEARCH'],portfolio:['Portfolios','QUANT X // DEPLOY'],settings:['Settings','QUANT X // SYSTEM']};
+const drawn={};
+function show(view){
+  if(!TITLES[view])view='deck';
+  $$('.view').forEach(v=>v.classList.toggle('on',v.id==='view-'+view));
+  $$('.sb-item').forEach(i=>i.classList.toggle('on',i.dataset.view===view));
+  $('#tbtitle').textContent=TITLES[view][0];$('#tbcrumb').textContent=TITLES[view][1];
+  $('#sidebar').classList.remove('open');
+  if(!drawn[view]){drawn[view]=1;
+    if(view==='deck'){lineChart('#eqchart',EQ,{h:240,fmt:v=>(v>=0?'+':'')+v.toFixed(1)+'%',label:'composite'})}
+    if(view==='campaigns'){drawGenChart(campaigns[0])}
+    if(view==='portfolio'){renderPortfolio()}
+  }
+  if(history.replaceState)history.replaceState(null,'','#'+view);
+}
+$$('.sb-item').forEach(i=>i.addEventListener('click',()=>show(i.dataset.view)));
+$('#tbburger').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
+window.addEventListener('resize',()=>{ /* redraw drawn charts on major resize */
+  clearTimeout(window.__rz);window.__rz=setTimeout(()=>{
+    if(drawn.deck)lineChart('#eqchart',EQ,{h:240,fmt:v=>(v>=0?'+':'')+v.toFixed(1)+'%',label:'composite'});
+    if(drawn.portfolio)renderPortfolio();
+    if(drawn.campaigns)drawGenChart(campaigns[0]);
+  },250);
+});
+
+/* ---------- live engine bridge ----------
+   The deck ships with demo data so it renders before any network call. The
+   bridge below lets live.js swap in real engine output and re-run the existing
+   renderers — the markup has exactly one implementation, whatever the source. */
+window.QX={
+  vault, campaigns, LOG:l=>{LOG0=l;renderLog()},
+  renderVault, renderCampaigns, drawGenChart, renderLog,
+  lineChart, barChart, show,
+  setEquity(series){ lineChart('#eqchart',series,{h:240,fmt:v=>(v>=0?'+':'')+v.toFixed(1)+'%',label:'equity'}); drawn.deck=1; },
+  redrawGen(){ if(campaigns[0]) drawGenChart(campaigns[0]); }
+};
+
+/* ---------- boot ---------- */
+renderRegime();renderGauntlet();renderFeedMini();renderLog();renderCampaigns();
+renderVault();renderBrainChips();renderCards();renderFeedTable();renderBriefs();updateBadges();
+show((location.hash||'#deck').slice(1));
+</script>
+<script src="/quant-x/js/shell.js" defer></script>
+<script src="/quant-x/js/live.js" defer></script>
+</body>
+</html>

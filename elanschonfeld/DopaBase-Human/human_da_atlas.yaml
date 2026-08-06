@@ -1,0 +1,249 @@
+name: human_da_atlas
+display_title: DopaBase Human
+footer_html: "\xA9 2026 Awatramani Lab, Northwestern University"
+description: Auto-inferred from human_da_browser.h5ad
+species: human
+modality: snrna
+h5ad_path: /Volumes/Elans Drive/Awatramani Lab/data/human/da_integration/integrated/human_da_browser_slim.h5ad
+lognorm_layer: lognorm
+gene_case: upper
+cluster_groupings:
+- key: family
+  display_name: Family (Sox6/Calb1/Gad2)
+  obs_column: family
+- key: consensus_subtype
+  display_name: Integrated subtype
+  obs_column: consensus_subtype
+- key: gt_subtype
+  display_name: Subtype (ground truth)
+  obs_column: orig_subtype
+- key: hmoe
+  display_name: HMoE subtype
+  obs_column: hmoe_subtype
+- key: disease
+  display_name: 'Disease (Kamath: Ctrl/PD/LBD)'
+  obs_column: disease_status
+- key: study
+  display_name: Dataset
+  obs_column: study
+sample_columns:
+- donor
+donor_columns:
+- donor
+status_columns:
+- disease_status
+continuous_columns:
+- scdrs_pd_norm_score
+- scdrs_pd_zscore
+- scdrs_scz_norm_score
+- scdrs_scz_zscore
+- scdrs_adhd_norm_score
+- scdrs_adhd_zscore
+- scdrs_nicotine_dep_norm_score
+- scdrs_nicotine_dep_zscore
+- scdrs_bipolar_norm_score
+- scdrs_bipolar_zscore
+- scdrs_chronic_pain_norm_score
+- scdrs_chronic_pain_zscore
+- scdrs_mdd_norm_score
+- scdrs_mdd_zscore
+- scdrs_oud_norm_score
+- scdrs_oud_zscore
+- scdrs_ocd_norm_score
+- scdrs_ocd_zscore
+- scdrs_anxiety_any_norm_score
+- scdrs_anxiety_any_zscore
+- scdrs_fibromyalgia_norm_score
+- scdrs_fibromyalgia_zscore
+- hmoe_confidence
+coord_systems:
+- X_umap_2d
+- X_umap_3d
+palette_overrides:
+  family:
+    Sox6: '#0173B2'
+    Calb1: '#DE8F05'
+    Gad2: '#2CA02C'
+  consensus_subtype:
+    Sox6_CDH13: '#00517e'
+    Sox6_CDH6: '#00517e'
+    Sox6_EBF1: '#00517e'
+    Sox6_EYA4: '#00517e'
+    Sox6_NRG1: '#0072b2'
+    Sox6_SEZ6L: '#01a4fd'
+    Sox6_SOD1: '#4dbffe'
+    Sox6_TENM2: '#80d1fe'
+    Calb1_CHN2: '#7c5002'
+    Calb1_DAB1: '#7c5002'
+    Calb1_EBF1: '#7c5002'
+    Calb1_FBXL7: '#935e03'
+    Calb1_MAP1B: '#de8e05'
+    Calb1_NCAM2: '#fab235'
+    Calb1_PEG10: '#fcce7f'
+    Calb1_TRPM3: '#fccf82'
+    Gad2_GRID2: '#238223'
+  tier1_named:
+    Sox6:EYA4+: '#00517e'
+    Sox6:SOD1+: '#005a8b'
+    Sox6:TENM2+: '#018bd8'
+    Calb1:DAB1+: '#7c5002'
+    Calb1:EBF1+: '#935e03'
+    Calb1:MAP1B+: '#de8e05'
+    Calb1:NCAM2+: '#fab235'
+    Gad2:GRID2+: '#238223'
+  hmoe_subtype:
+    Calb1:Ccdc192: '#1f77b4'
+    Calb1:Chrm2: '#aec7e8'
+    Calb1:Gipr: '#ff7f0e'
+    Calb1:Kctd8: '#ffbb78'
+    Calb1:Lpar1: '#2ca02c'
+    Calb1:Pde11a: '#d62728'
+    Calb1:Ptprt: '#ff9896'
+    Calb1:Stac: '#9467bd'
+    Calb1:Sulf1: '#8c564b'
+    Calb1:Sox6: '#c5b0d5'
+    Gad2:Ebf2: '#2ca02c'
+    Gad2:Egfr: '#74c476'
+    Sox6:Arhgap28: '#f7b6d2'
+    Sox6:Kcnmb2: '#c7c7c7'
+    Sox6:March3: '#bcbd22'
+    Sox6:Tafa1: '#dbdb8d'
+    Sox6:Tmem132d: '#17becf'
+    Sox6:Vcan: '#9edae5'
+  orig_subtype:
+    Sox6:Asb4: '#00517e'
+    Sox6:Agtr1: '#08519c'
+    Calb1:Chrnb3: '#7c5002'
+    Calb1:Scube1: '#935e03'
+    Calb1:Dlk1: '#de8e05'
+    Calb1:Cckar: '#fab235'
+    Gad2:Ebf2: '#1b641b'
+    Gad2:Grp: '#2ca02c'
+    Sox6:Ddt: '#2171b5'
+    Sox6:Gfra2: '#4292c6'
+    Sox6:Part1: '#6baed6'
+    Sox6:Serpine2: '#9ecae1'
+    Calb1:Calcr: '#d94701'
+    Calb1:Crym_Ccdc68: '#e6550d'
+    Calb1:Gem: '#f16913'
+    Calb1:Ppp1r17: '#fd8d3c'
+    Calb1:Rbp4: '#fdae6b'
+    Calb1:Trhr: '#fdd0a2'
+    Calb1:Th: '#fee6ce'
+    Novel_DA: '#9e9e9e'
+  disease_status:
+    Ctrl: '#9e9e9e'
+    Control: '#9e9e9e'
+    PD: '#d62728'
+    LBD: '#7b3294'
+  study:
+    Kamath: '#1b9e77'
+    Siletti: '#d95f02'
+ordinal_orderings: {}
+filter_params:
+  enabled: true
+  min_genes_per_cell: 200
+  min_counts_per_cell: 500
+  max_percent_mito: 10.0
+  min_cells_per_gene: 3
+  scrublet: true
+paga_root:
+  mode: unsupervised
+de_params:
+  method: wilcoxon
+  layer: lognorm
+  use_raw: false
+  min_pct: 0.1
+  logfc_threshold: 0.25
+  min_cells_per_group: 10
+  corr_method: benjamini-hochberg
+  fdr_threshold: 0.05
+gsea_params:
+  libraries_mouse:
+  - KEGG_2026
+  - Reactome_Pathways_2024
+  - WikiPathways_2024_Mouse
+  libraries_human:
+  - KEGG_2026
+  - Reactome_Pathways_2024
+  - WikiPathways_2024_Human
+  min_size: 25
+  max_size: 500
+  n_perm: 1000
+  seed: 42
+  fdr_threshold: 0.05
+  ora_top_n: 500
+  ora_fdr_threshold: 0.05
+residual_program_params:
+  n_top_hvg: 2000
+  k_max: 15
+  horn_n_shuffles: 20
+  horn_alpha: 0.05
+  bootstrap_n: 50
+  bootstrap_frac: 0.8
+  jaccard_min: 0.4
+  min_cells_per_cluster: 30
+  covariates:
+  - log_nCount
+  - percent_mt
+  - sample
+scdrs:
+  enabled: false
+  traits:
+  - trait_id: pd
+    display_name: Parkinson's Disease
+    source: gwas_file
+    gwas_format: generic
+  - trait_id: scz
+    display_name: Schizophrenia
+    source: gwas_file
+    gwas_format: generic
+  - trait_id: mdd
+    display_name: Major Depressive Disorder
+    source: gwas_file
+    gwas_format: generic
+  - trait_id: adhd
+    display_name: ADHD
+    source: gwas_file
+    gwas_format: generic
+  - trait_id: chronic_pain
+    display_name: Chronic Pain
+    source: gwas_file
+    gwas_format: generic
+  - trait_id: anxiety_any
+    display_name: Anxiety
+    source: gwas_file
+    gwas_format: generic
+  - trait_id: bipolar
+    display_name: Bipolar Disorder
+    source: gwas_file
+    gwas_format: generic
+  - trait_id: nicotine_dep
+    display_name: Nicotine Dependence
+    source: gwas_file
+    gwas_format: generic
+  - trait_id: ocd
+    display_name: OCD
+    source: gwas_file
+    gwas_format: generic
+  - trait_id: oud
+    display_name: Opioid Use Disorder
+    source: gwas_file
+    gwas_format: generic
+  - trait_id: fibromyalgia
+    display_name: Fibromyalgia
+    source: gwas_file
+    gwas_format: generic
+  n_ctrl: 1000
+  ctrl_match_key: mean_var
+  weight_opt: vs
+  n_mean_bin: 20
+  n_var_bin: 20
+spatial_present: false
+spatial_meta:
+  space: slab_local
+  units: um
+  measured_genes_attr: var_measured
+tree_source: build_cluster_tree
+infer_version: '0.1'
+notes: ''

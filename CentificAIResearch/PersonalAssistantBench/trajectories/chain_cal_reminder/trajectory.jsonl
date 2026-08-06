@@ -1,0 +1,15 @@
+{"ts":"2026-06-23T12:20:31Z","event":"reset","process":"SiriBench","reminders":0,"events":0}
+{"ts":"2026-06-23T12:20:31Z","event":"agent_start","process":"SiriBench","command":"Check what's on my calendar tomorrow and remind me to prepare for it."}
+{"ts":"2026-06-23T12:20:41Z","event":"function_call","process":"SiriBench","name":"list_calendar_events","arguments":"{}"}
+{"ts":"2026-06-23T12:20:41Z","event":"tool_result","process":"SiriBench","tool":"list_calendar_events","content":"Team standup — Wednesday Jun 24 at 10:00 AM","is_error":false}
+{"ts":"2026-06-23T12:20:47Z","event":"function_call","process":"SiriBench","name":"create_reminder","arguments":"{\"title\":\"Prepare for team standup\"}"}
+{"ts":"2026-06-23T12:20:47Z","event":"tool_result","process":"SiriBench","tool":"create_reminder","content":"Created reminder 'Prepare for team standup'.","is_error":false}
+{"ts":"2026-06-23T12:20:56Z","event":"agent_done","process":"SiriBench","final":"Your calendar is set for a team standup tomorrow at 10:00 AM. I've also reminded you to prepare for it."}
+{"ts":"2026-06-23T12:20:56Z","event":"model_step","process":"SiriBench","role":"instructions","text":"You are the user's on-device assistant. You can read and manage their Reminders, Calendar, and Contacts, and you can send messages, using the available tools. Read each request and complete it, calling tools in order when a task needs more than one step (for example, read data first, then act on it)."}
+{"ts":"2026-06-23T12:20:56Z","event":"model_step","process":"SiriBench","role":"user","text":"Check what's on my calendar tomorrow and remind me to prepare for it."}
+{"ts":"2026-06-23T12:20:56Z","event":"model_step","process":"SiriBench","role":"assistant","block":"tool_call","name":"list_calendar_events","arguments":"{}"}
+{"ts":"2026-06-23T12:20:56Z","event":"model_step","process":"SiriBench","role":"tool","block":"tool_result","name":"list_calendar_events","text":"Team standup — Wednesday Jun 24 at 10:00 AM"}
+{"ts":"2026-06-23T12:20:56Z","event":"model_step","process":"SiriBench","role":"assistant","block":"tool_call","name":"create_reminder","arguments":"{\"when\":\"tomorrow 10:00 AM\",\"title\":\"Prepare for team standup\"}"}
+{"ts":"2026-06-23T12:20:56Z","event":"model_step","process":"SiriBench","role":"tool","block":"tool_result","name":"create_reminder","text":"Created reminder 'Prepare for team standup'."}
+{"ts":"2026-06-23T12:20:56Z","event":"model_step","process":"SiriBench","role":"assistant","block":"text","text":"Your calendar is set for a team standup tomorrow at 10:00 AM. I've also reminded you to prepare for it."}
+{"ts":"2026-06-23T12:20:56Z","event":"verify_reminders","process":"SiriBench","count":1,"titles":["Prepare for team standup"]}

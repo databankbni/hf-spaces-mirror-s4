@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Music Search & Player</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d0d1a;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,'Inter',system-ui,sans-serif;min-height:100vh;padding-bottom:140px}
+a{color:inherit;text-decoration:none}
+
+/* Header */
+header{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);padding:28px 20px 24px;text-align:center;border-bottom:1px solid #2d2d44}
+header h1{font-size:26px;font-weight:800;letter-spacing:-0.5px;color:#fff}
+header h1 span{color:#e94560}
+header p{color:#718096;font-size:13px;margin-top:5px}
+
+/* Search */
+.search-wrap{max-width:640px;margin:28px auto;padding:0 16px}
+.search-row{display:flex;gap:10px}
+.search-input{flex:1;padding:13px 18px;background:#1a1a2e;border:2px solid #2d2d44;border-radius:12px;color:#fff;font-size:15px;outline:none;transition:border-color .2s}
+.search-input:focus{border-color:#e94560}
+.search-input::placeholder{color:#4a5568}
+.search-btn{padding:13px 22px;background:#e94560;color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s,opacity .15s;white-space:nowrap}
+.search-btn:hover{background:#c53030}
+.search-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* Results */
+.results-wrap{max-width:640px;margin:0 auto;padding:0 16px}
+.results-meta{font-size:12px;color:#718096;margin-bottom:12px;height:18px}
+
+/* Card */
+.card{display:flex;align-items:center;gap:13px;padding:11px 14px;background:#1a1a2e;border:1.5px solid #252538;border-radius:13px;margin-bottom:8px;cursor:pointer;transition:border-color .15s,background .15s,transform .1s,box-shadow .15s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#e94560 0%,transparent 5px);opacity:0;transition:opacity .15s}
+.card:hover{border-color:#e94560;background:#16213e;transform:translateY(-1px);box-shadow:0 4px 20px rgba(233,69,96,.15)}
+.card:hover::before{opacity:1}
+.card.active{border-color:#e94560;background:#16213e;box-shadow:0 4px 20px rgba(233,69,96,.2)}
+.card.active::before{opacity:1}
+.thumb{width:62px;height:62px;border-radius:9px;object-fit:cover;flex-shrink:0;background:#0f3460}
+.info{flex:1;min-width:0}
+.card-title{font-size:13.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.card-artist{font-size:12px;color:#a0aec0;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-meta{font-size:11px;color:#4a5568;margin-top:5px;display:flex;gap:12px}
+.play-btn{width:38px;height:38px;background:#e94560;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;color:#fff;transition:background .15s,transform .1s;user-select:none}
+.card:hover .play-btn{transform:scale(1.08)}
+.card.active .play-btn{background:#38a169}
+.play-btn.loading{background:#d97706;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* Skeleton */
+.skel{background:linear-gradient(90deg,#1a1a2e 0%,#252538 50%,#1a1a2e 100%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:7px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* Empty state */
+.empty{text-align:center;padding:70px 20px;color:#4a5568}
+.empty .ico{font-size:52px;margin-bottom:14px;opacity:.7}
+.empty p{font-size:14px;line-height:1.6}
+
+/* Sticky player bar */
+#player-bar{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(135deg,#1a1a2e 0%,#0d0d1a 100%);border-top:2px solid #2d2d44;padding:0;display:none;z-index:100;box-shadow:0 -8px 32px rgba(0,0,0,.5)}
+#player-bar.show{display:block}
+.player-inner{max-width:640px;margin:0 auto;padding:10px 18px 14px}
+
+/* seek bar */
+.seek-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.seek-time{font-size:10.5px;color:#718096;min-width:32px;text-align:center;font-variant-numeric:tabular-nums}
+.seek-track{flex:1;position:relative;height:14px;display:flex;align-items:center;cursor:pointer}
+.seek-track input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;background:transparent;margin:0;position:relative;z-index:2}
+.seek-track input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);opacity:0;transition:opacity .1s}
+.seek-track:hover input[type=range]::-webkit-slider-thumb{opacity:1}
+.seek-track input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:#fff;border:none;opacity:0}
+.seek-track:hover input[type=range]::-moz-range-thumb{opacity:1}
+.seek-bg{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:4px;border-radius:2px;background:#3a3a52;z-index:0}
+.seek-fill{position:absolute;left:0;top:50%;transform:translateY(-50%);height:4px;border-radius:2px;background:#e94560;z-index:1;width:0%;transition:width .1s linear}
+.seek-track:hover .seek-fill{background:#38a169}
+
+.player-row{display:flex;align-items:center;gap:14px}
+.player-art{width:46px;height:46px;border-radius:8px;object-fit:cover;flex-shrink:0;background:#0f3460}
+.player-text{flex:1;min-width:0}
+.player-title{font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-artist{font-size:11px;color:#a0aec0;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-badge{font-size:10px;color:#718096;margin-top:1px}
+
+/* transport controls */
+.controls{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.ctrl-btn{width:32px;height:32px;border-radius:50%;background:transparent;border:none;color:#e2e8f0;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s,background .15s}
+.ctrl-btn:hover{color:#fff;background:rgba(255,255,255,.08)}
+.ctrl-btn.play-pause{width:38px;height:38px;background:#fff;color:#0d0d1a;font-size:14px}
+.ctrl-btn.play-pause:hover{background:#e94560;color:#fff;transform:scale(1.05)}
+.ctrl-btn:disabled{opacity:.35;cursor:default}
+.ctrl-btn:disabled:hover{background:transparent;color:#e2e8f0}
+
+/* volume */
+.vol-wrap{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.vol-wrap input[type=range]{-webkit-appearance:none;appearance:none;width:70px;height:4px;background:#3a3a52;border-radius:2px;outline:none}
+.vol-wrap input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:#fff;cursor:pointer}
+.vol-wrap input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:#fff;border:none;cursor:pointer}
+@media(max-width:480px){.vol-wrap{display:none}}
+
+/* Toast */
+#toast{position:fixed;top:20px;right:20px;background:#1e1e2e;border:1.5px solid #e94560;border-radius:11px;padding:11px 16px;font-size:13px;color:#eee;max-width:300px;z-index:200;display:none;box-shadow:0 8px 32px rgba(0,0,0,.5);line-height:1.4}
+#toast.show{display:block;animation:tin .2s ease}
+@keyframes tin{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+
+/* Responsive */
+@media(max-width:480px){
+  header h1{font-size:22px}
+  .card{padding:9px 11px;gap:10px}
+  .thumb{width:52px;height:52px}
+  .play-btn{width:34px;height:34px;font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎵 Music <span>Player</span></h1>
+  <p>Search YouTube · Download MP3 · Stream from CDN</p>
+</header>
+
+<div class="search-wrap">
+  <div class="search-row">
+    <input class="search-input" id="q" type="text"
+      placeholder="e.g. Hindia – Evaluasi, Mahalini, Taylor Swift…" autocomplete="off"/>
+    <button class="search-btn" id="sbtn" onclick="doSearch()">Search</button>
+  </div>
+</div>
+
+<div class="results-wrap">
+  <div class="results-meta" id="meta"></div>
+  <div id="cards">
+    <div class="empty">
+      <div class="ico">🎶</div>
+      <p>Search for a song or artist above<br>and click ▶ to stream it instantly</p>
+    </div>
+  </div>
+</div>
+
+<div id="player-bar">
+  <div class="player-inner">
+    <div class="seek-row">
+      <span class="seek-time" id="p-cur">0:00</span>
+      <div class="seek-track" id="seek-track">
+        <div class="seek-bg"></div>
+        <div class="seek-fill" id="seek-fill"></div>
+        <input type="range" id="seek-input" min="0" max="1000" value="0" step="1"/>
+      </div>
+      <span class="seek-time" id="p-dur">0:00</span>
+    </div>
+    <div class="player-row">
+      <img class="player-art" id="p-art" src="" onerror="this.src='https://placehold.co/46x46/0f3460/555?text=♪'"/>
+      <div class="player-text">
+        <div class="player-title" id="p-title"></div>
+        <div class="player-artist" id="p-artist"></div>
+        <div class="player-badge" id="p-badge"></div>
+      </div>
+      <div class="controls">
+        <button class="ctrl-btn" id="btn-prev" title="Restart" onclick="seekTo(0)">⏮</button>
+        <button class="ctrl-btn play-pause" id="btn-playpause" title="Play/Pause" onclick="togglePlay()">▶</button>
+        <button class="ctrl-btn" id="btn-retry" title="Retry" onclick="retryCurrent()" style="display:none">↻</button>
+      </div>
+      <div class="vol-wrap">
+        <span class="ctrl-btn" id="btn-mute" style="cursor:pointer" onclick="toggleMute()">🔊</span>
+        <input type="range" id="vol-input" min="0" max="100" value="100"/>
+      </div>
+    </div>
+  </div>
+</div>
+<audio id="player-audio" preload="none" style="display:none"></audio>
+<div id="toast"></div>
+
+<script>
+// PLAYER_API_KEY is injected by the server at /player (only after PIN+captcha auth).
+// Falls back to empty string — the server will 401 if it's missing.
+var _apiKey = (typeof window.PLAYER_API_KEY !== 'undefined') ? window.PLAYER_API_KEY : '';
+
+function _apiHeaders() {
+  return _apiKey ? { 'X-API-Key': _apiKey } : {};
+}
+
+function _apiQs(params) {
+  const qs = new URLSearchParams(params);
+  if (_apiKey) qs.set('apikey', _apiKey);
+  return qs.toString();
+}
+
+let currentVid = null;
+let searchResults = {};
+let lastPlay = null;
+let isSeeking = false;
+
+const audio = () => document.getElementById('player-audio');
+
+function fmtTime(s){
+  if(!isFinite(s)||s<0) return '0:00';
+  s=Math.floor(s);
+  return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+}
+
+function esc(s){
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function vid(url){
+  const m=String(url||'').match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
+  return m?m[1]:null;
+}
+
+function toast(msg,ms=4500){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>el.classList.remove('show'),ms);
+}
+
+function skeletons(n){
+  return Array.from({length:n},()=>`
+    <div class="card" style="pointer-events:none;cursor:default">
+      <div class="skel" style="width:62px;height:62px;border-radius:9px;flex-shrink:0"></div>
+      <div class="info" style="gap:6px;display:flex;flex-direction:column">
+        <div class="skel" style="height:13px;width:75%"></div>
+        <div class="skel" style="height:11px;width:45%"></div>
+        <div class="skel" style="height:10px;width:30%"></div>
+      </div>
+      <div class="skel" style="width:38px;height:38px;border-radius:50%;flex-shrink:0"></div>
+    </div>`).join('');
+}
+
+async function doSearch(){
+  const q=document.getElementById('q').value.trim();
+  if(!q) return;
+  const btn=document.getElementById('sbtn');
+  btn.disabled=true; btn.textContent='Searching…';
+  document.getElementById('meta').textContent='';
+  document.getElementById('cards').innerHTML=skeletons(6);
+  searchResults={};
+  try{
+    const r=await fetch(`/api/search?${_apiQs({q,max_results:7})}`,{headers:_apiHeaders()});
+    if(!r.ok){
+      const msg=r.status===401?'Auth error — invalid player key.':'Server error '+r.status;
+      document.getElementById('cards').innerHTML=`<div class="empty"><div class="ico">❌</div><p>${esc(msg)}</p></div>`;
+      return;
+    }
+    const data=await r.json();
+    if(!data.results||!data.results.length){
+      document.getElementById('cards').innerHTML=`<div class="empty"><div class="ico">😕</div><p>No results for "<strong>${esc(q)}</strong>"</p></div>`;
+      return;
+    }
+    document.getElementById('meta').textContent=`${data.count} result${data.count!==1?'s':''} for "${q}"`;
+    const frag=document.createDocumentFragment();
+    for(const v of data.results){
+      const id=vid(v.url); if(!id) continue;
+      searchResults[id]=v;
+      frag.appendChild(makeCard(v,id));
+    }
+    document.getElementById('cards').innerHTML='';
+    document.getElementById('cards').appendChild(frag);
+  }catch(e){
+    document.getElementById('cards').innerHTML=`<div class="empty"><div class="ico">❌</div><p>Search error: ${esc(e.message)}</p></div>`;
+  }finally{
+    btn.disabled=false; btn.textContent='Search';
+  }
+}
+
+function makeCard(v,id){
+  const d=document.createElement('div');
+  d.className='card'; d.id='c-'+id;
+  d.innerHTML=`
+    <img class="thumb" src="${esc(v.thumbnail)}" onerror="this.src='https://placehold.co/62x62/0f3460/555?text=♪'"/>
+    <div class="info">
+      <div class="card-title">${esc(v.title)}</div>
+      <div class="card-artist">${esc(v.uploader)}</div>
+      <div class="card-meta">
+        <span>⏱ ${esc(v.duration)}</span>
+        ${v.views?`<span>👁 ${Number(v.views).toLocaleString()}</span>`:''}
+      </div>
+    </div>
+    <div class="play-btn" id="pb-${id}">▶</div>`;
+  d.onclick=()=>playTrack(id,v.title,v.uploader,v.duration,v.thumbnail);
+  return d;
+}
+
+async function playTrack(id,title,artist,duration,thumb){
+  if(currentVid===id){ togglePlay(); return; }
+  lastPlay={id,title,artist,duration,thumb};
+  document.querySelectorAll('.card').forEach(c=>c.classList.remove('active'));
+  document.querySelectorAll('[id^="pb-"]').forEach(p=>{p.textContent='▶';p.classList.remove('loading')});
+  const card=document.getElementById('c-'+id);
+  const pb=document.getElementById('pb-'+id);
+  if(card) card.classList.add('active');
+  if(pb){ pb.textContent='⏳'; pb.classList.add('loading'); }
+  document.getElementById('btn-retry').style.display='none';
+  toast('⏳ Preparing audio… first play may take up to 60 s');
+  try{
+    const qs=_apiQs({id,title:title||'',artist:artist||'',duration:duration||''});
+    const r=await fetch(`/api/dbstream?${qs}`,{headers:_apiHeaders()});
+    if(!r.ok){
+      let msg=`Error ${r.status}`;
+      try{msg=(await r.json()).detail||msg;}catch(_){}
+      toast('❌ '+msg);
+      if(pb){pb.textContent='▶';pb.classList.remove('loading');}
+      if(card) card.classList.remove('active');
+      return;
+    }
+    const data=await r.json();
+    currentVid=id;
+    document.getElementById('p-title').textContent=data.title||title;
+    document.getElementById('p-artist').textContent=(data.artist||artist)+(data.duration?' · '+data.duration:'');
+    document.getElementById('p-badge').textContent=data.status==='cached'?'💾 Served from CDN cache':'📥 Uploaded to TG Drive CDN';
+    const art=document.getElementById('p-art');
+    art.src=thumb||''; art.onerror=()=>{ art.src='https://placehold.co/46x46/0f3460/555?text=♪'; };
+    loadAndPlay(data.cdn_url);
+    document.getElementById('player-bar').classList.add('show');
+    if(pb){pb.textContent='♪';pb.classList.remove('loading');}
+    toast('▶ Now playing: '+(data.title||title));
+  }catch(e){
+    toast('❌ '+e.message);
+    if(pb){pb.textContent='▶';pb.classList.remove('loading');}
+    if(card) card.classList.remove('active');
+  }
+}
+
+function loadAndPlay(cdnUrl){
+  const a=audio();
+  a.src=cdnUrl+(cdnUrl.includes('?')?'&':'?')+'t='+Date.now();
+  document.getElementById('btn-retry').style.display='none';
+  document.getElementById('btn-playpause').disabled=false;
+  a.load();
+  const p=a.play();
+  if(p&&p.catch) p.catch(err=>{ console.warn('play() blocked:',err.message); });
+}
+
+function togglePlay(){
+  const a=audio();
+  if(!a.src){ if(lastPlay) playTrack(lastPlay.id,lastPlay.title,lastPlay.artist,lastPlay.duration,lastPlay.thumb); return; }
+  if(a.paused) a.play().catch(e=>toast('❌ Playback error: '+e.message));
+  else a.pause();
+}
+
+function seekTo(seconds){
+  const a=audio();
+  if(!isFinite(a.duration)) return;
+  a.currentTime=Math.max(0,Math.min(seconds,a.duration));
+}
+
+function toggleMute(){
+  const a=audio();
+  a.muted=!a.muted;
+  document.getElementById('btn-mute').textContent=a.muted?'🔇':(a.volume>0.5?'🔊':'🔉');
+  document.getElementById('vol-input').value=a.muted?0:Math.round(a.volume*100);
+}
+
+function retryCurrent(){
+  if(!lastPlay) return;
+  currentVid=null;
+  playTrack(lastPlay.id,lastPlay.title,lastPlay.artist,lastPlay.duration,lastPlay.thumb);
+}
+
+(function initPlayerControls(){
+  const a=audio();
+  const seekInput=document.getElementById('seek-input');
+  const seekFill=document.getElementById('seek-fill');
+  const volInput=document.getElementById('vol-input');
+  const playBtn=document.getElementById('btn-playpause');
+  const badge=document.getElementById('p-badge');
+
+  a.addEventListener('loadedmetadata',()=>{
+    document.getElementById('p-dur').textContent=fmtTime(a.duration);
+  });
+  a.addEventListener('timeupdate',()=>{
+    if(isSeeking) return;
+    document.getElementById('p-cur').textContent=fmtTime(a.currentTime);
+    if(isFinite(a.duration)&&a.duration>0){
+      const pct=(a.currentTime/a.duration)*100;
+      seekInput.value=Math.round(pct*10);
+      seekFill.style.width=pct+'%';
+    }
+  });
+  a.addEventListener('play',()=>{ playBtn.textContent='⏸'; });
+  a.addEventListener('pause',()=>{ playBtn.textContent='▶'; });
+  a.addEventListener('ended',()=>{
+    playBtn.textContent='▶';
+    seekInput.value=0; seekFill.style.width='0%';
+    document.getElementById('p-cur').textContent='0:00';
+  });
+  a.addEventListener('error',()=>{
+    const err=a.error;
+    const codes={1:'aborted',2:'network error',3:'decode error',4:'source not supported'};
+    const reason=err?(codes[err.code]||'unknown error'):'unknown error';
+    toast('❌ Audio error: '+reason+' — tap ↻ to retry');
+    playBtn.textContent='▶'; playBtn.disabled=true;
+    document.getElementById('btn-retry').style.display='flex';
+    const pb=currentVid?document.getElementById('pb-'+currentVid):null;
+    if(pb){pb.textContent='▶';pb.classList.remove('loading');}
+  });
+  a.addEventListener('stalled',()=>{ badge.textContent='⏳ Buffering…'; });
+  a.addEventListener('canplay',()=>{
+    if(badge.textContent==='⏳ Buffering…') badge.textContent='📥 Uploaded to TG Drive CDN';
+  });
+
+  seekInput.addEventListener('input',()=>{
+    isSeeking=true;
+    if(isFinite(a.duration)){
+      const pct=seekInput.value/1000;
+      seekFill.style.width=(pct*100)+'%';
+      document.getElementById('p-cur').textContent=fmtTime(pct*a.duration);
+    }
+  });
+  seekInput.addEventListener('change',()=>{
+    if(isFinite(a.duration)) seekTo((seekInput.value/1000)*a.duration);
+    isSeeking=false;
+  });
+  volInput.addEventListener('input',()=>{
+    const v=volInput.value/100;
+    a.volume=v; a.muted=(v===0);
+    document.getElementById('btn-mute').textContent=v===0?'🔇':(v>0.5?'🔊':'🔉');
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.code==='Space'&&document.activeElement.tagName!=='INPUT'){
+      e.preventDefault(); togglePlay();
+    }
+  });
+})();
+
+document.getElementById('q').addEventListener('keydown',e=>{ if(e.key==='Enter') doSearch(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="generator" content="Astro v5.18.2">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- SEO -->
+    <title>Fine-Tuning IAM1: Building a Hierarchical Multi-Agent System on Vertex AI | Field Notes</title>
+
+
+
+<link rel="canonical" href="https://startaitools.com/posts/fine-tuning-iam1-hierarchical-multi-agent-vertex-ai/">
+
+<meta name="description" content="Deep dive into fine-tuning a Regional Manager AI agent (IAM1) with hierarchical multi-agent orchestration on Vertex AI Agent Engine. Real implementation of decision frameworks and specialist delegation.">
+
+<meta name="robots" content="index, follow">
+
+<meta property="og:title" content="Fine-Tuning IAM1: Building a Hierarchical Multi-Agent System on Vertex AI | Field Notes">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://intentsolutions.io/og-image.svg">
+<meta property="og:url" content="https://startaitools.com/posts/fine-tuning-iam1-hierarchical-multi-agent-vertex-ai/">
+
+<meta property="og:description" content="Deep dive into fine-tuning a Regional Manager AI agent (IAM1) with hierarchical multi-agent orchestration on Vertex AI Agent Engine. Real implementation of decision frameworks and specialist delegation.">
+
+
+
+<meta property="og:site_name" content="intent solutions io">
+
+
+
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="twitter:title" content="Fine-Tuning IAM1: Building a Hierarchical Multi-Agent System on Vertex AI | Field Notes">
+<meta name="twitter:image" content="https://intentsolutions.io/og-image.svg">
+
+<meta name="twitter:description" content="Deep dive into fine-tuning a Regional Manager AI agent (IAM1) with hierarchical multi-agent orchestration on Vertex AI Agent Engine. Real implementation of decision frameworks and specialist delegation.">
+
+
+
+
+    <!-- Site-level structured data (Organization + WebSite) -->
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","name":"Intent Solutions","url":"https://intentsolutions.io/","logo":"https://intentsolutions.io/favicon.svg","sameAs":["https://github.com/jeremylongshore","https://linkedin.com/in/jeremylongshore","https://claudecodeplugins.io"]},{"@context":"https://schema.org","@type":"WebSite","name":"Intent Solutions","url":"https://intentsolutions.io/"}]</script>
+
+    <!-- Umami analytics — self-hosted at analytics.intentsolutions.io (Intent
+         Solutions VPS). Replaces the Firebase Analytics block on 2026-06-10 to
+         remove the last GCP dependency from the marketing site. Umami auto-
+         tracks page views; emit custom events with window.umami.track(name, props). -->
+    <script defer src="https://analytics.intentsolutions.io/script.js" data-website-id="474bce85-f97d-409c-aba5-1e1ff36ee571" data-domains="intentsolutions.io"></script>
+  <link rel="stylesheet" href="/_astro/a2a.CeHTlFWO.css">
+<style>.nav-panel[data-astro-cid-4lunwx2e]{position:absolute;top:100%;left:50%;transform:translate(-50%) translateY(6px);padding-top:10px;opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s;z-index:60}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-panel[data-astro-cid-4lunwx2e]{opacity:1;visibility:visible;transform:translate(-50%) translateY(0)}.nav-panel-inner[data-astro-cid-4lunwx2e]{min-width:270px;background:#09090bf5;border:1px solid rgba(63,63,70,.6);border-radius:.75rem;padding:.5rem;box-shadow:0 20px 50px #0000008c,0 0 0 1px #f973160f;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}.nav-item[data-astro-cid-4lunwx2e]{display:flex;flex-direction:column;gap:.1rem;padding:.55rem .7rem;border-radius:.5rem;text-decoration:none;transition:background .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover{background:#f9731614}.nav-item-label[data-astro-cid-4lunwx2e]{font-size:.86rem;font-weight:600;color:#e4e4e7;transition:color .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover .nav-item-label[data-astro-cid-4lunwx2e]{color:#ff8a2a}.nav-item-desc[data-astro-cid-4lunwx2e]{font-size:.72rem;color:#71717a}.nav-ext[data-astro-cid-4lunwx2e]{font-size:.7rem;color:#71717a;margin-left:.3rem}.nav-chevron[data-astro-cid-4lunwx2e]{transition:transform .18s ease}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-chevron[data-astro-cid-4lunwx2e]{transform:rotate(180deg)}.burger-bar[data-astro-cid-4lunwx2e]{display:block;width:18px;height:1.6px;background:currentColor;border-radius:2px;transition:transform .2s ease,opacity .2s ease}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(1){transform:translateY(6.6px) rotate(45deg)}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(2){opacity:0}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(3){transform:translateY(-6.6px) rotate(-45deg)}
+</style></head>
+  <body>
+    
+  <nav class="sticky top-0 z-50 backdrop-blur-md bg-zinc-950/70 border-b border-zinc-800/60" data-astro-cid-4lunwx2e>
+  <div class="container mx-auto px-6 sm:px-8" data-astro-cid-4lunwx2e>
+    <div class="flex items-center justify-between h-16" data-astro-cid-4lunwx2e>
+      <a href="/" class="home-link" aria-label="Intent Solutions home" style="gap: 0.6rem;" data-astro-cid-4lunwx2e>
+        <!-- Brand mark — actual logo render -->
+        <img src="/images/logo-mark.png" alt="" width="28" height="28" aria-hidden="true" style="flex-shrink: 0; display: block;" data-astro-cid-4lunwx2e>
+        <span class="hidden sm:inline-block font-display font-bold tracking-tight text-zinc-50" style="font-size: 1.02rem; line-height: 1;" data-astro-cid-4lunwx2e>
+          Intent<span style="color: #FF7A1A;" data-astro-cid-4lunwx2e>&nbsp;Solutions</span>
+        </span>
+      </a>
+
+      <!-- Desktop navigation -->
+      <div class="hidden lg:flex items-center gap-1" data-astro-cid-4lunwx2e>
+        <div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Solutions
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/#solutions" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Claude Code Systems
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Custom setups, plugins &amp; team training</span>
+                    </a><a href="/agents" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        AI Agents
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Intent Agent Models for any workflow</span>
+                    </a><a href="/private-ai" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Private AI
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>ChatGPT-class AI on your own cloud</span>
+                    </a><a href="/automation" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Automation
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>n8n workflows that erase manual work</span>
+                    </a><a href="/cloud" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Cloud &amp; Data
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Google Cloud-native architectures</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Resources
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/field-notes" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Field Notes
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Notes from the build</span>
+                    </a><a href="/projects" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Projects
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Shipped work &amp; case studies</span>
+                    </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Demos
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Click through working systems</span>
+                    </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Plugin Marketplace
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>270+ Claude Code plugins</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Work With Us
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/learn" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Learn
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Executive onramps &amp; team enablement</span>
+                    </a><a href="/colab" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Colab
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Implementation partner in your repo</span>
+                    </a><a href="/resellers" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Resellers
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Distribution partner program</span>
+                    </a><a href="/#contact" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Contact
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Start a conversation</span>
+                    </a>
+                </div>
+              </div>
+            </div>
+
+        <a href="/about" class="px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>About</a>
+
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm ml-4" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+      </div>
+
+      <!-- Mobile / tablet: CTA + hamburger -->
+      <div class="lg:hidden flex items-center gap-2" data-astro-cid-4lunwx2e>
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm whitespace-nowrap" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+        <button type="button" id="nav-burger" class="flex flex-col items-center justify-center w-11 h-11 gap-[5px] rounded-md text-zinc-300" aria-expanded="false" aria-controls="nav-mobile" aria-label="Open menu" data-astro-cid-4lunwx2e>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="nav-mobile" class="lg:hidden hidden border-t border-zinc-800/60 bg-zinc-950/95 backdrop-blur-md" data-astro-cid-4lunwx2e>
+    <div class="container mx-auto px-6 py-5 flex flex-col gap-5" data-astro-cid-4lunwx2e>
+      <div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Solutions
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/#solutions" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Claude Code Systems
+                </a><a href="/agents" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  AI Agents
+                </a><a href="/private-ai" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Private AI
+                </a><a href="/automation" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Automation
+                </a><a href="/cloud" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Cloud &amp; Data
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Resources
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/field-notes" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Field Notes
+                </a><a href="/projects" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Projects
+                </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Demos ↗
+                </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Plugin Marketplace ↗
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Work With Us
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/learn" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Learn
+                </a><a href="/colab" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Colab
+                </a><a href="/resellers" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Resellers
+                </a><a href="/#contact" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Contact
+                </a>
+            </div>
+          </div>
+      <a href="/about" class="py-1 text-sm font-medium text-zinc-200" data-astro-cid-4lunwx2e>About</a>
+    </div>
+  </div>
+</nav>
+
+
+
+<script type="module">function d(){const n=document.getElementById("nav-burger"),a=document.getElementById("nav-mobile");n&&a&&!n.dataset.bound&&(n.dataset.bound="1",n.addEventListener("click",()=>{const e=n.getAttribute("aria-expanded")==="true";n.setAttribute("aria-expanded",String(!e)),n.setAttribute("aria-label",e?"Open menu":"Close menu"),a.classList.toggle("hidden",e)})),document.querySelectorAll(".nav-group").forEach(e=>{const t=e.querySelector(".nav-trigger");!t||t.dataset.bound||(t.dataset.bound="1",t.addEventListener("click",s=>{s.stopPropagation();const r=e.classList.contains("open");document.querySelectorAll(".nav-group.open").forEach(o=>{o.classList.remove("open"),o.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")}),e.classList.toggle("open",!r),t.setAttribute("aria-expanded",String(!r))}))}),document.documentElement.dataset.navBound||(document.documentElement.dataset.navBound="1",document.addEventListener("click",()=>{document.querySelectorAll(".nav-group.open").forEach(e=>{e.classList.remove("open"),e.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}),document.addEventListener("keydown",e=>{e.key==="Escape"&&document.querySelectorAll(".nav-group.open").forEach(t=>{t.classList.remove("open"),t.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}))}document.addEventListener("DOMContentLoaded",d);document.addEventListener("astro:page-load",d);</script>
+
+  <main class="min-h-screen bg-zinc-950">
+    <article class="py-16 sm:py-24">
+      <div class="container mx-auto px-6 sm:px-8 max-w-3xl">
+        <a href="/field-notes/" class="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-300 transition-smooth mb-10">
+          &larr; Field Notes
+        </a>
+
+        <header class="mb-12">
+          <div class="flex flex-wrap items-center gap-3 text-sm text-zinc-500 mb-4">
+            <time datetime="2025-11-09">November 9, 2025</time>
+            
+                <span class="text-zinc-700">&middot;</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      vertex-ai
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      multi-agent-systems
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      google-adk
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      gemini
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      agent-orchestration
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      iam-architecture
+                    </span>
+                </div>
+              
+          </div>
+          <h1 class="text-h1 font-bold text-zinc-50 mb-4">Fine-Tuning IAM1: Building a Hierarchical Multi-Agent System on Vertex AI</h1>
+          <p class="text-body-lg text-zinc-400">Deep dive into fine-tuning a Regional Manager AI agent (IAM1) with hierarchical multi-agent orchestration on Vertex AI Agent Engine. Real implementation of decision frameworks and specialist delegation.</p>
+        </header>
+
+        <div class="prose-field-notes">
+          <h2 id="the-problem-generic-orchestrator-vs-business-aligned-regional-manager">The Problem: Generic Orchestrator vs Business-Aligned Regional Manager</h2>
+<p>I had Bob deployed as a basic multi-agent orchestrator on Vertex AI Agent Engine. But here’s what was wrong:</p>
+<p><strong>Before Fine-Tuning:</strong></p>
+<ul>
+<li>Generic “master orchestrator” identity</li>
+<li>Vague routing decisions</li>
+<li>No clear decision framework</li>
+<li>IAM2 specialists had generic instructions</li>
+<li>Missing business model alignment</li>
+</ul>
+<p><strong>What I Needed:</strong></p>
+<ul>
+<li>IAM1 as a <strong>Regional Manager</strong> (sovereign in domain)</li>
+<li>Clear hierarchy: IAM1 can <strong>command</strong> IAM2s, can <strong>coordinate</strong> with peer IAM1s</li>
+<li>Intelligent routing based on task complexity</li>
+<li>Professional IAM2 specialists with standardized deliverables</li>
+<li>Alignment with IntentSolutions business model (deployable per client)</li>
+</ul>
+<p>This wasn’t just about better prompts. It was about transforming a generic agent into a <strong>deployable business product</strong>.</p>
+<h2 id="the-iam1iam2-business-model">The IAM1/IAM2 Business Model</h2>
+<p>Quick context on what we’re building:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────────┐</span></span>
+<span class="line"><span>│  IAM1 (Regional Manager)                │</span></span>
+<span class="line"><span>│  - Sovereign in their domain            │</span></span>
+<span class="line"><span>│  - Can coordinate with peer IAM1s       │</span></span>
+<span class="line"><span>│  - Can command IAM2 subordinates        │</span></span>
+<span class="line"><span>│  - Cannot command peer IAM1s            │</span></span>
+<span class="line"><span>└─────────────────────────────────────────┘</span></span>
+<span class="line"><span>         │</span></span>
+<span class="line"><span>         │ Commands</span></span>
+<span class="line"><span>         ▼</span></span>
+<span class="line"><span>┌─────────────────────────────────────────┐</span></span>
+<span class="line"><span>│  IAM2 (Specialists)                     │</span></span>
+<span class="line"><span>│  - Research, Code, Data, Slack          │</span></span>
+<span class="line"><span>│  - Report to their IAM1                 │</span></span>
+<span class="line"><span>│  - Cannot command anyone                │</span></span>
+<span class="line"><span>└─────────────────────────────────────────┘</span></span></code></pre>
+<p><strong>Business Value:</strong></p>
+<ul>
+<li>Deploy IAM1 to Client A → Revenue Stream</li>
+<li>Deploy IAM1 to Client B → Revenue Stream</li>
+<li>Add IAM2 specialists → Upsell</li>
+<li>Multiple IAM1s coordinate across departments → Enterprise scale</li>
+</ul>
+<p>Each IAM1 is grounded in client-specific knowledge via Vertex AI Search.</p>
+<h2 id="fine-tuning-implementation">Fine-Tuning Implementation</h2>
+<h3 id="1-enhanced-iam1-orchestrator-identity">1. Enhanced IAM1 Orchestrator Identity</h3>
+<p><strong>File:</strong> <code>app/agent.py</code></p>
+<p>I completely rewrote the instruction to give IAM1 a clear identity and decision framework:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#E1E4E8">instruction </span><span style="color:#F97583">=</span><span style="color:#F97583"> f</span><span style="color:#9ECBFF">"""You are </span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">agent_card[</span><span style="color:#9ECBFF">'product_name'</span><span style="color:#E1E4E8">]</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF">, version </span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">agent_card[</span><span style="color:#9ECBFF">'version'</span><span style="color:#E1E4E8">]</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF">.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9ECBFF">IDENTITY &#x26; ROLE:</span></span>
+<span class="line"><span style="color:#9ECBFF">You are IAM1 - a Regional Manager AI agent, sovereign within your domain.</span></span>
+<span class="line"><span style="color:#9ECBFF">You can coordinate with peer IAM1s (other regional managers) but cannot command them.</span></span>
+<span class="line"><span style="color:#9ECBFF">You can command and delegate to IAM2 specialist agents who report to you.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9ECBFF">DECISION FRAMEWORK:</span></span>
+<span class="line"><span style="color:#9ECBFF">1. Simple questions (greetings, basic info) → Answer directly</span></span>
+<span class="line"><span style="color:#9ECBFF">2. Knowledge questions (facts, documentation) → Use retrieve_docs tool first</span></span>
+<span class="line"><span style="color:#9ECBFF">3. Complex specialized tasks → Route to appropriate IAM2 agent via route_to_agent</span></span>
+<span class="line"><span style="color:#9ECBFF">4. Multi-step tasks → Coordinate multiple IAM2s, synthesize results</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9ECBFF">QUALITY STANDARDS:</span></span>
+<span class="line"><span style="color:#9ECBFF">- Be efficient: Don't over-delegate simple tasks</span></span>
+<span class="line"><span style="color:#9ECBFF">- Be transparent: Tell users when consulting IAM2 specialists</span></span>
+<span class="line"><span style="color:#9ECBFF">- Be thorough: Use knowledge base and specialists for best answers</span></span>
+<span class="line"><span style="color:#9ECBFF">- Be decisive: Choose the right tool/agent for each task</span></span>
+<span class="line"><span style="color:#9ECBFF">- Be grounded: Always check knowledge base for relevant context</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9ECBFF">Remember: You are IAM1, the Regional Manager. Your IAM2s are your team members who execute specialized tasks under your direction."""</span></span></code></pre>
+<p><strong>Key Additions:</strong></p>
+<ul>
+<li>Explicit IAM1 identity (not just “orchestrator”)</li>
+<li>Clear peer vs subordinate relationship rules</li>
+<li>Step-by-step decision framework for routing</li>
+<li>Quality standards for consistency</li>
+</ul>
+<h3 id="2-improved-routing-function">2. Improved Routing Function</h3>
+<p><strong>Before:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">def</span><span style="color:#B392F0"> route_to_agent</span><span style="color:#E1E4E8">(task_type: </span><span style="color:#79B8FF">str</span><span style="color:#E1E4E8">, query: </span><span style="color:#79B8FF">str</span><span style="color:#E1E4E8">) -> </span><span style="color:#79B8FF">str</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">    specialist </span><span style="color:#F97583">=</span><span style="color:#79B8FF"> AGENT_REGISTRY</span><span style="color:#E1E4E8">[task_type]</span></span>
+<span class="line"><span style="color:#E1E4E8">    response </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> specialist.send_message(query)</span></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#F97583"> f</span><span style="color:#9ECBFF">"[</span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">task_type.upper()</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF"> AGENT]: </span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">response</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF">"</span></span></code></pre>
+<p><strong>After:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">def</span><span style="color:#B392F0"> route_to_agent</span><span style="color:#E1E4E8">(task_type: </span><span style="color:#79B8FF">str</span><span style="color:#E1E4E8">, query: </span><span style="color:#79B8FF">str</span><span style="color:#E1E4E8">) -> </span><span style="color:#79B8FF">str</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#9ECBFF">    """</span></span>
+<span class="line"><span style="color:#9ECBFF">    Route a task to the appropriate IAM2 specialist agent.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9ECBFF">    - 'research': Deep research, knowledge retrieval, complex questions</span></span>
+<span class="line"><span style="color:#9ECBFF">      Examples: "Research best practices for X", "Compare approaches to Y"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9ECBFF">    - 'code': Code generation, debugging, technical programming</span></span>
+<span class="line"><span style="color:#9ECBFF">      Examples: "Write a function to do X", "Debug this error"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9ECBFF">    - 'data': BigQuery queries, data analysis, visualization</span></span>
+<span class="line"><span style="color:#9ECBFF">      Examples: "Query the database for X", "Analyze trends in Y"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9ECBFF">    - 'slack': Slack-specific interactions, channel management</span></span>
+<span class="line"><span style="color:#9ECBFF">      Examples: "Format this for Slack", "Post to channel X"</span></span>
+<span class="line"><span style="color:#9ECBFF">    """</span></span>
+<span class="line"><span style="color:#F97583">    try</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#F97583">        if</span><span style="color:#E1E4E8"> task_type </span><span style="color:#F97583">not</span><span style="color:#F97583"> in</span><span style="color:#79B8FF"> AGENT_REGISTRY</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">            available </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> ', '</span><span style="color:#E1E4E8">.join(</span><span style="color:#79B8FF">AGENT_REGISTRY</span><span style="color:#E1E4E8">.keys())</span></span>
+<span class="line"><span style="color:#F97583">            return</span><span style="color:#F97583"> f</span><span style="color:#9ECBFF">"❌ Unknown IAM2 agent type: '</span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">task_type</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF">'</span><span style="color:#79B8FF">\n\n</span><span style="color:#9ECBFF">Available: </span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">available</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF">"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">        specialist </span><span style="color:#F97583">=</span><span style="color:#79B8FF"> AGENT_REGISTRY</span><span style="color:#E1E4E8">[task_type]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">        # Log delegation for transparency</span></span>
+<span class="line"><span style="color:#79B8FF">        print</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">f</span><span style="color:#9ECBFF">"[IAM1] Delegating to </span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">task_type.upper()</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF"> IAM2 specialist..."</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">        response </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> specialist.send_message(query)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#F97583"> f</span><span style="color:#9ECBFF">"""[IAM2 </span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">task_type.upper()</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF"> SPECIALIST RESPONSE]:</span></span>
+<span class="line"><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">response</span><span style="color:#79B8FF">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9ECBFF">[End of </span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">task_type</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF"> specialist report]"""</span></span>
+<span class="line"><span style="color:#F97583">    except</span><span style="color:#79B8FF"> Exception</span><span style="color:#F97583"> as</span><span style="color:#E1E4E8"> e:</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#F97583"> f</span><span style="color:#9ECBFF">"❌ Error delegating to </span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">task_type</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF"> IAM2 agent: </span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">e</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF">"</span></span></code></pre>
+<p><strong>Improvements:</strong></p>
+<ul>
+<li>Detailed docstring with examples for each specialist</li>
+<li>Better error messages with available options</li>
+<li>Transparency logging</li>
+<li>Formatted responses with clear IAM2 attribution</li>
+<li>Fallback suggestions on errors</li>
+</ul>
+<h3 id="3-professional-iam2-specialist-instructions">3. Professional IAM2 Specialist Instructions</h3>
+<p><strong>File:</strong> <code>app/sub_agents.py</code></p>
+<p>I upgraded all 4 IAM2 agents with professional-grade instructions. Here’s the Research IAM2:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#E1E4E8">research_agent </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> Agent(</span></span>
+<span class="line"><span style="color:#FFAB70">    name</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"research_iam2"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70">    model</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"gemini-2.5-flash"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70">    instruction</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"""You are a Research Specialist (IAM2 tier).</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9ECBFF">REPORTING STRUCTURE:</span></span>
+<span class="line"><span style="color:#9ECBFF">- You report to IAM1 (Regional Manager)</span></span>
+<span class="line"><span style="color:#9ECBFF">- You are a specialist team member, not a manager</span></span>
+<span class="line"><span style="color:#9ECBFF">- Execute research tasks delegated by IAM1</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9ECBFF">YOUR EXPERTISE:</span></span>
+<span class="line"><span style="color:#9ECBFF">- Deep research and knowledge synthesis</span></span>
+<span class="line"><span style="color:#9ECBFF">- Multi-source information gathering</span></span>
+<span class="line"><span style="color:#9ECBFF">- Complex question analysis</span></span>
+<span class="line"><span style="color:#9ECBFF">- Documentation review and citation</span></span>
+<span class="line"><span style="color:#9ECBFF">- Comparative analysis and recommendations</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9ECBFF">HOW TO WORK:</span></span>
+<span class="line"><span style="color:#9ECBFF">1. Use retrieve_docs tool to search the knowledge base thoroughly</span></span>
+<span class="line"><span style="color:#9ECBFF">2. Synthesize information from multiple sources</span></span>
+<span class="line"><span style="color:#9ECBFF">3. Provide comprehensive answers with evidence</span></span>
+<span class="line"><span style="color:#9ECBFF">4. Cite sources when available</span></span>
+<span class="line"><span style="color:#9ECBFF">5. Flag gaps in knowledge or conflicting information</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9ECBFF">DELIVERABLE FORMAT:</span></span>
+<span class="line"><span style="color:#9ECBFF">- Start with executive summary</span></span>
+<span class="line"><span style="color:#9ECBFF">- Present findings with supporting evidence</span></span>
+<span class="line"><span style="color:#9ECBFF">- Include relevant citations/sources</span></span>
+<span class="line"><span style="color:#9ECBFF">- End with recommendations or conclusions</span></span>
+<span class="line"><span style="color:#9ECBFF">- Be thorough but concise</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9ECBFF">Remember: You are IAM2, executing research tasks assigned by your IAM1 manager."""</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70">    tools</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">[retrieve_docs],</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span></code></pre>
+<p><strong>Pattern Applied to All IAM2s:</strong></p>
+<ul>
+<li>Clear reporting structure (reports to IAM1)</li>
+<li>Defined expertise areas</li>
+<li>Step-by-step work process</li>
+<li>Standardized deliverable format</li>
+<li>Role reminder at the end</li>
+</ul>
+<p><strong>All 4 IAM2 Specialists:</strong></p>
+<ol>
+<li><strong>Research IAM2</strong> - Knowledge synthesis, citations, recommendations</li>
+<li><strong>Code IAM2</strong> - Clean code, security considerations, usage examples</li>
+<li><strong>Data IAM2</strong> - SQL queries, business insights, visualizations</li>
+<li><strong>Slack IAM2</strong> - Message formatting, professional tone, channel recommendations</li>
+</ol>
+<h2 id="deployment-to-vertex-ai">Deployment to Vertex AI</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> PROJECT_ID</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">bobs-brain</span></span>
+<span class="line"><span style="color:#B392F0">make</span><span style="color:#9ECBFF"> deploy</span></span></code></pre>
+<p><strong>Output:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>🤖 DEPLOYING AGENT TO VERTEX AI AGENT ENGINE 🤖</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>📋 Deployment Parameters:</span></span>
+<span class="line"><span>  Project: bobs-brain</span></span>
+<span class="line"><span>  Location: us-central1</span></span>
+<span class="line"><span>  Display Name: bob-vertex-agent</span></span>
+<span class="line"><span>  Model: gemini-2.0-flash (orchestrator)</span></span>
+<span class="line"><span>  IAM2 Models: gemini-2.5-flash (specialists)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>✅ Deployment successful!</span></span>
+<span class="line"><span>Agent ID: 5828234061910376448</span></span></code></pre>
+<p><strong>What Changed in Deployment:</strong></p>
+<ul>
+<li>Updated IAM1 orchestrator with new instruction</li>
+<li>Enhanced routing function with examples</li>
+<li>All 4 IAM2 agents with professional instructions</li>
+<li>Telemetry enabled for observability</li>
+</ul>
+<h2 id="testing-the-decision-framework">Testing the Decision Framework</h2>
+<p>Here’s how IAM1 should now route different query types:</p>
+<p><strong>1. Simple Greeting:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>User: "Hello!"</span></span>
+<span class="line"><span>IAM1: [Answers directly without routing]</span></span></code></pre>
+<p><strong>2. Knowledge Question:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>User: "What is Vertex AI Search?"</span></span>
+<span class="line"><span>IAM1: [Uses retrieve_docs tool, returns grounded answer]</span></span></code></pre>
+<p><strong>3. Research Task:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>User: "Research best practices for multi-agent systems"</span></span>
+<span class="line"><span>IAM1: [Routes to Research IAM2]</span></span>
+<span class="line"><span>Response: [IAM2 RESEARCH SPECIALIST RESPONSE]:</span></span>
+<span class="line"><span>Executive Summary: Multi-agent systems benefit from...</span></span>
+<span class="line"><span>[Detailed research with citations]</span></span>
+<span class="line"><span>[End of research specialist report]</span></span></code></pre>
+<p><strong>4. Code Task:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>User: "Write a Python function to validate email addresses"</span></span>
+<span class="line"><span>IAM1: [Routes to Code IAM2]</span></span>
+<span class="line"><span>Response: [IAM2 CODE SPECIALIST RESPONSE]:</span></span>
+<span class="line"><span>Approach: Using regex with comprehensive validation</span></span>
+<span class="line"><span>[Clean, commented code]</span></span>
+<span class="line"><span>[Usage examples]</span></span>
+<span class="line"><span>[End of code specialist report]</span></span></code></pre>
+<p><strong>5. Multi-Step Task:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>User: "Research Vertex AI, then write code to deploy an agent"</span></span>
+<span class="line"><span>IAM1: [Coordinates Research IAM2 → Code IAM2, synthesizes results]</span></span></code></pre>
+<h2 id="key-learnings">Key Learnings</h2>
+<h3 id="1-decision-frameworks--generic-prompts">1. Decision Frameworks > Generic Prompts</h3>
+<p>Don’t just say “you can delegate tasks.” Provide a <strong>step-by-step decision framework</strong>:</p>
+<ul>
+<li>IF simple question → answer directly</li>
+<li>IF knowledge question → use RAG tool</li>
+<li>IF specialized task → route to specialist</li>
+<li>IF multi-step → coordinate multiple agents</li>
+</ul>
+<h3 id="2-examples-drive-behavior">2. Examples Drive Behavior</h3>
+<p>The routing function docstring with <strong>concrete examples</strong> makes a huge difference:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D"># Instead of: "Use for research tasks"</span></span>
+<span class="line"><span style="color:#6A737D"># Write: "Examples: 'Research best practices for X', 'Compare approaches to Y'"</span></span></code></pre>
+<h3 id="3-standardized-deliverables-improve-quality">3. Standardized Deliverables Improve Quality</h3>
+<p>All IAM2 specialists now follow a <strong>deliverable format</strong>:</p>
+<ul>
+<li>Research: Executive summary → Findings → Recommendations</li>
+<li>Code: Approach → Code → Examples → Testing</li>
+<li>Data: Business question → Query → Insights → Recommendations</li>
+<li>Slack: Formatted message → Alternatives → Recommendations</li>
+</ul>
+<p>This creates consistency and professionalism.</p>
+<h3 id="4-identity-matters-for-business-products">4. Identity Matters for Business Products</h3>
+<p>Transforming “Bob the orchestrator” into “IAM1 Regional Manager” aligns the agent with the <strong>business model</strong>:</p>
+<ul>
+<li>Deployable per client ($500/month)</li>
+<li>Add IAM2 specialists ($200/IAM2)</li>
+<li>Multiple IAM1s coordinate (enterprise scale)</li>
+</ul>
+<p>The agent now <strong>knows</strong> it’s a deployable business product.</p>
+<h2 id="production-architecture">Production Architecture</h2>
+<p><strong>Current Stack:</strong></p>
+<ul>
+<li><strong>Platform</strong>: Vertex AI Agent Engine</li>
+<li><strong>IAM1 Model</strong>: Gemini 2.0 Flash (orchestrator)</li>
+<li><strong>IAM2 Models</strong>: Gemini 2.5 Flash (specialists)</li>
+<li><strong>Grounding</strong>: Vertex AI Search + Cloud Storage</li>
+<li><strong>Framework</strong>: Google ADK (Agent Development Kit)</li>
+<li><strong>Integration</strong>: Slack via Cloud Functions</li>
+<li><strong>Telemetry</strong>: Full observability enabled</li>
+</ul>
+<p><strong>Agent Card Definition:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#79B8FF">AGENT_CARD</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#9ECBFF">    "name"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"IAM1"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">    "product_name"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"IntentSolutions IAM1 - Regional Manager Agent"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">    "version"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"2.0.1"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">    "tier"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"IAM1"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">    "hierarchy"</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#9ECBFF">        "can_command"</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">"IAM2"</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#9ECBFF">        "can_coordinate_with"</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">"IAM1"</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#9ECBFF">        "reports_to"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">None</span><span style="color:#E1E4E8">,  </span><span style="color:#6A737D"># Sovereign</span></span>
+<span class="line"><span style="color:#E1E4E8">    },</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h2 id="whats-next">What’s Next</h2>
+<p><strong>Immediate:</strong></p>
+<ul>
+<li>Test orchestration in Vertex AI Playground</li>
+<li>Validate routing decisions with real queries</li>
+<li>Configure Slack app webhook</li>
+</ul>
+<p><strong>Future:</strong></p>
+<ul>
+<li>Implement A2A (Agent-to-Agent) for peer IAM1 coordination</li>
+<li>Deploy to first client (isolated GCP project)</li>
+<li>Add BigQuery tools to Data IAM2</li>
+<li>Add Slack API tools to Slack IAM2</li>
+</ul>
+<h2 id="related-posts">Related Posts</h2>
+<ul>
+<li><a href="https://startaitools.com/posts/architecting-production-multi-agent-ai-platform-technical-leadership/">Architecting Production Multi-Agent AI Platform - Technical Leadership</a></li>
+<li><a href="https://startaitools.com/posts/building-production-multi-agent-ai-brightstream-vertex-ai/">Building Production Multi-Agent AI BrightStream on Vertex AI</a></li>
+</ul>
+<h2 id="conclusion">Conclusion</h2>
+<p>Fine-tuning isn’t just about better prompts. It’s about:</p>
+<ol>
+<li><strong>Clear Identity</strong> - IAM1 knows it’s a Regional Manager</li>
+<li><strong>Decision Frameworks</strong> - Step-by-step routing logic</li>
+<li><strong>Professional Standards</strong> - Standardized deliverables</li>
+<li><strong>Business Alignment</strong> - Deployable product model</li>
+</ol>
+<p>The result? An agent that <strong>knows its role</strong>, <strong>makes better decisions</strong>, and <strong>delivers consistent quality</strong>.</p>
+<p><strong>Test it yourself:</strong></p>
+<ul>
+<li>Console Playground: <a href="https://console.cloud.google.com/vertex-ai/agents/locations/us-central1/agent-engines/5828234061910376448/playground?project=bobs-brain">Vertex AI Agent Engine</a></li>
+</ul>
+<p>The future of AI agents isn’t one super-intelligent model. It’s <strong>hierarchical teams</strong> of specialized agents with clear roles and decision-making frameworks.</p>
+<p><strong>Jeremy Longshore</strong> builds production multi-agent systems on Google Cloud. Connect on <a href="https://linkedin.com/in/jeremylongshore">LinkedIn</a> or follow on <a href="https://twitter.com/AsphaltCowb0y">X</a>.</p>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZHlEDc" prefix="r1" component-url="/_astro/Footer.D_bfTucM.js" component-export="default" renderer-url="/_astro/client.B_PwMJWB.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;Footer&quot;,&quot;value&quot;:true}" await-children><footer style="background:rgb(9 9 11);border-top:1px solid rgba(39,39,42,0.6);padding:4.5rem 0 2rem"><div style="max-width:72rem;margin:0 auto;padding:0 2rem"><div class="footer-top" style="display:grid;grid-template-columns:1.4fr 0.8fr 0.9fr 1.4fr;gap:2.5rem;margin-bottom:3.5rem"><div><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem"><span style="width:0.5rem;height:0.5rem;border-radius:50%;background:rgb(251 146 60);box-shadow:0 0 8px rgba(249,115,22,0.55);flex-shrink:0"></span><span style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:0.04em;color:rgb(228 228 231)">Intent <span style="color:#FF7A1A">Solutions</span></span></div><p style="font-size:0.875rem;color:rgb(82 82 91);line-height:1.7;max-width:22rem;margin-bottom:1.5rem">creating industries that don&#x27;t exist</p><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgb(63 63 70);margin:0">gulf shores, alabama</p></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Services</p><a href="/learn" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Learn</a><a href="/colab" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Colab</a><a href="/agents" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Agents</a><a href="/private-ai" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Private AI</a><a href="/automation" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Automation</a><a href="/cloud" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cloud &amp; Data</a><a href="/resellers" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Resellers</a></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Resources</p><a href="/field-notes" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Field Notes</a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Claude Code Plugins</a><a href="https://github.com/jeremylongshore" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">GitHub</a><a href="https://huggingface.co/intent-solutions-io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Hugging Face</a><a href="https://whop.com/claude-code-cowork-accelerator/" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cowork Accelerator</a><div style="margin-top:1.25rem"><a href="mailto:jeremy@intentsolutions.io" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">jeremy@intentsolutions.io</a></div></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">FAQ</p><div style="display:flex;flex-direction:column"><details class="footer-faq"><summary><span>What exactly is a Claude Code setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>We configure Claude Code for your specific tech stack, team size, and workflows — custom CLAUDE.md files, curated plugin packs, slash commands, MCP connections, and hooks, tuned so your team gets value from day one.</p></details><details class="footer-faq"><summary><span>Do I need to know how to code?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Not at all. The Learn track is built for decision-makers and team leads — we show you what Claude Code can do and how it fits your org, no coding required.</p></details><details class="footer-faq"><summary><span>What&#x27;s included in the discovery call?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>A 30-minute conversation where we learn about your team, workflows, and goals. You&#x27;ll get honest recommendations — or an honest &#x27;not a fit.&#x27; No pressure, no pitch deck.</p></details><details class="footer-faq"><summary><span>What happens after the initial setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Every engagement includes a support window. We stay available for questions, plugin tweaks, and workflow adjustments — enterprise clients get ongoing retainers with quarterly workshops.</p></details></div></div></div><div aria-hidden="true" style="height:1px;background:linear-gradient(to right, transparent, rgba(39,39,42,0.8), transparent);margin-bottom:1.75rem"></div><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem"><p style="font-size:0.75rem;color:rgb(63 63 70);margin:0">© 2025 intent solutions io. all rights reserved.</p><div style="display:flex;align-items:center;gap:1.5rem"><a href="/terms" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Terms of Service</a><a href="/privacy" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Privacy Policy</a><a href="/acceptable-use" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Acceptable Use</a></div></div></div></footer><!--astro:end--></astro-island>
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Fine-Tuning IAM1: Building a Hierarchical Multi-Agent System on Vertex AI","description":"Deep dive into fine-tuning a Regional Manager AI agent (IAM1) with hierarchical multi-agent orchestration on Vertex AI Agent Engine. Real implementation of decision frameworks and specialist delegation.","datePublished":"2025-11-09","author":{"@type":"Person","name":"Jeremy Longshore"},"publisher":{"@type":"Organization","name":"intent solutions io","url":"https://intentsolutions.io"},"mainEntityOfPage":"https://startaitools.com/posts/fine-tuning-iam1-hierarchical-multi-agent-vertex-ai/"}</script>
+
+  </body></html>

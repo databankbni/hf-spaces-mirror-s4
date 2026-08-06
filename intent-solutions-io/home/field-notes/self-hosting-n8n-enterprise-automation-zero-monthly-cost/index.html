@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="generator" content="Astro v5.18.2">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- SEO -->
+    <title>Self-Hosting n8n on Contabo VPS: Enterprise Automation with Zero Recurring Costs | Field Notes</title>
+
+
+
+<link rel="canonical" href="https://startaitools.com/posts/self-hosting-n8n-enterprise-automation-zero-monthly-cost/">
+
+<meta name="description" content="Production-ready n8n deployment on a Contabo VPS — complete architecture, SSL via Caddy, Docker stack, and operational runbook for eliminating recurring SaaS fees.">
+
+<meta name="robots" content="index, follow">
+
+<meta property="og:title" content="Self-Hosting n8n on Contabo VPS: Enterprise Automation with Zero Recurring Costs | Field Notes">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://intentsolutions.io/og-image.svg">
+<meta property="og:url" content="https://startaitools.com/posts/self-hosting-n8n-enterprise-automation-zero-monthly-cost/">
+
+<meta property="og:description" content="Production-ready n8n deployment on a Contabo VPS — complete architecture, SSL via Caddy, Docker stack, and operational runbook for eliminating recurring SaaS fees.">
+
+
+
+<meta property="og:site_name" content="intent solutions io">
+
+
+
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="twitter:title" content="Self-Hosting n8n on Contabo VPS: Enterprise Automation with Zero Recurring Costs | Field Notes">
+<meta name="twitter:image" content="https://intentsolutions.io/og-image.svg">
+
+<meta name="twitter:description" content="Production-ready n8n deployment on a Contabo VPS — complete architecture, SSL via Caddy, Docker stack, and operational runbook for eliminating recurring SaaS fees.">
+
+
+
+
+    <!-- Site-level structured data (Organization + WebSite) -->
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","name":"Intent Solutions","url":"https://intentsolutions.io/","logo":"https://intentsolutions.io/favicon.svg","sameAs":["https://github.com/jeremylongshore","https://linkedin.com/in/jeremylongshore","https://claudecodeplugins.io"]},{"@context":"https://schema.org","@type":"WebSite","name":"Intent Solutions","url":"https://intentsolutions.io/"}]</script>
+
+    <!-- Umami analytics — self-hosted at analytics.intentsolutions.io (Intent
+         Solutions VPS). Replaces the Firebase Analytics block on 2026-06-10 to
+         remove the last GCP dependency from the marketing site. Umami auto-
+         tracks page views; emit custom events with window.umami.track(name, props). -->
+    <script defer src="https://analytics.intentsolutions.io/script.js" data-website-id="474bce85-f97d-409c-aba5-1e1ff36ee571" data-domains="intentsolutions.io"></script>
+  <link rel="stylesheet" href="/_astro/a2a.CeHTlFWO.css">
+<style>.nav-panel[data-astro-cid-4lunwx2e]{position:absolute;top:100%;left:50%;transform:translate(-50%) translateY(6px);padding-top:10px;opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s;z-index:60}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-panel[data-astro-cid-4lunwx2e]{opacity:1;visibility:visible;transform:translate(-50%) translateY(0)}.nav-panel-inner[data-astro-cid-4lunwx2e]{min-width:270px;background:#09090bf5;border:1px solid rgba(63,63,70,.6);border-radius:.75rem;padding:.5rem;box-shadow:0 20px 50px #0000008c,0 0 0 1px #f973160f;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}.nav-item[data-astro-cid-4lunwx2e]{display:flex;flex-direction:column;gap:.1rem;padding:.55rem .7rem;border-radius:.5rem;text-decoration:none;transition:background .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover{background:#f9731614}.nav-item-label[data-astro-cid-4lunwx2e]{font-size:.86rem;font-weight:600;color:#e4e4e7;transition:color .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover .nav-item-label[data-astro-cid-4lunwx2e]{color:#ff8a2a}.nav-item-desc[data-astro-cid-4lunwx2e]{font-size:.72rem;color:#71717a}.nav-ext[data-astro-cid-4lunwx2e]{font-size:.7rem;color:#71717a;margin-left:.3rem}.nav-chevron[data-astro-cid-4lunwx2e]{transition:transform .18s ease}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-chevron[data-astro-cid-4lunwx2e]{transform:rotate(180deg)}.burger-bar[data-astro-cid-4lunwx2e]{display:block;width:18px;height:1.6px;background:currentColor;border-radius:2px;transition:transform .2s ease,opacity .2s ease}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(1){transform:translateY(6.6px) rotate(45deg)}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(2){opacity:0}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(3){transform:translateY(-6.6px) rotate(-45deg)}
+</style></head>
+  <body>
+    
+  <nav class="sticky top-0 z-50 backdrop-blur-md bg-zinc-950/70 border-b border-zinc-800/60" data-astro-cid-4lunwx2e>
+  <div class="container mx-auto px-6 sm:px-8" data-astro-cid-4lunwx2e>
+    <div class="flex items-center justify-between h-16" data-astro-cid-4lunwx2e>
+      <a href="/" class="home-link" aria-label="Intent Solutions home" style="gap: 0.6rem;" data-astro-cid-4lunwx2e>
+        <!-- Brand mark — actual logo render -->
+        <img src="/images/logo-mark.png" alt="" width="28" height="28" aria-hidden="true" style="flex-shrink: 0; display: block;" data-astro-cid-4lunwx2e>
+        <span class="hidden sm:inline-block font-display font-bold tracking-tight text-zinc-50" style="font-size: 1.02rem; line-height: 1;" data-astro-cid-4lunwx2e>
+          Intent<span style="color: #FF7A1A;" data-astro-cid-4lunwx2e>&nbsp;Solutions</span>
+        </span>
+      </a>
+
+      <!-- Desktop navigation -->
+      <div class="hidden lg:flex items-center gap-1" data-astro-cid-4lunwx2e>
+        <div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Solutions
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/#solutions" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Claude Code Systems
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Custom setups, plugins &amp; team training</span>
+                    </a><a href="/agents" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        AI Agents
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Intent Agent Models for any workflow</span>
+                    </a><a href="/private-ai" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Private AI
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>ChatGPT-class AI on your own cloud</span>
+                    </a><a href="/automation" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Automation
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>n8n workflows that erase manual work</span>
+                    </a><a href="/cloud" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Cloud &amp; Data
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Google Cloud-native architectures</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Resources
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/field-notes" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Field Notes
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Notes from the build</span>
+                    </a><a href="/projects" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Projects
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Shipped work &amp; case studies</span>
+                    </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Demos
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Click through working systems</span>
+                    </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Plugin Marketplace
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>270+ Claude Code plugins</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Work With Us
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/learn" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Learn
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Executive onramps &amp; team enablement</span>
+                    </a><a href="/colab" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Colab
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Implementation partner in your repo</span>
+                    </a><a href="/resellers" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Resellers
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Distribution partner program</span>
+                    </a><a href="/#contact" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Contact
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Start a conversation</span>
+                    </a>
+                </div>
+              </div>
+            </div>
+
+        <a href="/about" class="px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>About</a>
+
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm ml-4" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+      </div>
+
+      <!-- Mobile / tablet: CTA + hamburger -->
+      <div class="lg:hidden flex items-center gap-2" data-astro-cid-4lunwx2e>
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm whitespace-nowrap" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+        <button type="button" id="nav-burger" class="flex flex-col items-center justify-center w-11 h-11 gap-[5px] rounded-md text-zinc-300" aria-expanded="false" aria-controls="nav-mobile" aria-label="Open menu" data-astro-cid-4lunwx2e>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="nav-mobile" class="lg:hidden hidden border-t border-zinc-800/60 bg-zinc-950/95 backdrop-blur-md" data-astro-cid-4lunwx2e>
+    <div class="container mx-auto px-6 py-5 flex flex-col gap-5" data-astro-cid-4lunwx2e>
+      <div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Solutions
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/#solutions" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Claude Code Systems
+                </a><a href="/agents" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  AI Agents
+                </a><a href="/private-ai" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Private AI
+                </a><a href="/automation" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Automation
+                </a><a href="/cloud" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Cloud &amp; Data
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Resources
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/field-notes" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Field Notes
+                </a><a href="/projects" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Projects
+                </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Demos ↗
+                </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Plugin Marketplace ↗
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Work With Us
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/learn" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Learn
+                </a><a href="/colab" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Colab
+                </a><a href="/resellers" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Resellers
+                </a><a href="/#contact" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Contact
+                </a>
+            </div>
+          </div>
+      <a href="/about" class="py-1 text-sm font-medium text-zinc-200" data-astro-cid-4lunwx2e>About</a>
+    </div>
+  </div>
+</nav>
+
+
+
+<script type="module">function d(){const n=document.getElementById("nav-burger"),a=document.getElementById("nav-mobile");n&&a&&!n.dataset.bound&&(n.dataset.bound="1",n.addEventListener("click",()=>{const e=n.getAttribute("aria-expanded")==="true";n.setAttribute("aria-expanded",String(!e)),n.setAttribute("aria-label",e?"Open menu":"Close menu"),a.classList.toggle("hidden",e)})),document.querySelectorAll(".nav-group").forEach(e=>{const t=e.querySelector(".nav-trigger");!t||t.dataset.bound||(t.dataset.bound="1",t.addEventListener("click",s=>{s.stopPropagation();const r=e.classList.contains("open");document.querySelectorAll(".nav-group.open").forEach(o=>{o.classList.remove("open"),o.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")}),e.classList.toggle("open",!r),t.setAttribute("aria-expanded",String(!r))}))}),document.documentElement.dataset.navBound||(document.documentElement.dataset.navBound="1",document.addEventListener("click",()=>{document.querySelectorAll(".nav-group.open").forEach(e=>{e.classList.remove("open"),e.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}),document.addEventListener("keydown",e=>{e.key==="Escape"&&document.querySelectorAll(".nav-group.open").forEach(t=>{t.classList.remove("open"),t.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}))}document.addEventListener("DOMContentLoaded",d);document.addEventListener("astro:page-load",d);</script>
+
+  <main class="min-h-screen bg-zinc-950">
+    <article class="py-16 sm:py-24">
+      <div class="container mx-auto px-6 sm:px-8 max-w-3xl">
+        <a href="/field-notes/" class="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-300 transition-smooth mb-10">
+          &larr; Field Notes
+        </a>
+
+        <header class="mb-12">
+          <div class="flex flex-wrap items-center gap-3 text-sm text-zinc-500 mb-4">
+            <time datetime="2025-10-04">October 4, 2025</time>
+            
+                <span class="text-zinc-700">&middot;</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      n8n
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      self-hosting
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      automation
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      devops
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      caddy
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ssl
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      docker
+                    </span>
+                </div>
+              
+          </div>
+          <h1 class="text-h1 font-bold text-zinc-50 mb-4">Self-Hosting n8n on Contabo VPS: Enterprise Automation with Zero Recurring Costs</h1>
+          <p class="text-body-lg text-zinc-400">Production-ready n8n deployment on a Contabo VPS — complete architecture, SSL via Caddy, Docker stack, and operational runbook for eliminating recurring SaaS fees.</p>
+        </header>
+
+        <div class="prose-field-notes">
+          <p>We just deployed a production-ready n8n instance at <code>n8n.intentsolutions.io</code> with zero monthly software costs. Here’s the complete technical architecture and deployment process.</p>
+<h2 id="the-business-case">The Business Case</h2>
+<p><strong>Before:</strong> Paying $20+/month for n8n Cloud
+<strong>After:</strong> $0/month on existing Contabo VPS
+<strong>Setup Time:</strong> 2 hours
+<strong>ROI:</strong> Infinite (one-time setup, zero recurring cost)</p>
+<h2 id="architecture-overview">Architecture Overview</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>┌─────────────────────────────────────┐</span></span>
+<span class="line"><span>│   n8n.intentsolutions.io (DNS)      │</span></span>
+<span class="line"><span>│   ↓                                  │</span></span>
+<span class="line"><span>│   194.113.67.242:443 (HTTPS)        │</span></span>
+<span class="line"><span>│   ↓                                  │</span></span>
+<span class="line"><span>│   Caddy Reverse Proxy               │</span></span>
+<span class="line"><span>│   - Auto SSL (Let's Encrypt)        │</span></span>
+<span class="line"><span>│   - Port 443 (HTTPS)                │</span></span>
+<span class="line"><span>│   ↓                                  │</span></span>
+<span class="line"><span>│   Docker Container: n8n             │</span></span>
+<span class="line"><span>│   - Port 5678 (internal)            │</span></span>
+<span class="line"><span>│   - SQLite database                 │</span></span>
+<span class="line"><span>│   - Persistent data: ./data         │</span></span>
+<span class="line"><span>│   - Backups: ./backups              │</span></span>
+<span class="line"><span>└─────────────────────────────────────┘</span></span></code></pre>
+<h2 id="technical-challenge-port-conflicts">Technical Challenge: Port Conflicts</h2>
+<p>The server was already running:</p>
+<ul>
+<li><strong>Port 80</strong>: Apache2 (existing web server)</li>
+<li><strong>Port 443</strong>: Needed for n8n HTTPS</li>
+<li><strong>Port 8080</strong>: Caddy file browser</li>
+</ul>
+<p><strong>Solution:</strong> Configure Caddy with <code>auto_https disable_redirects</code> to handle HTTPS only without requiring port 80:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>{</span></span>
+<span class="line"><span>    auto_https disable_redirects</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>n8n.intentsolutions.io:443 {</span></span>
+<span class="line"><span>    reverse_proxy localhost:5678</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<h2 id="docker-configuration">Docker Configuration</h2>
+<p>Key decisions for production stability:</p>
+<p><strong>Network Mode:</strong> <code>host</code> (avoids port mapping conflicts)</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#85E89D">services</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  n8n</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">    image</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">n8nio/n8n:latest</span></span>
+<span class="line"><span style="color:#85E89D">    network_mode</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"host"</span></span>
+<span class="line"><span style="color:#85E89D">    environment</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">      - </span><span style="color:#9ECBFF">N8N_HOST=n8n.intentsolutions.io</span></span>
+<span class="line"><span style="color:#E1E4E8">      - </span><span style="color:#9ECBFF">N8N_PROTOCOL=https</span></span>
+<span class="line"><span style="color:#E1E4E8">      - </span><span style="color:#9ECBFF">WEBHOOK_URL=https://n8n.intentsolutions.io/</span></span></code></pre>
+<p><strong>Database:</strong> SQLite (perfect for single-user/small team)</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#85E89D">environment</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">  - </span><span style="color:#9ECBFF">DB_TYPE=sqlite</span></span>
+<span class="line"><span style="color:#E1E4E8">  - </span><span style="color:#9ECBFF">DB_SQLITE_VACUUM_ON_STARTUP=true</span></span></code></pre>
+<h2 id="workflow-import-process">Workflow Import Process</h2>
+<p>Imported 15 workflows using n8n CLI:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># Prepare workflows (remove problematic fields)</span></span>
+<span class="line"><span style="color:#B392F0">jq</span><span style="color:#9ECBFF"> 'del(.id, .versionId, .tags) | . + {active: false}'</span><span style="color:#9ECBFF"> workflow.json</span><span style="color:#F97583"> ></span><span style="color:#9ECBFF"> clean.json</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Copy to container</span></span>
+<span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> cp</span><span style="color:#9ECBFF"> workflows/</span><span style="color:#9ECBFF"> n8n:/tmp/</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Import via CLI</span></span>
+<span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> exec</span><span style="color:#79B8FF"> -u</span><span style="color:#9ECBFF"> node</span><span style="color:#9ECBFF"> n8n</span><span style="color:#9ECBFF"> n8n</span><span style="color:#9ECBFF"> import:workflow</span><span style="color:#79B8FF"> --separate</span><span style="color:#79B8FF"> --input=/tmp/workflows/</span></span></code></pre>
+<p><strong>Result:</strong> Successfully imported:</p>
+<ul>
+<li>Daily Energizer Article Generator V4</li>
+<li>Tech/AI News Pipeline</li>
+<li>Lead Follow-up System (with Bland.ai integration)</li>
+<li>AI Blog Journalist</li>
+<li>Upwork Proposal Generator</li>
+<li>Disposable Marketplace</li>
+<li>Gmail Drive Organizer</li>
+</ul>
+<h2 id="ssl-certificate-automation">SSL Certificate Automation</h2>
+<p>Caddy automatically obtains SSL certificates from Let’s Encrypt on first HTTPS request. No manual certificate management required.</p>
+<p><strong>Certificate Location:</strong> <code>/var/lib/caddy/.local/share/caddy/certificates/</code></p>
+<h2 id="security-hardening">Security Hardening</h2>
+<ol>
+<li><strong>Basic Authentication:</strong> Enabled with secure password</li>
+<li><strong>HTTPS Enforced:</strong> All traffic over SSL</li>
+<li><strong>Firewall:</strong> UFW configured for port 443</li>
+<li><strong>Environment Variables:</strong> Secrets stored in <code>.env</code> (not committed)</li>
+<li><strong>API Token:</strong> Generated for programmatic access</li>
+</ol>
+<h2 id="performance--monitoring">Performance &#x26; Monitoring</h2>
+<p><strong>Resource Usage:</strong></p>
+<ul>
+<li>Memory: ~200MB (n8n container)</li>
+<li>CPU: Minimal (idle workflows)</li>
+<li>Storage: SSD on Contabo VPS</li>
+</ul>
+<p><strong>Monitoring Commands:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># Container health</span></span>
+<span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> ps</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> grep</span><span style="color:#9ECBFF"> n8n</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Logs</span></span>
+<span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> logs</span><span style="color:#79B8FF"> -f</span><span style="color:#9ECBFF"> n8n</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Disk usage</span></span>
+<span class="line"><span style="color:#B392F0">du</span><span style="color:#79B8FF"> -sh</span><span style="color:#9ECBFF"> data/</span><span style="color:#9ECBFF"> backups/</span></span></code></pre>
+<h2 id="cost-comparison">Cost Comparison</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Option</th><th>Monthly Cost</th><th>Setup Time</th><th>Maintenance</th></tr></thead><tbody><tr><td><strong>n8n Cloud</strong></td><td>$20-50+</td><td>5 minutes</td><td>Zero</td></tr><tr><td><strong>Self-Hosted</strong></td><td>$0</td><td>2 hours</td><td>Minimal</td></tr><tr><td><strong>Annual Savings</strong></td><td><strong>$240-600</strong></td><td>One-time</td><td>Backups only</td></tr></tbody></table>
+<h2 id="backup-strategy">Backup Strategy</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># Weekly backup script</span></span>
+<span class="line"><span style="color:#B392F0">tar</span><span style="color:#79B8FF"> -czf</span><span style="color:#9ECBFF"> "n8n-backup-$(</span><span style="color:#B392F0">date</span><span style="color:#9ECBFF"> +%Y%m%d).tar.gz"</span><span style="color:#9ECBFF"> ./data</span></span>
+<span class="line"><span style="color:#B392F0">mv</span><span style="color:#9ECBFF"> n8n-backup-</span><span style="color:#79B8FF">*</span><span style="color:#9ECBFF">.tar.gz</span><span style="color:#9ECBFF"> ./backups/</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Cleanup old backups (30 days)</span></span>
+<span class="line"><span style="color:#B392F0">find</span><span style="color:#9ECBFF"> ./backups/</span><span style="color:#79B8FF"> -name</span><span style="color:#9ECBFF"> "n8n-backup-*.tar.gz"</span><span style="color:#79B8FF"> -mtime</span><span style="color:#9ECBFF"> +30</span><span style="color:#79B8FF"> -delete</span></span></code></pre>
+<h2 id="lessons-learned">Lessons Learned</h2>
+<h3 id="1-use-existing-infrastructure">1. Use Existing Infrastructure</h3>
+<p>We had Caddy already running - adding n8n was just one more config block. Don’t deploy redundant services.</p>
+<h3 id="2-network-mode-matters">2. Network Mode Matters</h3>
+<p><code>host</code> networking avoided all port mapping complexity. Sometimes the simple solution is best.</p>
+<h3 id="3-sqlite-is-underrated">3. SQLite is Underrated</h3>
+<p>For single-user or small team, SQLite is perfect. No PostgreSQL overhead needed.</p>
+<h3 id="4-cli-import--api">4. CLI Import > API</h3>
+<p>The n8n CLI handled workflow imports reliably. The API had validation issues with exported JSON structure.</p>
+<h2 id="related-posts">Related Posts</h2>
+<ul>
+<li><a href="https://startaitools.com/posts/waygate-mcp-v2-1-0-forensic-analysis-to-production-enterprise-server/">Waygate MCP v2.1.0: Forensic Analysis to Production Enterprise Server</a></li>
+<li><a href="https://startaitools.com/posts/when-commands-dont-work-debugging-journey-through-automated-content-systems/">When Commands Don’t Work: Debugging Journey Through Automated Content Systems</a></li>
+</ul>
+<h2 id="next-steps">Next Steps</h2>
+<ol>
+<li><strong>Migrate to PostgreSQL</strong> (if team grows beyond 5 users)</li>
+<li><strong>Set up CI/CD</strong> for workflow version control</li>
+<li><strong>Configure monitoring/alerts</strong> for workflow failures</li>
+<li><strong>Implement automated backups</strong> to cloud storage</li>
+</ol>
+<h2 id="conclusion">Conclusion</h2>
+<p>Self-hosting n8n on existing infrastructure eliminated $240-600/year in SaaS costs while maintaining full control over data and workflows. The 2-hour setup investment pays for itself in the first month.</p>
+<p><strong>Business Impact:</strong></p>
+<ul>
+<li>✅ Zero recurring automation costs</li>
+<li>✅ Complete data ownership</li>
+<li>✅ Custom domain with SSL</li>
+<li>✅ 15 production workflows migrated</li>
+<li>✅ Enterprise-grade infrastructure</li>
+</ul>
+<p><strong>Repository:</strong> <a href="https://github.com/jeremylongshore/n8n-workflows">n8n-workflows</a></p>
+<p><em>Want to eliminate your SaaS costs while maintaining enterprise capabilities? Let’s talk about self-hosted automation architecture for your business.</em></p>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZHlEDc" prefix="r1" component-url="/_astro/Footer.D_bfTucM.js" component-export="default" renderer-url="/_astro/client.B_PwMJWB.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;Footer&quot;,&quot;value&quot;:true}" await-children><footer style="background:rgb(9 9 11);border-top:1px solid rgba(39,39,42,0.6);padding:4.5rem 0 2rem"><div style="max-width:72rem;margin:0 auto;padding:0 2rem"><div class="footer-top" style="display:grid;grid-template-columns:1.4fr 0.8fr 0.9fr 1.4fr;gap:2.5rem;margin-bottom:3.5rem"><div><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem"><span style="width:0.5rem;height:0.5rem;border-radius:50%;background:rgb(251 146 60);box-shadow:0 0 8px rgba(249,115,22,0.55);flex-shrink:0"></span><span style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:0.04em;color:rgb(228 228 231)">Intent <span style="color:#FF7A1A">Solutions</span></span></div><p style="font-size:0.875rem;color:rgb(82 82 91);line-height:1.7;max-width:22rem;margin-bottom:1.5rem">creating industries that don&#x27;t exist</p><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgb(63 63 70);margin:0">gulf shores, alabama</p></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Services</p><a href="/learn" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Learn</a><a href="/colab" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Colab</a><a href="/agents" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Agents</a><a href="/private-ai" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Private AI</a><a href="/automation" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Automation</a><a href="/cloud" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cloud &amp; Data</a><a href="/resellers" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Resellers</a></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Resources</p><a href="/field-notes" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Field Notes</a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Claude Code Plugins</a><a href="https://github.com/jeremylongshore" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">GitHub</a><a href="https://huggingface.co/intent-solutions-io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Hugging Face</a><a href="https://whop.com/claude-code-cowork-accelerator/" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cowork Accelerator</a><div style="margin-top:1.25rem"><a href="mailto:jeremy@intentsolutions.io" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">jeremy@intentsolutions.io</a></div></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">FAQ</p><div style="display:flex;flex-direction:column"><details class="footer-faq"><summary><span>What exactly is a Claude Code setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>We configure Claude Code for your specific tech stack, team size, and workflows — custom CLAUDE.md files, curated plugin packs, slash commands, MCP connections, and hooks, tuned so your team gets value from day one.</p></details><details class="footer-faq"><summary><span>Do I need to know how to code?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Not at all. The Learn track is built for decision-makers and team leads — we show you what Claude Code can do and how it fits your org, no coding required.</p></details><details class="footer-faq"><summary><span>What&#x27;s included in the discovery call?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>A 30-minute conversation where we learn about your team, workflows, and goals. You&#x27;ll get honest recommendations — or an honest &#x27;not a fit.&#x27; No pressure, no pitch deck.</p></details><details class="footer-faq"><summary><span>What happens after the initial setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Every engagement includes a support window. We stay available for questions, plugin tweaks, and workflow adjustments — enterprise clients get ongoing retainers with quarterly workshops.</p></details></div></div></div><div aria-hidden="true" style="height:1px;background:linear-gradient(to right, transparent, rgba(39,39,42,0.8), transparent);margin-bottom:1.75rem"></div><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem"><p style="font-size:0.75rem;color:rgb(63 63 70);margin:0">© 2025 intent solutions io. all rights reserved.</p><div style="display:flex;align-items:center;gap:1.5rem"><a href="/terms" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Terms of Service</a><a href="/privacy" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Privacy Policy</a><a href="/acceptable-use" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Acceptable Use</a></div></div></div></footer><!--astro:end--></astro-island>
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Self-Hosting n8n on Contabo VPS: Enterprise Automation with Zero Recurring Costs","description":"Production-ready n8n deployment on a Contabo VPS — complete architecture, SSL via Caddy, Docker stack, and operational runbook for eliminating recurring SaaS fees.","datePublished":"2025-10-04","author":{"@type":"Person","name":"Jeremy Longshore"},"publisher":{"@type":"Organization","name":"intent solutions io","url":"https://intentsolutions.io"},"mainEntityOfPage":"https://startaitools.com/posts/self-hosting-n8n-enterprise-automation-zero-monthly-cost/"}</script>
+
+  </body></html>

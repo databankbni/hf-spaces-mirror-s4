@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="theme-color" content="#0b0f17">
+<title>Quant X Loaded — Your AI Quant, Fully Trained</title>
+<meta name="description" content="Quant X Loaded is the same self-learning futures research machine as Base — but the brain arrives full. A curated library of futures knowledge cards, pre-installed. It invents strategies from night one.">
+<meta property="og:title" content="Quant X Loaded — Your AI Quant, Fully Trained">
+<meta property="og:description" content="The brain arrives full: curated futures knowledge cards across 8 research domains. It invents from night one — and everything it invents must survive the nine-gate gauntlet.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* TRADEX // QUANT X LOADED — shares tokens with index.html */
+:root{
+  --bg:#0b0f17;--bg-raise:#0f1521;--bg-panel:#111928;
+  --line:#1d2737;--line-bright:#2a3a52;
+  --ink:#e8eef7;--ink-2:#9aa8bc;--ink-3:#5f6f86;
+  --accent:#22d3ee;--accent-dim:rgba(34,211,238,.12);--accent-line:rgba(34,211,238,.35);
+  --pos:#34d399;--neg:#f87171;--warn:#fbbf24;--violet:#a78bfa;
+  --radius:14px;--radius-sm:9px;
+  --font-d:'Space Grotesk',system-ui,-apple-system,sans-serif;
+  --font-m:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --maxw:1180px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-d);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--accent);color:#04141a}
+a{color:inherit;text-decoration:none}
+svg{display:block;max-width:100%}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+.mono{font-family:var(--font-m)}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.rv.on{opacity:1;transform:none}
+.rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}.rv.d4{transition-delay:.32s}
+
+.ribbon{background:linear-gradient(90deg,rgba(34,211,238,.14),rgba(167,139,250,.10));border-bottom:1px solid var(--line);font-family:var(--font-m);font-size:12px;letter-spacing:.08em;color:var(--ink-2);text-align:center;padding:8px 16px}
+.ribbon b{color:var(--accent);font-weight:600}
+header{position:sticky;top:0;z-index:50;background:rgba(11,15,23,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:28px;height:66px}
+.logo{font-family:var(--font-m);font-weight:700;font-size:18px;letter-spacing:.06em;white-space:nowrap}
+.logo .sl{color:var(--accent)}
+.logo .vx{color:var(--ink-3);font-weight:500}
+.nav-links{display:flex;gap:26px;margin-left:12px;font-size:14.5px;color:var(--ink-2)}
+.nav-links a{padding:6px 2px;transition:color .2s}
+.nav-links a:hover{color:var(--ink)}
+.nav-cta{margin-left:auto;display:flex;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:var(--font-d);font-weight:600;font-size:15px;padding:11px 22px;border-radius:10px;border:1px solid transparent;cursor:pointer;transition:transform .15s,box-shadow .2s,border-color .2s;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn-ghost{border-color:var(--line-bright);color:var(--ink-2)}
+.btn-ghost:hover{color:var(--ink);border-color:var(--ink-3)}
+.btn-acc{background:var(--accent);color:#04141a}
+.btn-acc:hover{box-shadow:0 6px 28px rgba(34,211,238,.35)}
+.btn-lg{padding:15px 30px;font-size:16.5px;border-radius:12px}
+.burger{display:none;background:none;border:1px solid var(--line-bright);border-radius:8px;color:var(--ink);padding:8px 10px;cursor:pointer;font-family:var(--font-m)}
+.m-menu{display:none;border-top:1px solid var(--line);background:var(--bg-raise)}
+.m-menu.open{display:block}
+.m-menu a{display:block;padding:14px 24px;border-bottom:1px solid var(--line);color:var(--ink-2);font-size:15px}
+
+.hero{position:relative;padding:88px 0 70px;overflow:hidden}
+.hero-glow{position:absolute;inset:-40% -20% auto -20%;height:130%;pointer-events:none;background:radial-gradient(640px 340px at 22% 10%,rgba(34,211,238,.14),transparent 60%),radial-gradient(700px 380px at 82% 6%,rgba(167,139,250,.12),transparent 60%)}
+.grid-bg{position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 30%,transparent 75%)}
+.crumb{font-family:var(--font-m);font-size:12px;color:var(--ink-3);letter-spacing:.1em;margin-bottom:26px}
+.crumb a{color:var(--ink-2)}.crumb a:hover{color:var(--accent)}
+.crumb b{color:var(--accent);font-weight:600}
+.eyebrow{font-family:var(--font-m);font-size:12.5px;letter-spacing:.22em;color:var(--accent);display:inline-flex;align-items:center;gap:10px;margin-bottom:22px;text-transform:uppercase}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--accent)}
+h1{font-size:clamp(38px,5.8vw,66px);line-height:1.04;font-weight:700;letter-spacing:-.02em;max-width:840px}
+h1 .hl{color:var(--accent)}
+.hero-sub{max-width:680px;color:var(--ink-2);font-size:19px;margin:26px 0 34px}
+.hero-sub b{color:var(--ink);font-weight:600}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.price-chip{font-family:var(--font-m);font-size:13px;color:var(--ink-2);border:1px solid var(--line-bright);border-radius:10px;padding:12px 18px}
+.price-chip b{color:var(--ink);font-size:17px}
+.trust{font-family:var(--font-m);font-size:12.5px;color:var(--ink-3);letter-spacing:.05em;margin-top:26px;display:flex;flex-wrap:wrap;gap:8px 0;align-items:center}
+.trust .sep{color:var(--accent);margin:0 12px}
+
+section{padding:100px 0;position:relative}
+.sec-head{margin-bottom:52px;max-width:780px}
+.sec-no{font-family:var(--font-m);font-size:13px;letter-spacing:.24em;color:var(--accent);margin-bottom:16px;display:flex;align-items:center;gap:12px;text-transform:uppercase}
+.sec-no::after{content:"";flex:0 0 40px;height:1px;background:var(--accent-line)}
+h2{font-size:clamp(29px,4.2vw,48px);line-height:1.08;font-weight:700;letter-spacing:-.015em}
+h2 .dim{color:var(--ink-3)}
+.sec-sub{color:var(--ink-2);font-size:18px;margin-top:18px;max-width:660px}
+.sec-sub b{color:var(--ink)}
+.hr-sec{border:none;border-top:1px solid var(--line);margin:0}
+
+/* domain library */
+.domains{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.dom{border:1px solid var(--line);border-radius:var(--radius);padding:24px 20px;background:var(--bg-raise);transition:border-color .25s,transform .25s;position:relative;overflow:hidden}
+.dom:hover{border-color:var(--accent-line);transform:translateY(-4px)}
+.dom .cnt{font-family:var(--font-m);font-size:26px;font-weight:700;color:var(--accent);margin-bottom:10px}
+.dom .cnt small{font-size:11px;color:var(--ink-3);font-weight:500;letter-spacing:.1em;display:block;margin-top:2px}
+.dom h3{font-size:16.5px;font-weight:600;margin-bottom:7px}
+.dom p{font-family:var(--font-m);font-size:12px;color:var(--ink-2);line-height:1.65}
+.lib-total{margin-top:26px;border:1px solid var(--accent-line);background:var(--accent-dim);border-radius:var(--radius-sm);padding:18px 22px;display:flex;gap:22px;align-items:center;flex-wrap:wrap;font-family:var(--font-m)}
+.lib-total .big{font-size:30px;font-weight:700;color:var(--accent)}
+.lib-total .lbl{font-size:13px;color:var(--ink-2);max-width:560px;line-height:1.6}
+.lib-total .lbl b{color:var(--ink)}
+
+/* anatomy of a card */
+.anatomy{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
+.kcard{border:1px solid var(--line-bright);border-radius:var(--radius);background:linear-gradient(160deg,#121b2c,#0e1523);padding:24px;box-shadow:0 26px 70px rgba(0,0,0,.5);position:relative}
+.kcard .kc-dom{font-family:var(--font-m);font-size:10.5px;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.kcard .kc-dom::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--accent)}
+.kcard h3{font-size:18px;font-weight:600;margin-bottom:12px}
+.kcard .fld{border-top:1px solid var(--line);padding:11px 0}
+.kcard .fld .k{font-family:var(--font-m);font-size:10px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase;margin-bottom:4px}
+.kcard .fld p{font-family:var(--font-m);font-size:12.5px;color:var(--ink-2);line-height:1.65}
+.kcard .kc-meta{margin-top:6px;padding-top:12px;border-top:1px solid var(--line);font-family:var(--font-m);font-size:10.5px;color:var(--ink-3);display:flex;gap:16px;letter-spacing:.06em;flex-wrap:wrap}
+.pointer-list{display:flex;flex-direction:column;gap:20px}
+.pt{display:flex;gap:16px}
+.pt .n{flex:none;font-family:var(--font-m);font-size:12px;font-weight:700;color:var(--accent);border:1px solid var(--accent-line);border-radius:8px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.pt h3{font-size:18px;font-weight:600;margin-bottom:4px}
+.pt p{color:var(--ink-2);font-size:15px;max-width:480px}
+.pt p b{color:var(--ink)}
+
+/* night one comparison */
+.race{display:grid;grid-template-columns:1fr;gap:14px}
+.lane{border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-raise);padding:22px 24px}
+.lane.hot{border-color:var(--accent-line);background:linear-gradient(180deg,rgba(34,211,238,.06),var(--bg-raise) 55%)}
+.lane .lh{display:flex;align-items:baseline;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.lane .lh h3{font-family:var(--font-m);font-size:13px;letter-spacing:.18em;text-transform:uppercase}
+.lane.hot .lh h3{color:var(--accent)}
+.lane .lh span{font-family:var(--font-m);font-size:12px;color:var(--ink-3)}
+.track{display:flex;gap:6px;align-items:center}
+.seg{height:34px;border-radius:7px;flex:1;display:flex;align-items:center;justify-content:center;font-family:var(--font-m);font-size:10.5px;letter-spacing:.06em;color:var(--ink-3);border:1px dashed var(--line-bright);text-align:center;padding:0 6px}
+.seg.fill{border:none;background:var(--accent-dim);color:var(--accent)}
+.seg.win{border:none;background:var(--accent);color:#04141a;font-weight:700}
+.seg.dead{border:1px dashed var(--line);color:var(--ink-3)}
+.race-note{margin-top:20px;font-family:var(--font-m);font-size:13px;color:var(--ink-2)}
+.race-note b{color:var(--accent)}
+
+/* included */
+.inc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.inc{border:1px solid var(--line);border-radius:var(--radius);padding:24px;background:var(--bg-raise);transition:border-color .25s,transform .25s}
+.inc:hover{border-color:var(--accent-line);transform:translateY(-3px)}
+.inc .ic{width:40px;height:40px;border-radius:10px;background:var(--accent-dim);border:1px solid var(--accent-line);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.inc .ic svg{width:18px;height:18px;stroke:var(--accent)}
+.inc h3{font-size:16.5px;font-weight:600;margin-bottom:6px}
+.inc p{font-size:13.5px;color:var(--ink-2)}
+.inc.plus{border-color:var(--accent-line);background:linear-gradient(180deg,rgba(34,211,238,.07),var(--bg-raise) 45%)}
+.inc .chip{display:inline-block;font-family:var(--font-m);font-size:9.5px;letter-spacing:.14em;color:var(--accent);border:1px solid var(--accent-line);border-radius:20px;padding:3px 9px;margin-bottom:12px}
+
+.note-box{border:1px solid var(--line-bright);border-left:3px solid var(--warn);border-radius:var(--radius-sm);background:var(--bg-raise);padding:20px 24px;font-size:14.5px;color:var(--ink-2);max-width:860px}
+.note-box b{color:var(--ink)}
+.note-box+.note-box{margin-top:14px}
+
+/* FAQ */
+.faq{max-width:820px}
+.qa{border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg-raise);margin-bottom:12px;overflow:hidden}
+.qa summary{list-style:none;cursor:pointer;padding:20px 24px;font-size:16.5px;font-weight:600;display:flex;align-items:center;gap:16px;transition:color .2s}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"+";margin-left:auto;font-family:var(--font-m);font-size:20px;color:var(--accent);transition:transform .25s;flex:none}
+.qa[open] summary::after{transform:rotate(45deg)}
+.qa summary:hover{color:var(--accent)}
+.qa .a{padding:0 24px 22px;color:var(--ink-2);font-size:15px;line-height:1.7;max-width:700px}
+.qa .a b{color:var(--ink)}
+.qa .a a{color:var(--accent)}
+
+.final{text-align:center;padding:120px 0;position:relative;overflow:hidden}
+.final .glow{position:absolute;inset:auto -20% -60% -20%;height:120%;background:radial-gradient(600px 320px at 50% 100%,rgba(34,211,238,.14),transparent 65%);pointer-events:none}
+.final h2{max-width:740px;margin:0 auto 20px}
+.final p{color:var(--ink-2);font-size:18px;max-width:560px;margin:0 auto 36px}
+
+footer{border-top:1px solid var(--line);padding:64px 0 40px;background:var(--bg-raise)}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:36px;margin-bottom:46px}
+.foot-grid h5{font-family:var(--font-m);font-size:11px;letter-spacing:.2em;color:var(--ink-3);text-transform:uppercase;margin-bottom:16px}
+.foot-grid a{display:block;color:var(--ink-2);font-size:14.5px;padding:5px 0;transition:color .2s}
+.foot-grid a:hover{color:var(--accent)}
+.foot-brand p{color:var(--ink-3);font-size:13.5px;margin-top:14px;max-width:300px}
+.legal{border-top:1px solid var(--line);padding-top:28px;font-size:12.5px;color:var(--ink-3);line-height:1.7}
+.legal .mono{font-size:11.5px;letter-spacing:.04em}
+.legal p+p{margin-top:12px}
+
+@media(max-width:1020px){
+  .domains{grid-template-columns:repeat(2,1fr)}
+  .anatomy{grid-template-columns:1fr;gap:40px}
+  .inc-grid{grid-template-columns:repeat(2,1fr)}
+  .foot-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:820px){
+  .nav-links{display:none}
+  .burger{display:block}
+  .nav-cta .btn-ghost{display:none}
+  section{padding:76px 0}
+  .hero{padding-top:56px}
+  .seg{font-size:9px;height:30px}
+}
+@media(max-width:560px){
+  .domains{grid-template-columns:1fr}
+  .inc-grid{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr}
+  .track{flex-wrap:wrap}
+  .seg{flex:1 1 30%}
+  .nav{gap:12px;height:60px}
+  .logo{font-size:14.5px}
+  .nav-cta{gap:8px}
+  .nav-cta .btn{padding:9px 13px;font-size:13px;border-radius:8px}
+}
+</style>
+</head>
+<body data-qx="marketing">
+<div class="ribbon mono">QUANT X <b>LOADED</b> // THE BRAIN ARRIVES FULL // FIRST BRIEFING: TOMORROW 06:30 CT</div>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="index.html">QUANT<span class="sl"> //</span> <span class="vx">X</span></a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="index.html#data">Engine</a>
+      <a href="#library">The library</a>
+      <a href="#nightone">Night one</a>
+      <a href="#included">What's included</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+      <span data-qx-switch="quantx"></span>
+      <span data-qx-session></span>
+    <div class="nav-cta">
+      <a class="btn btn-ghost" href="pricing.html">All tiers</a>
+      <a class="btn btn-acc" href="/login?mode=signup">Get Loaded</a>
+      <button class="burger mono" id="burger" aria-label="Menu" aria-expanded="false">≡</button>
+    </div>
+  </div>
+  <nav class="m-menu" id="mmenu" aria-label="Mobile">
+    <a href="index.html#data">Engine</a>
+    <a href="#library">The library</a>
+    <a href="#nightone">Night one</a>
+    <a href="#included">What's included</a>
+    <a href="#faq">FAQ</a>
+    <a href="pricing.html">All tiers</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="hero-glow"></div><div class="grid-bg"></div>
+  <div class="wrap">
+    <div class="crumb rv"><a href="index.html">QUANT X</a> / <a href="index.html#pricing">PRICING</a> / <b>LOADED</b></div>
+    <div class="eyebrow rv">Quant X Loaded — tier detail</div>
+    <h1 class="rv d1">Your AI quant, fully trained.<br><span class="hl">The brain arrives full.</span></h1>
+    <p class="hero-sub rv d2">Quant X Loaded is the same self-learning futures research machine as Base — with one big difference: <b>the vault comes pre-loaded</b> with a curated library of knowledge cards. Distilled futures knowledge drawn from regime-switching, trend-following, mean-reversion, volatility, order-flow, seasonality, intermarket and portfolio-construction research. <b>Months of reading, extracting and organizing — done before you switch it on.</b></p>
+    <div class="hero-ctas rv d3">
+      <a class="btn btn-acc btn-lg" href="/login?mode=signup">Get Quant X Loaded</a>
+      <!-- PRICING PLACEHOLDER — keep in sync with index.html -->
+      <span class="price-chip"><b>$149</b>/mo · free 14-day trial</span>
+    </div>
+    <div class="trust mono rv d4">Invents from night one <span class="sep">//</span> Guided Windows setup <span class="sep">//</span> No coding required</div>
+  </div>
+</section>
+
+<hr class="hr-sec">
+
+<!-- ============ 01 THE LIBRARY ============ -->
+<section id="library">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="sec-no">01 // The pre-loaded library</div>
+      <h2>Eight research domains.<br><span class="dim">Installed before night one.</span></h2>
+      <p class="sec-sub">Every card is a structured, testable unit of trading knowledge — hypothesis, conditions, parameters, failure modes — engineered to plug straight into the strategy factory and Quant X's <b>14-feed futures data engine</b>.</p>
+    </div>
+    <div class="domains">
+      <div class="dom rv"><div class="cnt">64<small>CARDS</small></div><h3>Regime switching</h3><p>Volatility states, VIX term structure gates, trend/chop detection, transition failure modes.</p></div>
+      <div class="dom rv d1"><div class="cnt">52<small>CARDS</small></div><h3>Trend following</h3><p>Breakout logic, pullback continuation, time-based exits, sizing across index, energy and metals.</p></div>
+      <div class="dom rv d2"><div class="cnt">48<small>CARDS</small></div><h3>Mean reversion</h3><p>Value-area fades, overnight-gap behavior, band logic, when reversion dies (and how fast).</p></div>
+      <div class="dom rv d3"><div class="cnt">44<small>CARDS</small></div><h3>Volatility</h3><p>Realized vs implied spreads, compression/expansion cycles, event-vol behavior around releases.</p></div>
+      <div class="dom rv"><div class="cnt">58<small>CARDS</small></div><h3>Order flow &amp; microstructure</h3><p>Delta divergence, absorption, imbalance, auction theory — the futures-native edge layer.</p></div>
+      <div class="dom rv d1"><div class="cnt">36<small>CARDS</small></div><h3>Seasonality &amp; calendar</h3><p>Day-of-week, month-end flows, expiry cycles, holiday liquidity, macro-release windows.</p></div>
+      <div class="dom rv d2"><div class="cnt">40<small>CARDS</small></div><h3>Intermarket &amp; macro</h3><p>Rates–equity linkage, dollar shocks, COT extremes, term-structure signals across the curve.</p></div>
+      <div class="dom rv d3"><div class="cnt">38<small>CARDS</small></div><h3>Risk &amp; portfolio construction</h3><p>Correlation budgeting, drawdown control, margin-aware sizing, prop-rule survival.</p></div>
+    </div>
+    <div class="lib-total rv">
+      <span class="big">380+</span>
+      <span class="lbl"><b>curated knowledge cards, cross-linked and ready on day one</b> — and growing every quarter. Base owners build this library themselves over weeks or months. Loaded owners skip straight to inventing.</span>
+    </div>
+  </div>
+</section>
+
+<hr class="hr-sec">
+
+<!-- ============ 02 ANATOMY ============ -->
+<section id="anatomy">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="sec-no">02 // Anatomy of a knowledge card</div>
+      <h2>Not notes. <span class="dim">Ammunition.</span></h2>
+      <p class="sec-sub">A card isn't a book summary — it's a machine-usable claim about how a futures market behaves, structured so the strategy factory can breed from it and the gauntlet can try to kill it.</p>
+    </div>
+    <div class="anatomy">
+      <div class="kcard rv">
+        <div class="kc-dom">Order-flow microstructure · Card #0412</div>
+        <h3>Delta divergence at value-area edges</h3>
+        <div class="fld"><div class="k">Hypothesis</div><p>Price extension beyond value with stalling cumulative delta implies responsive absorption; fade carries edge toward POC.</p></div>
+        <div class="fld"><div class="k">Conditions</div><p>Balanced regime · VIX contango · RTH only · no tier-1 macro release inside 90 min.</p></div>
+        <div class="fld"><div class="k">Testable parameters</div><p>Divergence lookback · VA calculation window · entry offset (ticks) · stop beyond extreme · POC target fraction.</p></div>
+        <div class="fld"><div class="k">Failure modes</div><p>Trend days · post-FOMC drift · thin holiday tape. Gate 5 stresses all three.</p></div>
+        <div class="kc-meta"><span>LINKS: 7 CARDS</span><span>STRATEGIES BRED: 89</span><span>SURVIVORS: 3</span><span>LAST RETEST: THIS WEEK</span></div>
+      </div>
+      <div class="pointer-list">
+        <div class="pt rv"><div class="n">01</div><div><h3>Distilled, not copied</h3><p>Each card is an <b>original derived note</b> — our own distilled summary of what the research actually claims, stripped to what a machine can test.</p></div></div>
+        <div class="pt rv d1"><div class="n">02</div><div><h3>Cross-linked</h3><p>Cards reference each other. Regime cards gate order-flow cards; seasonality cards modify sizing cards. <b>Combinations no single book contains.</b></p></div></div>
+        <div class="pt rv d2"><div class="n">03</div><div><h3>Accountable</h3><p>Every strategy in your vault lists its ancestor cards. When an edge decays, you know exactly <b>which idea</b> stopped working.</p></div></div>
+        <div class="pt rv d3"><div class="n">04</div><div><h3>Alive</h3><p>Cards are retested as new data arrives. A card whose children keep dying in the gauntlet gets down-weighted — <b>the library learns too.</b></p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="hr-sec">
+
+<!-- ============ 03 NIGHT ONE ============ -->
+<section id="nightone">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="sec-no">03 // Why Loaded</div>
+      <h2>It invents from night one.<br><span class="dim">The difference is time.</span></h2>
+      <p class="sec-sub">Base arrives empty and only gets smart once you've found, added and let it read your own research — that can take weeks or months. <b>Loaded starts proposing strategies the first night you switch it on.</b></p>
+    </div>
+    <div class="race">
+      <div class="lane rv">
+        <div class="lh"><h3>Quant X Base</h3><span>brain empty at switch-on</span></div>
+        <div class="track">
+          <div class="seg dead">WK 1–2<br>find research</div>
+          <div class="seg dead">WK 3–4<br>ingest &amp; read</div>
+          <div class="seg dead">WK 5–6<br>cards form</div>
+          <div class="seg fill">WK 7–8<br>first ideas</div>
+          <div class="seg fill">WK 9+<br>first survivors</div>
+        </div>
+      </div>
+      <div class="lane hot rv d1">
+        <div class="lh"><h3>Quant X Loaded</h3><span>380+ cards pre-installed</span></div>
+        <div class="track">
+          <div class="seg win">NIGHT 1<br>invents</div>
+          <div class="seg win">NIGHT 1<br>gauntlet runs</div>
+          <div class="seg win">DAWN<br>first briefing</div>
+          <div class="seg fill">WK 1<br>your research stacks on top</div>
+          <div class="seg fill">WK 2+<br>brain compounds</div>
+        </div>
+      </div>
+    </div>
+    <p class="race-note rv d2">While you sleep, it proposes ideas from the library and runs them through the <b>nine-gate gauntlet</b> on real market data. Most ideas die. Survivors reach your morning briefing — <b>approve or reject with one tap. Nothing trades without your sign-off.</b></p>
+  </div>
+</section>
+
+<hr class="hr-sec">
+
+<!-- ============ 04 INCLUDED ============ -->
+<section id="included">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="sec-no">04 // What's included</div>
+      <h2>Everything in Base.<br><span class="dim">Plus the full brain.</span></h2>
+    </div>
+    <div class="inc-grid">
+      <div class="inc rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M3 17l4-6 4 3 5-8 5 6"/></svg></div><h3>Data engine</h3><p>All 14 futures feed families — order flow to COT to term structure — point-in-time correct.</p></div>
+      <div class="inc rv d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></svg></div><h3>Strategy factory</h3><p>Nightly invention runs breeding hundreds of parameterized candidates across CME markets.</p></div>
+      <div class="inc rv d2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Validation gauntlet</h3><p>Nine gates from economic rationale to paper parity. 99.5% mortality, by design.</p></div>
+      <div class="inc rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M8 15h4"/></svg></div><h3>Vault + portfolio manager</h3><p>Passports for every survivor; correlation-screened, margin-aware books.</p></div>
+      <div class="inc rv d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M21 5L11 12l-3-2-5 3 8 4 10-12z"/></svg></div><h3>Morning analyst</h3><p>Telegram briefings at 06:30 CT. One-tap approve/reject. Your sign-off gates everything.</p></div>
+      <div class="inc rv d2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><h3>Platform export</h3><p>One-click export to NinjaTrader, MetaTrader 5 or TradingView — your account, your broker.</p></div>
+      <div class="inc plus rv"><span class="chip">LOADED EXCLUSIVE</span><h3>Pre-loaded brain vault</h3><p>380+ curated futures knowledge cards across 8 research domains, cross-linked and ready on day one — with quarterly library updates.</p></div>
+      <div class="inc plus rv d1"><span class="chip">LOADED EXCLUSIVE</span><h3>Invents from night one</h3><p>First strategy proposals in your briefing tomorrow at dawn — no ramp-up weeks, no empty-brain phase.</p></div>
+      <div class="inc plus rv d2"><span class="chip">LOADED EXCLUSIVE</span><h3>Guided Windows setup</h3><p>Plain-English installation, feed connection and first-campaign walkthrough. No coding required.</p></div>
+    </div>
+    <div style="margin-top:44px" class="rv">
+      <div class="note-box"><b>Note:</b> the vault contains original derived notes — our own distilled summaries and structured knowledge cards — <b>not copies of books or papers.</b></div>
+      <div class="note-box"><b>This is a research and validation tool, not financial advice.</b> No profits are guaranteed — the machine's job is to kill bad ideas before they cost you money.</div>
+    </div>
+  </div>
+</section>
+
+<hr class="hr-sec">
+
+<!-- ============ 05 FAQ ============ -->
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="sec-no">05 // Frequently asked</div>
+      <h2>Loaded, examined.</h2>
+    </div>
+    <div class="faq">
+      <details class="qa rv" open><summary>What exactly is pre-loaded in the vault?</summary><div class="a">A curated library of <b>380+ knowledge cards</b> across eight domains: regime switching, trend following, mean reversion, volatility, order-flow &amp; microstructure, seasonality &amp; calendar effects, intermarket &amp; macro, and risk &amp; portfolio construction. Each card is an original derived note — hypothesis, conditions, testable parameters, failure modes — cross-linked to the others and wired into the 14-feed data engine. It's the months of reading, extracting and organizing you'd otherwise do yourself, done before you switch it on.</div></details>
+      <details class="qa rv"><summary>Why pay more for Loaded instead of Base?</summary><div class="a"><b>Time.</b> Base arrives empty and only gets smart once you've found, added and let it read your own research — that can take weeks or months. Loaded starts inventing strategies on the first night. If you already have a research library you trust, Base is fine.</div></details>
+      <details class="qa rv"><summary>Can I add my own research on top?</summary><div class="a">Yes — the pre-loaded library is a <b>foundation, not a ceiling</b>. Drop in your own papers, books and articles any time and the machine reads them and grows its brain, exactly like Base. <b>Your edge stacks on the foundation.</b></div></details>
+      <details class="qa rv"><summary>Do the cards go stale?</summary><div class="a">They're not allowed to. Cards are retested as new market data arrives, and a card whose descendant strategies keep dying in the gauntlet gets down-weighted automatically. On top of that, the curated library ships <b>quarterly updates</b> as the research evolves.</div></details>
+      <details class="qa rv"><summary>Does Loaded invent for prop-firm accounts too?</summary><div class="a">The risk &amp; portfolio-construction domain includes funded-account survival cards, and everything Loaded invents can run through prop-style drawdown screening. Full <b>prop-firm mode</b> — trailing DD, daily loss and consistency guards enforced in sizing — is a <a href="pricing.html">Desk tier</a> feature.</div></details>
+      <details class="qa rv"><summary>What do I need to run it?</summary><div class="a">A Windows machine and about twenty minutes — the guided setup walks you through installation, data connection and your first campaign in plain English. Strategy export targets <b>NinjaTrader, MetaTrader 5 or TradingView</b> on your own account. No coding required.</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINAL CTA ============ -->
+<section class="final">
+  <div class="glow"></div>
+  <div class="wrap">
+    <div class="eyebrow rv" style="justify-content:center;display:flex">06 // Switch it on</div>
+    <h2 class="rv d1">Months of research,<br><span style="color:var(--accent)">ready before dinner.</span></h2>
+    <p class="rv d2">Install Loaded tonight. Your first survivors report for review at dawn.</p>
+    <div class="rv d3" style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+      <a class="btn btn-acc btn-lg" href="/login?mode=signup">Get Quant X Loaded</a>
+      <a class="btn btn-ghost btn-lg" href="dashboard.html">Open the live demo</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="logo" href="index.html">QUANT<span class="sl"> //</span> <span class="vx">X</span></a>
+        <p>The self-learning AI quant for the futures market. It invents, validates and briefs — you decide.</p>
+      </div>
+      <div>
+        <h5>Quant X</h5>
+        <a href="how-it-works.html">How it works</a><a href="index.html#data">Data engine</a><a href="dashboard.html">Command Deck</a><a href="pricing.html">Pricing</a>
+      </div>
+      <div>
+        <h5>Product</h5>
+        <a href="pricing.html">Quant X Base</a><a href="loaded.html">Quant X Loaded</a><a href="pricing.html">Quant X Desk</a><a href="guides.html">Guides</a>
+      </div>
+      <div>
+        <h5>Company</h5>
+        <a href="legal.html#terms">Terms</a><a href="legal.html#privacy">Privacy</a><a href="legal.html#risk">Risk disclaimer</a>
+      </div>
+    </div>
+    <div class="legal">
+      <p class="mono">QUANT X is a product of TradeX. © 2026 TradeX. All rights reserved.</p>
+      <p><b>Risk disclosure:</b> Futures and derivatives trading involves substantial risk of loss and is not suitable for all investors. You may lose more than your initial investment. Quant X is algorithmic research and validation software, not financial advice; nothing on this site is a recommendation to buy or sell any contract. Past performance — including backtested, simulated and hypothetical results — is not indicative of future results. Hypothetical performance has inherent limitations: no simulation can fully account for liquidity, slippage or the psychological pressures of live trading. The pre-loaded vault contains original derived notes — our own distilled summaries and structured knowledge cards — not copies of books or papers. Nothing trades without your explicit approval.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+const burger=document.getElementById('burger'),mmenu=document.getElementById('mmenu');
+burger.addEventListener('click',()=>{const o=mmenu.classList.toggle('open');burger.setAttribute('aria-expanded',o)});
+mmenu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>mmenu.classList.remove('open')));
+</script>
+<script src="/quant-x/js/shell.js" defer></script>
+</body>
+</html>

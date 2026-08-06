@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="generator" content="Astro v5.18.2">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- SEO -->
+    <title>Knowledge OS: Render, Promote, and the Research Command | Field Notes</title>
+
+
+
+<link rel="canonical" href="https://startaitools.com/posts/knowledge-os-render-promote-research-command/">
+
+<meta name="description" content="intentional-cognition-os ships Epics 8 and 9 — a Marp slide deck renderer, a 7-rule promotion engine with rollback, and the first research command. Three releases in one day: v0.3.0 through v0.4.0.">
+
+<meta name="robots" content="index, follow">
+
+<meta property="og:title" content="Knowledge OS: Render, Promote, and the Research Command | Field Notes">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://intentsolutions.io/og-image.svg">
+<meta property="og:url" content="https://startaitools.com/posts/knowledge-os-render-promote-research-command/">
+
+<meta property="og:description" content="intentional-cognition-os ships Epics 8 and 9 — a Marp slide deck renderer, a 7-rule promotion engine with rollback, and the first research command. Three releases in one day: v0.3.0 through v0.4.0.">
+
+
+
+<meta property="og:site_name" content="intent solutions io">
+
+
+
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="twitter:title" content="Knowledge OS: Render, Promote, and the Research Command | Field Notes">
+<meta name="twitter:image" content="https://intentsolutions.io/og-image.svg">
+
+<meta name="twitter:description" content="intentional-cognition-os ships Epics 8 and 9 — a Marp slide deck renderer, a 7-rule promotion engine with rollback, and the first research command. Three releases in one day: v0.3.0 through v0.4.0.">
+
+
+
+
+    <!-- Site-level structured data (Organization + WebSite) -->
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","name":"Intent Solutions","url":"https://intentsolutions.io/","logo":"https://intentsolutions.io/favicon.svg","sameAs":["https://github.com/jeremylongshore","https://linkedin.com/in/jeremylongshore","https://claudecodeplugins.io"]},{"@context":"https://schema.org","@type":"WebSite","name":"Intent Solutions","url":"https://intentsolutions.io/"}]</script>
+
+    <!-- Umami analytics — self-hosted at analytics.intentsolutions.io (Intent
+         Solutions VPS). Replaces the Firebase Analytics block on 2026-06-10 to
+         remove the last GCP dependency from the marketing site. Umami auto-
+         tracks page views; emit custom events with window.umami.track(name, props). -->
+    <script defer src="https://analytics.intentsolutions.io/script.js" data-website-id="474bce85-f97d-409c-aba5-1e1ff36ee571" data-domains="intentsolutions.io"></script>
+  <link rel="stylesheet" href="/_astro/a2a.CeHTlFWO.css">
+<style>.nav-panel[data-astro-cid-4lunwx2e]{position:absolute;top:100%;left:50%;transform:translate(-50%) translateY(6px);padding-top:10px;opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s;z-index:60}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-panel[data-astro-cid-4lunwx2e]{opacity:1;visibility:visible;transform:translate(-50%) translateY(0)}.nav-panel-inner[data-astro-cid-4lunwx2e]{min-width:270px;background:#09090bf5;border:1px solid rgba(63,63,70,.6);border-radius:.75rem;padding:.5rem;box-shadow:0 20px 50px #0000008c,0 0 0 1px #f973160f;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}.nav-item[data-astro-cid-4lunwx2e]{display:flex;flex-direction:column;gap:.1rem;padding:.55rem .7rem;border-radius:.5rem;text-decoration:none;transition:background .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover{background:#f9731614}.nav-item-label[data-astro-cid-4lunwx2e]{font-size:.86rem;font-weight:600;color:#e4e4e7;transition:color .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover .nav-item-label[data-astro-cid-4lunwx2e]{color:#ff8a2a}.nav-item-desc[data-astro-cid-4lunwx2e]{font-size:.72rem;color:#71717a}.nav-ext[data-astro-cid-4lunwx2e]{font-size:.7rem;color:#71717a;margin-left:.3rem}.nav-chevron[data-astro-cid-4lunwx2e]{transition:transform .18s ease}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-chevron[data-astro-cid-4lunwx2e]{transform:rotate(180deg)}.burger-bar[data-astro-cid-4lunwx2e]{display:block;width:18px;height:1.6px;background:currentColor;border-radius:2px;transition:transform .2s ease,opacity .2s ease}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(1){transform:translateY(6.6px) rotate(45deg)}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(2){opacity:0}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(3){transform:translateY(-6.6px) rotate(-45deg)}
+</style></head>
+  <body>
+    
+  <nav class="sticky top-0 z-50 backdrop-blur-md bg-zinc-950/70 border-b border-zinc-800/60" data-astro-cid-4lunwx2e>
+  <div class="container mx-auto px-6 sm:px-8" data-astro-cid-4lunwx2e>
+    <div class="flex items-center justify-between h-16" data-astro-cid-4lunwx2e>
+      <a href="/" class="home-link" aria-label="Intent Solutions home" style="gap: 0.6rem;" data-astro-cid-4lunwx2e>
+        <!-- Brand mark — actual logo render -->
+        <img src="/images/logo-mark.png" alt="" width="28" height="28" aria-hidden="true" style="flex-shrink: 0; display: block;" data-astro-cid-4lunwx2e>
+        <span class="hidden sm:inline-block font-display font-bold tracking-tight text-zinc-50" style="font-size: 1.02rem; line-height: 1;" data-astro-cid-4lunwx2e>
+          Intent<span style="color: #FF7A1A;" data-astro-cid-4lunwx2e>&nbsp;Solutions</span>
+        </span>
+      </a>
+
+      <!-- Desktop navigation -->
+      <div class="hidden lg:flex items-center gap-1" data-astro-cid-4lunwx2e>
+        <div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Solutions
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/#solutions" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Claude Code Systems
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Custom setups, plugins &amp; team training</span>
+                    </a><a href="/agents" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        AI Agents
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Intent Agent Models for any workflow</span>
+                    </a><a href="/private-ai" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Private AI
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>ChatGPT-class AI on your own cloud</span>
+                    </a><a href="/automation" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Automation
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>n8n workflows that erase manual work</span>
+                    </a><a href="/cloud" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Cloud &amp; Data
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Google Cloud-native architectures</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Resources
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/field-notes" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Field Notes
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Notes from the build</span>
+                    </a><a href="/projects" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Projects
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Shipped work &amp; case studies</span>
+                    </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Demos
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Click through working systems</span>
+                    </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Plugin Marketplace
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>270+ Claude Code plugins</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Work With Us
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/learn" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Learn
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Executive onramps &amp; team enablement</span>
+                    </a><a href="/colab" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Colab
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Implementation partner in your repo</span>
+                    </a><a href="/resellers" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Resellers
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Distribution partner program</span>
+                    </a><a href="/#contact" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Contact
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Start a conversation</span>
+                    </a>
+                </div>
+              </div>
+            </div>
+
+        <a href="/about" class="px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>About</a>
+
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm ml-4" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+      </div>
+
+      <!-- Mobile / tablet: CTA + hamburger -->
+      <div class="lg:hidden flex items-center gap-2" data-astro-cid-4lunwx2e>
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm whitespace-nowrap" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+        <button type="button" id="nav-burger" class="flex flex-col items-center justify-center w-11 h-11 gap-[5px] rounded-md text-zinc-300" aria-expanded="false" aria-controls="nav-mobile" aria-label="Open menu" data-astro-cid-4lunwx2e>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="nav-mobile" class="lg:hidden hidden border-t border-zinc-800/60 bg-zinc-950/95 backdrop-blur-md" data-astro-cid-4lunwx2e>
+    <div class="container mx-auto px-6 py-5 flex flex-col gap-5" data-astro-cid-4lunwx2e>
+      <div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Solutions
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/#solutions" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Claude Code Systems
+                </a><a href="/agents" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  AI Agents
+                </a><a href="/private-ai" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Private AI
+                </a><a href="/automation" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Automation
+                </a><a href="/cloud" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Cloud &amp; Data
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Resources
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/field-notes" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Field Notes
+                </a><a href="/projects" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Projects
+                </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Demos ↗
+                </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Plugin Marketplace ↗
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Work With Us
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/learn" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Learn
+                </a><a href="/colab" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Colab
+                </a><a href="/resellers" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Resellers
+                </a><a href="/#contact" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Contact
+                </a>
+            </div>
+          </div>
+      <a href="/about" class="py-1 text-sm font-medium text-zinc-200" data-astro-cid-4lunwx2e>About</a>
+    </div>
+  </div>
+</nav>
+
+
+
+<script type="module">function d(){const n=document.getElementById("nav-burger"),a=document.getElementById("nav-mobile");n&&a&&!n.dataset.bound&&(n.dataset.bound="1",n.addEventListener("click",()=>{const e=n.getAttribute("aria-expanded")==="true";n.setAttribute("aria-expanded",String(!e)),n.setAttribute("aria-label",e?"Open menu":"Close menu"),a.classList.toggle("hidden",e)})),document.querySelectorAll(".nav-group").forEach(e=>{const t=e.querySelector(".nav-trigger");!t||t.dataset.bound||(t.dataset.bound="1",t.addEventListener("click",s=>{s.stopPropagation();const r=e.classList.contains("open");document.querySelectorAll(".nav-group.open").forEach(o=>{o.classList.remove("open"),o.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")}),e.classList.toggle("open",!r),t.setAttribute("aria-expanded",String(!r))}))}),document.documentElement.dataset.navBound||(document.documentElement.dataset.navBound="1",document.addEventListener("click",()=>{document.querySelectorAll(".nav-group.open").forEach(e=>{e.classList.remove("open"),e.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}),document.addEventListener("keydown",e=>{e.key==="Escape"&&document.querySelectorAll(".nav-group.open").forEach(t=>{t.classList.remove("open"),t.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}))}document.addEventListener("DOMContentLoaded",d);document.addEventListener("astro:page-load",d);</script>
+
+  <main class="min-h-screen bg-zinc-950">
+    <article class="py-16 sm:py-24">
+      <div class="container mx-auto px-6 sm:px-8 max-w-3xl">
+        <a href="/field-notes/" class="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-300 transition-smooth mb-10">
+          &larr; Field Notes
+        </a>
+
+        <header class="mb-12">
+          <div class="flex flex-wrap items-center gap-3 text-sm text-zinc-500 mb-4">
+            <time datetime="2026-04-08">April 8, 2026</time>
+            
+                <span class="text-zinc-700">&middot;</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      typescript
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      testing
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      release-engineering
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      automation
+                    </span>
+                </div>
+              
+          </div>
+          <h1 class="text-h1 font-bold text-zinc-50 mb-4">Knowledge OS: Render, Promote, and the Research Command</h1>
+          <p class="text-body-lg text-zinc-400">intentional-cognition-os ships Epics 8 and 9 — a Marp slide deck renderer, a 7-rule promotion engine with rollback, and the first research command. Three releases in one day: v0.3.0 through v0.4.0.</p>
+        </header>
+
+        <div class="prose-field-notes">
+          <p>Three days ago ICO was at v0.1.5. Today it’s at v0.4.0. Two epics landed, three releases shipped, and the test count nearly tripled.</p>
+<h2 id="epic-8-render-and-promote">Epic 8: Render and Promote</h2>
+<p>Epic 8 delivered two distinct capabilities: turning compiled knowledge into Marp slide decks, and a promotion engine that gates which artifacts make it into the wiki.</p>
+<h3 id="slide-deck-renderer">Slide Deck Renderer</h3>
+<p>The renderer takes compiled knowledge and produces Marp-compatible markdown via Claude API. Marp is a solid choice here — it’s just markdown with slide separators, so the output is diffable, version-controllable, and doesn’t require a proprietary format.</p>
+<p>Thirty-four tests cover the renderer. That’s a lot for a rendering pipeline, but the edge cases matter. Malformed frontmatter, missing fields, Claude API failures, oversized inputs — each one gets explicit coverage.</p>
+<h3 id="promotion-engine">Promotion Engine</h3>
+<p>This is the more interesting piece. The promotion engine copies artifacts from <code>outputs/</code> into <code>wiki/</code>, but only if they pass seven eligibility rules:</p>
+<ol>
+<li>Path must exist</li>
+<li>File must be readable</li>
+<li>Frontmatter must parse</li>
+<li>Type must be promotable</li>
+<li>Confirm flag must be set</li>
+<li>No draft status</li>
+<li>No raw evidence files</li>
+</ol>
+<p>Three of those are anti-pattern rejections — drafts, evidence artifacts, and unconfirmed outputs get blocked before they can pollute the wiki. The confirm flag is deliberate friction. You have to explicitly mark something as ready for promotion. No accidental publishes.</p>
+<p>When promotion succeeds, the engine:</p>
+<ul>
+<li>Computes SHA-256 hash of the source file</li>
+<li>Mutates frontmatter on the target copy (adds promotion metadata)</li>
+<li>Writes a database record</li>
+<li>Emits a trace event</li>
+<li>Creates a per-promotion JSONL audit file</li>
+</ul>
+<p>When it fails, everything rolls back. No partial promotions. The audit file still gets written so you can see what was attempted and why it was rejected.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#6A737D">// Each promotion gets its own audit trail</span></span>
+<span class="line"><span style="color:#F97583">const</span><span style="color:#79B8FF"> auditEntry</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  timestamp: </span><span style="color:#F97583">new</span><span style="color:#B392F0"> Date</span><span style="color:#E1E4E8">().</span><span style="color:#B392F0">toISOString</span><span style="color:#E1E4E8">(),</span></span>
+<span class="line"><span style="color:#E1E4E8">  source: sourcePath,</span></span>
+<span class="line"><span style="color:#E1E4E8">  target: targetPath,</span></span>
+<span class="line"><span style="color:#E1E4E8">  sourceHash: </span><span style="color:#B392F0">sha256</span><span style="color:#E1E4E8">(sourceContent),</span></span>
+<span class="line"><span style="color:#E1E4E8">  status: </span><span style="color:#9ECBFF">'promoted'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  rules: ruleResults,</span></span>
+<span class="line"><span style="color:#E1E4E8">};</span></span>
+<span class="line"><span style="color:#B392F0">appendFileSync</span><span style="color:#E1E4E8">(auditPath, </span><span style="color:#79B8FF">JSON</span><span style="color:#E1E4E8">.</span><span style="color:#B392F0">stringify</span><span style="color:#E1E4E8">(auditEntry) </span><span style="color:#F97583">+</span><span style="color:#9ECBFF"> '</span><span style="color:#79B8FF">\n</span><span style="color:#9ECBFF">'</span><span style="color:#E1E4E8">);</span></span></code></pre>
+<p>This shipped as PR #9 and tagged v0.3.0.</p>
+<h2 id="docs-fix-the-test-count-was-wrong">Docs Fix: The Test Count Was Wrong</h2>
+<p>A small but telling commit: CLAUDE.md listed 292 tests. The actual count was 864. The discrepancy? The docs were only counting the CLI package. ICO has four packages, and nobody had summed them up.</p>
+<p>Same commit fixed the CLI command count (13 to 14 — <code>eval</code> was listed as a stub but had been implemented) and clarified that <code>claude_agent_sdk</code> is planned for Epic 9, not yet installed.</p>
+<p>Tagged v0.3.1. Small release, but accurate docs matter more than people think.</p>
+<h2 id="epic-9-the-research-command">Epic 9: The Research Command</h2>
+<p>Epic 9 introduced <code>ico research &#x3C;brief></code> — a command that creates a scoped research task workspace. You give it a research question or topic, and it scaffolds:</p>
+<ul>
+<li>A <code>brief.md</code> with YAML frontmatter (title, scope, created timestamp)</li>
+<li>An audit log entry tracking when the research task was created</li>
+<li>Support for both human-readable and JSON output formats</li>
+</ul>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># Human output</span></span>
+<span class="line"><span style="color:#B392F0">ico</span><span style="color:#9ECBFF"> research</span><span style="color:#9ECBFF"> "Compare vector databases for sub-100ms latency"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Machine output</span></span>
+<span class="line"><span style="color:#B392F0">ico</span><span style="color:#9ECBFF"> research</span><span style="color:#9ECBFF"> "Compare vector databases for sub-100ms latency"</span><span style="color:#79B8FF"> --json</span></span></code></pre>
+<p>Fourteen new tests brought the total to 878 passing. The PR review caught two issues: the command was calling <code>process.exit()</code> directly (bad for testability — switched to setting <code>process.exitCode</code>), and there were non-null assertions that could mask runtime errors. Both fixed before merge.</p>
+<p>Tagged v0.4.0 as PR #10.</p>
+<h2 id="marketplace-housekeeping">Marketplace Housekeeping</h2>
+<p>Over in <code>claude-code-plugins</code>, three small but necessary changes:</p>
+<p><strong>Hyperfocus plugin</strong> (PR #514). An ADHD-friendly output formatting skill — no tool access, just formatting. It restructures Claude’s output to reduce cognitive load: shorter paragraphs, clearer section breaks, explicit action items separated from context.</p>
+<p>The initial version shipped with an empty <code>allowed-tools</code> field, which triggered a validator error. Second commit removed the invalid field. Formatting-only skills don’t need tool declarations.</p>
+<p><strong>Claudebase source path fix.</strong> The marketplace catalog (<code>marketplace.extended.json</code>) had the source path listed as “external” instead of the actual directory path. Small data integrity fix, but catalog entries that point nowhere break downstream tooling.</p>
+<h2 id="velocity-check">Velocity Check</h2>
+<p>Three days of ICO development:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Day</th><th>Epics</th><th>Version</th><th>Tests</th></tr></thead><tbody><tr><td>Apr 6</td><td>1–5</td><td>v0.1.0–v0.1.5</td><td>292</td></tr><tr><td>Apr 7</td><td>6–7</td><td>v0.2.0–v0.2.1</td><td>557</td></tr><tr><td>Apr 8</td><td>8–9</td><td>v0.3.0–v0.4.0</td><td>878</td></tr></tbody></table>
+<p>Nine epics. Eight releases. 878 tests. The project has a full CLI, a knowledge compilation pipeline, a policy engine, slide deck rendering, a promotion engine with audit trails, and now a research command.</p>
+<p>The test count growth is the metric I care about most. Features without tests are demos. Features with tests are products.</p>
+<hr>
+<p><strong>Related Posts:</strong></p>
+<ul>
+<li><a href="https://startaitools.com/posts/intentcad-v080-thirteen-epics-one-day/">IntentCAD v0.8.0: Thirteen Epics One Day</a></li>
+<li><a href="https://startaitools.com/posts/governed-knowledge-two-releases-freshness-daemon/">Governed Knowledge: Two Releases and a Freshness Daemon</a></li>
+</ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZHlEDc" prefix="r1" component-url="/_astro/Footer.D_bfTucM.js" component-export="default" renderer-url="/_astro/client.B_PwMJWB.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;Footer&quot;,&quot;value&quot;:true}" await-children><footer style="background:rgb(9 9 11);border-top:1px solid rgba(39,39,42,0.6);padding:4.5rem 0 2rem"><div style="max-width:72rem;margin:0 auto;padding:0 2rem"><div class="footer-top" style="display:grid;grid-template-columns:1.4fr 0.8fr 0.9fr 1.4fr;gap:2.5rem;margin-bottom:3.5rem"><div><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem"><span style="width:0.5rem;height:0.5rem;border-radius:50%;background:rgb(251 146 60);box-shadow:0 0 8px rgba(249,115,22,0.55);flex-shrink:0"></span><span style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:0.04em;color:rgb(228 228 231)">Intent <span style="color:#FF7A1A">Solutions</span></span></div><p style="font-size:0.875rem;color:rgb(82 82 91);line-height:1.7;max-width:22rem;margin-bottom:1.5rem">creating industries that don&#x27;t exist</p><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgb(63 63 70);margin:0">gulf shores, alabama</p></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Services</p><a href="/learn" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Learn</a><a href="/colab" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Colab</a><a href="/agents" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Agents</a><a href="/private-ai" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Private AI</a><a href="/automation" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Automation</a><a href="/cloud" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cloud &amp; Data</a><a href="/resellers" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Resellers</a></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Resources</p><a href="/field-notes" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Field Notes</a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Claude Code Plugins</a><a href="https://github.com/jeremylongshore" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">GitHub</a><a href="https://huggingface.co/intent-solutions-io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Hugging Face</a><a href="https://whop.com/claude-code-cowork-accelerator/" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cowork Accelerator</a><div style="margin-top:1.25rem"><a href="mailto:jeremy@intentsolutions.io" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">jeremy@intentsolutions.io</a></div></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">FAQ</p><div style="display:flex;flex-direction:column"><details class="footer-faq"><summary><span>What exactly is a Claude Code setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>We configure Claude Code for your specific tech stack, team size, and workflows — custom CLAUDE.md files, curated plugin packs, slash commands, MCP connections, and hooks, tuned so your team gets value from day one.</p></details><details class="footer-faq"><summary><span>Do I need to know how to code?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Not at all. The Learn track is built for decision-makers and team leads — we show you what Claude Code can do and how it fits your org, no coding required.</p></details><details class="footer-faq"><summary><span>What&#x27;s included in the discovery call?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>A 30-minute conversation where we learn about your team, workflows, and goals. You&#x27;ll get honest recommendations — or an honest &#x27;not a fit.&#x27; No pressure, no pitch deck.</p></details><details class="footer-faq"><summary><span>What happens after the initial setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Every engagement includes a support window. We stay available for questions, plugin tweaks, and workflow adjustments — enterprise clients get ongoing retainers with quarterly workshops.</p></details></div></div></div><div aria-hidden="true" style="height:1px;background:linear-gradient(to right, transparent, rgba(39,39,42,0.8), transparent);margin-bottom:1.75rem"></div><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem"><p style="font-size:0.75rem;color:rgb(63 63 70);margin:0">© 2025 intent solutions io. all rights reserved.</p><div style="display:flex;align-items:center;gap:1.5rem"><a href="/terms" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Terms of Service</a><a href="/privacy" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Privacy Policy</a><a href="/acceptable-use" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Acceptable Use</a></div></div></div></footer><!--astro:end--></astro-island>
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Knowledge OS: Render, Promote, and the Research Command","description":"intentional-cognition-os ships Epics 8 and 9 — a Marp slide deck renderer, a 7-rule promotion engine with rollback, and the first research command. Three releases in one day: v0.3.0 through v0.4.0.","datePublished":"2026-04-08","author":{"@type":"Person","name":"Jeremy Longshore"},"publisher":{"@type":"Organization","name":"intent solutions io","url":"https://intentsolutions.io"},"mainEntityOfPage":"https://startaitools.com/posts/knowledge-os-render-promote-research-command/"}</script>
+
+  </body></html>

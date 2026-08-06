@@ -1,0 +1,240 @@
+/* ========================================
+   Hashtags Page - Premium Redesign
+   ======================================== */
+
+/* ── Section Title ───────────────────────────── */
+
+.hashtags-page .section-title {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--text-primary);
+    margin-bottom: var(--space-4);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+/* ── Trending Section ────────────────────────── */
+
+.hashtags-page .trending-section { margin-bottom: var(--space-8); }
+
+.hashtags-page .trending-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+.hashtags-page .trending-tag {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-5);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hashtags-page .trending-tag:hover {
+    border-color: var(--primary);
+    background: var(--bg-secondary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
+}
+
+.hashtags-page .trending-rank {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--gradient-primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    flex-shrink: 0;
+}
+
+/* ── Hashtag Grid ────────────────────────────── */
+
+.hashtags-page .hashtag-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--space-5);
+    margin-top: var(--space-6);
+}
+
+/* ── Hashtag Card ────────────────────────────── */
+
+.hashtags-page .hashtag-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-5);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: fadeInUp 0.4s ease both;
+    position: relative;
+    overflow: hidden;
+}
+
+.hashtags-page .hashtag-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--gradient-primary);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.hashtags-page .hashtag-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-xl);
+}
+
+.hashtags-page .hashtag-card:hover::before { opacity: 1; }
+
+/* ── Hashtag Header ──────────────────────────── */
+
+.hashtags-page .hashtag-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--space-4);
+}
+
+.hashtags-page .hashtag-name {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--primary-light);
+    transition: color var(--transition-fast);
+}
+
+.hashtags-page .hashtag-card:hover .hashtag-name { color: var(--primary); }
+
+.hashtags-page .hashtag-trend {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+}
+
+.hashtags-page .hashtag-trend.up { background: var(--success-bg); color: var(--success); }
+.hashtags-page .hashtag-trend.down { background: var(--error-bg); color: var(--error); }
+
+/* ── Hashtag Stats ───────────────────────────── */
+
+.hashtags-page .hashtag-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.hashtags-page .hashtag-stat {
+    text-align: center;
+    padding: var(--space-3);
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+}
+
+.hashtags-page .hashtag-stat-value {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-extrabold);
+    color: var(--text-primary);
+}
+
+.hashtags-page .hashtag-stat-label {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: var(--font-weight-semibold);
+    margin-top: 2px;
+}
+
+/* ── Hashtag Bar ─────────────────────────────── */
+
+.hashtags-page .hashtag-bar {
+    height: 6px;
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+    margin-bottom: var(--space-4);
+}
+
+.hashtags-page .hashtag-bar-fill {
+    height: 100%;
+    background: var(--gradient-primary);
+    border-radius: var(--radius-full);
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Hashtag Actions ─────────────────────────── */
+
+.hashtags-page .hashtag-actions {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.hashtags-page .hashtag-action-btn {
+    flex: 1;
+    padding: var(--space-2);
+    border-radius: var(--radius-md);
+    border: none;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hashtags-page .hashtag-action-btn.primary {
+    background: var(--gradient-primary);
+    color: white;
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.25);
+}
+
+.hashtags-page .hashtag-action-btn.primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35); }
+
+.hashtags-page .hashtag-action-btn.secondary {
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+}
+
+.hashtags-page .hashtag-action-btn.secondary:hover { background: var(--bg-secondary); color: var(--text-primary); border-color: var(--primary); }
+
+/* ── Hashtag Form ────────────────────────────── */
+
+.hashtags-page .hashtag-form {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-6);
+    margin-bottom: var(--space-6);
+}
+
+.hashtags-page .form-row {
+    display: flex;
+    gap: var(--space-4);
+    align-items: flex-end;
+}
+
+.hashtags-page .form-row .form-group { flex: 1; }
+
+/* ── Responsive ──────────────────────────────── */
+
+@media (max-width: 768px) {
+    .hashtags-page .hashtag-grid { grid-template-columns: 1fr; }
+    .hashtags-page .form-row { flex-direction: column; }
+}

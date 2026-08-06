@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZTV Tony-Jaa</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#090b0f;--card:#0f1318;--card2:#161b22;
+  --accent:#e50914;--accent2:#ff6b35;
+  --text:#f0f0f0;--muted:#6b7280;--border:#1f2937;
+  --glass:rgba(15,19,24,0.85);
+}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:#333;border-radius:4px}
+
+/* HEADER */
+header{
+  background:linear-gradient(180deg,rgba(9,11,15,0.98) 0%,rgba(9,11,15,0.0) 100%);
+  padding:0 28px;height:64px;display:flex;align-items:center;
+  justify-content:space-between;position:fixed;top:0;left:0;right:0;z-index:200;
+}
+.logo{font-size:1.4rem;font-weight:900;letter-spacing:-0.5px}
+.logo span{color:var(--accent)}
+.logo em{color:#fff;font-style:normal}
+nav a{color:rgba(255,255,255,0.6);text-decoration:none;font-size:.85rem;margin-left:24px;transition:color .2s}
+nav a:hover{color:#fff}
+.live-pill{
+  background:var(--accent);color:#fff;padding:4px 12px;border-radius:20px;
+  font-size:.7rem;font-weight:800;letter-spacing:1.5px;
+  animation:breathe 2s ease-in-out infinite;
+}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 0 rgba(229,9,20,0.4)}50%{box-shadow:0 0 0 8px rgba(229,9,20,0)}}
+
+/* HERO */
+.hero{
+  padding:80px 28px 24px;max-width:1200px;margin:0 auto;
+  display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;
+}
+.player-wrap{
+  width:420px;flex-shrink:0;position:relative;
+  border-radius:14px;overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,0.8);
+}
+.player-wrap video{width:100%;height:236px;display:block;background:#000}
+.player-overlay{
+  position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(0deg,rgba(0,0,0,0.8) 0%,transparent 100%);
+  padding:12px 14px 10px;pointer-events:none;
+}
+.player-live{
+  display:inline-flex;align-items:center;gap:5px;
+  background:var(--accent);color:#fff;font-size:.65rem;font-weight:800;
+  padding:3px 8px;border-radius:4px;letter-spacing:1px;margin-bottom:4px;
+}
+.player-live::before{content:'';width:6px;height:6px;border-radius:50%;background:#fff;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.player-title{font-size:.85rem;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.8)}
+
+/* SIDEBAR */
+.hero-side{flex:1;min-width:260px}
+.now-tag{color:var(--accent);font-size:.7rem;font-weight:700;letter-spacing:2px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.now-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 1.5s infinite}
+.now-title{font-size:1.4rem;font-weight:800;line-height:1.25;margin-bottom:6px}
+.now-meta{color:var(--muted);font-size:.8rem;margin-bottom:14px}
+.btn-play{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;border:none;padding:11px 24px;border-radius:10px;
+  font-size:.88rem;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;margin-bottom:16px;
+  transition:transform .15s,box-shadow .15s;
+}
+.btn-play:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(229,9,20,0.4)}
+
+.schedule{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.schedule-head{padding:12px 14px;border-bottom:1px solid var(--border);font-size:.72rem;color:var(--muted);font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.prog-list{max-height:240px;overflow-y:auto}
+.prog{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--border);cursor:default;transition:background .15s}
+.prog:last-child{border-bottom:none}
+.prog:hover{background:var(--card2)}
+.prog.active{background:rgba(229,9,20,0.08)}
+.prog.past{opacity:.4}
+.prog-time{font-size:.72rem;font-weight:700;color:var(--accent);min-width:40px;flex-shrink:0}
+.prog.past .prog-time{color:var(--muted)}
+.prog.active .prog-time{color:#fff}
+.prog-name{font-size:.78rem;color:#ccc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prog.active .prog-name{color:#fff;font-weight:600}
+.prog-bar{width:3px;height:28px;border-radius:2px;background:var(--border);flex-shrink:0}
+.prog.active .prog-bar{background:var(--accent)}
+
+/* SECTIONS */
+.section{max-width:1200px;margin:32px auto 0;padding:0 28px}
+.sec-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.sec-title{font-size:1.05rem;font-weight:800;color:#eee}
+.sec-line{flex:1;height:1px;background:var(--border)}
+.sec-count{font-size:.72rem;color:var(--muted);background:var(--card);padding:3px 9px;border-radius:20px;border:1px solid var(--border)}
+
+/* CARDS */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:40px}
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  overflow:hidden;cursor:pointer;position:relative;
+  transition:transform .2s,box-shadow .2s,border-color .2s;
+}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,0.6);border-color:#333}
+.card-img{width:100%;aspect-ratio:2/3;position:relative;overflow:hidden}
+.card-img img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.card:hover .card-img img{transform:scale(1.05)}
+.card-img .no-img{
+  width:100%;height:100%;
+  background:linear-gradient(135deg,#1a1f2e,#0d1117);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;color:var(--muted);font-size:.7rem;
+}
+.card-img .no-img span{font-size:2rem}
+.card-badge{
+  position:absolute;top:8px;left:8px;
+  font-size:.6rem;font-weight:800;padding:3px 8px;border-radius:5px;
+  letter-spacing:.5px;backdrop-filter:blur(4px);
+}
+.badge-live{background:rgba(229,9,20,0.9);color:#fff}
+.badge-next{background:rgba(255,107,53,0.85);color:#fff}
+.badge-past{background:rgba(0,0,0,0.6);color:#888;border:1px solid #333}
+.card-hover{
+  position:absolute;inset:0;
+  background:linear-gradient(0deg,rgba(0,0,0,0.92) 0%,rgba(0,0,0,0.3) 50%,transparent 100%);
+  opacity:0;transition:opacity .2s;
+  display:flex;align-items:flex-end;padding:10px;
+}
+.card:hover .card-hover{opacity:1}
+.card-hover-btn{
+  background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.2);
+  color:#fff;padding:6px 12px;border-radius:6px;font-size:.72rem;font-weight:600;
+  backdrop-filter:blur(4px);width:100%;text-align:center;
+}
+.card-body{padding:10px 11px}
+.card-title{font-size:.78rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:3px}
+.card-time{font-size:.68rem;color:var(--muted)}
+
+/* MODAL */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,0.85);
+  z-index:500;display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .25s;padding:20px;
+  backdrop-filter:blur(6px);
+}
+.modal-bg.open{opacity:1;pointer-events:all}
+.modal{
+  background:var(--card2);border:1px solid var(--border);border-radius:16px;
+  width:100%;max-width:480px;overflow:hidden;
+  transform:scale(0.95) translateY(10px);transition:transform .25s;
+}
+.modal-bg.open .modal{transform:scale(1) translateY(0)}
+.modal-poster{width:100%;height:auto;max-height:320px;object-fit:contain;background:#000;display:block}
+.modal-poster-ph{width:100%;height:180px;background:linear-gradient(135deg,#1a1f2e,#0d1117);display:flex;align-items:center;justify-content:center;font-size:4rem}
+.modal-body{padding:18px 20px 20px}
+.modal-time{color:var(--accent);font-size:.72rem;font-weight:700;letter-spacing:1px;margin-bottom:6px}
+.modal-title{font-size:1.2rem;font-weight:800;margin-bottom:10px;line-height:1.2}
+.modal-desc{color:#9ca3af;font-size:.82rem;line-height:1.6;margin-bottom:14px}
+.modal-trailer{width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;margin-bottom:14px;background:#000}
+.modal-trailer iframe{width:100%;height:100%;border:none}
+.modal-trailer-btn{
+  width:100%;padding:10px;background:linear-gradient(135deg,#ff0000,#cc0000);
+  color:#fff;border:none;border-radius:8px;font-size:.85rem;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  margin-bottom:14px;transition:opacity .2s;
+}
+.modal-trailer-btn:hover{opacity:.85}
+.modal-close{
+  position:absolute;top:14px;right:14px;width:32px;height:32px;
+  background:rgba(0,0,0,0.6);border:none;color:#fff;border-radius:50%;
+  cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(4px);transition:background .15s;
+}
+.modal-close:hover{background:rgba(229,9,20,0.7)}
+.modal-wrap{position:relative}
+
+/* STREAM BOX */
+.stream-section{max-width:1200px;margin:0 auto 40px;padding:0 28px}
+.stream-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:12px}
+.stream-box h3{font-size:.7rem;color:var(--muted);white-space:nowrap;text-transform:uppercase;letter-spacing:1px}
+.stream-url{
+  flex:1;background:var(--bg);border:1px solid var(--border);border-radius:8px;
+  padding:8px 12px;font-size:.75rem;color:#a78bfa;cursor:pointer;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:border-color .2s;
+}
+.stream-url:hover{border-color:#a78bfa}
+
+@media(max-width:700px){
+  header{padding:0 16px}
+  nav{display:none}
+  .hero{padding:72px 14px 16px;gap:16px}
+  .player-wrap{width:100%}
+  .player-wrap video{height:auto;aspect-ratio:16/9}
+  .section{padding:0 14px}
+  .stream-section{padding:0 14px}
+  .cards{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"> <span>Tony</span><em>-Jaa</em></div>
+  <nav>
+    <a href="#">Bosh sahifa</a>
+    <a href="#schedule">Jadval</a>
+  </nav>
+  <div class="live-pill">🔴 LIVE 24/7</div>
+</header>
+
+<div class="hero">
+  <div class="player-wrap">
+    <video id="vid" controls autoplay playsinline></video>
+    <div class="player-overlay">
+      <div class="player-live">LIVE</div>
+      <div class="player-title" id="playerTitle">Yuklanmoqda...</div>
+    </div>
+  </div>
+  <div class="hero-side">
+    <div class="now-tag"><span class="now-dot"></span> HOZIR EFIRDA</div>
+    <div class="now-title" id="nowTitle">Yuklanmoqda...</div>
+    <div class="now-meta" id="nowMeta">ZTV New-Kino • 24/7</div>
+    <button class="btn-play" onclick="document.getElementById('vid').play()">▶ Tomosha qilish</button>
+    <div class="schedule">
+      <div class="schedule-head">📅 Efir jadvali</div>
+      <div class="prog-list" id="progList">
+        <div style="padding:14px;color:var(--muted);font-size:.8rem">Yuklanmoqda...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="schedule">
+  <div class="sec-head">
+    <div class="sec-title">🎬 Bugungi kinolar</div>
+    <div class="sec-line"></div>
+    <div class="sec-count" id="todayCount">0 ta</div>
+  </div>
+  <div class="cards" id="todayCards"></div>
+</div>
+
+<div class="section">
+  <div class="sec-head">
+    <div class="sec-title">📺 Barcha kinolar</div>
+    <div class="sec-line"></div>
+    <div class="sec-count" id="allCount">0 ta</div>
+  </div>
+  <div class="cards" id="allCards"></div>
+</div>
+
+<div class="stream-section">
+  <div class="stream-box">
+    <h3>📡 Stream URL</h3>
+    <div class="stream-url" id="streamUrl" title="Nusxa olish"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modalBg" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-wrap">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div id="modalPoster"></div>
+      <div class="modal-body">
+        <div class="modal-time" id="modalTime"></div>
+        <div class="modal-title" id="modalTitle"></div>
+        <div class="modal-desc" id="modalDesc"></div>
+        <div id="modalTrailerWrap" style="display:none">
+          <div class="modal-trailer" id="modalTrailer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var HLS_SRC = '/hls/stream.m3u8';
+var vid = document.getElementById('vid');
+
+// Stream URL
+var su = document.getElementById('streamUrl');
+su.textContent = location.origin + HLS_SRC;
+su.onclick = function(){
+  navigator.clipboard && navigator.clipboard.writeText(this.textContent);
+  this.style.borderColor='#4ade80';
+  setTimeout(function(){ su.style.borderColor=''; }, 1000);
+};
+
+// HLS Player
+function initPlayer(){
+  if(Hls.isSupported()){
+    var hls = new Hls({liveSyncDurationCount:3,liveMaxLatencyDurationCount:6,enableWorker:true});
+    hls.loadSource(HLS_SRC); hls.attachMedia(vid);
+    hls.on(Hls.Events.MANIFEST_PARSED,function(){
+      vid.play().catch(function(){ vid.muted=true; vid.play().catch(function(){}); });
+    });
+    hls.on(Hls.Events.ERROR,function(e,d){ if(d.fatal){ hls.destroy(); setTimeout(initPlayer,5000); } });
+  } else if(vid.canPlayType('application/vnd.apple.mpegurl')){
+    vid.src=HLS_SRC; vid.play().catch(function(){ vid.muted=true; vid.play().catch(function(){}); });
+  }
+}
+initPlayer();
+
+// Now playing
+async function pollNow(){
+  try{
+    var d = await (await fetch('/nowplaying')).json();
+    document.getElementById('nowTitle').textContent = d.title||'...';
+    document.getElementById('playerTitle').textContent = d.title||'...';
+    document.getElementById('nowMeta').textContent = 'Kino '+d.index+' / '+d.total+' • ZTV New-Kino 24/7';
+  }catch(e){}
+}
+pollNow(); setInterval(pollNow,5000);
+
+// EPG
+function parseT(s){ return new Date(s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6,8)+'T'+s.slice(8,10)+':'+s.slice(10,12)+':'+s.slice(12,14)+'Z'); }
+function fmtT(d){ return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0'); }
+function fmtDay(d){
+  var now=new Date();
+  if(d.toDateString()===now.toDateString()) return 'Bugun';
+  var diff=Math.round((d-new Date(now.toDateString()))/86400000);
+  if(diff===1) return 'Ertaga';
+  return d.toLocaleDateString('uz-UZ',{day:'numeric',month:'short'});
+}
+
+var epgData = [];
+
+async function loadEPG(){
+  try{
+    var txt = await (await fetch('/epg.xml')).text();
+    var xml = new DOMParser().parseFromString(txt,'application/xml');
+    var progs = Array.from(xml.querySelectorAll('programme'));
+    if(!progs.length) throw new Error('empty');
+    var now = new Date();
+
+    epgData = progs.map(function(p){
+      var icon=p.querySelector('icon');
+      var desc=p.querySelector('desc');
+      return {
+        title: p.querySelector('title').textContent,
+        start: parseT(p.getAttribute('start')),
+        stop:  parseT(p.getAttribute('stop')),
+        logo:    icon ? icon.getAttribute('src') : '',
+        desc:    desc ? desc.textContent : '',
+        trailer: p.getAttribute('trailer') || ''
+      };
+    });
+
+    var curIdx = epgData.findIndex(function(p){ return p.start<=now && now<p.stop; });
+    if(curIdx<0) curIdx=0;
+
+    // Sidebar schedule
+    var ph='';
+    epgData.slice(Math.max(0,curIdx-1), curIdx+15).forEach(function(p,i){
+      var offset = i-(curIdx>0?1:0);
+      var cls = offset<0?'past':offset===0?'active':'';
+      ph+='<div class="prog '+cls+'">'
+        +'<div class="prog-bar"></div>'
+        +'<div class="prog-time">'+fmtT(p.start)+'</div>'
+        +'<div class="prog-name">'+p.title+'</div>'
+        +'</div>';
+    });
+    document.getElementById('progList').innerHTML = ph;
+
+    // Cards
+    function makeCard(p, badge, idx){
+      var imgHtml = p.logo
+        ? '<img src="'+p.logo+'" alt="" loading="lazy" onerror="this.parentNode.innerHTML=\'<div class=no-img><span>🎬</span></div>\'">'
+        : '<div class="no-img"><span>🎬</span></div>';
+      var badgeHtml = badge ? '<div class="card-badge '+badge.cls+'">'+badge.text+'</div>' : '';
+      return '<div class="card" onclick="showModal('+idx+')">'
+        +'<div class="card-img">'+imgHtml+badgeHtml
+        +'<div class="card-hover"><div class="card-hover-btn">ℹ Batafsil</div></div>'
+        +'</div>'
+        +'<div class="card-body">'
+        +'<div class="card-title">'+p.title+'</div>'
+        +'<div class="card-time">'+fmtDay(p.start)+' '+fmtT(p.start)+'</div>'
+        +'</div></div>';
+    }
+
+    var todayH='', allH='', todayN=0;
+    epgData.forEach(function(p,i){
+      var isCur=i===curIdx, isPast=p.stop<now;
+      var isToday=p.start.toDateString()===now.toDateString()||(p.start<=now&&p.stop>now);
+      var badge = isCur ? {cls:'badge-live',text:'● LIVE'}
+                : (i===curIdx+1) ? {cls:'badge-next',text:'KEYINGI'}
+                : isPast ? {cls:'badge-past',text:'O\'tdi'} : null;
+      var card = makeCard(p, badge, i);
+      if(isToday){ todayH+=card; todayN++; }
+      allH+=card;
+    });
+
+    document.getElementById('todayCards').innerHTML = todayH||'<div style="color:var(--muted);font-size:.82rem;grid-column:1/-1">Bugun uchun jadval yo\'q</div>';
+    document.getElementById('allCards').innerHTML = allH;
+    document.getElementById('todayCount').textContent = todayN+' ta';
+    document.getElementById('allCount').textContent = epgData.length+' ta';
+  }catch(e){
+    console.warn('EPG xato:',e);
+    setTimeout(loadEPG,10000);
+  }
+}
+loadEPG(); setInterval(loadEPG,60000);
+
+// Modal
+function showModal(idx){
+  try{
+    var p = epgData[idx];
+    if(!p) return;
+    var now=new Date();
+    var isCur=p.start<=now&&now<p.stop;
+    document.getElementById('modalTime').textContent =
+      (isCur?'🔴 HOZIR EFIRDA • ':'')+fmtDay(p.start)+' '+fmtT(p.start)+' – '+fmtT(p.stop);
+    document.getElementById('modalTitle').textContent = p.title;
+    document.getElementById('modalDesc').textContent = p.desc || 'Tavsif mavjud emas.';
+    var posterEl = document.getElementById('modalPoster');
+    if(p.logo){
+      posterEl.innerHTML='<img class="modal-poster" src="'+p.logo+'" alt="" onerror="this.outerHTML=\'<div class=modal-poster-ph>🎬</div>\'">';
+    } else {
+      posterEl.innerHTML='<div class="modal-poster-ph">🎬</div>';
+    }
+    document.getElementById('modalBg').classList.add('open');
+  }catch(e){ console.error(e); }
+}
+function extractYtId(url){
+  var m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+function closeModal(e){
+  if(!e||e.target===document.getElementById('modalBg')||e.target.classList.contains('modal-close')){
+    document.getElementById('modalBg').classList.remove('open');
+    // iframe ni tozalash — video to'xtaydi
+    document.getElementById('modalTrailer').innerHTML='';
+  }
+}
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal(); });
+</script>
+</body>
+</html>

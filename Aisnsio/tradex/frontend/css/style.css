@@ -1,0 +1,526 @@
+/* ==========================================================================
+   TRADEX — "Obsidian terminal", the Quant X design system.
+
+   Ported from the Quant X site (TradeXQuantX/site/css/site.css) so the two
+   products read as one brand: deep space navy, electric cyan for signal, gold
+   for execution, mint and coral for bull and bear.
+
+   Retheming happens HERE, at the token layer, and nowhere else. Every component
+   in this file and every inline style in the tabs already reads var(--...), so
+   remapping these values restyles the whole application without touching a
+   single component. Add colours here or not at all.
+
+   Display: Space Grotesk · Body: Inter · Data: JetBrains Mono
+   ========================================================================== */
+:root{
+  --bg:#06080F;
+  --bg2:#090D18;
+  --panel:#0E1322;
+  --panel-2:#141B2E;
+  --panel-3:#1A2238;
+  --panel-line:rgba(125,145,190,.12);
+  --panel-line-hot:rgba(130,170,230,.26);
+  --grid:rgba(125,145,190,.045);
+
+  --cyan:#45E2EA;
+  --cyan-deep:#17AEC0;
+  --blue:#17AEC0;
+  --ice:#8EF0F5;
+  --teal:#45E2EA;
+  --violet:#8C7DF7;
+  --gold:#F4B740;
+
+  --txt:#E7EBF6;
+  --txt-dim:#98A2BC;
+  --txt-faint:#5B6480;
+  --white:#F4F7FF;
+
+  /* Bull and bear. Named for what they mean, not what colour they are. */
+  --green:#36E0A0;
+  --mint:#36E0A0;
+  --red:#FF5C73;
+  --coral:#FF5C73;
+  --amber:#F4B740;
+
+  --neon:0 0 0 1px rgba(69,226,234,.30), 0 0 36px -4px rgba(69,226,234,.45);
+  --neon-soft:0 0 24px -6px rgba(69,226,234,.30);
+
+  --r-sm:8px;
+  --r:14px;
+  --r-lg:22px;
+
+  /* --font stays the body face because every existing rule and inline style
+     already points at it. Data and code opt into the mono face explicitly. */
+  --font:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-display:'Space Grotesk','Inter',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:
+    radial-gradient(900px 600px at 78% -5%, rgba(69,226,234,.10), transparent 60%),
+    radial-gradient(800px 600px at 12% 105%, rgba(140,125,247,.08), transparent 60%),
+    var(--bg);
+  color:var(--txt);
+  font-family:var(--font);
+  font-size:14px;
+  letter-spacing:0;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{ /* subtle grid */
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),
+                   linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:44px 44px;
+  mask:radial-gradient(circle at 50% 40%, #000 30%, transparent 90%);
+}
+/* Everything in this sheet is sized in px, so bumping a root font-size would
+   move almost nothing. zoom scales the whole rendered tree — text, padding,
+   borders — which is what "make it bigger" actually means here. */
+#app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;
+  zoom:1.1}
+@supports not (zoom:1.1){            /* older Firefox: at least lift the type */
+  #app{font-size:110%}
+}
+
+/* ---- scrollbars ---- */
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--blue),var(--cyan));border-radius:6px;opacity:.6}
+
+/* ================= HEADER ================= */
+header.hud{
+  display:grid;grid-template-columns:1fr 1fr;align-items:center;
+  padding:14px 26px 6px;gap:10px;position:relative;
+}
+.brand{display:flex;align-items:center;gap:14px}
+.brand .logo{
+  width:34px;height:34px;display:grid;place-items:center;color:var(--cyan);
+  filter:drop-shadow(var(--neon));
+}
+.brand h1{
+  font-size:26px;margin:0;letter-spacing:.42em;font-weight:700;color:var(--white);
+  text-shadow:0 0 10px rgba(61,225,196,.45);
+}
+.brand .sub{font-size:9px;letter-spacing:.4em;color:var(--txt-dim);margin-top:3px}
+
+.runbar{display:flex;flex-direction:column;align-items:center;gap:6px}
+.runbtns{display:flex;gap:8px}
+.runbtns button{
+  background:rgba(10,20,40,.6);border:1px solid var(--panel-line);color:var(--txt-dim);
+  padding:7px 15px;border-radius:8px;font-family:var(--font);font-size:11px;letter-spacing:.18em;
+  cursor:pointer;transition:.15s;display:flex;align-items:center;gap:6px;
+}
+.runbtns button:hover{border-color:var(--panel-line-hot);color:var(--cyan);box-shadow:var(--neon-soft)}
+.runbtns button.on{color:var(--cyan);border-color:var(--panel-line-hot);box-shadow:var(--neon-soft)}
+.runbtns button.stop{color:var(--red);border-color:rgba(255,84,112,.4)}
+.runbtns button.stop:hover{box-shadow:0 0 12px rgba(255,84,112,.35)}
+.running-tag{font-size:10px;color:var(--txt-dim)}
+.running-tag b{color:var(--cyan)}
+
+.status-pills{display:flex;justify-content:flex-end;gap:10px}
+.pill{
+  display:flex;align-items:center;gap:8px;border:1px solid var(--panel-line);
+  border-radius:20px;padding:7px 14px;font-size:10px;letter-spacing:.14em;color:var(--txt-dim);
+  background:rgba(8,16,32,.5);
+}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.pill.engine .dot{background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.pill b{color:var(--txt)}
+
+/* account widget (header) + LOG IN nav entry */
+.acct{display:flex;align-items:center}
+.acct-in{display:flex;align-items:center;gap:10px;border:1px solid var(--panel-line);
+  border-radius:20px;padding:5px 6px 5px 14px;background:rgba(8,16,32,.5);font-size:10px}
+.acct-bal{color:var(--txt-dim);letter-spacing:.14em;white-space:nowrap}
+.acct-bal b{color:var(--cyan);font-size:12px;text-shadow:0 0 8px rgba(61,225,196,.4)}
+.acct-cr{color:var(--txt-faint)}
+.acct-email{color:var(--txt);max-width:150px;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;letter-spacing:.04em}
+.acct-btn{background:rgba(10,20,40,.6);border:1px solid var(--panel-line);color:var(--txt-dim);
+  padding:5px 12px;border-radius:16px;font-family:var(--font);font-size:9.5px;letter-spacing:.16em;
+  cursor:pointer;transition:.15s}
+.acct-btn:hover{border-color:var(--panel-line-hot);color:var(--cyan);box-shadow:var(--neon-soft)}
+nav.tabs button.loginlink,nav.tabs a.loginlink{color:var(--cyan);border-color:var(--panel-line-hot);
+  background:rgba(61,225,196,.06);box-shadow:var(--neon-soft)}
+
+/* ================= NAV ================= */
+nav.tabs{display:flex;justify-content:center;gap:4px;padding:6px 0 16px;flex-wrap:wrap}
+nav.tabs button,nav.tabs a{
+  background:transparent;border:1px solid transparent;color:var(--txt-dim);
+  padding:8px 17px;border-radius:20px;font-family:var(--font);font-size:12px;letter-spacing:.22em;
+  cursor:pointer;transition:.15s;text-decoration:none;display:inline-block;
+}
+nav.tabs button:hover,nav.tabs a:hover{color:var(--ice)}
+nav.tabs button.active,nav.tabs a.active{
+  color:var(--cyan);border-color:var(--panel-line-hot);
+  background:rgba(61,225,196,.06);box-shadow:var(--neon-soft);
+}
+
+/* ================= PANELS ================= */
+main{flex:1;padding:0 22px 40px}
+.panel{
+  position:relative;background:linear-gradient(180deg,rgba(9,16,32,.72),rgba(5,9,19,.72));
+  border:1px solid var(--panel-line);border-radius:12px;padding:16px 18px;
+}
+.panel::before,.panel::after{ /* neon corner accents */
+  content:"";position:absolute;width:16px;height:16px;pointer-events:none;
+  border:2px solid var(--cyan);opacity:.7;filter:drop-shadow(0 0 4px var(--cyan));
+}
+.panel::before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-top-left-radius:12px}
+.panel::after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-bottom-right-radius:12px}
+.panel-title{
+  font-size:11px;letter-spacing:.28em;color:var(--cyan);margin-bottom:12px;
+  display:flex;align-items:baseline;gap:10px;text-transform:uppercase;
+}
+.panel-title .accent{color:var(--white)}
+.panel-title small{color:var(--txt-faint);font-size:9px;letter-spacing:.18em}
+
+.grid{display:grid;gap:16px}
+.grid>*{min-width:0}          /* prevent nowrap tables from blowing out grid tracks */
+.panel{overflow:hidden}
+.deck-grid{grid-template-columns:370px 1fr 360px}
+table.mini th,table.mini td{padding:5px 5px;font-size:10px}
+table.mini .tiny{font-size:8.5px}
+.two{grid-template-columns:1fr 1fr}
+.three{grid-template-columns:1fr 1fr 1fr}
+
+/* ================= TABLES ================= */
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{color:var(--txt-faint);font-weight:400;text-align:left;letter-spacing:.14em;
+   padding:6px 8px;font-size:9.5px;text-transform:uppercase;border-bottom:1px solid var(--panel-line)}
+td{padding:7px 8px;border-bottom:1px solid rgba(61,225,196,.07);white-space:nowrap}
+tr:hover td{background:rgba(61,225,196,.05)}
+td.num,th.num{text-align:right}
+.pos{color:var(--green)}
+.neg{color:var(--red)}
+.muted{color:var(--txt-dim)}
+.hl{color:var(--cyan)}
+.chipid{color:var(--ice);font-weight:600}
+
+/* score badge */
+.badge{display:inline-block;padding:1px 7px;border-radius:5px;font-size:10px;
+  border:1px solid var(--panel-line);color:var(--cyan)}
+.badge.s{background:rgba(61,225,196,.08)}
+
+/* ================= STAT TILES ================= */
+.stat-row{display:grid;gap:14px}
+.stat{border:1px solid var(--panel-line);border-radius:10px;padding:14px 16px;background:rgba(8,14,28,.5)}
+.stat .k{font-size:9.5px;letter-spacing:.2em;color:var(--txt-faint);text-transform:uppercase}
+.stat .v{font-size:30px;color:var(--white);margin-top:6px;text-shadow:0 0 12px rgba(61,225,196,.3)}
+.stat .v.g{color:var(--green);text-shadow:0 0 12px rgba(34,227,155,.3)}
+.stat .s{font-size:9.5px;color:var(--txt-dim);margin-top:5px}
+
+/* ================= BARS / METERS ================= */
+.meter{height:6px;border-radius:4px;background:rgba(61,225,196,.12);overflow:hidden;margin-top:6px}
+.meter>span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));
+  box-shadow:0 0 8px rgba(61,225,196,.5)}
+.barrow{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:11px}
+.barrow .lab{width:120px;color:var(--txt);flex:none}
+.barrow .track{flex:1;height:12px;background:rgba(61,225,196,.08);border-radius:3px;overflow:hidden}
+.barrow .track>span{display:block;height:100%;
+  background:linear-gradient(90deg,var(--blue),var(--cyan));box-shadow:var(--neon-soft)}
+.barrow .val{width:74px;text-align:right;color:var(--txt-dim)}
+
+/* progress ring */
+.ring{--p:34;--c:var(--cyan);width:120px;height:120px;border-radius:50%;
+  background:conic-gradient(var(--c) calc(var(--p)*1%), rgba(61,225,196,.12) 0);
+  display:grid;place-items:center;position:relative;filter:drop-shadow(0 0 10px rgba(61,225,196,.35))}
+.ring::after{content:"";position:absolute;inset:12px;border-radius:50%;background:var(--bg2)}
+.ring b{position:relative;z-index:1;color:var(--white);font-size:20px}
+
+/* toggles */
+.toggle{display:inline-flex;align-items:center;gap:8px}
+.sw{width:34px;height:17px;border-radius:12px;background:rgba(61,225,196,.15);position:relative;
+  cursor:pointer;border:1px solid var(--panel-line);transition:.15s}
+.sw::after{content:"";position:absolute;top:1px;left:1px;width:13px;height:13px;border-radius:50%;
+  background:var(--txt-faint);transition:.15s}
+.sw.on{background:linear-gradient(90deg,var(--blue),var(--cyan));border-color:var(--panel-line-hot)}
+.sw.on::after{left:18px;background:#f2f7fb;box-shadow:0 0 8px var(--cyan)}
+
+/* segmented control */
+.seg{display:inline-flex;border:1px solid var(--panel-line);border-radius:20px;overflow:hidden}
+.seg button{background:transparent;border:0;color:var(--txt-dim);padding:5px 12px;
+  font-family:var(--font);font-size:10px;letter-spacing:.14em;cursor:pointer}
+.seg button.on{background:rgba(61,225,196,.12);color:var(--cyan)}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--panel-line);border-radius:16px;padding:5px 12px;font-size:10.5px;
+  color:var(--txt-dim);letter-spacing:.1em;cursor:pointer;transition:.12s}
+.chip.on{color:var(--cyan);border-color:var(--panel-line-hot);background:rgba(61,225,196,.07);box-shadow:var(--neon-soft)}
+.chip.warn{color:var(--amber);border-color:rgba(255,179,71,.3)}
+.chip.blue{color:var(--ice);border-color:rgba(125,211,252,.35)}
+
+/* inputs */
+input.f,select.f,textarea.f{
+  width:100%;background:rgba(6,12,24,.7);border:1px solid var(--panel-line);border-radius:7px;
+  color:var(--txt);font-family:var(--font);font-size:12px;padding:9px 12px;letter-spacing:.06em;
+}
+input.f:focus,select.f:focus{outline:none;border-color:var(--panel-line-hot);box-shadow:var(--neon-soft)}
+label.fl{font-size:9.5px;letter-spacing:.16em;color:var(--txt-faint);text-transform:uppercase;display:block;margin-bottom:5px}
+.field{margin-bottom:14px}
+.formgrid{display:grid;grid-template-columns:130px 1fr;gap:12px 16px;align-items:center}
+.formgrid label.fl{margin:0}
+
+/* code / log */
+.log{font-size:10.5px;line-height:1.7;color:var(--txt-dim);max-height:340px;overflow:auto}
+.log .h{color:var(--cyan)}
+.log .g{color:var(--green)}
+.log .hr{color:var(--blue);opacity:.6}
+.echo{font-size:10px;color:var(--ice);line-height:1.6;max-height:150px;overflow:auto;
+  background:rgba(4,10,22,.7);border:1px solid var(--panel-line);border-radius:8px;padding:10px}
+
+/* DNA helix */
+.helix{width:90px;height:290px;position:relative;flex:none}
+
+/* neural core canvas */
+.core-wrap{position:relative;min-height:520px;display:grid;place-items:center}
+#coreCanvas{width:100%;height:520px}
+.core-center{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+.core-center .big{font-size:74px;color:var(--white);line-height:.9;text-shadow:0 0 22px rgba(61,225,196,.5)}
+.core-center .big small{font-size:26px;color:var(--txt-dim)}
+.core-center .lab{font-size:10px;letter-spacing:.4em;color:var(--txt-dim);margin-top:6px}
+.core-center .tribe{color:var(--cyan);font-size:14px;letter-spacing:.2em;margin-top:14px}
+.core-center .task{color:var(--txt-dim);font-size:11px;margin-top:4px}
+.core-stats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px;text-align:center}
+.core-stats .k{font-size:8.5px;letter-spacing:.14em;color:var(--txt-faint)}
+.core-stats .v{font-size:16px;color:var(--white);margin-top:3px}
+.core-stats .v.c{color:var(--cyan)}
+.core-stats .v.g{color:var(--green)}
+
+/* chart */
+.chart{width:100%;height:100%;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:9.5px;color:var(--txt-dim);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+
+/* footer strip */
+footer.strip{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;
+  padding:14px 26px;border-top:1px solid var(--panel-line);margin-top:8px}
+footer.strip .cell .k{font-size:9px;letter-spacing:.2em;color:var(--txt-faint);text-transform:uppercase}
+footer.strip .cell .v{font-size:20px;color:var(--white);margin-top:5px}
+footer.strip .cell .v.c{color:var(--cyan)}
+footer.strip .cell .v.g{color:var(--green)}
+
+.section-gap{height:16px}
+.flex{display:flex}.between{justify-content:space-between}.center{align-items:center}.gap{gap:10px}
+.wrap{flex-wrap:wrap}
+.scrolly{max-height:430px;overflow:auto}
+.tiny{font-size:9px;letter-spacing:.16em;color:var(--txt-faint)}
+.hidden{display:none!important}
+
+/* guide */
+.guide-step{border:1px solid var(--panel-line);border-radius:12px;padding:20px 24px;margin-bottom:16px;
+  display:grid;grid-template-columns:64px 1fr;gap:18px;align-items:start;position:relative}
+.guide-step .n{font-size:38px;color:var(--cyan);text-shadow:var(--neon);opacity:.8}
+.guide-step h3{margin:0 0 8px;font-size:14px;letter-spacing:.22em;color:var(--white)}
+.guide-step p{margin:0 0 8px;color:var(--txt-dim);line-height:1.7;font-size:12px}
+.guide-step .tag{position:absolute;top:16px;right:18px;font-size:9px;letter-spacing:.16em;
+  border:1px solid var(--panel-line);border-radius:14px;padding:3px 10px;color:var(--txt-dim)}
+.guide-step b{color:var(--ice)}
+.guide-hero h2{font-size:34px;letter-spacing:.14em;color:var(--white);margin:0 0 12px}
+.guide-hero h2 span{color:var(--cyan)}
+
+/* map */
+#mapCanvas{width:100%;height:74vh;display:block;border-radius:12px}
+.map-legend{position:absolute;left:22px;bottom:30px;background:rgba(6,12,24,.8);
+  border:1px solid var(--panel-line);border-radius:10px;padding:12px 16px;font-size:11px}
+.map-legend .row{display:flex;align-items:center;gap:10px;margin:5px 0}
+.map-legend .row i{width:9px;height:9px;border-radius:50%}
+.map-legend .row b{margin-left:auto;color:var(--txt)}
+
+/* insights heat cell */
+.heat{padding:5px 8px;border-radius:5px;text-align:center;color:var(--green)}
+.heat.best{border:1px solid var(--green);box-shadow:0 0 8px rgba(34,227,155,.3)}
+.heat.dim{color:var(--txt-faint)}
+
+/* portfolio list item */
+.pf-item{border:1px solid var(--panel-line);border-radius:10px;padding:12px 14px;margin-bottom:10px;cursor:pointer;transition:.12s}
+.pf-item:hover{border-color:var(--panel-line-hot)}
+.pf-item.on{border-color:var(--panel-line-hot);background:rgba(61,225,196,.06);box-shadow:var(--neon-soft)}
+.pf-item .top{display:flex;justify-content:space-between;align-items:center}
+.pf-item .name{color:var(--white);font-size:14px;letter-spacing:.1em}
+.pf-item .g{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:11px;
+  border:1px solid var(--panel-line);color:var(--cyan)}
+.pf-item .meta{font-size:10px;color:var(--txt-dim);margin-top:6px}
+
+.grade-badge{width:70px;height:70px;border-radius:12px;display:grid;place-items:center;
+  border:1px solid var(--panel-line);font-size:40px;color:var(--amber);
+  box-shadow:0 0 14px rgba(255,179,71,.2)}
+.grade-sub{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.grade-sub .cell{border:1px solid var(--panel-line);border-radius:8px;padding:8px;text-align:center}
+.grade-sub .cell .k{font-size:8px;letter-spacing:.14em;color:var(--txt-faint)}
+.grade-sub .cell .v{font-size:20px;margin-top:4px}
+.gA{color:var(--green)}.gB{color:var(--ice)}.gC{color:var(--amber)}.gD{color:var(--red)}
+
+.deploy-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+.deploy-btns button{background:rgba(61,225,196,.06);border:1px solid var(--panel-line);color:var(--cyan);
+  padding:12px;border-radius:8px;font-family:var(--font);letter-spacing:.16em;font-size:11px;cursor:pointer}
+.deploy-btns button:hover{box-shadow:var(--neon-soft);border-color:var(--panel-line-hot)}
+.deploy-btns button.ghost{color:var(--txt-dim)}
+
+/* toolbar */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.toolbar .seg,.toolbar input.f,.toolbar select.f{margin:0}
+.toolbar input.f{width:240px}
+.toolbar select.f{width:auto}
+
+@media (max-width:1400px){
+  .deck-grid{grid-template-columns:1fr}
+  footer.strip{grid-template-columns:repeat(3,1fr)}
+}
+
+/* ---- product switcher (Trade X AI <-> Quant X) -----------------------
+   Both products share this origin and this session cookie, so switching is
+   a plain link — no re-auth, no token hand-off. */
+.prodswitch{
+  display:inline-flex;align-items:center;gap:2px;justify-self:center;
+  border:1px solid var(--panel-line);border-radius:999px;padding:3px;
+  background:var(--panel);font-size:10.5px;letter-spacing:.12em;
+  text-transform:uppercase;line-height:1;white-space:nowrap;
+}
+.prodswitch a{
+  padding:6px 12px;border-radius:999px;color:var(--txt-faint);
+  text-decoration:none;transition:color .15s,background .15s;
+}
+.prodswitch a:hover{color:var(--txt)}
+.prodswitch a.on{background:var(--cyan);color:#04141a;font-weight:700}
+@media(max-width:760px){
+  .prodswitch{display:none}
+}
+
+/* ==========================================================================
+   QUANT X COMPONENT LAYER
+   Typography and the small component set the Quant X site uses. Appended
+   rather than woven in, so the port is one reviewable block and reverting it
+   means deleting from here down.
+   ========================================================================== */
+
+h1,h2,h3,h4,.tv{font-family:var(--font-display);letter-spacing:-.01em;font-weight:700}
+h1{font-size:26px}
+h2{font-size:21px}
+h3{font-size:17px;font-weight:600}
+h4{font-size:15px;font-weight:600}
+
+/* Data stays monospaced — columns of numbers must align, and a licence key or
+   a ticket is read character by character. */
+code,pre,.mono,.num,td.num,th.num,.hub-code,.m5-raw{font-family:var(--font-mono)}
+.num,td.num{font-variant-numeric:tabular-nums}
+
+/* Small uppercase labels: the Quant X signature. */
+.fl,.cs-tl,.tl,th{font-family:var(--font-mono);font-weight:600;font-size:11px;
+  letter-spacing:.07em;text-transform:uppercase;color:var(--txt-dim)}
+
+/* ---------- stat tiles ---------- */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px}
+.tile{background:var(--panel);border:1px solid var(--panel-line);border-radius:var(--r);
+  padding:17px 18px;position:relative;overflow:hidden}
+.tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cyan);opacity:.85}
+.tile.g::before{background:var(--mint)}
+.tile.go::before{background:var(--gold)}
+.tile.v::before{background:var(--violet)}
+.tile.c::before{background:var(--coral)}
+.tile .tl{display:block}
+.tile .tv{font-family:var(--font-display);font-size:27px;font-weight:700;margin-top:8px;
+  letter-spacing:-.01em;color:var(--white);display:block}
+.tile .td{font-size:12px;margin-top:5px;color:var(--txt-dim)}
+.tile .td.up{color:var(--mint)}
+.tile .td.down{color:var(--coral)}
+
+/* ---------- badges ---------- */
+.badge{display:inline-flex;align-items:center;gap:5px;font-family:var(--font-mono);
+  font-weight:600;font-size:11px;letter-spacing:.03em;padding:4px 9px;border-radius:7px;
+  border:1px solid var(--panel-line-hot);color:var(--txt-dim);white-space:nowrap}
+.badge.ok{color:var(--mint);border-color:rgba(54,224,160,.35);background:rgba(54,224,160,.08)}
+.badge.info{color:var(--cyan);border-color:rgba(69,226,234,.35);background:rgba(69,226,234,.08)}
+.badge.warn{color:var(--gold);border-color:rgba(244,183,64,.35);background:rgba(244,183,64,.08)}
+.badge.bad{color:var(--coral);border-color:rgba(255,92,115,.35);background:rgba(255,92,115,.08)}
+.badge.mute{color:var(--txt-dim);border-color:var(--panel-line-hot);background:rgba(125,145,190,.06)}
+
+/* Focus is designed, not inherited. Keyboard users get the same signal colour
+   the rest of the interface uses for "this is live". */
+a:focus-visible,button:focus-visible,input:focus-visible,
+select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
+  outline:2px solid var(--cyan);outline-offset:2px;border-radius:4px}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;scroll-behavior:auto !important}
+}
+
+/* ==========================================================================
+   MOTION LAYER — a trading desk reads as live, not decorated.
+
+   Rule for everything here: motion carries information or it does not ship.
+   Panels reveal so the eye follows the order of the page; live indicators
+   pulse because "connected" is a state worth seeing across the room; numbers
+   flash on change because a figure that moved is the one you care about.
+   Nothing bounces, nothing spins for decoration, nothing delays a click.
+
+   All of it is disabled under prefers-reduced-motion by the block above.
+   ========================================================================== */
+
+/* Panels arrive as the eye reaches them. 260ms is under the ~300ms where
+   motion starts feeling like waiting. */
+.panel, .tile, .cs-daycard{
+  animation: tx-rise .26s cubic-bezier(.22,.61,.36,1) both;
+}
+@keyframes tx-rise{
+  from{ opacity:0; transform:translateY(8px) }
+  to  { opacity:1; transform:none }
+}
+/* Staggered so a grid of tiles reads left to right rather than all at once. */
+.tiles .tile:nth-child(1){ animation-delay:.02s }
+.tiles .tile:nth-child(2){ animation-delay:.06s }
+.tiles .tile:nth-child(3){ animation-delay:.10s }
+.tiles .tile:nth-child(4){ animation-delay:.14s }
+.tiles .tile:nth-child(5){ animation-delay:.18s }
+
+/* The accent bar on a tile sweeps once on arrival — the desk "powering on". */
+.tile::before{ animation: tx-bar .5s ease-out both }
+@keyframes tx-bar{ from{ transform:scaleY(0); transform-origin:top } to{ transform:scaleY(1) } }
+
+/* A live connection is a state, so it breathes. Used by the MT5 bridge dot. */
+.m5-dot.m5-on{ animation: tx-pulse 2s ease-in-out infinite }
+@keyframes tx-pulse{
+  0%,100%{ box-shadow:0 0 0 0 rgba(54,224,160,.55) }
+  50%    { box-shadow:0 0 0 6px rgba(54,224,160,0) }
+}
+
+/* A figure that just changed is the one worth looking at. Applied by app.js. */
+.tx-changed{ animation: tx-flash .9s ease-out }
+@keyframes tx-flash{
+  0%  { background:rgba(69,226,234,.22); border-radius:4px }
+  100%{ background:transparent }
+}
+
+/* Rows in a data table settle in sequence, like a feed filling. Capped at 10
+   so a 200-row table does not become a slideshow. */
+table tr{ animation: tx-row .22s ease-out both }
+table tr:nth-child(1){ animation-delay:.00s } table tr:nth-child(2){ animation-delay:.02s }
+table tr:nth-child(3){ animation-delay:.04s } table tr:nth-child(4){ animation-delay:.06s }
+table tr:nth-child(5){ animation-delay:.08s } table tr:nth-child(6){ animation-delay:.10s }
+table tr:nth-child(7){ animation-delay:.12s } table tr:nth-child(8){ animation-delay:.14s }
+table tr:nth-child(9){ animation-delay:.16s } table tr:nth-child(n+10){ animation-delay:.18s }
+@keyframes tx-row{ from{ opacity:0; transform:translateX(-4px) } to{ opacity:1; transform:none } }
+
+/* Controls answer instantly. Transition, never animation — an animation on
+   hover queues up and makes the interface feel laggy under a fast pointer. */
+.chip, button, .tile, .panel{ transition: transform .12s ease, box-shadow .18s ease,
+  border-color .18s ease, background .18s ease }
+.chip:hover, button:hover{ transform:translateY(-1px) }
+.chip:active, button:active{ transform:translateY(0) }
+.tile:hover{ border-color:var(--panel-line-hot); box-shadow:var(--neon-soft) }
+
+/* The signal colour sweeps the top of a panel on hover — the one purely
+   atmospheric touch, and it costs nothing because it is a gradient, not a node. */
+.panel{ position:relative; overflow:hidden }
+.panel::after{
+  content:""; position:absolute; left:0; right:0; top:0; height:1px;
+  background:linear-gradient(90deg, transparent, var(--cyan), transparent);
+  opacity:0; transition:opacity .3s ease;
+}
+.panel:hover::after{ opacity:.55 }

@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="generator" content="Astro v5.18.2">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- SEO -->
+    <title>Building an Idempotent Stripe Billing Enforcement Engine for Firestore | Field Notes</title>
+
+
+
+<link rel="canonical" href="https://startaitools.com/posts/building-idempotent-stripe-billing-enforcement-firestore/">
+
+<meta name="description" content="How we built a unified plan enforcement engine that handles duplicate webhooks, out-of-order events, and automatic drift correction for Stripe billing in a Firestore-backed SaaS application.">
+
+<meta name="robots" content="index, follow">
+
+<meta property="og:title" content="Building an Idempotent Stripe Billing Enforcement Engine for Firestore | Field Notes">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://intentsolutions.io/og-image.svg">
+<meta property="og:url" content="https://startaitools.com/posts/building-idempotent-stripe-billing-enforcement-firestore/">
+
+<meta property="og:description" content="How we built a unified plan enforcement engine that handles duplicate webhooks, out-of-order events, and automatic drift correction for Stripe billing in a Firestore-backed SaaS application.">
+
+
+
+<meta property="og:site_name" content="intent solutions io">
+
+
+
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="twitter:title" content="Building an Idempotent Stripe Billing Enforcement Engine for Firestore | Field Notes">
+<meta name="twitter:image" content="https://intentsolutions.io/og-image.svg">
+
+<meta name="twitter:description" content="How we built a unified plan enforcement engine that handles duplicate webhooks, out-of-order events, and automatic drift correction for Stripe billing in a Firestore-backed SaaS application.">
+
+
+
+
+    <!-- Site-level structured data (Organization + WebSite) -->
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","name":"Intent Solutions","url":"https://intentsolutions.io/","logo":"https://intentsolutions.io/favicon.svg","sameAs":["https://github.com/jeremylongshore","https://linkedin.com/in/jeremylongshore","https://claudecodeplugins.io"]},{"@context":"https://schema.org","@type":"WebSite","name":"Intent Solutions","url":"https://intentsolutions.io/"}]</script>
+
+    <!-- Umami analytics — self-hosted at analytics.intentsolutions.io (Intent
+         Solutions VPS). Replaces the Firebase Analytics block on 2026-06-10 to
+         remove the last GCP dependency from the marketing site. Umami auto-
+         tracks page views; emit custom events with window.umami.track(name, props). -->
+    <script defer src="https://analytics.intentsolutions.io/script.js" data-website-id="474bce85-f97d-409c-aba5-1e1ff36ee571" data-domains="intentsolutions.io"></script>
+  <link rel="stylesheet" href="/_astro/a2a.CeHTlFWO.css">
+<style>.nav-panel[data-astro-cid-4lunwx2e]{position:absolute;top:100%;left:50%;transform:translate(-50%) translateY(6px);padding-top:10px;opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s;z-index:60}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-panel[data-astro-cid-4lunwx2e]{opacity:1;visibility:visible;transform:translate(-50%) translateY(0)}.nav-panel-inner[data-astro-cid-4lunwx2e]{min-width:270px;background:#09090bf5;border:1px solid rgba(63,63,70,.6);border-radius:.75rem;padding:.5rem;box-shadow:0 20px 50px #0000008c,0 0 0 1px #f973160f;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}.nav-item[data-astro-cid-4lunwx2e]{display:flex;flex-direction:column;gap:.1rem;padding:.55rem .7rem;border-radius:.5rem;text-decoration:none;transition:background .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover{background:#f9731614}.nav-item-label[data-astro-cid-4lunwx2e]{font-size:.86rem;font-weight:600;color:#e4e4e7;transition:color .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover .nav-item-label[data-astro-cid-4lunwx2e]{color:#ff8a2a}.nav-item-desc[data-astro-cid-4lunwx2e]{font-size:.72rem;color:#71717a}.nav-ext[data-astro-cid-4lunwx2e]{font-size:.7rem;color:#71717a;margin-left:.3rem}.nav-chevron[data-astro-cid-4lunwx2e]{transition:transform .18s ease}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-chevron[data-astro-cid-4lunwx2e]{transform:rotate(180deg)}.burger-bar[data-astro-cid-4lunwx2e]{display:block;width:18px;height:1.6px;background:currentColor;border-radius:2px;transition:transform .2s ease,opacity .2s ease}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(1){transform:translateY(6.6px) rotate(45deg)}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(2){opacity:0}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(3){transform:translateY(-6.6px) rotate(-45deg)}
+</style></head>
+  <body>
+    
+  <nav class="sticky top-0 z-50 backdrop-blur-md bg-zinc-950/70 border-b border-zinc-800/60" data-astro-cid-4lunwx2e>
+  <div class="container mx-auto px-6 sm:px-8" data-astro-cid-4lunwx2e>
+    <div class="flex items-center justify-between h-16" data-astro-cid-4lunwx2e>
+      <a href="/" class="home-link" aria-label="Intent Solutions home" style="gap: 0.6rem;" data-astro-cid-4lunwx2e>
+        <!-- Brand mark — actual logo render -->
+        <img src="/images/logo-mark.png" alt="" width="28" height="28" aria-hidden="true" style="flex-shrink: 0; display: block;" data-astro-cid-4lunwx2e>
+        <span class="hidden sm:inline-block font-display font-bold tracking-tight text-zinc-50" style="font-size: 1.02rem; line-height: 1;" data-astro-cid-4lunwx2e>
+          Intent<span style="color: #FF7A1A;" data-astro-cid-4lunwx2e>&nbsp;Solutions</span>
+        </span>
+      </a>
+
+      <!-- Desktop navigation -->
+      <div class="hidden lg:flex items-center gap-1" data-astro-cid-4lunwx2e>
+        <div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Solutions
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/#solutions" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Claude Code Systems
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Custom setups, plugins &amp; team training</span>
+                    </a><a href="/agents" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        AI Agents
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Intent Agent Models for any workflow</span>
+                    </a><a href="/private-ai" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Private AI
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>ChatGPT-class AI on your own cloud</span>
+                    </a><a href="/automation" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Automation
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>n8n workflows that erase manual work</span>
+                    </a><a href="/cloud" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Cloud &amp; Data
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Google Cloud-native architectures</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Resources
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/field-notes" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Field Notes
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Notes from the build</span>
+                    </a><a href="/projects" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Projects
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Shipped work &amp; case studies</span>
+                    </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Demos
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Click through working systems</span>
+                    </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Plugin Marketplace
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>270+ Claude Code plugins</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Work With Us
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/learn" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Learn
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Executive onramps &amp; team enablement</span>
+                    </a><a href="/colab" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Colab
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Implementation partner in your repo</span>
+                    </a><a href="/resellers" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Resellers
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Distribution partner program</span>
+                    </a><a href="/#contact" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Contact
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Start a conversation</span>
+                    </a>
+                </div>
+              </div>
+            </div>
+
+        <a href="/about" class="px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>About</a>
+
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm ml-4" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+      </div>
+
+      <!-- Mobile / tablet: CTA + hamburger -->
+      <div class="lg:hidden flex items-center gap-2" data-astro-cid-4lunwx2e>
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm whitespace-nowrap" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+        <button type="button" id="nav-burger" class="flex flex-col items-center justify-center w-11 h-11 gap-[5px] rounded-md text-zinc-300" aria-expanded="false" aria-controls="nav-mobile" aria-label="Open menu" data-astro-cid-4lunwx2e>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="nav-mobile" class="lg:hidden hidden border-t border-zinc-800/60 bg-zinc-950/95 backdrop-blur-md" data-astro-cid-4lunwx2e>
+    <div class="container mx-auto px-6 py-5 flex flex-col gap-5" data-astro-cid-4lunwx2e>
+      <div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Solutions
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/#solutions" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Claude Code Systems
+                </a><a href="/agents" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  AI Agents
+                </a><a href="/private-ai" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Private AI
+                </a><a href="/automation" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Automation
+                </a><a href="/cloud" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Cloud &amp; Data
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Resources
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/field-notes" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Field Notes
+                </a><a href="/projects" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Projects
+                </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Demos ↗
+                </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Plugin Marketplace ↗
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Work With Us
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/learn" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Learn
+                </a><a href="/colab" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Colab
+                </a><a href="/resellers" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Resellers
+                </a><a href="/#contact" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Contact
+                </a>
+            </div>
+          </div>
+      <a href="/about" class="py-1 text-sm font-medium text-zinc-200" data-astro-cid-4lunwx2e>About</a>
+    </div>
+  </div>
+</nav>
+
+
+
+<script type="module">function d(){const n=document.getElementById("nav-burger"),a=document.getElementById("nav-mobile");n&&a&&!n.dataset.bound&&(n.dataset.bound="1",n.addEventListener("click",()=>{const e=n.getAttribute("aria-expanded")==="true";n.setAttribute("aria-expanded",String(!e)),n.setAttribute("aria-label",e?"Open menu":"Close menu"),a.classList.toggle("hidden",e)})),document.querySelectorAll(".nav-group").forEach(e=>{const t=e.querySelector(".nav-trigger");!t||t.dataset.bound||(t.dataset.bound="1",t.addEventListener("click",s=>{s.stopPropagation();const r=e.classList.contains("open");document.querySelectorAll(".nav-group.open").forEach(o=>{o.classList.remove("open"),o.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")}),e.classList.toggle("open",!r),t.setAttribute("aria-expanded",String(!r))}))}),document.documentElement.dataset.navBound||(document.documentElement.dataset.navBound="1",document.addEventListener("click",()=>{document.querySelectorAll(".nav-group.open").forEach(e=>{e.classList.remove("open"),e.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}),document.addEventListener("keydown",e=>{e.key==="Escape"&&document.querySelectorAll(".nav-group.open").forEach(t=>{t.classList.remove("open"),t.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}))}document.addEventListener("DOMContentLoaded",d);document.addEventListener("astro:page-load",d);</script>
+
+  <main class="min-h-screen bg-zinc-950">
+    <article class="py-16 sm:py-24">
+      <div class="container mx-auto px-6 sm:px-8 max-w-3xl">
+        <a href="/field-notes/" class="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-300 transition-smooth mb-10">
+          &larr; Field Notes
+        </a>
+
+        <header class="mb-12">
+          <div class="flex flex-wrap items-center gap-3 text-sm text-zinc-500 mb-4">
+            <time datetime="2025-11-17">November 17, 2025</time>
+            
+                <span class="text-zinc-700">&middot;</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      stripe
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      firebase
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      firestore
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      billing
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      webhooks
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      testing
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      typescript
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      vitest
+                    </span>
+                </div>
+              
+          </div>
+          <h1 class="text-h1 font-bold text-zinc-50 mb-4">Building an Idempotent Stripe Billing Enforcement Engine for Firestore</h1>
+          <p class="text-body-lg text-zinc-400">How we built a unified plan enforcement engine that handles duplicate webhooks, out-of-order events, and automatic drift correction for Stripe billing in a Firestore-backed SaaS application.</p>
+        </header>
+
+        <div class="prose-field-notes">
+          <p>When you’re building subscription billing with Stripe webhooks, you quickly discover a harsh reality: <strong>webhooks can arrive delayed, duplicated, or out of order</strong>. For a youth sports stats SaaS platform I’m building, this created a critical problem—plan and status updates were scattered across multiple handlers with no guarantee of consistency.</p>
+<p>This is the story of building a unified plan enforcement engine that solved webhook chaos, eliminated duplicate logic, and added automatic drift correction—all while maintaining a complete audit trail.</p>
+<h2 id="the-problem-webhook-drift-and-duplicate-logic">The Problem: Webhook Drift and Duplicate Logic</h2>
+<h3 id="what-we-started-with">What We Started With</h3>
+<p>Our billing system had plan/status update logic in <strong>four separate locations</strong>:</p>
+<ol>
+<li><strong>Stripe webhook handler</strong> (<code>/api/billing/webhook/route.ts</code>) - 5 event handlers</li>
+<li><strong>Event replay endpoint</strong> (<code>/api/admin/billing/replay-events/route.ts</code>) - 5 replay handlers</li>
+<li><strong>Billing auditor</strong> (<code>src/lib/stripe/auditor.ts</code>) - drift detection</li>
+<li><strong>Manual admin operations</strong> - future admin dashboard actions</li>
+</ol>
+<p>Each location had its own version of this pattern:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#6A737D">// Duplicated across 10+ handlers</span></span>
+<span class="line"><span style="color:#F97583">const</span><span style="color:#79B8FF"> plan</span><span style="color:#F97583"> =</span><span style="color:#B392F0"> getPlanForPriceId</span><span style="color:#E1E4E8">(priceId);</span></span>
+<span class="line"><span style="color:#F97583">const</span><span style="color:#79B8FF"> status</span><span style="color:#F97583"> =</span><span style="color:#B392F0"> mapStripeStatusToWorkspaceStatus</span><span style="color:#E1E4E8">(subscription.status);</span></span>
+<span class="line"><span style="color:#F97583">await</span><span style="color:#B392F0"> updateWorkspace</span><span style="color:#E1E4E8">(workspaceId, { plan, status });</span></span>
+<span class="line"><span style="color:#F97583">await</span><span style="color:#B392F0"> recordBillingEvent</span><span style="color:#E1E4E8">(workspaceId, {</span></span>
+<span class="line"><span style="color:#E1E4E8">  type: </span><span style="color:#9ECBFF">'subscription_updated'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  planBefore,</span></span>
+<span class="line"><span style="color:#E1E4E8">  planAfter: plan,</span></span>
+<span class="line"><span style="color:#6A737D">  // ... more fields</span></span>
+<span class="line"><span style="color:#E1E4E8">});</span></span></code></pre>
+<p><strong>The problems:</strong></p>
+<ul>
+<li>~180 lines of duplicated logic across handlers</li>
+<li>No guarantee of consistency if one handler was updated but not others</li>
+<li>No built-in idempotency for duplicate webhooks</li>
+<li>Drift detection couldn’t automatically fix itself</li>
+<li>Manual before/after tracking in every location</li>
+</ul>
+<h3 id="real-world-webhook-chaos">Real-World Webhook Chaos</h3>
+<p>Stripe webhooks are <strong>eventually consistent</strong>, which means:</p>
+<p><strong>Scenario 1: Duplicate Webhooks</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Webhook 1: customer.subscription.updated (plan change)</span></span>
+<span class="line"><span>Webhook 2: customer.subscription.updated (same event, redelivered)</span></span></code></pre>
+<p>Without idempotency, you’d process the same change twice and create duplicate ledger entries.</p>
+<p><strong>Scenario 2: Out-of-Order Arrival</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Event 1: subscription.updated (plan: starter → plus) sent at 14:00:01</span></span>
+<span class="line"><span>Event 2: payment.succeeded (plan: plus) sent at 14:00:05</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>But Event 2 arrives first!</span></span></code></pre>
+<p>Your workspace briefly shows the wrong plan until Event 1 catches up.</p>
+<p><strong>Scenario 3: Delayed Webhooks</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>User upgrades at 14:00</span></span>
+<span class="line"><span>Webhook arrives at 14:05 (5 minutes late)</span></span>
+<span class="line"><span>Meanwhile, auditor runs at 14:03 and detects drift</span></span></code></pre>
+<p>Who wins? How do you prevent conflicting updates?</p>
+<h2 id="the-solution-unified-plan-enforcement-engine">The Solution: Unified Plan Enforcement Engine</h2>
+<h3 id="design-goals">Design Goals</h3>
+<ol>
+<li><strong>Single Source of Truth</strong>: ONE function handles ALL plan/status updates</li>
+<li><strong>Idempotent</strong>: Safe to call multiple times with same data</li>
+<li><strong>Delta Detection</strong>: Only update what changed, track before/after state</li>
+<li><strong>Audit Trail</strong>: Full ledger integration for compliance</li>
+<li><strong>Passive</strong>: Never modify Stripe data, only read and apply to workspace</li>
+</ol>
+<h3 id="core-architecture">Core Architecture</h3>
+<p><strong>File</strong>: <code>src/lib/stripe/plan-enforcement.ts</code> (264 lines)</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#F97583"> async</span><span style="color:#F97583"> function</span><span style="color:#B392F0"> enforceWorkspacePlan</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#FFAB70">  workspaceId</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> string</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70">  input</span><span style="color:#F97583">:</span><span style="color:#B392F0"> EnforcePlanInput</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span><span style="color:#F97583">:</span><span style="color:#B392F0"> Promise</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#B392F0">EnforcePlanResult</span><span style="color:#E1E4E8">> {</span></span>
+<span class="line"><span style="color:#6A737D">  // 1. Validate inputs</span></span>
+<span class="line"><span style="color:#F97583">  if</span><span style="color:#E1E4E8"> (</span><span style="color:#F97583">!</span><span style="color:#E1E4E8">workspaceId </span><span style="color:#F97583">||</span><span style="color:#F97583"> typeof</span><span style="color:#E1E4E8"> workspaceId </span><span style="color:#F97583">!==</span><span style="color:#9ECBFF"> 'string'</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#F97583">    throw</span><span style="color:#F97583"> new</span><span style="color:#B392F0"> Error</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'Invalid workspaceId: must be non-empty string'</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // Validate source enum</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> validSources</span><span style="color:#F97583">:</span><span style="color:#B392F0"> LedgerEventSource</span><span style="color:#E1E4E8">[] </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> [</span></span>
+<span class="line"><span style="color:#9ECBFF">    'webhook'</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">'replay'</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">'auditor'</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">'manual'</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">'enforcement'</span></span>
+<span class="line"><span style="color:#E1E4E8">  ];</span></span>
+<span class="line"><span style="color:#F97583">  if</span><span style="color:#E1E4E8"> (</span><span style="color:#F97583">!</span><span style="color:#E1E4E8">validSources.</span><span style="color:#B392F0">includes</span><span style="color:#E1E4E8">(input.source)) {</span></span>
+<span class="line"><span style="color:#F97583">    throw</span><span style="color:#F97583"> new</span><span style="color:#B392F0"> Error</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">`Invalid source: ${</span><span style="color:#E1E4E8">input</span><span style="color:#9ECBFF">.</span><span style="color:#E1E4E8">source</span><span style="color:#9ECBFF">}`</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // 2. Fetch current workspace state</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> workspaceDoc</span><span style="color:#F97583"> =</span><span style="color:#F97583"> await</span><span style="color:#E1E4E8"> adminDb</span></span>
+<span class="line"><span style="color:#E1E4E8">    .</span><span style="color:#B392F0">collection</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'workspaces'</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">    .</span><span style="color:#B392F0">doc</span><span style="color:#E1E4E8">(workspaceId)</span></span>
+<span class="line"><span style="color:#E1E4E8">    .</span><span style="color:#B392F0">get</span><span style="color:#E1E4E8">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">  if</span><span style="color:#E1E4E8"> (</span><span style="color:#F97583">!</span><span style="color:#E1E4E8">workspaceDoc.exists) {</span></span>
+<span class="line"><span style="color:#F97583">    throw</span><span style="color:#F97583"> new</span><span style="color:#B392F0"> Error</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">`Workspace not found: ${</span><span style="color:#E1E4E8">workspaceId</span><span style="color:#9ECBFF">}`</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> workspace</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> workspaceDoc.</span><span style="color:#B392F0">data</span><span style="color:#E1E4E8">() </span><span style="color:#F97583">as</span><span style="color:#B392F0"> Workspace</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // 3. Map Stripe data to workspace types</span></span>
+<span class="line"><span style="color:#F97583">  let</span><span style="color:#E1E4E8"> targetPlan</span><span style="color:#F97583">:</span><span style="color:#B392F0"> WorkspacePlan</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#F97583">  let</span><span style="color:#E1E4E8"> targetStatus</span><span style="color:#F97583">:</span><span style="color:#B392F0"> WorkspaceStatus</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">  try</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    targetPlan </span><span style="color:#F97583">=</span><span style="color:#B392F0"> getPlanForPriceId</span><span style="color:#E1E4E8">(input.stripePriceId);</span></span>
+<span class="line"><span style="color:#E1E4E8">    targetStatus </span><span style="color:#F97583">=</span><span style="color:#B392F0"> mapStripeStatusToWorkspaceStatus</span><span style="color:#E1E4E8">(input.stripeStatus);</span></span>
+<span class="line"><span style="color:#E1E4E8">  } </span><span style="color:#F97583">catch</span><span style="color:#E1E4E8"> (</span><span style="color:#FFAB70">error</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> any</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#F97583">    throw</span><span style="color:#F97583"> new</span><span style="color:#B392F0"> Error</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">`Failed to map Stripe data: ${</span><span style="color:#E1E4E8">error</span><span style="color:#9ECBFF">.</span><span style="color:#E1E4E8">message</span><span style="color:#9ECBFF">}`</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // 4. Detect deltas (THIS IS KEY!)</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> planBefore</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> workspace.plan;</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> statusBefore</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> workspace.status;</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> planChanged</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> planBefore </span><span style="color:#F97583">!==</span><span style="color:#E1E4E8"> targetPlan;</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> statusChanged</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> statusBefore </span><span style="color:#F97583">!==</span><span style="color:#E1E4E8"> targetStatus;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  console.</span><span style="color:#B392F0">log</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'[Plan Enforcement]'</span><span style="color:#E1E4E8">, {</span></span>
+<span class="line"><span style="color:#E1E4E8">    workspaceId,</span></span>
+<span class="line"><span style="color:#E1E4E8">    planChanged,</span></span>
+<span class="line"><span style="color:#E1E4E8">    statusChanged,</span></span>
+<span class="line"><span style="color:#E1E4E8">    planBefore,</span></span>
+<span class="line"><span style="color:#E1E4E8">    targetPlan,</span></span>
+<span class="line"><span style="color:#E1E4E8">    statusBefore,</span></span>
+<span class="line"><span style="color:#E1E4E8">    targetStatus,</span></span>
+<span class="line"><span style="color:#E1E4E8">  });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // 5. Update workspace if mismatch detected</span></span>
+<span class="line"><span style="color:#F97583">  if</span><span style="color:#E1E4E8"> (planChanged </span><span style="color:#F97583">||</span><span style="color:#E1E4E8"> statusChanged) {</span></span>
+<span class="line"><span style="color:#F97583">    const</span><span style="color:#79B8FF"> updates</span><span style="color:#F97583">:</span><span style="color:#B392F0"> Partial</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#B392F0">Workspace</span><span style="color:#E1E4E8">> </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">      updatedAt: FieldValue.</span><span style="color:#B392F0">serverTimestamp</span><span style="color:#E1E4E8">() </span><span style="color:#F97583">as</span><span style="color:#79B8FF"> any</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    };</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#E1E4E8"> (planChanged) updates.plan </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> targetPlan;</span></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#E1E4E8"> (statusChanged) updates.status </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> targetStatus;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    await</span><span style="color:#E1E4E8"> adminDb</span></span>
+<span class="line"><span style="color:#E1E4E8">      .</span><span style="color:#B392F0">collection</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'workspaces'</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">      .</span><span style="color:#B392F0">doc</span><span style="color:#E1E4E8">(workspaceId)</span></span>
+<span class="line"><span style="color:#E1E4E8">      .</span><span style="color:#B392F0">update</span><span style="color:#E1E4E8">(updates);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">    // Record delta in ledger</span></span>
+<span class="line"><span style="color:#F97583">    const</span><span style="color:#79B8FF"> ledgerEventId</span><span style="color:#F97583"> =</span><span style="color:#F97583"> await</span><span style="color:#B392F0"> recordBillingEvent</span><span style="color:#E1E4E8">(workspaceId, {</span></span>
+<span class="line"><span style="color:#E1E4E8">      type: </span><span style="color:#9ECBFF">'plan_changed'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">      stripeEventId: input.stripeEventId,</span></span>
+<span class="line"><span style="color:#E1E4E8">      statusBefore,</span></span>
+<span class="line"><span style="color:#E1E4E8">      statusAfter: statusChanged </span><span style="color:#F97583">?</span><span style="color:#E1E4E8"> targetStatus </span><span style="color:#F97583">:</span><span style="color:#E1E4E8"> statusBefore,</span></span>
+<span class="line"><span style="color:#E1E4E8">      planBefore,</span></span>
+<span class="line"><span style="color:#E1E4E8">      planAfter: planChanged </span><span style="color:#F97583">?</span><span style="color:#E1E4E8"> targetPlan </span><span style="color:#F97583">:</span><span style="color:#E1E4E8"> planBefore,</span></span>
+<span class="line"><span style="color:#E1E4E8">      source: input.source,</span></span>
+<span class="line"><span style="color:#E1E4E8">      note: </span><span style="color:#9ECBFF">`Plan enforcement: ${</span><span style="color:#E1E4E8">planChanged</span><span style="color:#F97583"> ?</span><span style="color:#9ECBFF"> `${</span><span style="color:#E1E4E8">planBefore</span><span style="color:#9ECBFF">}→${</span><span style="color:#E1E4E8">targetPlan</span><span style="color:#9ECBFF">}`</span><span style="color:#F97583"> :</span><span style="color:#9ECBFF"> 'plan unchanged'}, ${</span><span style="color:#E1E4E8">statusChanged</span><span style="color:#F97583"> ?</span><span style="color:#9ECBFF"> `${</span><span style="color:#E1E4E8">statusBefore</span><span style="color:#9ECBFF">}→${</span><span style="color:#E1E4E8">targetStatus</span><span style="color:#9ECBFF">}`</span><span style="color:#F97583"> :</span><span style="color:#9ECBFF"> 'status unchanged'}`</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">      workspaceId,</span></span>
+<span class="line"><span style="color:#E1E4E8">      planChanged,</span></span>
+<span class="line"><span style="color:#E1E4E8">      statusChanged,</span></span>
+<span class="line"><span style="color:#E1E4E8">      planBefore,</span></span>
+<span class="line"><span style="color:#E1E4E8">      planAfter: targetPlan,</span></span>
+<span class="line"><span style="color:#E1E4E8">      statusBefore,</span></span>
+<span class="line"><span style="color:#E1E4E8">      statusAfter: targetStatus,</span></span>
+<span class="line"><span style="color:#E1E4E8">      ledgerEventId,</span></span>
+<span class="line"><span style="color:#E1E4E8">    };</span></span>
+<span class="line"><span style="color:#E1E4E8">  } </span><span style="color:#F97583">else</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#6A737D">    // No changes needed - record noop</span></span>
+<span class="line"><span style="color:#F97583">    const</span><span style="color:#79B8FF"> ledgerEventId</span><span style="color:#F97583"> =</span><span style="color:#F97583"> await</span><span style="color:#B392F0"> recordBillingEvent</span><span style="color:#E1E4E8">(workspaceId, {</span></span>
+<span class="line"><span style="color:#E1E4E8">      type: </span><span style="color:#9ECBFF">'plan_changed'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">      stripeEventId: input.stripeEventId,</span></span>
+<span class="line"><span style="color:#E1E4E8">      statusBefore,</span></span>
+<span class="line"><span style="color:#E1E4E8">      statusAfter: statusBefore,</span></span>
+<span class="line"><span style="color:#E1E4E8">      planBefore,</span></span>
+<span class="line"><span style="color:#E1E4E8">      planAfter: planBefore,</span></span>
+<span class="line"><span style="color:#E1E4E8">      source: input.source,</span></span>
+<span class="line"><span style="color:#E1E4E8">      note: </span><span style="color:#9ECBFF">'Plan enforcement: no changes (workspace already in sync)'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">      workspaceId,</span></span>
+<span class="line"><span style="color:#E1E4E8">      planChanged: </span><span style="color:#79B8FF">false</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">      statusChanged: </span><span style="color:#79B8FF">false</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">      planBefore,</span></span>
+<span class="line"><span style="color:#E1E4E8">      planAfter: planBefore,</span></span>
+<span class="line"><span style="color:#E1E4E8">      statusBefore,</span></span>
+<span class="line"><span style="color:#E1E4E8">      statusAfter: statusBefore,</span></span>
+<span class="line"><span style="color:#E1E4E8">      ledgerEventId,</span></span>
+<span class="line"><span style="color:#E1E4E8">    };</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h3 id="why-this-solves-webhook-chaos">Why This Solves Webhook Chaos</h3>
+<p><strong>Idempotency in Action:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#6A737D">// Webhook arrives twice (duplicate delivery)</span></span>
+<span class="line"><span style="color:#6A737D">// Call 1:</span></span>
+<span class="line"><span style="color:#F97583">await</span><span style="color:#B392F0"> enforceWorkspacePlan</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'workspace123'</span><span style="color:#E1E4E8">, {</span></span>
+<span class="line"><span style="color:#E1E4E8">  stripePriceId: </span><span style="color:#9ECBFF">'price_plus'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  stripeStatus: </span><span style="color:#9ECBFF">'active'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  source: </span><span style="color:#9ECBFF">'webhook'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  stripeEventId: </span><span style="color:#9ECBFF">'evt_123'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">});</span></span>
+<span class="line"><span style="color:#6A737D">// Result: planChanged=true, updates workspace, records delta</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// Call 2 (same data):</span></span>
+<span class="line"><span style="color:#F97583">await</span><span style="color:#B392F0"> enforceWorkspacePlan</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'workspace123'</span><span style="color:#E1E4E8">, {</span></span>
+<span class="line"><span style="color:#E1E4E8">  stripePriceId: </span><span style="color:#9ECBFF">'price_plus'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  stripeStatus: </span><span style="color:#9ECBFF">'active'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  source: </span><span style="color:#9ECBFF">'webhook'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  stripeEventId: </span><span style="color:#9ECBFF">'evt_123'</span><span style="color:#E1E4E8">, </span><span style="color:#6A737D">// Same event!</span></span>
+<span class="line"><span style="color:#E1E4E8">});</span></span>
+<span class="line"><span style="color:#6A737D">// Result: planChanged=false, NO workspace update, records noop</span></span></code></pre>
+<p><strong>Out-of-Order Handling:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#6A737D">// Event 2 arrives first (payment.succeeded)</span></span>
+<span class="line"><span style="color:#F97583">await</span><span style="color:#B392F0"> enforceWorkspacePlan</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'workspace123'</span><span style="color:#E1E4E8">, {</span></span>
+<span class="line"><span style="color:#E1E4E8">  stripePriceId: </span><span style="color:#9ECBFF">'price_starter'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  stripeStatus: </span><span style="color:#9ECBFF">'active'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  source: </span><span style="color:#9ECBFF">'webhook'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  stripeEventId: </span><span style="color:#9ECBFF">'evt_payment'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">});</span></span>
+<span class="line"><span style="color:#6A737D">// Sets plan=starter, status=active</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// Event 1 arrives later (subscription.updated, upgrade to plus)</span></span>
+<span class="line"><span style="color:#F97583">await</span><span style="color:#B392F0"> enforceWorkspacePlan</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'workspace123'</span><span style="color:#E1E4E8">, {</span></span>
+<span class="line"><span style="color:#E1E4E8">  stripePriceId: </span><span style="color:#9ECBFF">'price_plus'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  stripeStatus: </span><span style="color:#9ECBFF">'active'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  source: </span><span style="color:#9ECBFF">'webhook'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  stripeEventId: </span><span style="color:#9ECBFF">'evt_upgrade'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">});</span></span>
+<span class="line"><span style="color:#6A737D">// Detects mismatch, corrects to plan=plus</span></span>
+<span class="line"><span style="color:#6A737D">// Workspace converges to correct state!</span></span></code></pre>
+<h2 id="testing-strategy-14-comprehensive-tests">Testing Strategy: 14 Comprehensive Tests</h2>
+<p>We wrote <strong>450 lines of tests</strong> (more than the implementation!) to cover every edge case.</p>
+<h3 id="test-structure">Test Structure</h3>
+<p><strong>File</strong>: <code>src/lib/stripe/plan-enforcement.test.ts</code></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#B392F0">describe</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'Workspace Plan Enforcement'</span><span style="color:#E1E4E8">, () </span><span style="color:#F97583">=></span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#B392F0">  beforeEach</span><span style="color:#E1E4E8">(() </span><span style="color:#F97583">=></span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    vi.</span><span style="color:#B392F0">clearAllMocks</span><span style="color:#E1E4E8">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">    // Default workspace state: starter plan, active status</span></span>
+<span class="line"><span style="color:#E1E4E8">    mockGet.</span><span style="color:#B392F0">mockResolvedValue</span><span style="color:#E1E4E8">({</span></span>
+<span class="line"><span style="color:#E1E4E8">      exists: </span><span style="color:#79B8FF">true</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">      id: </span><span style="color:#9ECBFF">'workspace123'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#B392F0">      data</span><span style="color:#E1E4E8">: () </span><span style="color:#F97583">=></span><span style="color:#E1E4E8"> ({</span></span>
+<span class="line"><span style="color:#E1E4E8">        plan: </span><span style="color:#9ECBFF">'starter'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">        status: </span><span style="color:#9ECBFF">'active'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">        createdAt: { </span><span style="color:#B392F0">toDate</span><span style="color:#E1E4E8">: () </span><span style="color:#F97583">=></span><span style="color:#F97583"> new</span><span style="color:#B392F0"> Date</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'2025-01-01'</span><span style="color:#E1E4E8">) },</span></span>
+<span class="line"><span style="color:#6A737D">        // ... other fields</span></span>
+<span class="line"><span style="color:#E1E4E8">      }),</span></span>
+<span class="line"><span style="color:#E1E4E8">    });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">    mockUpdate.</span><span style="color:#B392F0">mockResolvedValue</span><span style="color:#E1E4E8">({});</span></span>
+<span class="line"><span style="color:#E1E4E8">    mockRecordBillingEvent.</span><span style="color:#B392F0">mockResolvedValue</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'ledger123'</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#E1E4E8">  });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  it</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'should update plan AND status when both changed'</span><span style="color:#E1E4E8">, </span><span style="color:#F97583">async</span><span style="color:#E1E4E8"> () </span><span style="color:#F97583">=></span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">    const</span><span style="color:#79B8FF"> result</span><span style="color:#F97583"> =</span><span style="color:#F97583"> await</span><span style="color:#B392F0"> enforceWorkspacePlan</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'workspace123'</span><span style="color:#E1E4E8">, {</span></span>
+<span class="line"><span style="color:#E1E4E8">      stripePriceId: </span><span style="color:#9ECBFF">'price_plus'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">      stripeStatus: </span><span style="color:#9ECBFF">'past_due'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">      source: </span><span style="color:#9ECBFF">'webhook'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">      stripeEventId: </span><span style="color:#9ECBFF">'evt_123'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">    expect</span><span style="color:#E1E4E8">(result.planChanged).</span><span style="color:#B392F0">toBe</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">true</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#B392F0">    expect</span><span style="color:#E1E4E8">(result.statusChanged).</span><span style="color:#B392F0">toBe</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">true</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#B392F0">    expect</span><span style="color:#E1E4E8">(result.planBefore).</span><span style="color:#B392F0">toBe</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'starter'</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#B392F0">    expect</span><span style="color:#E1E4E8">(result.planAfter).</span><span style="color:#B392F0">toBe</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'plus'</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#B392F0">    expect</span><span style="color:#E1E4E8">(result.statusBefore).</span><span style="color:#B392F0">toBe</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'active'</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#B392F0">    expect</span><span style="color:#E1E4E8">(result.statusAfter).</span><span style="color:#B392F0">toBe</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'past_due'</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">    expect</span><span style="color:#E1E4E8">(mockUpdate).</span><span style="color:#B392F0">toHaveBeenCalledWith</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#E1E4E8">      expect.</span><span style="color:#B392F0">objectContaining</span><span style="color:#E1E4E8">({</span></span>
+<span class="line"><span style="color:#E1E4E8">        plan: </span><span style="color:#9ECBFF">'plus'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">        status: </span><span style="color:#9ECBFF">'past_due'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">        updatedAt: expect.</span><span style="color:#B392F0">objectContaining</span><span style="color:#E1E4E8">({</span></span>
+<span class="line"><span style="color:#E1E4E8">          _methodName: </span><span style="color:#9ECBFF">'FieldValue.serverTimestamp'</span></span>
+<span class="line"><span style="color:#E1E4E8">        }),</span></span>
+<span class="line"><span style="color:#E1E4E8">      })</span></span>
+<span class="line"><span style="color:#E1E4E8">    );</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">    expect</span><span style="color:#E1E4E8">(mockRecordBillingEvent).</span><span style="color:#B392F0">toHaveBeenCalled</span><span style="color:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#E1E4E8">  });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  it</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'should record noop ledger entry when no changes'</span><span style="color:#E1E4E8">, </span><span style="color:#F97583">async</span><span style="color:#E1E4E8"> () </span><span style="color:#F97583">=></span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">    const</span><span style="color:#79B8FF"> result</span><span style="color:#F97583"> =</span><span style="color:#F97583"> await</span><span style="color:#B392F0"> enforceWorkspacePlan</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'workspace123'</span><span style="color:#E1E4E8">, {</span></span>
+<span class="line"><span style="color:#E1E4E8">      stripePriceId: </span><span style="color:#9ECBFF">'price_starter'</span><span style="color:#E1E4E8">, </span><span style="color:#6A737D">// Same as current</span></span>
+<span class="line"><span style="color:#E1E4E8">      stripeStatus: </span><span style="color:#9ECBFF">'active'</span><span style="color:#E1E4E8">,         </span><span style="color:#6A737D">// Same as current</span></span>
+<span class="line"><span style="color:#E1E4E8">      source: </span><span style="color:#9ECBFF">'webhook'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">      stripeEventId: </span><span style="color:#9ECBFF">'evt_noop'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">    expect</span><span style="color:#E1E4E8">(result.planChanged).</span><span style="color:#B392F0">toBe</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">false</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#B392F0">    expect</span><span style="color:#E1E4E8">(result.statusChanged).</span><span style="color:#B392F0">toBe</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">false</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">    // Verify NO workspace update</span></span>
+<span class="line"><span style="color:#B392F0">    expect</span><span style="color:#E1E4E8">(mockUpdate).not.</span><span style="color:#B392F0">toHaveBeenCalled</span><span style="color:#E1E4E8">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">    // Verify ledger entry still recorded (noop)</span></span>
+<span class="line"><span style="color:#B392F0">    expect</span><span style="color:#E1E4E8">(mockRecordBillingEvent).</span><span style="color:#B392F0">toHaveBeenCalled</span><span style="color:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#E1E4E8">  });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  it</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'should support auditor-driven enforcement (drift correction)'</span><span style="color:#E1E4E8">, </span><span style="color:#F97583">async</span><span style="color:#E1E4E8"> () </span><span style="color:#F97583">=></span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">    const</span><span style="color:#79B8FF"> result</span><span style="color:#F97583"> =</span><span style="color:#F97583"> await</span><span style="color:#B392F0"> enforceWorkspacePlan</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'workspace123'</span><span style="color:#E1E4E8">, {</span></span>
+<span class="line"><span style="color:#E1E4E8">      stripePriceId: </span><span style="color:#9ECBFF">'price_pro'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">      stripeStatus: </span><span style="color:#9ECBFF">'past_due'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">      source: </span><span style="color:#9ECBFF">'auditor'</span><span style="color:#E1E4E8">, </span><span style="color:#6A737D">// Different source</span></span>
+<span class="line"><span style="color:#E1E4E8">      stripeEventId: </span><span style="color:#79B8FF">null</span><span style="color:#E1E4E8">, </span><span style="color:#6A737D">// No Stripe event for auditor</span></span>
+<span class="line"><span style="color:#E1E4E8">    });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">    expect</span><span style="color:#E1E4E8">(result.planChanged).</span><span style="color:#B392F0">toBe</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">true</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#B392F0">    expect</span><span style="color:#E1E4E8">(result.statusChanged).</span><span style="color:#B392F0">toBe</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">true</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#B392F0">    expect</span><span style="color:#E1E4E8">(mockRecordBillingEvent).</span><span style="color:#B392F0">toHaveBeenCalled</span><span style="color:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#E1E4E8">  });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  it</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'should never call Stripe API (passive enforcement)'</span><span style="color:#E1E4E8">, </span><span style="color:#F97583">async</span><span style="color:#E1E4E8"> () </span><span style="color:#F97583">=></span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">    await</span><span style="color:#B392F0"> enforceWorkspacePlan</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'workspace123'</span><span style="color:#E1E4E8">, {</span></span>
+<span class="line"><span style="color:#E1E4E8">      stripePriceId: </span><span style="color:#9ECBFF">'price_plus'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">      stripeStatus: </span><span style="color:#9ECBFF">'active'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">      source: </span><span style="color:#9ECBFF">'webhook'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">      stripeEventId: </span><span style="color:#9ECBFF">'evt_123'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">    // Enforcement should only interact with Firestore, never Stripe</span></span>
+<span class="line"><span style="color:#B392F0">    expect</span><span style="color:#E1E4E8">(mockUpdate).</span><span style="color:#B392F0">toHaveBeenCalled</span><span style="color:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#B392F0">    expect</span><span style="color:#E1E4E8">(mockRecordBillingEvent).</span><span style="color:#B392F0">toHaveBeenCalled</span><span style="color:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#E1E4E8">  });</span></span>
+<span class="line"><span style="color:#E1E4E8">});</span></span></code></pre>
+<h3 id="key-test-categories">Key Test Categories</h3>
+<ol>
+<li>
+<p><strong>Delta Detection</strong> (4 tests):</p>
+<ul>
+<li>Both plan and status changed</li>
+<li>Only plan changed</li>
+<li>Only status changed</li>
+<li>No changes (noop)</li>
+</ul>
+</li>
+<li>
+<p><strong>Event Sources</strong> (3 tests):</p>
+<ul>
+<li>Webhook-driven enforcement</li>
+<li>Replay-driven enforcement</li>
+<li>Auditor-driven enforcement</li>
+</ul>
+</li>
+<li>
+<p><strong>Input Validation</strong> (4 tests):</p>
+<ul>
+<li>Invalid workspaceId</li>
+<li>Invalid stripePriceId</li>
+<li>Invalid stripeStatus</li>
+<li>Invalid source enum</li>
+</ul>
+</li>
+<li>
+<p><strong>Error Handling</strong> (3 tests):</p>
+<ul>
+<li>Workspace not found</li>
+<li>Firestore update failure</li>
+<li>Unknown Stripe price ID</li>
+</ul>
+</li>
+</ol>
+<p><strong>All 229 tests passing</strong> (14 new + 215 existing)</p>
+<h2 id="integration-four-locations-one-function">Integration: Four Locations, One Function</h2>
+<h3 id="1-stripe-webhook-handler">1. Stripe Webhook Handler</h3>
+<p><strong>Before</strong> (duplicated logic):</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#F97583">async</span><span style="color:#F97583"> function</span><span style="color:#B392F0"> handleSubscriptionUpdated</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">subscription</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">eventId</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> workspace</span><span style="color:#F97583"> =</span><span style="color:#F97583"> await</span><span style="color:#B392F0"> getWorkspaceByStripeCustomerId</span><span style="color:#E1E4E8">(customerId);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> planBefore</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> workspace.plan;</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> statusBefore</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> workspace.status;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> priceId</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> subscription.items.data[</span><span style="color:#79B8FF">0</span><span style="color:#E1E4E8">].price.id;</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> plan</span><span style="color:#F97583"> =</span><span style="color:#B392F0"> getPlanForPriceId</span><span style="color:#E1E4E8">(priceId);</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> status</span><span style="color:#F97583"> =</span><span style="color:#B392F0"> mapStripeStatusToWorkspaceStatus</span><span style="color:#E1E4E8">(subscription.status);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">  await</span><span style="color:#B392F0"> updateWorkspace</span><span style="color:#E1E4E8">(workspace.id, { plan, status });</span></span>
+<span class="line"><span style="color:#F97583">  await</span><span style="color:#B392F0"> updateWorkspaceBilling</span><span style="color:#E1E4E8">(workspace.id, {</span></span>
+<span class="line"><span style="color:#E1E4E8">    currentPeriodEnd: </span><span style="color:#F97583">new</span><span style="color:#B392F0"> Date</span><span style="color:#E1E4E8">(subscription.current_period_end </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 1000</span><span style="color:#E1E4E8">),</span></span>
+<span class="line"><span style="color:#E1E4E8">  });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">  await</span><span style="color:#B392F0"> recordBillingEvent</span><span style="color:#E1E4E8">(workspace.id, {</span></span>
+<span class="line"><span style="color:#E1E4E8">    type: </span><span style="color:#9ECBFF">'subscription_updated'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    stripeEventId: eventId,</span></span>
+<span class="line"><span style="color:#E1E4E8">    statusBefore,</span></span>
+<span class="line"><span style="color:#E1E4E8">    statusAfter: status,</span></span>
+<span class="line"><span style="color:#E1E4E8">    planBefore,</span></span>
+<span class="line"><span style="color:#E1E4E8">    planAfter: plan,</span></span>
+<span class="line"><span style="color:#E1E4E8">    source: </span><span style="color:#9ECBFF">'webhook'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    note: </span><span style="color:#9ECBFF">`Subscription updated: ${</span><span style="color:#E1E4E8">planBefore</span><span style="color:#9ECBFF">}→${</span><span style="color:#E1E4E8">plan</span><span style="color:#9ECBFF">}`</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  });</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><strong>After</strong> (unified enforcement):</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#F97583">async</span><span style="color:#F97583"> function</span><span style="color:#B392F0"> handleSubscriptionUpdated</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">subscription</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">eventId</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> workspace</span><span style="color:#F97583"> =</span><span style="color:#F97583"> await</span><span style="color:#B392F0"> getWorkspaceByStripeCustomerId</span><span style="color:#E1E4E8">(customerId);</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> priceId</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> subscription.items.data[</span><span style="color:#79B8FF">0</span><span style="color:#E1E4E8">].price.id;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // Enforce workspace plan and status (Phase 7 Task 9)</span></span>
+<span class="line"><span style="color:#F97583">  await</span><span style="color:#B392F0"> enforceWorkspacePlan</span><span style="color:#E1E4E8">(workspace.id, {</span></span>
+<span class="line"><span style="color:#E1E4E8">    stripePriceId: priceId,</span></span>
+<span class="line"><span style="color:#E1E4E8">    stripeStatus: subscription.status,</span></span>
+<span class="line"><span style="color:#E1E4E8">    source: </span><span style="color:#9ECBFF">'webhook'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    stripeEventId: eventId,</span></span>
+<span class="line"><span style="color:#E1E4E8">  });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // Update billing information</span></span>
+<span class="line"><span style="color:#F97583">  await</span><span style="color:#B392F0"> updateWorkspaceBilling</span><span style="color:#E1E4E8">(workspace.id, {</span></span>
+<span class="line"><span style="color:#E1E4E8">    currentPeriodEnd: </span><span style="color:#F97583">new</span><span style="color:#B392F0"> Date</span><span style="color:#E1E4E8">(subscription.current_period_end </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 1000</span><span style="color:#E1E4E8">),</span></span>
+<span class="line"><span style="color:#E1E4E8">  });</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><strong>Reduction:</strong> 15 lines → 8 lines per handler × 5 handlers = <strong>~35 lines saved</strong></p>
+<h3 id="2-event-replay-endpoint">2. Event Replay Endpoint</h3>
+<p>Same pattern, but with <code>source: 'replay'</code>:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#F97583">async</span><span style="color:#F97583"> function</span><span style="color:#B392F0"> replaySubscriptionDeleted</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">subscription</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">customerId</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">eventId</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> workspace</span><span style="color:#F97583"> =</span><span style="color:#F97583"> await</span><span style="color:#B392F0"> getWorkspaceByStripeCustomerId</span><span style="color:#E1E4E8">(customerId);</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> priceId</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> subscription.items.data[</span><span style="color:#79B8FF">0</span><span style="color:#E1E4E8">].price.id;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // Enforce workspace plan and status</span></span>
+<span class="line"><span style="color:#6A737D">  // Subscription deleted means status should be 'canceled'</span></span>
+<span class="line"><span style="color:#F97583">  await</span><span style="color:#B392F0"> enforceWorkspacePlan</span><span style="color:#E1E4E8">(workspace.id, {</span></span>
+<span class="line"><span style="color:#E1E4E8">    stripePriceId: priceId,</span></span>
+<span class="line"><span style="color:#E1E4E8">    stripeStatus: </span><span style="color:#9ECBFF">'canceled'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    source: </span><span style="color:#9ECBFF">'replay'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    stripeEventId: eventId,</span></span>
+<span class="line"><span style="color:#E1E4E8">  });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // Keep currentPeriodEnd for grace period access</span></span>
+<span class="line"><span style="color:#F97583">  await</span><span style="color:#B392F0"> updateWorkspaceBilling</span><span style="color:#E1E4E8">(workspace.id, {</span></span>
+<span class="line"><span style="color:#E1E4E8">    currentPeriodEnd: </span><span style="color:#F97583">new</span><span style="color:#B392F0"> Date</span><span style="color:#E1E4E8">(subscription.current_period_end </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 1000</span><span style="color:#E1E4E8">),</span></span>
+<span class="line"><span style="color:#E1E4E8">  });</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><strong>Benefit:</strong> Event source tracking in ledger allows distinguishing webhook vs. replay events</p>
+<h3 id="3-billing-auditor-auto-fix-drift">3. Billing Auditor (Auto-Fix Drift)</h3>
+<p>This is where it gets powerful:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#F97583"> async</span><span style="color:#F97583"> function</span><span style="color:#B392F0"> auditWorkspaceBilling</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#FFAB70">  workspaceId</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> string</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span><span style="color:#F97583">:</span><span style="color:#B392F0"> Promise</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#B392F0">BillingAuditReport</span><span style="color:#E1E4E8">> {</span></span>
+<span class="line"><span style="color:#6A737D">  // ... fetch workspace and Stripe subscription ...</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // Detect drift</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> expectedStatus</span><span style="color:#F97583"> =</span><span style="color:#B392F0"> mapStripeStatusToWorkspaceStatus</span><span style="color:#E1E4E8">(subscription.status);</span></span>
+<span class="line"><span style="color:#F97583">  if</span><span style="color:#E1E4E8"> (workspace.status </span><span style="color:#F97583">!==</span><span style="color:#E1E4E8"> expectedStatus) {</span></span>
+<span class="line"><span style="color:#E1E4E8">    report.drift </span><span style="color:#F97583">=</span><span style="color:#79B8FF"> true</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">    report.driftReasons.</span><span style="color:#B392F0">push</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#9ECBFF">      `Status mismatch: Firestore=${</span><span style="color:#E1E4E8">workspace</span><span style="color:#9ECBFF">.</span><span style="color:#E1E4E8">status</span><span style="color:#9ECBFF">}, Stripe=${</span><span style="color:#E1E4E8">subscription</span><span style="color:#9ECBFF">.</span><span style="color:#E1E4E8">status</span><span style="color:#9ECBFF">}`</span></span>
+<span class="line"><span style="color:#E1E4E8">    );</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // Determine fix strategy</span></span>
+<span class="line"><span style="color:#F97583">  if</span><span style="color:#E1E4E8"> (report.drift) {</span></span>
+<span class="line"><span style="color:#F97583">    const</span><span style="color:#79B8FF"> hasOnlyStatusOrPlanDrift</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> report.driftReasons.</span><span style="color:#B392F0">every</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#E1E4E8">      (</span><span style="color:#FFAB70">reason</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">=></span></span>
+<span class="line"><span style="color:#E1E4E8">        reason.</span><span style="color:#B392F0">includes</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'Status mismatch'</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">||</span><span style="color:#E1E4E8"> reason.</span><span style="color:#B392F0">includes</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'Plan mismatch'</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">    );</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#E1E4E8"> (hasOnlyStatusOrPlanDrift) {</span></span>
+<span class="line"><span style="color:#E1E4E8">      report.recommendedFix </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> 'run_event_replay'</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">      // 🔥 NEW: Apply automatic enforcement if drift can be fixed</span></span>
+<span class="line"><span style="color:#F97583">      if</span><span style="color:#E1E4E8"> (report.stripePriceId </span><span style="color:#F97583">&#x26;&#x26;</span><span style="color:#E1E4E8"> report.stripeStatus) {</span></span>
+<span class="line"><span style="color:#F97583">        await</span><span style="color:#B392F0"> enforceWorkspacePlan</span><span style="color:#E1E4E8">(workspaceId, {</span></span>
+<span class="line"><span style="color:#E1E4E8">          stripePriceId: report.stripePriceId,</span></span>
+<span class="line"><span style="color:#E1E4E8">          stripeStatus: report.stripeStatus,</span></span>
+<span class="line"><span style="color:#E1E4E8">          source: </span><span style="color:#9ECBFF">'auditor'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">          stripeEventId: </span><span style="color:#79B8FF">null</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">        });</span></span>
+<span class="line"><span style="color:#E1E4E8">      }</span></span>
+<span class="line"><span style="color:#E1E4E8">    } </span><span style="color:#F97583">else</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">      report.recommendedFix </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> 'manual_stripe_review'</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">    // Record drift detection in ledger</span></span>
+<span class="line"><span style="color:#F97583">    await</span><span style="color:#B392F0"> recordBillingEvent</span><span style="color:#E1E4E8">(workspaceId, {</span></span>
+<span class="line"><span style="color:#E1E4E8">      type: </span><span style="color:#9ECBFF">'drift_detected'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#6A737D">      // ... drift details ...</span></span>
+<span class="line"><span style="color:#E1E4E8">      note: </span><span style="color:#9ECBFF">`Drift detected: ${</span><span style="color:#E1E4E8">report</span><span style="color:#9ECBFF">.</span><span style="color:#E1E4E8">driftReasons</span><span style="color:#9ECBFF">.</span><span style="color:#B392F0">join</span><span style="color:#9ECBFF">(</span><span style="color:#9ECBFF">'; '</span><span style="color:#9ECBFF">)</span><span style="color:#9ECBFF">}. ${</span></span>
+<span class="line"><span style="color:#E1E4E8">        report</span><span style="color:#9ECBFF">.</span><span style="color:#E1E4E8">recommendedFix</span><span style="color:#F97583"> ===</span><span style="color:#9ECBFF"> 'run_event_replay'</span></span>
+<span class="line"><span style="color:#F97583">          ?</span><span style="color:#9ECBFF"> '(auto-applied via enforcement)'</span></span>
+<span class="line"><span style="color:#F97583">          :</span><span style="color:#9ECBFF"> ''</span></span>
+<span class="line"><span style="color:#9ECBFF">      }`</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    });</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">  return</span><span style="color:#E1E4E8"> report;</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><strong>Result:</strong> Auditor detects drift AND automatically fixes it!</p>
+<p><strong>Ledger Audit Trail</strong> (2 entries):</p>
+<ol>
+<li><code>drift_detected</code> (from auditor) - “Drift detected… (auto-applied)”</li>
+<li><code>plan_changed</code> (from enforcement) - “Plan enforcement: active→past_due”</li>
+</ol>
+<h2 id="real-world-scenarios">Real-World Scenarios</h2>
+<h3 id="scenario-1-payment-failure">Scenario 1: Payment Failure</h3>
+<p><strong>Event:</strong> User’s credit card declines</p>
+<p><strong>Stripe Webhook:</strong> <code>invoice.payment_failed</code></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#6A737D">// Webhook handler</span></span>
+<span class="line"><span style="color:#F97583">const</span><span style="color:#79B8FF"> subscription</span><span style="color:#F97583"> =</span><span style="color:#F97583"> await</span><span style="color:#E1E4E8"> stripe.subscriptions.</span><span style="color:#B392F0">retrieve</span><span style="color:#E1E4E8">(subscriptionId);</span></span>
+<span class="line"><span style="color:#F97583">const</span><span style="color:#79B8FF"> priceId</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> subscription.items.data[</span><span style="color:#79B8FF">0</span><span style="color:#E1E4E8">].price.id;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">await</span><span style="color:#B392F0"> enforceWorkspacePlan</span><span style="color:#E1E4E8">(workspace.id, {</span></span>
+<span class="line"><span style="color:#E1E4E8">  stripePriceId: priceId,</span></span>
+<span class="line"><span style="color:#E1E4E8">  stripeStatus: </span><span style="color:#9ECBFF">'past_due'</span><span style="color:#E1E4E8">, </span><span style="color:#6A737D">// Stripe sets this automatically</span></span>
+<span class="line"><span style="color:#E1E4E8">  source: </span><span style="color:#9ECBFF">'webhook'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  stripeEventId: </span><span style="color:#9ECBFF">'evt_payment_failed'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">});</span></span></code></pre>
+<p><strong>Result:</strong></p>
+<ul>
+<li><code>workspace.status</code> updated: <code>active</code> → <code>past_due</code></li>
+<li><code>workspace.plan</code> unchanged: <code>starter</code> → <code>starter</code></li>
+<li>Ledger entry: “Plan enforcement: plan unchanged, active→past_due”</li>
+<li>User sees grace period notice in dashboard</li>
+</ul>
+<h3 id="scenario-2-plan-downgrade">Scenario 2: Plan Downgrade</h3>
+<p><strong>Event:</strong> User downgrades from Plus to Starter</p>
+<p><strong>Stripe Webhook:</strong> <code>customer.subscription.updated</code></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#F97583">await</span><span style="color:#B392F0"> enforceWorkspacePlan</span><span style="color:#E1E4E8">(workspace.id, {</span></span>
+<span class="line"><span style="color:#E1E4E8">  stripePriceId: </span><span style="color:#9ECBFF">'price_starter'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  stripeStatus: </span><span style="color:#9ECBFF">'active'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  source: </span><span style="color:#9ECBFF">'webhook'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  stripeEventId: </span><span style="color:#9ECBFF">'evt_sub_updated'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">});</span></span></code></pre>
+<p><strong>Result:</strong></p>
+<ul>
+<li><code>workspace.plan</code> updated: <code>plus</code> → <code>starter</code></li>
+<li><code>workspace.status</code> unchanged: <code>active</code> → <code>active</code></li>
+<li>Ledger entry: “Plan enforcement: plus→starter, status unchanged”</li>
+<li>Player limits automatically enforced on next action</li>
+</ul>
+<h3 id="scenario-3-drift-correction">Scenario 3: Drift Correction</h3>
+<p><strong>Event:</strong> Periodic audit runs at 14:00, finds drift</p>
+<p><strong>Audit Report:</strong></p>
+<ul>
+<li><code>workspace.status = 'active'</code></li>
+<li><code>subscription.status = 'past_due'</code> (payment failed, but webhook delayed)</li>
+<li><code>recommendedFix = 'run_event_replay'</code></li>
+</ul>
+<p><strong>Auto-Enforcement:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#6A737D">// Auditor automatically applies enforcement</span></span>
+<span class="line"><span style="color:#F97583">await</span><span style="color:#B392F0"> enforceWorkspacePlan</span><span style="color:#E1E4E8">(workspace.id, {</span></span>
+<span class="line"><span style="color:#E1E4E8">  stripePriceId: </span><span style="color:#9ECBFF">'price_starter'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  stripeStatus: </span><span style="color:#9ECBFF">'past_due'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  source: </span><span style="color:#9ECBFF">'auditor'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  stripeEventId: </span><span style="color:#79B8FF">null</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">});</span></span></code></pre>
+<p><strong>Ledger Entries</strong> (2 entries):</p>
+<ol>
+<li><code>drift_detected</code> - “Drift detected: Status mismatch (auto-applied)”</li>
+<li><code>plan_changed</code> - “Plan enforcement: active→past_due”</li>
+</ol>
+<p><strong>Result:</strong> Drift corrected before webhook even arrives!</p>
+<h2 id="lessons-learned">Lessons Learned</h2>
+<h3 id="1-idempotency-is-not-optional">1. Idempotency Is Not Optional</h3>
+<p>Webhooks <strong>will</strong> be duplicated. Design for it from day one.</p>
+<p><strong>Key pattern:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#6A737D">// Always compare current state vs. target state</span></span>
+<span class="line"><span style="color:#F97583">const</span><span style="color:#79B8FF"> changed</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> current </span><span style="color:#F97583">!==</span><span style="color:#E1E4E8"> target;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">if</span><span style="color:#E1E4E8"> (changed) {</span></span>
+<span class="line"><span style="color:#6A737D">  // Update</span></span>
+<span class="line"><span style="color:#E1E4E8">} </span><span style="color:#F97583">else</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#6A737D">  // Noop (but still record in ledger!)</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h3 id="2-test-more-than-you-implement">2. Test More Than You Implement</h3>
+<p>Our ratio: <strong>450 lines of tests vs. 264 lines of implementation</strong> (1.7:1)</p>
+<p>Why?</p>
+<ul>
+<li>Caught 5 bugs before they hit production</li>
+<li>Mocking Firestore requires careful setup</li>
+<li>Edge cases (workspace not found, unknown price ID) easy to miss</li>
+<li>Behavioral contracts (“never calls Stripe API”) prevent regression</li>
+</ul>
+<h3 id="3-audit-trails-are-critical">3. Audit Trails Are Critical</h3>
+<p>Every enforcement action writes to ledger with:</p>
+<ul>
+<li>Before/after state (delta tracking)</li>
+<li>Event source (webhook, replay, auditor, manual)</li>
+<li>Stripe event ID (when applicable)</li>
+<li>Human-readable note</li>
+</ul>
+<p><strong>Value:</strong></p>
+<ul>
+<li>Troubleshoot billing issues: “When did plan change?”</li>
+<li>Customer support: “Show me all billing events for this workspace”</li>
+<li>Compliance: “Prove we applied subscription correctly”</li>
+</ul>
+<h3 id="4-passive-enforcement-prevents-circular-updates">4. Passive Enforcement Prevents Circular Updates</h3>
+<p><strong>Never modify Stripe data from enforcement.</strong></p>
+<p>Why?</p>
+<ul>
+<li>Stripe is source of truth for billing</li>
+<li>Workspace is source of truth for runtime behavior</li>
+<li>Updating Stripe triggers webhook → triggers enforcement → infinite loop</li>
+</ul>
+<p><strong>The rule:</strong> Enforcement only reads Stripe, applies to workspace.</p>
+<h2 id="whats-next">What’s Next?</h2>
+<h3 id="optional-enhancements">Optional Enhancements</h3>
+<ol>
+<li>
+<p><strong>Batch Enforcement Script</strong></p>
+<ul>
+<li>Run enforcement across ALL workspaces</li>
+<li>Useful for periodic drift correction</li>
+<li>Source: <code>'enforcement'</code></li>
+</ul>
+</li>
+<li>
+<p><strong>Admin Dashboard UI</strong></p>
+<ul>
+<li>Manual “Force Sync” button</li>
+<li>Show current workspace vs. Stripe state</li>
+<li>Display enforcement result with deltas</li>
+</ul>
+</li>
+<li>
+<p><strong>Monitoring &#x26; Alerts</strong></p>
+<ul>
+<li>Track enforcement metrics (noop vs. delta ratio)</li>
+<li>Alert on high failure rate</li>
+<li>Dashboard visualization (Grafana/Cloud Monitoring)</li>
+</ul>
+</li>
+</ol>
+<h3 id="future-integration">Future Integration</h3>
+<p>The <code>'manual'</code> source is reserved for admin operations:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#6A737D">// Admin dashboard: "Force Sync with Stripe" button</span></span>
+<span class="line"><span style="color:#F97583">await</span><span style="color:#B392F0"> enforceWorkspacePlan</span><span style="color:#E1E4E8">(workspaceId, {</span></span>
+<span class="line"><span style="color:#E1E4E8">  stripePriceId: manuallyEnteredPriceId,</span></span>
+<span class="line"><span style="color:#E1E4E8">  stripeStatus: manuallyEnteredStatus,</span></span>
+<span class="line"><span style="color:#E1E4E8">  source: </span><span style="color:#9ECBFF">'manual'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  stripeEventId: </span><span style="color:#79B8FF">null</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">});</span></span></code></pre>
+<h2 id="conclusion">Conclusion</h2>
+<p>Building a unified plan enforcement engine solved three critical problems:</p>
+<ol>
+<li><strong>Eliminated duplicate logic</strong> - One function, four integration points</li>
+<li><strong>Handled webhook chaos</strong> - Idempotent design survives duplicates and out-of-order events</li>
+<li><strong>Automated drift correction</strong> - Auditor detects and fixes drift automatically</li>
+</ol>
+<p><strong>Code impact:</strong></p>
+<ul>
+<li>Removed: ~180 lines of duplicate logic</li>
+<li>Added: 264 lines of enforcement + 450 lines of tests</li>
+<li>Net: Cleaner, more maintainable codebase</li>
+</ul>
+<p><strong>Key takeaways:</strong></p>
+<ul>
+<li>Design for idempotency from day one</li>
+<li>Test more than you implement</li>
+<li>Audit trails are critical for billing</li>
+<li>Never create circular update loops</li>
+</ul>
+<p>If you’re building subscription billing with Stripe webhooks, consider whether your plan/status updates are consolidated. It’s worth the upfront investment.</p>
+<p><strong>Related posts:</strong></p>
+<ul>
+<li><a href="https://startaitools.com/posts/architecting-production-multi-agent-ai-platform-technical-leadership/">Architecting Production Multi-Agent AI Platform: Technical Leadership</a></li>
+<li><a href="https://startaitools.com/posts/building-production-multi-agent-ai-brightstream-vertex-ai/">Building Production Multi-Agent AI with Vertex AI</a></li>
+</ul>
+<p><em>Building Hustle, a youth sports stats platform with Firebase, Stripe, and Vertex AI. Follow along as I document the technical decisions and lessons learned.</em></p>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZHlEDc" prefix="r1" component-url="/_astro/Footer.D_bfTucM.js" component-export="default" renderer-url="/_astro/client.B_PwMJWB.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;Footer&quot;,&quot;value&quot;:true}" await-children><footer style="background:rgb(9 9 11);border-top:1px solid rgba(39,39,42,0.6);padding:4.5rem 0 2rem"><div style="max-width:72rem;margin:0 auto;padding:0 2rem"><div class="footer-top" style="display:grid;grid-template-columns:1.4fr 0.8fr 0.9fr 1.4fr;gap:2.5rem;margin-bottom:3.5rem"><div><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem"><span style="width:0.5rem;height:0.5rem;border-radius:50%;background:rgb(251 146 60);box-shadow:0 0 8px rgba(249,115,22,0.55);flex-shrink:0"></span><span style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:0.04em;color:rgb(228 228 231)">Intent <span style="color:#FF7A1A">Solutions</span></span></div><p style="font-size:0.875rem;color:rgb(82 82 91);line-height:1.7;max-width:22rem;margin-bottom:1.5rem">creating industries that don&#x27;t exist</p><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgb(63 63 70);margin:0">gulf shores, alabama</p></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Services</p><a href="/learn" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Learn</a><a href="/colab" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Colab</a><a href="/agents" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Agents</a><a href="/private-ai" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Private AI</a><a href="/automation" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Automation</a><a href="/cloud" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cloud &amp; Data</a><a href="/resellers" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Resellers</a></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Resources</p><a href="/field-notes" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Field Notes</a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Claude Code Plugins</a><a href="https://github.com/jeremylongshore" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">GitHub</a><a href="https://huggingface.co/intent-solutions-io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Hugging Face</a><a href="https://whop.com/claude-code-cowork-accelerator/" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cowork Accelerator</a><div style="margin-top:1.25rem"><a href="mailto:jeremy@intentsolutions.io" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">jeremy@intentsolutions.io</a></div></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">FAQ</p><div style="display:flex;flex-direction:column"><details class="footer-faq"><summary><span>What exactly is a Claude Code setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>We configure Claude Code for your specific tech stack, team size, and workflows — custom CLAUDE.md files, curated plugin packs, slash commands, MCP connections, and hooks, tuned so your team gets value from day one.</p></details><details class="footer-faq"><summary><span>Do I need to know how to code?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Not at all. The Learn track is built for decision-makers and team leads — we show you what Claude Code can do and how it fits your org, no coding required.</p></details><details class="footer-faq"><summary><span>What&#x27;s included in the discovery call?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>A 30-minute conversation where we learn about your team, workflows, and goals. You&#x27;ll get honest recommendations — or an honest &#x27;not a fit.&#x27; No pressure, no pitch deck.</p></details><details class="footer-faq"><summary><span>What happens after the initial setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Every engagement includes a support window. We stay available for questions, plugin tweaks, and workflow adjustments — enterprise clients get ongoing retainers with quarterly workshops.</p></details></div></div></div><div aria-hidden="true" style="height:1px;background:linear-gradient(to right, transparent, rgba(39,39,42,0.8), transparent);margin-bottom:1.75rem"></div><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem"><p style="font-size:0.75rem;color:rgb(63 63 70);margin:0">© 2025 intent solutions io. all rights reserved.</p><div style="display:flex;align-items:center;gap:1.5rem"><a href="/terms" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Terms of Service</a><a href="/privacy" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Privacy Policy</a><a href="/acceptable-use" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Acceptable Use</a></div></div></div></footer><!--astro:end--></astro-island>
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Building an Idempotent Stripe Billing Enforcement Engine for Firestore","description":"How we built a unified plan enforcement engine that handles duplicate webhooks, out-of-order events, and automatic drift correction for Stripe billing in a Firestore-backed SaaS application.","datePublished":"2025-11-17","author":{"@type":"Person","name":"Jeremy Longshore"},"publisher":{"@type":"Organization","name":"intent solutions io","url":"https://intentsolutions.io"},"mainEntityOfPage":"https://startaitools.com/posts/building-idempotent-stripe-billing-enforcement-firestore/"}</script>
+
+  </body></html>

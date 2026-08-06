@@ -1,0 +1,62 @@
+version: "3.9"
+
+services:
+{% for svc in services %}
+  {{ svc.name }}:
+{% if svc.build_local %}
+    build:
+      context: .
+      dockerfile: Dockerfile
+{% else %}
+    image: {{ svc.image }}
+{% endif %}
+{% if svc.ports %}
+    ports:
+{% for port in svc.ports %}
+      - "{{ port }}"
+{% endfor %}
+{% endif %}
+{% if svc.environment %}
+    environment:
+{% for key, value in svc.environment.items() %}
+      {{ key }}: "{{ value }}"
+{% endfor %}
+{% endif %}
+{% if svc.depends_on %}
+    depends_on:
+{% for dep in svc.depends_on %}
+      - {{ dep }}
+{% endfor %}
+{% endif %}
+{% if svc.volumes %}
+    volumes:
+{% for vol in svc.volumes %}
+      - {{ vol }}
+{% endfor %}
+{% endif %}
+{% if svc.healthcheck %}
+    healthcheck:
+      test: ["CMD-SHELL", "{{ svc.healthcheck.test }}"]
+      interval: {{ svc.healthcheck.interval }}
+      timeout: {{ svc.healthcheck.timeout }}
+      retries: {{ svc.healthcheck.retries }}
+{% endif %}
+    restart: unless-stopped
+
+{% endfor %}
+{% if vector_db_is_managed %}
+# NOTE: the selected vector database is a managed cloud service with no
+# local container equivalent. Configure its API credentials (see the
+# `app` service's environment block) rather than expecting a container
+# for it here.
+
+{% endif %}
+{% if named_volumes %}
+volumes:
+{% for vol_name in named_volumes %}
+  {{ vol_name }}:
+{% endfor %}
+{% endif %}
+networks:
+  default:
+    name: {{ project_name }}-network

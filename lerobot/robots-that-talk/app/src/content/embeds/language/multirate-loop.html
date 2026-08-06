@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+  .mrl { font-family: system-ui, sans-serif; color: #e8eaf0; max-width: 900px; margin: 0 auto; }
+  .mrl * { box-sizing: border-box; }
+  .mrl svg { width: 100%; height: auto; display: block; }
+  .mrl svg text { font-family: system-ui, sans-serif; }
+  .mrl .controls { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+  .mrl button { border: 1px solid #2a2d3a; background: rgba(255,255,255,0.04); color: #e8eaf0; border-radius: 8px; padding: 6px 14px; cursor: pointer; font-size: 13px; }
+  .mrl button:hover { border-color: #8b5cf6; }
+  .mrl .leg { font-size: 11.5px; color: #8b8fa8; line-height: 1.45; }
+  .mrl .leg b { color: #c8ccda; font-weight: 600; }
+  [data-theme="light"] .mrl { color: #1f2937; }
+  [data-theme="light"] .mrl button { border-color: #e2e4e9; background: #fafbfc; color: #1f2937; }
+  [data-theme="light"] .mrl .leg { color: #6b7280; }
+  [data-theme="light"] .mrl .leg b { color: #374151; }
+</style>
+</head>
+<body>
+<div class="mrl">
+  <svg viewBox="0 0 900 270" id="mrl-svg"></svg>
+  <div class="controls">
+    <button data-play>▶ Play</button>
+    <span class="leg"><b>System 1</b> generates a chunk after the previous queue drains, then dispatches at the control rate · <b>System 2</b> runs between chunks when its rate gate is due · memory is event-driven. After a stall, dispatch catches up by skipping stale queued targets. In the action lane, <b>● executed</b> · <b>○ queued</b>.</span>
+  </div>
+</div>
+<script>
+(function(){
+  var root = document.querySelector('.mrl:not([data-init])') || document.querySelector('.mrl');
+  if(!root || root.dataset.init) return; root.dataset.init = '1';
+  var svg = root.querySelector('#mrl-svg');
+  var ns='http://www.w3.org/2000/svg';
+  function E(n,a,t){ var e=document.createElementNS(ns,n); for(var k in a)e.setAttribute(k,a[k]); if(t!=null)e.textContent=t; return e; }
+  var SUB='var(--muted-color)';
+  var NT = 40;
+  var CHUNK = 10;            // actions per generated chunk (≈1 s at 10 Hz in this viz)
+  var ACTION_COL = '#3b82f6';
+  var lanes = [
+    {name:'Action chunk', tag:'System 1 · refill when queue is empty', col:ACTION_COL, kind:'chunk'},
+    {name:'Subtask', tag:'System 2 · between chunks', col:'#8b5cf6', fires:function(i){return i%10===0;}},
+    {name:'Memory update', tag:'event: subtask changed', col:'#f59e0b', fires:function(i){return i===10||i===20||i===30;}},
+    {name:'Interjection', tag:'hook: update plan if text is emitted', col:'#ec4899', fires:function(i){return i===17;}}
+  ];
+  var m={l:120,r:16,t:18,b:26};
+  var W=900,H=270, iw=W-m.l-m.r;
+  var laneH=(H-m.t-m.b)/lanes.length;
+  var x=function(i){ return m.l + (i/(NT-1))*iw; };
+  var tickW = iw/(NT-1);
+
+  lanes.forEach(function(ln,li){
+    var ly=m.t+li*laneH+laneH/2;
+    svg.appendChild(E('text',{x:m.l-12,y:ly-2,'text-anchor':'end',fill:ln.col,'font-size':12.5,'font-weight':600}, ln.name));
+    svg.appendChild(E('text',{x:m.l-12,y:ly+12,'text-anchor':'end',fill:SUB,'font-size':10}, ln.tag));
+    svg.appendChild(E('line',{x1:m.l,x2:m.l+iw,y1:ly,y2:ly,stroke:'var(--grid-color)','stroke-width':1}));
+  });
+
+  var chunkLayer=E('g',{}); svg.appendChild(chunkLayer);
+  var dotLayer=E('g',{}); svg.appendChild(dotLayer);
+  var ph=E('line',{x1:m.l,x2:m.l,y1:m.t-4,y2:H-m.b+4,stroke:'var(--text-color)','stroke-opacity':0.8,'stroke-width':1.5}); svg.appendChild(ph);
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+
+  function laneY(li){ return m.t+li*laneH+laneH/2; }
+
+  function chunkStarts(){
+    var starts=[];
+    for(var g=0; g<NT; g+=CHUNK) starts.push(g);
+    return starts;
+  }
+
+  function drawActionChunk(tick, layer){
+    var ly = laneY(0);
+    var barH = 16;
+    var barY = ly - barH/2 - 2;
+    var execY = ly + barH/2 + 5;
+
+    chunkStarts().forEach(function(g){
+      var end = Math.min(g + CHUNK - 1, NT - 1);
+      var span = end - g + 1;
+      var x0 = x(g) - tickW * 0.35;
+      var x1 = x(end) + tickW * 0.35;
+      var consumed = 0;
+      if(tick >= g) consumed = Math.min(tick - g + 1, span);
+
+      layer.appendChild(E('rect',{
+        x:x0, y:barY, width:Math.max(0, x1-x0), height:barH,
+        rx:4, fill:ACTION_COL, 'fill-opacity':0.14,
+        stroke:ACTION_COL, 'stroke-opacity':0.35, 'stroke-width':1
+      }));
+
+      if(consumed > 0){
+        var cx1 = x(g + consumed - 1) + tickW * 0.35;
+        layer.appendChild(E('rect',{
+          x:x0, y:barY, width:Math.max(0, cx1-x0), height:barH,
+          rx:4, fill:ACTION_COL, 'fill-opacity':0.38
+        }));
+      }
+
+      for(var s=1; s<span; s++){
+        var sx = x(g + s) - tickW * 0.08;
+        layer.appendChild(E('line',{
+          x1:sx, x2:sx, y1:barY+2, y2:barY+barH-2,
+          stroke:ACTION_COL, 'stroke-opacity':0.25, 'stroke-width':1
+        }));
+      }
+
+      if(g <= tick || tick >= NT-1){
+        var genFresh = (tick === g);
+        layer.appendChild(E('polygon',{
+          points: x(g)+','+(barY-7)+' '+(x(g)-5)+','+(barY-1)+' '+(x(g)+5)+','+(barY-1),
+          fill:ACTION_COL, 'fill-opacity':genFresh?1:0.85,
+          stroke:genFresh?'var(--text-color)':'none', 'stroke-width':genFresh?1.2:0, 'stroke-opacity':0.8
+        }));
+        layer.appendChild(E('text',{
+          x:x(g), y:barY-10, 'text-anchor':'middle', fill:SUB, 'font-size':9
+        }, 'gen'));
+      }
+
+      for(var i=g; i<=end && i<=tick; i++){
+        var fresh = (i === tick);
+        var drained = i < g + consumed - 1 || (consumed === span && i < end);
+        layer.appendChild(E('circle',{
+          cx:x(i), cy:execY, r:fresh?3.2:2.4,
+          fill:drained?ACTION_COL:'var(--surface-bg)',
+          'fill-opacity':drained?(fresh?0.95:0.55):0.9,
+          stroke:ACTION_COL, 'stroke-width':drained?0:1.2,
+          'stroke-opacity':0.85
+        }));
+      }
+    });
+  }
+
+  var lastTick=-1;
+  function drawUpTo(tick){
+    while(chunkLayer.firstChild) chunkLayer.removeChild(chunkLayer.firstChild);
+    while(dotLayer.firstChild) dotLayer.removeChild(dotLayer.firstChild);
+    drawActionChunk(tick, chunkLayer);
+    for(var i=0;i<=tick && i<NT;i++){
+      lanes.forEach(function(ln,li){
+        if(li===0 || !ln.fires(i)) return;
+        var fresh = (i===tick);
+        dotLayer.appendChild(E('circle',{
+          cx:x(i), cy:laneY(li), r:fresh?7:5,
+          fill:ln.col, 'fill-opacity':fresh?1:0.55,
+          stroke:fresh?'var(--text-color)':'none', 'stroke-width':fresh?1.2:0, 'stroke-opacity':0.7
+        }));
+      });
+    }
+  }
+
+  var playing=false, raf=null, t0=null, tickDur=120;
+  var pos=0;
+  function frame(now){
+    if(!playing) return;
+    if(t0==null) t0=now;
+    pos = ((now-t0)/tickDur);
+    var tick = Math.floor(pos)%NT;
+    if(tick!==lastTick){ lastTick=tick; drawUpTo(tick); }
+    ph.setAttribute('x1', x((pos%NT))); ph.setAttribute('x2', x((pos%NT)));
+    raf=requestAnimationFrame(frame);
+  }
+  var btn=root.querySelector('[data-play]');
+  btn.addEventListener('click', function(){
+    playing=!playing;
+    btn.textContent=playing?'❚❚ Pause':'▶ Play';
+    if(playing){ t0=null; raf=requestAnimationFrame(frame); }
+    else if(raf) cancelAnimationFrame(raf);
+  });
+
+  drawUpTo(NT-1);
+})();
+</script>
+</body>
+</html>

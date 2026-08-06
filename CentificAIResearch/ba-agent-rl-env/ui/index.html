@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-W0PWKTFD1G"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-W0PWKTFD1G');
+  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BA Agent RL Environment and Benchmark</title>
+<style>
+:root {
+  --bg: #f6f5fb; --surface: #ffffff; --surface2: #f1eff8; --surface3: #e8e5f2;
+  --border: #d6d2e6; --text: #1f1a3a; --muted: #6f6790; --muted2: #a59ec3;
+  --indigo: #6366f1; --purple: #8b5cf6; --violet: #a78bfa;
+  --green: #10b981; --red: #ef4444; --yellow: #f59e0b; --teal: #14b8a6;
+  --accent: #5b21b6; --accent2: #6d28d9;
+  --extract: #6366f1; --interview: #14b8a6; --graph: #f59e0b; --story: #8b5cf6; --prd: #ec4899; --finish: #10b981;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 13px; line-height: 1.5; overflow: hidden; height: 100vh; }
+button { font-family: inherit; }
+
+.shell { display: grid; grid-template-rows: 52px 1fr; height: 100vh; }
+.content { display: grid; grid-template-columns: 260px minmax(0,1fr) 320px; overflow: hidden; }
+.content.no-task { grid-template-columns: 260px minmax(0,1fr); }
+.content.no-task .right { display: none; }
+@media (max-width: 1400px) {
+  .content { grid-template-columns: 240px minmax(0,1fr) 300px; }
+  .content.no-task { grid-template-columns: 240px minmax(0,1fr); }
+}
+@media (max-width: 1200px) {
+  .content { grid-template-columns: 220px minmax(0,1fr) 260px; }
+  .content.no-task { grid-template-columns: 220px minmax(0,1fr); }
+  .pipeline { grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px; }
+  .stage { padding: 8px; }
+  .stage-icon { font-size: 15px; }
+  .stage-name { font-size: 10px; }
+}
+@media (max-width: 1000px) {
+  .content { grid-template-columns: 200px minmax(0,1fr) 240px; }
+  .content.no-task { grid-template-columns: 200px minmax(0,1fr); }
+}
+
+header {
+  background: linear-gradient(90deg, #1e1b4b 0%, #312e81 100%);
+  border-bottom: 2px solid var(--accent);
+  display: flex; align-items: center; padding: 0 20px; gap: 14px;
+}
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg,#6366f1,#8b5cf6); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; color: #fff; box-shadow: 0 0 12px rgba(99,102,241,.4); }
+.logo-name { font-size: 16px; font-weight: 800; letter-spacing: -.3px; color: #ede9fe; }
+.logo-sub { font-size: 10px; color: var(--muted2); letter-spacing: .5px; text-transform: uppercase; }
+.header-center { margin-left: 20px; display: flex; align-items: center; gap: 6px; }
+.dept-badge { background: rgba(139,92,246,.18); border: 1px solid rgba(139,92,246,.4); border-radius: 4px; padding: 3px 10px; font-size: 11px; font-weight: 700; color: var(--violet); letter-spacing: .3px; }
+.header-pill { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.pill { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 20px; padding: 3px 10px; font-size: 11px; font-weight: 600; color: var(--muted2); display: flex; align-items: center; gap: 5px; }
+.dot { width: 6px; height: 6px; border-radius: 50%; }
+.dot-green { background: var(--green); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:.4} }
+
+.sidebar { background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow-y: auto; }
+.sidebar-section { padding: 14px 14px 10px; border-bottom: 1px solid var(--border); }
+.sidebar-section:last-child { border-bottom: none; }
+.section-title { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+
+select.task-select {
+  width: 100%; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 6px; color: var(--text); font-size: 12px; padding: 7px 8px;
+  outline: none; cursor: pointer; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236f6790'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 8px center; padding-right: 24px;
+}
+select.task-select:focus { border-color: var(--accent); }
+
+.task-preview { margin-top: 8px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; display: none; }
+.task-preview.visible { display: block; }
+.tp-name { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+.tp-id { font-family: monospace; font-size: 10px; color: var(--indigo); font-weight: 700; }
+.tp-meta { display: flex; gap: 6px; margin-top: 6px; }
+.meta-chip { font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 700; background: rgba(99,102,241,.12); color: var(--indigo); }
+
+.btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all .15s; margin-top: 8px; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent2); }
+.btn-primary:disabled { background: var(--muted2); cursor: not-allowed; opacity: .6; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.btn-outline:hover { border-color: var(--indigo); color: var(--indigo); }
+.btn-outline:disabled { color: var(--muted2); cursor: not-allowed; opacity: .6; }
+
+.session-status { display: flex; flex-direction: column; gap: 8px; }
+.stat-row { display: flex; justify-content: space-between; align-items: center; }
+.stat-label { font-size: 11px; color: var(--muted); }
+.stat-val { font-size: 12px; font-weight: 700; }
+.steps-bar { background: var(--border); border-radius: 3px; height: 5px; overflow: hidden; margin-top: 2px; }
+.steps-fill { height: 100%; background: linear-gradient(90deg,var(--indigo),var(--purple)); border-radius: 3px; transition: width .3s; }
+.status-chip { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 10px; }
+.status-running { background: rgba(99,102,241,.15); color: var(--indigo); }
+.status-completed { background: rgba(16,185,129,.15); color: var(--green); }
+.status-error { background: rgba(239,68,68,.15); color: var(--red); }
+
+.reward-big { text-align: center; padding: 12px 0 8px; }
+.reward-num { font-size: 38px; font-weight: 800; line-height: 1; background: linear-gradient(90deg,var(--indigo),var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.reward-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.reward-comps { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+.rc-row { display: flex; flex-direction: column; gap: 2px; }
+.rc-header { display: flex; justify-content: space-between; font-size: 11px; }
+.rc-name { color: var(--muted); }
+.rc-val { font-weight: 700; }
+.rc-bar { background: var(--surface3); height: 4px; border-radius: 2px; overflow: hidden; }
+.rc-fill { height: 100%; border-radius: 2px; transition: width .3s; }
+
+.main { background: var(--bg); overflow-y: auto; display: flex; flex-direction: column; }
+.tab-bar { display: flex; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 16px; gap: 0; flex-shrink: 0; position: sticky; top: 0; z-index: 5; }
+.tab { padding: 11px 14px; font-size: 12px; font-weight: 500; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; transition: all .15s; white-space: nowrap; display:flex; align-items:center; gap:6px; }
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }
+.pane { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.pane.hidden { display: none; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.card h3 { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 10px; }
+
+.lb-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.lb-table { width: 100%; min-width: 780px; border-collapse: collapse; font-size: 12px; }
+.lb-table th { text-align: left; font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; padding: 6px 8px; border-bottom: 2px solid var(--border); white-space: nowrap; }
+.lb-table th.right { text-align: right; }
+.lb-table td { padding: 10px 8px; border-bottom: 1px solid rgba(31,26,58,.08); vertical-align: middle; }
+.lb-table tr:hover td { background: rgba(99,102,241,.04); }
+.lb-rank { font-size: 13px; font-weight: 800; color: var(--muted2); width: 28px; }
+.lb-rank.gold { color: #d97706; }
+.lb-rank.silver { color: #71717a; }
+.lb-rank.bronze { color: #92400e; }
+.lb-model { font-weight: 700; color: var(--text); font-size: 12.5px; }
+.lb-model-sub { font-size: 10px; color: var(--muted); font-weight: 500; margin-top: 1px; }
+.lb-bar-cell { width: 140px; min-width: 120px; }
+.lb-bar-wrap { display: flex; align-items: center; gap: 8px; }
+.lb-bar-track { flex: 1; height: 6px; background: var(--surface3); border-radius: 3px; overflow: hidden; }
+.lb-bar-fill { height: 100%; border-radius: 3px; }
+.lb-pct { font-size: 11px; font-weight: 700; white-space: nowrap; min-width: 42px; text-align: right; font-family: ui-monospace, 'SF Mono', monospace; }
+.lb-chip { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 4px; white-space: nowrap; }
+.lb-chip-ok { background: rgba(16,185,129,.12); color: var(--green); }
+.lb-chip-mid { background: rgba(245,158,11,.15); color: #b8860b; }
+.lb-chip-low { background: rgba(239,68,68,.12); color: var(--red); }
+.lb-chip-ours { background: rgba(91,33,182,.15); color: var(--accent); border: 1px solid rgba(91,33,182,.3); }
+.lb-row-ours td { background: rgba(91,33,182,.04); }
+.metric-grid { display: grid; grid-template-columns: repeat(6,1fr); gap: 10px; margin-top: 8px; }
+.metric-tile { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+.metric-tile-name { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .3px; }
+.metric-tile-val { font-size: 20px; font-weight: 800; margin-top: 4px; }
+.metric-tile-w { font-size: 10px; color: var(--muted2); margin-top: 2px; }
+
+.pipeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.stage { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; position: relative; cursor: pointer; transition: all .15s; }
+.stage:hover { border-color: var(--indigo); }
+.stage.current { background: linear-gradient(180deg, rgba(99,102,241,.12), rgba(139,92,246,.06)); border-color: var(--indigo); box-shadow: 0 0 0 2px rgba(99,102,241,.2); }
+.stage.done { background: rgba(16,185,129,.06); border-color: rgba(16,185,129,.3); }
+.stage.locked { opacity: .55; cursor: not-allowed; }
+.stage-num { position: absolute; top: 8px; right: 8px; font-size: 10px; color: var(--muted); font-weight: 700; }
+.stage-icon { font-size: 18px; margin-bottom: 4px; }
+.stage-name { font-size: 11px; font-weight: 700; color: var(--text); text-transform: uppercase; letter-spacing: .3px; }
+.stage-state { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+.doc-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.doc-tab { padding: 4px 10px; font-size: 11px; font-weight: 600; background: var(--surface2); border: 1px solid var(--border); border-radius: 5px; cursor: pointer; color: var(--muted); }
+.doc-tab:hover { color: var(--indigo); border-color: var(--indigo); }
+.doc-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.doc-body { background: var(--surface2); border-radius: 6px; padding: 10px 12px; font-family: ui-monospace, 'SF Mono', monospace; font-size: 11px; color: var(--text); white-space: pre-wrap; max-height: 220px; overflow-y: auto; line-height: 1.5; }
+
+.runner-row { display: flex; gap: 8px; align-items: stretch; }
+textarea.payload {
+  flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px;
+  padding: 10px 12px; font-family: ui-monospace, 'SF Mono', monospace; font-size: 11.5px; color: var(--text);
+  resize: vertical; min-height: 90px; outline: none;
+}
+textarea.payload:focus { border-color: var(--indigo); }
+.runner-side { width: 150px; display: flex; flex-direction: column; gap: 0; }
+.runner-side .btn { margin-top: 6px; }
+
+.feedback { font-size: 11px; padding: 8px 10px; border-radius: 6px; margin-top: 8px; }
+.feedback.ok { background: rgba(16,185,129,.12); color: var(--green); border: 1px solid rgba(16,185,129,.3); }
+.feedback.err { background: rgba(239,68,68,.12); color: var(--red); border: 1px solid rgba(239,68,68,.3); }
+.feedback.info { background: rgba(99,102,241,.12); color: var(--indigo); border: 1px solid rgba(99,102,241,.3); }
+
+.right { background: var(--surface); border-left: 1px solid var(--border); overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.story { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+.story-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.story-id { font-family: monospace; font-size: 10px; color: var(--indigo); font-weight: 700; }
+.story-pts { font-size: 10px; padding: 1px 6px; border-radius: 8px; background: rgba(139,92,246,.15); color: var(--purple); font-weight: 700; }
+.story-title { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+.story-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+.story-ac { margin-top: 6px; font-size: 10.5px; color: var(--text); background: var(--surface); padding: 6px 8px; border-radius: 4px; border-left: 2px solid var(--teal); white-space: pre-wrap; max-height: 80px; overflow-y: auto; }
+.empty-list { padding: 20px; text-align: center; color: var(--muted); font-size: 12px; }
+
+.endpoint { font-family: ui-monospace, 'SF Mono', monospace; font-size: 10px; color: var(--muted); background: var(--surface2); padding: 4px 7px; border-radius: 4px; margin-top: 4px; }
+.endpoint b { color: var(--indigo); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">BA</div>
+      <div>
+        <div class="logo-name">BA Agent RL Environment</div>
+        <div class="logo-sub">openenv &middot; centific ai research</div>
+      </div>
+    </div>
+    <div class="header-center">
+      <div class="dept-badge">Enterprise Requirements Generation</div>
+    </div>
+    <div class="header-pill">
+      <div class="pill"><span class="dot dot-green"></span> server</div>
+      <div class="pill" id="task-count">0 tasks</div>
+    </div>
+  </header>
+
+  <div class="content no-task" id="content-shell">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="section-title">Task</div>
+        <select id="task-picker" class="task-select"><option value="">-- choose feature --</option></select>
+        <div id="task-preview" class="task-preview"></div>
+        <button id="reset-btn" class="btn btn-primary" disabled>Run episode</button>
+        <button id="stop-btn" class="btn btn-outline" disabled>Stop</button>
+      </div>
+      <div class="sidebar-section">
+        <div class="section-title">Session</div>
+        <div class="session-status">
+          <div class="stat-row"><span class="stat-label">Task</span><span class="stat-val" id="ep-id">-</span></div>
+          <div class="stat-row"><span class="stat-label">Stage</span><span class="status-chip status-running" id="stage-chip">awaiting</span></div>
+          <div class="stat-row"><span class="stat-label">Status</span><span class="status-chip status-running" id="status-chip">idle</span></div>
+          <div>
+            <div class="stat-row"><span class="stat-label">Steps</span><span class="stat-val"><span id="step-cnt">0</span>/<span id="step-max">12</span></span></div>
+            <div class="steps-bar"><div class="steps-fill" id="step-fill" style="width:0"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="section-title">Composite Score</div>
+        <div class="reward-big">
+          <div class="reward-num" id="reward-num">--</div>
+          <div class="reward-sub">/100</div>
+        </div>
+        <div class="reward-comps" id="reward-comps"></div>
+      </div>
+      <div class="sidebar-section">
+        <div class="section-title">Endpoints</div>
+        <div class="endpoint"><b>POST</b> /reset</div>
+        <div class="endpoint"><b>POST</b> /step</div>
+        <div class="endpoint"><b>GET</b> /state</div>
+        <div class="endpoint"><b>GET</b> /api/tasks</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="tab-bar">
+        <div class="tab active" id="tab-pipeline" onclick="showTab('pipeline')">🧭 Pipeline</div>
+        <div class="tab" id="tab-leaderboard" onclick="showTab('leaderboard')">🏆 Leaderboard</div>
+        <div class="tab" id="tab-about" onclick="showTab('about')">📘 About</div>
+      </div>
+
+      <div class="pane" id="pane-pipeline">
+        <div class="card">
+          <h3>Pipeline</h3>
+          <div class="pipeline" id="pipeline"></div>
+        </div>
+
+        <div class="card">
+          <h3>Feature Brief</h3>
+          <div id="feature-brief" class="empty-list">No task loaded. Choose a feature from the sidebar.</div>
+        </div>
+
+        <div class="card">
+          <h3>Input Documents</h3>
+          <div id="doc-tabs" class="doc-tabs"></div>
+          <div id="doc-body" class="doc-body">(no documents)</div>
+        </div>
+
+        <div class="card">
+          <h3>Action Runner</h3>
+          <div class="runner-row">
+            <textarea id="payload" class="payload" placeholder='Stage output. For STORY_GEN paste JSON list: [{"title":"...","description":"As a ... I want ... so that ...","acceptance_criteria":"Given/When/Then ..."}]'></textarea>
+            <div class="runner-side">
+              <button id="step-btn" class="btn btn-primary" disabled>Run stage</button>
+              <button id="auto-btn" class="btn btn-outline" disabled>Auto-fill stub</button>
+              <button id="finish-btn" class="btn btn-outline" disabled>Finish</button>
+            </div>
+          </div>
+          <div id="feedback" class="feedback info" style="display:none"></div>
+        </div>
+      </div>
+
+      <div class="pane hidden" id="pane-leaderboard">
+        <div class="card">
+          <h3>BA Agent Bench Leaderboard — 8 tasks · 6-metric composite</h3>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:12px">
+            Frontier LLMs and Centific BA Toolkit on enterprise requirements generation. Composite =
+            Alignment 35 · Coherence 24 · Completeness 18 · Compliance 10 · Testability 9 · Spec Quality 4.
+          </p>
+          <div class="lb-table-wrap">
+          <table class="lb-table" id="lb-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Model</th>
+                <th class="lb-bar-cell">Composite</th>
+                <th title="Alignment 35%">Algn</th>
+                <th title="Coherence 24%">Coh</th>
+                <th title="Completeness 18%">Cmpl</th>
+                <th title="Compliance 10%">Cmpl-ce</th>
+                <th title="Testability 9%">Test</th>
+                <th title="Spec Quality 4%">Spec</th>
+              </tr>
+            </thead>
+            <tbody id="lb-body"></tbody>
+          </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Metric Weights</h3>
+          <div class="metric-grid" id="metric-grid"></div>
+        </div>
+
+        <div class="card">
+          <h3>Notes</h3>
+          <ul style="font-size:12px;color:var(--text);line-height:1.7;padding-left:18px">
+            <li>Centific BA Toolkit = the multi-agent pipeline whose reward shape this RL env mirrors.</li>
+            <li>Full leaderboard, harness, and dataset details: <a href="https://www.centific.com/benchmark/agentic-rl/1#start" target="_blank">centific.com/benchmark/agentic-rl/1</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pane hidden" id="pane-about">
+        <div class="card">
+          <h3>About this environment</h3>
+          <p style="font-size:13px;line-height:1.6;color:var(--text)">
+            <b>BA Agent RL Environment</b> turns the BA Agent Bench into a trainable RL setting. Agents
+            run a four-stage requirements-engineering pipeline over real enterprise work items and
+            earn dense per-step rewards plus a benchmark-aligned terminal score on the generated
+            user stories.
+          </p>
+          <p style="font-size:13px;line-height:1.6;color:var(--text);margin-top:10px">
+            <b>Dataset:</b> <a href="https://huggingface.co/datasets/CentificAIResearch/BA-Agent-Bench" target="_blank">CentificAIResearch/BA-Agent-Bench</a> · 8-feature stratified subset.
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <aside class="right">
+      <div>
+        <div class="section-title">Generated Stories <span class="stat-val" id="gen-count" style="color:var(--purple)">0</span></div>
+        <div id="gen-stories"><div class="empty-list">No stories yet. Run STORY_GEN.</div></div>
+      </div>
+      <div>
+        <div class="section-title">Golden Reference <span class="stat-val" id="gold-count" style="color:var(--teal)">0</span></div>
+        <div id="gold-stories"><div class="empty-list">Reset a task to see golden stories.</div></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const STAGES = [
+  { key: "EXTRACT", icon: "&#128269;" },
+  { key: "INTERVIEW", icon: "&#128172;" },
+  { key: "GRAPH", icon: "&#127760;" },
+  { key: "STORY_GEN", icon: "&#128221;" },
+  { key: "FINISH", icon: "&#127942;" },
+];
+const STAGE_MAP = {
+  EXTRACT: "awaiting_extract", INTERVIEW: "awaiting_interview", GRAPH: "awaiting_graph",
+  STORY_GEN: "awaiting_story_gen", FINISH: "ready_to_finish"
+};
+const METRICS = [
+  { key: "alignment", w: 35, color: "#6366f1" },
+  { key: "coherence", w: 24, color: "#8b5cf6" },
+  { key: "completeness", w: 18, color: "#a78bfa" },
+  { key: "compliance", w: 10, color: "#14b8a6" },
+  { key: "testability", w: 9, color: "#f59e0b" },
+  { key: "spec_quality", w: 4, color: "#ef4444" },
+];
+const STUBS = {
+  EXTRACT: "Feature extracted: primary workflow, entities = [Actor, System, Document], constraints = compliance + auditability.",
+  INTERVIEW: '[{"q":"Primary actor?","a":"Operator"},{"q":"Trigger?","a":"Inbound document arrives"},{"q":"Exit criteria?","a":"Status set to Finalised"}]',
+  GRAPH: '{"nodes":["Actor","System","Document","Audit"],"edges":[["Actor","Document"],["System","Document"],["Document","Audit"]]}',
+  STORY_GEN: '[{"title":"Receive document","description":"As an operator, I want to receive an inbound document, so that I can begin processing.","acceptance_criteria":"Given an inbound message, When it is parsed, Then a Document record is created."},{"title":"Validate document","description":"As an operator, I want validation, so that bad data is rejected early.","acceptance_criteria":"Given a Document, When validation runs, Then errors are flagged and recorded."},{"title":"Finalise document","description":"As an operator, I want to finalise, so that the record is auditable.","acceptance_criteria":"Given a validated Document, When finalised, Then status=Finalised and an audit row is written."}]',
+  FINISH: "",
+};
+
+const LEADERBOARD = [
+  { model: "Claude Fable 5",      vendor: "Anthropic",            composite: 55.6, alignment: 38, coherence: 70, completeness: 57, compliance: 47, testability: 75, spec_quality: 98 },
+  { model: "Claude Sonnet 5",     vendor: "Anthropic",            composite: 54.0, alignment: 37, coherence: 70, completeness: 52, compliance: 48, testability: 72, spec_quality: 98 },
+  { model: "Claude Opus 4.8",     vendor: "Anthropic",            composite: 52.1, alignment: 33, coherence: 63, completeness: 54, compliance: 51, testability: 74, spec_quality: 99 },
+  { model: "Gemini 3.6 Flash",    vendor: "Google",               composite: 50.2, alignment: 36, coherence: 60, completeness: 48, compliance: 36, testability: 77, spec_quality: 99 },
+  { model: "GPT-5.6 Sol",         vendor: "OpenAI",               composite: 49.7, alignment: 33, coherence: 63, completeness: 47, compliance: 38, testability: 75, spec_quality: 100 },
+  { model: "Gemini 3.1 Pro",      vendor: "Google",               composite: 46.8, alignment: 31, coherence: 60, completeness: 45, compliance: 27, testability: 77, spec_quality: 99 },
+  { model: "Gemma 4 31B",         vendor: "Google",               composite: 46.6, alignment: 22, coherence: 73, completeness: 50, compliance: 19, testability: 74, spec_quality: 98 },
+  { model: "Centific BA Toolkit", vendor: "multi-agent pipeline", composite: 38.2, alignment: 14, coherence: 67, completeness: 32, compliance: 19, testability: 67, spec_quality: 92, ours: true },
+  { model: "Qwen3-235B",          vendor: "Alibaba",              composite: 37.5, alignment: 16, coherence: 53, completeness: 37, compliance: 22, testability: 71, spec_quality: 100 },
+  { model: "GPT-4o",              vendor: "OpenAI",               composite: 32.2, alignment: 3,  coherence: 53, completeness: 30, compliance: 24, testability: 72, spec_quality: 99 },
+];
+const METRIC_WEIGHTS = [
+  { key: "alignment",     w: 35, color: "#6366f1", desc: "Match GT intent & scope" },
+  { key: "coherence",     w: 24, color: "#8b5cf6", desc: "End-to-end workflow" },
+  { key: "completeness",  w: 18, color: "#a78bfa", desc: "Stages & branches covered" },
+  { key: "compliance",    w: 10, color: "#14b8a6", desc: "Acceptance criteria present" },
+  { key: "testability",   w: 9,  color: "#f59e0b", desc: "Given/When/Then concrete" },
+  { key: "spec_quality",  w: 4,  color: "#ef4444", desc: "As a / I want / so that" },
+];
+let state = { tasks: [], currentTask: null, obs: null, details: null, autorun: false };
+const AUTORUN_DELAY_MS = 3000;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const $ = id => document.getElementById(id);
+const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const esc = s => String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function setFeedback(kind, text) {
+  const f = $("feedback");
+  if (!text) { f.style.display = "none"; return; }
+  f.style.display = "block";
+  f.className = "feedback " + kind;
+  f.textContent = text;
+}
+
+function renderPipeline() {
+  const wrap = $("pipeline");
+  wrap.innerHTML = "";
+  const obs = state.obs;
+  const currentStage = obs ? obs.current_stage : null;
+  const status = obs ? obs.status : "idle";
+  const outputs = obs ? Object.keys(obs.pipeline_outputs || {}).map(k => k.toUpperCase()) : [];
+  STAGES.forEach((s, i) => {
+    const div = el("div", "stage");
+    const isCurrent = currentStage === STAGE_MAP[s.key];
+    const stageKey = { EXTRACT: "EXTRACT", INTERVIEW: "INTERVIEW", GRAPH: "GRAPH", STORY_GEN: "STORY_GEN" }[s.key];
+    const isDone = (stageKey && outputs.includes(stageKey)) || (s.key === "FINISH" && status === "completed");
+    if (isCurrent && status !== "completed") div.classList.add("current");
+    if (isDone) div.classList.add("done");
+    if (!obs) div.classList.add("locked");
+    div.innerHTML = `
+      <div class="stage-num">${i+1}</div>
+      <div class="stage-icon">${s.icon}</div>
+      <div class="stage-name">${s.key}</div>
+      <div class="stage-state">${isDone ? (s.key === "FINISH" ? "scored" : "done") : isCurrent ? "current" : "pending"}</div>
+    `;
+    div.onclick = () => {
+      if (!obs || div.classList.contains("locked")) return;
+      $("payload").value = STUBS[s.key] || "";
+    };
+    wrap.appendChild(div);
+  });
+}
+
+function rewardRow(name, weight, val, color, real) {
+  const r = el("div", "rc-row");
+  r.innerHTML = `
+    <div class="rc-header"><span class="rc-name">${name} <span style="color:var(--muted2)">${weight}%</span></span><span class="rc-val" style="color:${color}">${real ? val.toFixed(0) : "--"}</span></div>
+    <div class="rc-bar"><div class="rc-fill" style="background:${color};width:${real ? val : 0}%"></div></div>
+  `;
+  return r;
+}
+
+function renderRewards(details) {
+  const wrap = $("reward-comps");
+  wrap.innerHTML = "";
+  if (!details) {
+    METRICS.forEach(m => wrap.appendChild(rewardRow(m.key, m.w, 0, m.color, false)));
+    $("reward-num").textContent = "--";
+    return;
+  }
+  $("reward-num").textContent = (details.composite_0_to_100 || 0).toFixed(1);
+  METRICS.forEach(m => {
+    const v = (details.scores_0_to_100 || {})[m.key] || 0;
+    wrap.appendChild(rewardRow(m.key, m.w, v, m.color, true));
+  });
+}
+
+function renderDocs(docs) {
+  const tabs = $("doc-tabs");
+  const body = $("doc-body");
+  tabs.innerHTML = "";
+  if (!docs || docs.length === 0) { body.textContent = "(no documents)"; return; }
+  docs.forEach((d, i) => {
+    const t = el("button", "doc-tab", esc(d.filename || `doc ${i+1}`));
+    t.onclick = () => {
+      document.querySelectorAll(".doc-tab").forEach(x => x.classList.remove("active"));
+      t.classList.add("active");
+      body.textContent = (d.content || "(empty)").slice(0, 8000);
+    };
+    if (i === 0) t.classList.add("active");
+    tabs.appendChild(t);
+  });
+  body.textContent = (docs[0].content || "(empty)").slice(0, 8000);
+}
+
+function renderStories(arr, target, kind) {
+  const wrap = $(target);
+  wrap.innerHTML = "";
+  if (!arr || arr.length === 0) {
+    wrap.appendChild(el("div", "empty-list", kind === "gen" ? "No stories yet. Run STORY_GEN." : "Reset a task to see golden stories."));
+    return;
+  }
+  arr.slice(0, 40).forEach((s, i) => {
+    const div = el("div", "story");
+    const ac = s.acceptance_criteria;
+    const acText = Array.isArray(ac) ? ac.join("\n") : (ac || "");
+    div.innerHTML = `
+      <div class="story-head">
+        <span class="story-id">${esc(s.story_id || `S-${(i+1).toString().padStart(3,'0')}`)}</span>
+        ${s.story_points != null ? `<span class="story-pts">${s.story_points} pt</span>` : ""}
+      </div>
+      <div class="story-title">${esc(s.title || "(untitled)")}</div>
+      <div class="story-desc">${esc((s.description || "").slice(0, 280))}</div>
+      ${acText ? `<div class="story-ac">${esc(String(acText).slice(0, 400))}</div>` : ""}
+    `;
+    wrap.appendChild(div);
+  });
+}
+
+function renderTaskPreview(task) {
+  const tp = $("task-preview");
+  if (!task) { tp.classList.remove("visible"); return; }
+  tp.classList.add("visible");
+  tp.innerHTML = `
+    <div class="tp-id">${esc(task.task_id)}</div>
+    <div class="tp-name">${esc(task.title)}</div>
+    <div class="tp-meta">
+      <span class="meta-chip">${task.n_input_documents || 0} docs</span>
+      <span class="meta-chip">${task.n_golden_stories || 0} stories</span>
+    </div>
+  `;
+}
+
+function applyObservation(obs) {
+  state.obs = obs;
+  $("content-shell").classList.remove("no-task");
+  $("ep-id").textContent = obs.task_id || "-";
+  $("stage-chip").textContent = (obs.current_stage || "").replace("awaiting_", "");
+  $("status-chip").textContent = obs.status || "-";
+  $("status-chip").className = "status-chip " + (obs.status === "completed" ? "status-completed" : obs.status === "running" ? "status-running" : "status-error");
+  $("step-cnt").textContent = obs.step_count;
+  $("step-max").textContent = obs.max_steps;
+  $("step-fill").style.width = Math.min(100, (obs.step_count / obs.max_steps) * 100) + "%";
+  renderPipeline();
+  renderDocs(obs.input_documents);
+  $("feature-brief").innerHTML = `
+    <div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap">
+      <span class="tp-id">${esc(obs.task_id)}</span>
+      <h2 style="font-size:16px;font-weight:700">${esc(obs.title)}</h2>
+    </div>
+    <p style="margin-top:8px;font-size:12.5px;color:var(--text);line-height:1.55;white-space:pre-wrap">${esc((obs.description || "").slice(0, 1800))}</p>
+  `;
+  $("step-btn").disabled = (obs.status === "completed");
+  $("finish-btn").disabled = !(obs.current_stage === "ready_to_finish");
+  $("auto-btn").disabled = false;
+  if (obs.feedback) setFeedback("info", obs.feedback);
+}
+
+async function loadTasks() {
+  try {
+    const r = await fetch("/api/tasks");
+    const j = await r.json();
+    state.tasks = j;
+    $("task-count").textContent = `${j.length} tasks`;
+    const sel = $("task-picker");
+    sel.innerHTML = '<option value="">-- choose feature --</option>';
+    j.forEach(t => {
+      const o = document.createElement("option");
+      o.value = t.task_id;
+      o.textContent = `${t.task_id} — ${t.title}`;
+      sel.appendChild(o);
+    });
+  } catch (e) {
+    setFeedback("err", "Failed to load tasks: " + e);
+  }
+}
+
+async function fetchFullTask(task_id) {
+  const r = await fetch(`/api/tasks/${task_id}`);
+  return r.json();
+}
+
+async function doReset() {
+  try {
+    const r = await fetch("/api/reset", { method: "POST", headers: {"Content-Type":"application/json"}, body: "{}" });
+    const j = await r.json();
+    const obs = j.observation || j;
+    applyObservation(obs);
+    state.details = null;
+    renderRewards(null);
+    const full = await fetchFullTask(obs.task_id);
+    renderStories([], "gen-stories", "gen");
+    renderStories(full.golden_stories || [], "gold-stories", "gold");
+    $("gen-count").textContent = "0";
+    $("gold-count").textContent = (full.golden_stories || []).length;
+    setFeedback("ok", `Episode started. Task: ${obs.task_id}. Auto-running pipeline (3s/stage)...`);
+  } catch (e) {
+    setFeedback("err", "Reset failed: " + e);
+    return false;
+  }
+  return true;
+}
+
+async function runEpisode() {
+  if (state.autorun) return;
+  const ok = await doReset();
+  if (!ok) return;
+  state.autorun = true;
+  $("reset-btn").disabled = true;
+  $("stop-btn").disabled = false;
+  const order = ["EXTRACT", "INTERVIEW", "GRAPH", "STORY_GEN", "FINISH"];
+  for (const stage of order) {
+    if (!state.autorun) break;
+    await sleep(AUTORUN_DELAY_MS);
+    if (!state.autorun) break;
+    $("payload").value = STUBS[stage] || "";
+    if (stage === "FINISH") await doFinish();
+    else await runStage();
+  }
+  state.autorun = false;
+  $("reset-btn").disabled = false;
+  $("stop-btn").disabled = true;
+}
+
+function stopEpisode() {
+  state.autorun = false;
+  $("reset-btn").disabled = false;
+  $("stop-btn").disabled = true;
+  setFeedback("info", "Auto-run stopped. Click Run episode to restart.");
+}
+
+async function runStage() {
+  if (!state.obs) return;
+  let actionType = (state.obs.available_actions || [])[0];
+  if (!actionType) { setFeedback("err", "No available action."); return; }
+  const payload = $("payload").value;
+  try {
+    const body = JSON.stringify({ action: { action_type: actionType, payload } });
+    const r = await fetch("/api/step", { method: "POST", headers: {"Content-Type":"application/json"}, body });
+    const j = await r.json();
+    const obs = j.observation || j;
+    applyObservation(obs);
+    if (actionType === "STORY_GEN") {
+      try {
+        const arr = JSON.parse(payload);
+        const list = Array.isArray(arr) ? arr : (arr.stories || arr.generated_stories || arr.user_stories || []);
+        renderStories(list, "gen-stories", "gen");
+        $("gen-count").textContent = list.length;
+      } catch(e) {}
+    }
+    const meta = obs.metadata || j.metadata || {};
+    const reward = (obs.reward != null) ? obs.reward : j.reward;
+    if (meta && meta.composite_0_to_100 != null) {
+      state.details = meta;
+      renderRewards(state.details);
+    }
+    setFeedback(reward >= 0 ? "ok" : "err", `${actionType} → reward ${(+reward).toFixed(3)} (${meta.status || "ok"})`);
+    $("payload").value = "";
+  } catch (e) {
+    setFeedback("err", "Step failed: " + e);
+  }
+}
+
+async function doFinish() {
+  if (!state.obs) return;
+  try {
+    const body = JSON.stringify({ action: { action_type: "FINISH", payload: "" } });
+    const r = await fetch("/api/step", { method: "POST", headers: {"Content-Type":"application/json"}, body });
+    const j = await r.json();
+    const obs = j.observation || j;
+    applyObservation(obs);
+    const meta = obs.metadata || j.metadata || {};
+    state.details = meta;
+    renderRewards(state.details);
+    setFeedback("ok", `Episode complete. Composite ${(state.details.composite_0_to_100 || 0).toFixed(1)}/100 (${state.details.engine || "?"}).`);
+  } catch (e) {
+    setFeedback("err", "Finish failed: " + e);
+  }
+}
+
+function autoFillStub() {
+  const aa = (state.obs && state.obs.available_actions) || [];
+  if (!aa.length) return;
+  const stub = STUBS[aa[0]];
+  if (stub != null) $("payload").value = stub;
+}
+
+$("task-picker").onchange = e => {
+  const id = e.target.value;
+  const t = state.tasks.find(x => x.task_id === id);
+  state.currentTask = t || null;
+  renderTaskPreview(t);
+  $("reset-btn").disabled = !t;
+};
+$("reset-btn").onclick = runEpisode;
+$("stop-btn").onclick = stopEpisode;
+$("step-btn").onclick = runStage;
+$("finish-btn").onclick = doFinish;
+$("auto-btn").onclick = autoFillStub;
+
+function showTab(name) {
+  ["pipeline","leaderboard","about"].forEach(n => {
+    $("pane-" + n).classList.toggle("hidden", n !== name);
+    $("tab-" + n).classList.toggle("active", n === name);
+  });
+}
+
+function colorForScore(c) {
+  if (c >= 75) return "#10b981";
+  if (c >= 65) return "#6366f1";
+  if (c >= 55) return "#f59e0b";
+  return "#ef4444";
+}
+function metricChip(v) {
+  const cls = v >= 75 ? "lb-chip-ok" : v >= 60 ? "lb-chip-mid" : "lb-chip-low";
+  return `<span class="lb-chip ${cls}">${v}</span>`;
+}
+
+function renderLeaderboard() {
+  const body = $("lb-body");
+  body.innerHTML = "";
+  LEADERBOARD.sort((a,b) => b.composite - a.composite).forEach((row, i) => {
+    const tr = document.createElement("tr");
+    if (row.ours) tr.classList.add("lb-row-ours");
+    const color = colorForScore(row.composite);
+    const rankCls = i === 0 ? "gold" : i === 1 ? "silver" : i === 2 ? "bronze" : "";
+    const ourPill = row.ours ? '<span class="lb-chip lb-chip-ours" style="margin-left:6px">Centific</span>' : "";
+    tr.innerHTML = `
+      <td class="lb-rank ${rankCls}">${i+1}</td>
+      <td>
+        <div class="lb-model">${esc(row.model)}${ourPill}</div>
+        <div class="lb-model-sub">${esc(row.vendor)}</div>
+      </td>
+      <td class="lb-bar-cell">
+        <div class="lb-bar-wrap">
+          <div class="lb-bar-track"><div class="lb-bar-fill" style="width:${row.composite}%;background:${color}"></div></div>
+          <span class="lb-pct" style="color:${color}">${row.composite.toFixed(1)}</span>
+        </div>
+      </td>
+      <td>${metricChip(row.alignment)}</td>
+      <td>${metricChip(row.coherence)}</td>
+      <td>${metricChip(row.completeness)}</td>
+      <td>${metricChip(row.compliance)}</td>
+      <td>${metricChip(row.testability)}</td>
+      <td>${metricChip(row.spec_quality)}</td>
+    `;
+    body.appendChild(tr);
+  });
+}
+
+function renderMetricGrid() {
+  const wrap = $("metric-grid");
+  wrap.innerHTML = "";
+  METRIC_WEIGHTS.forEach(m => {
+    const tile = el("div", "metric-tile");
+    tile.innerHTML = `
+      <div class="metric-tile-name" style="color:${m.color}">${m.key}</div>
+      <div class="metric-tile-val" style="color:${m.color}">${m.w}%</div>
+      <div class="metric-tile-w">${m.desc}</div>
+    `;
+    wrap.appendChild(tile);
+  });
+}
+
+renderPipeline();
+renderRewards(null);
+renderLeaderboard();
+renderMetricGrid();
+loadTasks();
+</script>
+</body>
+</html>

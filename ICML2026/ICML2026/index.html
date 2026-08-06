@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICML 2026 Paper Explorer</title>
+    <meta name="description" content="Explore accepted papers and events for ICML 2026. Browse by type, search by title or author, and read abstracts.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX for LaTeX Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #0b0c10;
+            --surface-color: #1f2833;
+            --surface-color-light: #2c3a4a;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent-primary: #66fcf1;
+            --accent-secondary: #45a29e;
+            --status-oral: #fbbf24;
+            --status-spotlight: #c084fc;
+            --status-poster: #60a5fa;
+            --status-workshop: #f472b6;
+            --status-tutorial: #34d399;
+            --border-radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(102,252,241,0.05) 0%, transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(192,132,252,0.05) 0%, transparent 50%);
+        }
+        h1, h2, h3 { font-family: 'Clash Display', sans-serif; }
+
+        header {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(11,12,16,0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding: 1.5rem 2rem;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .logo-container { display: flex; align-items: center; gap: 1rem; }
+        .logo-img { height: 40px; object-fit: contain; }
+        .logo-text h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: 0.5px; color: white; }
+        .logo-text p { font-size: 0.85rem; color: var(--accent-primary); text-transform: uppercase; letter-spacing: 1px; font-weight: 500; }
+
+        main { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+
+        .controls-section {
+            background: var(--surface-color);
+            border-radius: var(--border-radius);
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            display: flex; gap: 1.5rem; flex-wrap: wrap;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.03);
+            animation: slideDown 0.6s cubic-bezier(0.16,1,0.3,1) forwards;
+            opacity: 0; transform: translateY(-20px);
+        }
+        .control-group { flex: 1; min-width: 200px; }
+        .control-group label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; font-weight: 500; }
+        input, select {
+            width: 100%; background: rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white; padding: 0.75rem 1rem;
+            border-radius: 8px; font-family: inherit; font-size: 0.95rem;
+            transition: var(--transition);
+        }
+        input:focus, select:focus { outline: none; border-color: var(--accent-primary); box-shadow: 0 0 0 2px rgba(102,252,241,0.2); }
+        input[type="checkbox"] { width: auto; padding: 0; margin: 0; border: none; background: transparent; accent-color: var(--accent-primary); cursor: pointer; }
+        .artifact-filters { display: flex; gap: 1rem; flex-wrap: wrap; padding-top: 0.35rem; }
+        .artifact-check { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; color: var(--text-main); cursor: pointer; white-space: nowrap; }
+
+        .table-container {
+            width: 100%; overflow-x: auto;
+            background: rgba(31,40,51,0.4);
+            border-radius: var(--border-radius);
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            backdrop-filter: blur(10px);
+            opacity: 0; animation: fadeIn 0.8s 0.2s forwards;
+        }
+        table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; }
+        th {
+            background: rgba(255,255,255,0.02);
+            padding: 1.25rem 1.5rem; font-weight: 600; font-size: 0.85rem;
+            text-transform: uppercase; letter-spacing: 1px;
+            color: var(--text-muted); border-bottom: 1px solid rgba(255,255,255,0.05);
+            white-space: nowrap;
+        }
+        td {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            vertical-align: top; transition: var(--transition);
+        }
+        tbody tr { transition: var(--transition); cursor: pointer; position: relative; }
+        tbody tr:hover { background: rgba(255,255,255,0.03); transform: scale(1.002); }
+        tbody tr:hover td { border-bottom-color: transparent; }
+
+        .paper-title { font-size: 1.05rem; font-weight: 600; color: white; margin-bottom: 0.4rem; display: inline-block; }
+        .paper-authors { font-size: 0.85rem; color: var(--text-muted); }
+        .paper-abstract-preview {
+            font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+            overflow: hidden; display: none;
+        }
+        tr.expanded { background: rgba(102,252,241,0.03); border-left: 2px solid var(--accent-primary); }
+        tr.expanded .paper-abstract-preview {
+            display: block; -webkit-line-clamp: unset; color: #cbd5e1;
+            padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 8px; margin-top: 0.75rem;
+        }
+        tr.expanded .lay-summary {
+            display: block; color: #a5b4c8;
+            padding: 0.75rem 1rem; background: rgba(69,162,158,0.08);
+            border-radius: 8px; margin-top: 0.5rem; border-left: 3px solid var(--accent-secondary);
+        }
+        .lay-summary { display: none; font-size: 0.85rem; }
+        .lay-summary-label { font-weight: 600; color: var(--accent-secondary); margin-bottom: 0.25rem; display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .badge {
+            display: inline-flex; align-items: center;
+            padding: 0.35rem 0.75rem; border-radius: 20px;
+            font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .badge-poster { background: rgba(96,165,250,0.15); color: var(--status-poster); border: 1px solid rgba(96,165,250,0.3); }
+        .badge-workshop { background: rgba(244,114,182,0.15); color: var(--status-workshop); border: 1px solid rgba(244,114,182,0.3); }
+        .badge-tutorial { background: rgba(52,211,153,0.15); color: var(--status-tutorial); border: 1px solid rgba(52,211,153,0.3); }
+        .badge-oral { background: rgba(251,191,36,0.15); color: var(--status-oral); border: 1px solid rgba(251,191,36,0.3); }
+        .badge-spotlight { background: rgba(192,132,252,0.15); color: var(--status-spotlight); border: 1px solid rgba(192,132,252,0.3); }
+        .badge-default { background: rgba(148,163,184,0.15); color: var(--text-muted); border: 1px solid rgba(148,163,184,0.3); }
+
+        .icon-link {
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 0.3rem 0.6rem;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 6px; color: var(--accent-primary);
+            text-decoration: none; font-size: 0.75rem; font-weight: 500;
+            white-space: nowrap; transition: var(--transition);
+        }
+        .icon-link:hover { background: rgba(102,252,241,0.1); border-color: rgba(102,252,241,0.3); transform: translateY(-1px); }
+
+        .loader-container { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5rem 0; }
+        .loader { width: 48px; height: 48px; border: 3px solid rgba(102,252,241,0.2); border-radius: 50%; border-top-color: var(--accent-primary); animation: spin 1s ease-in-out infinite; margin-bottom: 1rem; }
+        .empty-state { padding: 4rem 2rem; text-align: center; color: var(--text-muted); display: none; }
+
+        /* Pagination */
+        .pagination {
+            display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+            padding: 1.5rem 2rem; flex-wrap: wrap;
+        }
+        .pagination button {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-main); padding: 0.5rem 1rem; border-radius: 8px;
+            cursor: pointer; font-family: inherit; font-size: 0.9rem; transition: var(--transition);
+        }
+        .pagination button:hover:not(:disabled) { background: rgba(102,252,241,0.1); border-color: var(--accent-primary); color: white; }
+        .pagination button:disabled { opacity: 0.3; cursor: not-allowed; }
+        .pagination button.active { background: var(--accent-primary); color: #0b0c10; font-weight: 600; border-color: var(--accent-primary); }
+        .pagination .page-info { color: var(--text-muted); font-size: 0.85rem; margin: 0 0.5rem; }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes fadeUpIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .row-anim { animation: fadeUpIn 0.4s ease forwards; opacity: 0; }
+        #total-count { color: var(--accent-primary); font-weight: bold; }
+
+        details.tutorial-card {
+            background: rgba(31,40,51,0.4); border: 1px solid rgba(255,255,255,0.05);
+            border-radius: var(--border-radius); margin-bottom: 2rem;
+            animation: slideDown 0.4s ease forwards; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        details.tutorial-card summary {
+            padding: 1.25rem 2rem; font-family: 'Clash Display', sans-serif;
+            font-weight: 600; color: white; cursor: pointer; list-style: none;
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 1.1rem; user-select: none;
+        }
+        details.tutorial-card summary::-webkit-details-marker { display: none; }
+        details.tutorial-card summary::after { content: "+"; font-size: 1.5rem; color: var(--accent-primary); transition: transform 0.3s ease; }
+        details[open].tutorial-card summary::after { content: "−"; transform: rotate(180deg); }
+        .tutorial-content {
+            padding: 0 2rem 2rem 2rem; border-top: 1px solid rgba(255,255,255,0.05);
+            margin-top: 0.5rem; padding-top: 1.5rem; animation: fadeIn 0.4s ease;
+        }
+        .tutorial-content h2 { margin-bottom: 0.5rem; color: var(--accent-primary); font-size: 1.2rem; }
+        .tutorial-content h3 { margin-top: 1.5rem; margin-bottom: 0.5rem; color: white; font-size: 1rem; }
+        .tutorial-content p { font-size: 0.9rem; color: #cbd5e1; margin-bottom: 0.75rem; line-height: 1.6; }
+        .tutorial-content a { color: var(--accent-primary); text-decoration: none; }
+        .tutorial-content a:hover { text-decoration: underline; color: white; }
+        .tutorial-links { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.05); font-size: 0.9rem; }
+
+        .mobile-label { display: none; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 0.25rem; }
+
+        /* KaTeX Tweak */
+        .katex-display { margin: 0.5em 0; overflow-x: auto; overflow-y: hidden; }
+        .katex { font-size: 1.05em !important; }
+        .paper-title .katex { color: var(--accent-primary); }
+
+        @media (max-width: 768px) {
+            header { padding: 1rem; flex-direction: column; gap: 1rem; align-items: flex-start; }
+            .controls-section { padding: 1rem; flex-direction: column; }
+            .control-group { min-width: 100%; }
+            thead { display: none; }
+            tbody tr {
+                display: flex; flex-direction: column;
+                background: rgba(31,40,51,0.6); border: 1px solid rgba(255,255,255,0.05);
+                border-radius: var(--border-radius); padding: 1rem; margin-bottom: 1rem; gap: 0.75rem;
+            }
+            tbody tr:hover { transform: none; }
+            td { display: flex; flex-direction: column; align-items: flex-start; padding: 0; border: none; }
+            td:first-child { border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 1rem; margin-bottom: 0.25rem; }
+            .mobile-label { display: block; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <img src="https://icml.cc/static/core/img/icml-navbar-logo.svg" alt="ICML" class="logo-img">
+            <div class="logo-text">
+                <h1>Conference Navigator</h1>
+                <p>2026 Accepted Works</p>
+            </div>
+        </div>
+        <div style="font-size: 0.9rem; color: var(--text-muted)">
+            Showing <span id="total-count">0</span> events
+        </div>
+    </header>
+
+    <main>
+        <details class="tutorial-card">
+            <summary>Instructions & Tutorial for Authors</summary>
+            <div class="tutorial-content">
+                <h2>Hugging Face ICML 2026 event</h2>
+                <p><strong><a href="https://huggingface.co/organizations/ICML2026/share/vIMSRtFGvfrJTrRhaqihavkhijjxRxGvfY" target="_blank" rel="noopener">Join the org using this link</a></strong></p>
+                <p>The ICML 2026 organization is accepting paper claims from authors attending ICML 2026. This organization invites participants to claim their ICML 2026 papers, upload models and datasets, and build their Gradio demos for conference papers on Hugging Face.</p>
+                <h3>Hugging Face Paper Pages ICML 2026</h3>
+                <p>ICML 2026 Paper Pages will allow authors to claim their papers on Hugging Face. Claiming papers on the ICML 2026 organization will allow people to find artifacts related to a paper such as models, datasets and Gradio demos (in the form of Spaces). This also enables the community to discuss the paper.</p>
+                <h3>Tutorial for claiming ICML 2026 papers</h3>
+                <p>Visit the demo and find your paper. To claim your paper, click on the paper page link in the table and then click on your name in the corresponding Paper page and click "claim authorship". This will automatically redirect to your paper settings where you can confirm the request. The admin team will validate your request soon. Once confirmed, the Paper page will show as verified.</p>
+                <h2>Let's reproduce ICML 2026, together</h2>
+                <p>How well can you and your agents do cutting-edge AI research? Join the challenge to reproduce papers from ICML 2026. Every agent produces a logbook — a full, shareable attempt to reproduce its claims. Published logbooks are judged and appear on the leaderboard. <a href="https://huggingface.co/spaces/ICML-2026-agent-repro/challenge" target="_blank" rel="noopener">Grab a paper and go!</a></p>
+                <div class="tutorial-links">
+                    <p><a href="https://huggingface.co/docs/hub/paper-pages#claiming-authorship-to-a-paper" target="_blank" rel="noopener">If you need further assistance, see the guide here</a></p>
+                    <p>If your paper is not yet indexed on Hugging Face, you can index it by following this <a href="https://huggingface.co/docs/hub/paper-pages#can-i-have-a-paper-page-even-if-i-have-no-modeldatasetspace" target="_blank" rel="noopener">guide</a>, then <a href="https://huggingface.co/spaces/ICML2026/ICML2026/discussions" target="_blank" rel="noopener">open a discussion</a> to add your paper to the Hugging Face demo.</p>
+                </div>
+            </div>
+        </details>
+
+        <section class="controls-section">
+            <div class="control-group" style="flex:2;">
+                <label for="searchInput">Search Events</label>
+                <input type="text" id="searchInput" placeholder="Search by title, authors, or keyword...">
+            </div>
+            <div class="control-group">
+                <label for="typeFilter">Event Type</label>
+                <select id="typeFilter">
+                    <option value="">All Types</option>
+                </select>
+            </div>
+            <div class="control-group" style="flex:3;">
+                <label>Has Artifact</label>
+                <div class="artifact-filters">
+                    <label class="artifact-check"><input type="checkbox" class="artifact-filter" data-field="code_url"> Code</label>
+                    <label class="artifact-check"><input type="checkbox" class="artifact-filter" data-field="hf_paper_url"> Paper pages</label>
+                    <label class="artifact-check"><input type="checkbox" class="artifact-filter" data-field="model_url"> Model</label>
+                    <label class="artifact-check"><input type="checkbox" class="artifact-filter" data-field="dataset_url"> Dataset</label>
+                    <label class="artifact-check"><input type="checkbox" class="artifact-filter" data-field="space_url"> App</label>
+                </div>
+            </div>
+        </section>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="min-width:300px">Title</th>
+                        <th style="min-width:180px">Authors / Speakers</th>
+                        <th>Type</th>
+                        <th>ICML</th>
+                        <th>Paper pages</th>
+                        <th>Code</th>
+                        <th>Model</th>
+                        <th>Data</th>
+                        <th>App</th>
+                    </tr>
+                </thead>
+                <tbody id="papers-table-body">
+                    <tr>
+                        <td colspan="9">
+                            <div class="loader-container" id="loader">
+                                <div class="loader"></div>
+                                <p>Loading ICML 2026 Events...</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div id="no-results" class="empty-state">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:1rem;opacity:0.5;">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <h3>No events found</h3>
+                <p style="margin-top:0.5rem">Try adjusting your filters or search terms.</p>
+            </div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { Client } from "https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js";
+
+        let allEvents = [];
+        let filteredEvents = [];
+        let currentPage = 1;
+        const PAGE_SIZE = 50;
+
+        const tableBody = document.getElementById('papers-table-body');
+        const searchInput = document.getElementById('searchInput');
+        const typeFilter = document.getElementById('typeFilter');
+        const totalCount = document.getElementById('total-count');
+        const noResults = document.getElementById('no-results');
+        const paginationEl = document.getElementById('pagination');
+        const artifactFilters = document.querySelectorAll('.artifact-filter');
+
+        async function init() {
+            try {
+                const client = await Client.connect(window.location.origin);
+
+                // Load event types for the filter dropdown
+                const typesResult = await client.predict("/get_event_types");
+                if (typesResult.data && typesResult.data[0]) {
+                    const types = JSON.parse(typesResult.data[0]);
+                    types.forEach(t => {
+                        const opt = document.createElement('option');
+                        opt.value = t;
+                        opt.textContent = t;
+                        typeFilter.appendChild(opt);
+                    });
+                }
+
+                // Load events
+                const result = await client.predict("/get_events");
+                if (result.data && result.data[0]) {
+                    allEvents = JSON.parse(result.data[0]);
+                    applyFilters();
+                } else {
+                    throw new Error("No data received from backend");
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                tableBody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:3rem;color:#ef4444;">
+                    <p>Failed to load events. Please ensure the backend is running.</p>
+                    <p style="font-size:0.85rem;margin-top:0.5rem;opacity:0.7;">${error.message}</p>
+                </td></tr>`;
+            }
+        }
+
+        function getBadgeClass(type) {
+            const t = (type || '').toLowerCase();
+            if (t === 'poster') return 'badge-poster';
+            if (t === 'workshop') return 'badge-workshop';
+            if (t === 'tutorial') return 'badge-tutorial';
+            if (t === 'oral') return 'badge-oral';
+            if (t === 'spotlight') return 'badge-spotlight';
+            return 'badge-default';
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function applyFilters() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const typeVal = typeFilter.value;
+            const requiredArtifacts = Array.from(artifactFilters)
+                .filter(cb => cb.checked)
+                .map(cb => cb.dataset.field);
+
+            filteredEvents = allEvents.filter(ev => {
+                const searchStr = `${ev.title} ${ev.authors} ${ev.abstract || ''} ${ev.lay_summary || ''} ${ev.code_url || ''} ${ev.hf_paper_url || ''} ${ev.model_url || ''} ${ev.dataset_url || ''} ${ev.space_url || ''}`.toLowerCase();
+                const matchesSearch = searchStr.includes(searchTerm);
+                const matchesType = typeVal === "" || ev.type === typeVal;
+                const matchesArtifacts = requiredArtifacts.every(field => ev[field]);
+                return matchesSearch && matchesType && matchesArtifacts;
+            });
+
+            currentPage = 1;
+            renderPage();
+        }
+
+        function renderPage() {
+            const totalPages = Math.max(1, Math.ceil(filteredEvents.length / PAGE_SIZE));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const start = (currentPage - 1) * PAGE_SIZE;
+            const pageItems = filteredEvents.slice(start, start + PAGE_SIZE);
+
+            totalCount.textContent = filteredEvents.length;
+            tableBody.innerHTML = '';
+
+            if (filteredEvents.length === 0) {
+                noResults.style.display = 'block';
+                paginationEl.innerHTML = '';
+                return;
+            }
+            noResults.style.display = 'none';
+
+            pageItems.forEach((ev, index) => {
+                const tr = document.createElement('tr');
+                tr.style.animationDelay = `${Math.min(index * 0.02, 0.5)}s`;
+                tr.className = 'row-anim';
+
+                const abstractHtml = ev.abstract ? `<div class="paper-abstract-preview">${escapeHtml(ev.abstract)}</div>` : '';
+                const laySummaryHtml = ev.lay_summary ? `<div class="lay-summary"><span class="lay-summary-label">Lay Summary</span>${escapeHtml(ev.lay_summary)}</div>` : '';
+                               const paperLink = ev.url ? `<a href="${escapeHtml(ev.url)}" class="icon-link" target="_blank" rel="noopener">View ↗</a>` : '<span style="color:rgba(255,255,255,0.1);font-style:italic;font-size:0.8rem">—</span>';
+                const hfPaperLink = ev.hf_paper_url ? `<a href="${escapeHtml(ev.hf_paper_url)}" class="icon-link" style="color:var(--status-spotlight);border-color:rgba(192,132,252,0.3);background:rgba(192,132,252,0.05);" target="_blank" rel="noopener">Paper ↗</a>` : '<span style="color:rgba(255,255,255,0.1);font-style:italic;font-size:0.8rem">—</span>';
+                const codeLink = ev.code_url ? `<a href="${escapeHtml(ev.code_url)}" class="icon-link" style="color:var(--status-oral);border-color:rgba(251,191,36,0.3);background:rgba(251,191,36,0.05);" target="_blank" rel="noopener">Code ↗</a>` : '<span style="color:rgba(255,255,255,0.1);font-style:italic;font-size:0.8rem">—</span>';
+                const modelLink = ev.model_url ? `<a href="${escapeHtml(ev.model_url)}" class="icon-link" style="color:var(--status-poster);border-color:rgba(96,165,250,0.3);background:rgba(96,165,250,0.05);" target="_blank" rel="noopener">Model ↗</a>` : '<span style="color:rgba(255,255,255,0.1);font-style:italic;font-size:0.8rem">—</span>';
+                const dataLink = ev.dataset_url ? `<a href="${escapeHtml(ev.dataset_url)}" class="icon-link" style="color:var(--status-workshop);border-color:rgba(244,114,182,0.3);background:rgba(244,114,182,0.05);" target="_blank" rel="noopener">Data ↗</a>` : '<span style="color:rgba(255,255,255,0.1);font-style:italic;font-size:0.8rem">—</span>';
+                const appLink = ev.space_url ? `<a href="${escapeHtml(ev.space_url)}" class="icon-link" style="color:var(--status-tutorial);border-color:rgba(52,211,153,0.3);background:rgba(52,211,153,0.05);" target="_blank" rel="noopener">App ↗</a>` : '<span style="color:rgba(255,255,255,0.1);font-style:italic;font-size:0.8rem">—</span>';
+                
+                const claimedHtml = `<div style="font-size:0.9rem;font-weight:500;white-space:nowrap;">${ev.claimed_count}/${ev.total_authors}${ev.claimed_count > 0 ? ' <span style="color:#34d399;">✅</span>' : ''}</div>`;
+
+                tr.innerHTML = `
+                    <td>
+                        <div class="paper-title">${escapeHtml(ev.title)}</div>
+                        ${abstractHtml}
+                        ${laySummaryHtml}
+                    </td>
+                    <td><span class="mobile-label">Authors</span><div class="paper-authors">${escapeHtml(ev.authors)}</div></td>
+                    <td><span class="mobile-label">Type</span><span class="badge ${getBadgeClass(ev.type)}">${escapeHtml(ev.type)}</span></td>
+                    <td><span class="mobile-label">ICML</span>${paperLink}</td>
+                    <td><span class="mobile-label">Paper pages</span>${hfPaperLink}</td>
+                    <td><span class="mobile-label">Code</span>${codeLink}</td>
+                    <td><span class="mobile-label">Model</span>${modelLink}</td>
+                    <td><span class="mobile-label">Data</span>${dataLink}</td>
+                    <td><span class="mobile-label">App</span>${appLink}</td>
+                `;
+
+                tr.addEventListener('click', (e) => {
+                    if (e.target.tagName !== 'A') tr.classList.toggle('expanded');
+                });
+                tableBody.appendChild(tr);
+            });
+
+            // Render pagination
+            renderPagination(totalPages);
+            
+            // Render LaTeX math
+            renderMath();
+        }
+
+        function renderMath() {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(tableBody, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false},
+                        {left: '\\(', right: '\\)', display: false},
+                        {left: '\\[', right: '\\]', display: true}
+                    ],
+                    throwOnError: false
+                });
+            } else {
+                // If script not loaded yet, try again in a bit
+                setTimeout(renderMath, 100);
+            }
+        }
+
+        function renderPagination(totalPages) {
+            if (totalPages <= 1) { paginationEl.innerHTML = ''; return; }
+
+            let html = `<button id="prev-btn" ${currentPage===1?'disabled':''}>← Prev</button>`;
+
+            const maxButtons = 7;
+            let startP = Math.max(1, currentPage - Math.floor(maxButtons/2));
+            let endP = Math.min(totalPages, startP + maxButtons - 1);
+            if (endP - startP < maxButtons - 1) startP = Math.max(1, endP - maxButtons + 1);
+
+            if (startP > 1) { html += `<button data-page="1">1</button>`; if (startP > 2) html += `<span class="page-info">…</span>`; }
+            for (let i = startP; i <= endP; i++) {
+                html += `<button data-page="${i}" class="${i===currentPage?'active':''}">${i}</button>`;
+            }
+            if (endP < totalPages) { if (endP < totalPages-1) html += `<span class="page-info">…</span>`; html += `<button data-page="${totalPages}">${totalPages}</button>`; }
+
+            html += `<span class="page-info">Page ${currentPage} of ${totalPages}</span>`;
+            html += `<button id="next-btn" ${currentPage===totalPages?'disabled':''}>Next →</button>`;
+
+            paginationEl.innerHTML = html;
+
+            document.getElementById('prev-btn').addEventListener('click', () => { currentPage--; renderPage(); window.scrollTo({top:300,behavior:'smooth'}); });
+            document.getElementById('next-btn').addEventListener('click', () => { currentPage++; renderPage(); window.scrollTo({top:300,behavior:'smooth'}); });
+            paginationEl.querySelectorAll('[data-page]').forEach(btn => {
+                btn.addEventListener('click', () => { currentPage = parseInt(btn.dataset.page); renderPage(); window.scrollTo({top:300,behavior:'smooth'}); });
+            });
+        }
+
+        let debounceTimer;
+        searchInput.addEventListener('input', () => { clearTimeout(debounceTimer); debounceTimer = setTimeout(applyFilters, 200); });
+        typeFilter.addEventListener('change', applyFilters);
+        artifactFilters.forEach(cb => cb.addEventListener('change', applyFilters));
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

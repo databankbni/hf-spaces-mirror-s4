@@ -1,0 +1,32 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: webapp/Dockerfile
+    restart: always
+    env_file: .env
+    environment:
+      JOBS_DIR: /data/jobs
+      TEMPLATE_PATH: /app/webapp/template/Template.xlsx
+    expose:
+      - "8000"
+    volumes:
+      - app_data:/data
+
+  caddy:
+    image: caddy:2-alpine
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  app_data:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MarketShop</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;600;700&display=swap" rel="stylesheet">
+  <script src="socket.io/socket.io.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body { width: 100vw; height: 100vh; overflow: hidden; background: #1a2e1a; font-family: 'Kanit', system-ui, sans-serif; color: #fff; }
+
+    #gameCanvas { display: block; background: #dff0d8; touch-action: none; }
+
+    #hud { position: fixed; top: 0; left: 0; right: 0; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(180deg, rgba(0,0,0,.55), transparent); pointer-events: none; }
+    #hud .money { font-size: 1.2rem; font-weight: 700; color: #ffd93d; text-shadow: 0 2px 4px rgba(0,0,0,.5); }
+    #hud .stats { font-size: .8rem; color: #dfe; }
+
+    #upgradePanel { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; background: rgba(0,0,0,.55); padding: 8px; border-radius: 12px; }
+    .upgradeBtn { background: #2c3e50; color: #fff; border: none; border-radius: 8px; padding: 8px 12px; font: inherit; font-size: .72rem; cursor: pointer; text-align: center; line-height: 1.4; }
+    .upgradeBtn:active { transform: scale(.95); }
+    .upgradeBtn.maxed { opacity: .5; }
+
+    #carryBar { position: fixed; top: 50px; left: 16px; display: flex; gap: 4px; }
+    .carryIcon { width: 28px; height: 28px; background: rgba(0,0,0,.4); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+
+    #actionPrompt { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.7); padding: 8px 16px; border-radius: 10px; font-size: .82rem; display: none; }
+
+    #loadScreen { position: fixed; inset: 0; z-index: 100; background: #1a2e1a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+    #loadScreen.hidden { display: none; }
+    .load-title { font-size: 1.8rem; font-weight: 700; letter-spacing: 2px; }
+  </style>
+</head>
+<body>
+  <div id="loadScreen">
+    <div class="load-title">🏪 MarketShop</div>
+    <div style="font-size:.8rem;color:#9c9">กำลังเชื่อมต่อ...</div>
+  </div>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <div id="hud">
+    <div class="money" id="moneyDisplay">฿0</div>
+    <div class="stats" id="statsDisplay">รับ 0 คน · พลาด 0 คน</div>
+  </div>
+
+  <div id="carryBar"></div>
+  <div id="actionPrompt"></div>
+
+  <div id="upgradePanel"></div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

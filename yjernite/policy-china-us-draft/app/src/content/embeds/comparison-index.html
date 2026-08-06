@@ -1,0 +1,365 @@
+<div class="comparison-widget" data-view="hub">
+  <div class="comparison-widget__viewport">
+    <div class="comparison-index" data-panel="hub" hidden>
+      <p class="comparison-index__loading">Loading comparison…</p>
+          </div>
+  </div>
+</div>
+<script>
+  (() => {
+    const DATA_PATHS = [
+      "/data/comparison-cards.json",
+      "./assets/data/comparison-cards.json",
+      "../assets/data/comparison-cards.json",
+      "/assets/data/comparison-cards.json",
+    ];
+
+    const HEADING_MATCH = {
+      "ii-a": /^II\.A\./,
+      "ii-b1a": /^II\.B\.1\.a\./,
+      "ii-b1b": /^II\.B\.1\.b\./,
+      "ii-b2": /^II\.B\.2\./,
+      "ii-c": /^II\.C\./,
+      "iii-a1": /^III\.A\.1\./,
+      "iii-a2": /^III\.A\.2\./,
+      "iii-b": /^III\.B\./,
+    };
+
+    /** @type {Promise<object>|null} */
+    let dataPromise = null;
+
+    function loadData() {
+      if (!dataPromise) {
+        dataPromise = fetchFirst(DATA_PATHS).then((text) => JSON.parse(text));
+      }
+      return dataPromise;
+    }
+
+    async function fetchFirst(paths) {
+      for (const path of paths) {
+        try {
+          const res = await fetch(path, { cache: "no-cache" });
+          if (res.ok) return res.text();
+        } catch (_) {
+          /* try next path */
+        }
+      }
+      throw new Error("comparison-cards.json not found");
+    }
+
+    function el(tag, className, attrs) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (attrs) {
+        for (const [key, value] of Object.entries(attrs)) {
+          if (value == null) continue;
+          node.setAttribute(key, value);
+        }
+      }
+      return node;
+    }
+
+    function renderHubPoint(point) {
+      const details = el("details", "hub-point");
+      const summary = el("summary");
+      const head = el("span", "hub-point__head");
+      head.textContent = point.head;
+      const gloss = el("span", "hub-point__gloss");
+      gloss.textContent = point.gloss;
+      summary.append(head, gloss);
+
+      const body = el("div", "hub-point__body");
+      body.innerHTML = point.bodyHtml || "";
+      details.append(summary, body);
+      return details;
+    }
+
+    function renderHubCol(side, points) {
+      const col = el("div", `hub-col hub-col--${side}`);
+      for (const point of points || []) col.append(renderHubPoint(point));
+      return col;
+    }
+
+    function renderBand(band) {
+      const section = el("section", "comparison-band");
+      const label = el("h3", "comparison-band__label");
+      label.textContent = band.label;
+      const grid = el("div", "hub-grid");
+      grid.append(renderHubCol("us", band.us), renderHubCol("cn", band.cn));
+      section.append(label, grid);
+      return section;
+    }
+
+    function renderCardFoot(data) {
+      const nav = el("nav", "comparison-card__foot", { "aria-label": "Comparison navigation" });
+      const hubBtn = el("button", "comparison-card__pill comparison-card__pill--hub", {
+        type: "button",
+        "data-card": "hub",
+      });
+      hubBtn.textContent = "All";
+      nav.append(hubBtn);
+
+      const also = el("span", "comparison-card__foot-label");
+      also.textContent = "Also:";
+      nav.append(also);
+
+      for (const pill of data.navPills) {
+        const btn = el("button", "comparison-card__pill", { type: "button", "data-card": pill.id });
+        btn.textContent = pill.label;
+        nav.append(btn);
+      }
+
+      return nav;
+    }
+
+    function renderCard(card, data, { inline = false, idSuffix = "" } = {}) {
+      const article = el("article", inline ? "comparison-card comparison-card--inline" : "comparison-card", {
+        "data-panel": card.id,
+      });
+      if (!inline) article.hidden = true;
+
+      const header = el("header", "comparison-card__header");
+      const eyebrow = el("p", "comparison-card__eyebrow");
+      eyebrow.textContent = card.eyebrow;
+      const thesis = el("p", "comparison-card__thesis");
+      thesis.textContent = card.thesis;
+
+      const sides = el("div", "comparison-card__sides");
+      const usLabel = el("span", "comparison-card__side-label comparison-card__side-label--us", {
+        id: `comparison-${card.id}-col-us${idSuffix}`,
+      });
+      usLabel.textContent = "United States";
+      const cnLabel = el("span", "comparison-card__side-label comparison-card__side-label--cn", {
+        id: `comparison-${card.id}-col-cn${idSuffix}`,
+      });
+      cnLabel.textContent = "China";
+      sides.append(usLabel, el("span", "comparison-card__side-rule", { "aria-hidden": "true" }), cnLabel);
+
+      header.append(eyebrow, thesis, sides);
+      article.append(header);
+
+      for (const band of card.bands) article.append(renderBand(band));
+      if (!inline) article.append(renderCardFoot(data));
+
+      return article;
+    }
+
+    function buildHubIndex(data) {
+      const panel = el("div", "comparison-index", { "data-panel": "hub" });
+      const intro = el("header", "comparison-index__intro");
+      const subtitle = el("p", "comparison-index__subtitle");
+      subtitle.textContent = data.meta.subtitle;
+      intro.append(subtitle);
+
+      const grid = el("ul", "comparison-index__grid");
+      for (const card of data.cards) {
+        const li = el("li");
+        const tile = el("article", "comparison-index__tile");
+
+        const num = el("span", "comparison-index__num");
+        num.textContent = card.num;
+
+        const link = el("a", "comparison-index__card-link", { href: "#", "data-card": card.id });
+        const titleSpan = el("span", "comparison-index__title");
+        titleSpan.textContent = card.title;
+        const descSpan = el("span", "comparison-index__desc");
+        descSpan.textContent = card.hubDesc;
+        link.append(titleSpan, descSpan);
+
+        const sections = el("div", "comparison-index__sections");
+        const sectionsLabel = el("span", "comparison-index__sections-label");
+        sectionsLabel.textContent = "Report sections:";
+        const list = el("ul", "comparison-index__section-list");
+
+        for (const item of card.sectionLinks) {
+          const liSection = el("li");
+          const sectionLink = el("a", "comparison-index__section-link", {
+            href: "#",
+            "data-section": item.section,
+          });
+          sectionLink.append(document.createTextNode(`${item.label} `));
+          const tip = el("span", "comparison-index__tooltip", { role: "tooltip" });
+          tip.textContent = item.tooltip;
+          sectionLink.append(tip);
+          liSection.append(sectionLink);
+          list.append(liSection);
+        }
+
+        sections.append(sectionsLabel, list);
+        tile.append(num, link, sections);
+        li.append(tile);
+        grid.append(li);
+      }
+
+      panel.append(intro, grid);
+      return panel;
+    }
+
+    function renderWidget(widget, data) {
+      const viewport = widget.querySelector(".comparison-widget__viewport");
+      if (!viewport) return;
+
+      viewport.replaceChildren(buildHubIndex(data));
+      for (const card of data.cards) {
+        viewport.append(renderCard(card, data));
+      }
+    }
+
+    function resolveAnchor(key) {
+      const re = HEADING_MATCH[key];
+      if (!re) return null;
+      const main = document.querySelector(".content-grid main");
+      if (!main) return null;
+      for (const h of main.querySelectorAll("h3, h4, h5")) {
+        const text = (h.textContent || "").trim();
+        if (!re.test(text)) continue;
+        const id = h.id || h.querySelector("[id]")?.id;
+        if (id) return id;
+      }
+      return null;
+    }
+
+    function showView(widget, view) {
+      widget.dataset.view = view;
+      widget.querySelectorAll("[data-panel]").forEach((panel) => {
+        panel.hidden = panel.dataset.panel !== view;
+      });
+      widget.querySelectorAll(".comparison-card__pill[data-card]").forEach((pill) => {
+        if (pill.dataset.card === view) pill.setAttribute("aria-current", "page");
+        else pill.removeAttribute("aria-current");
+      });
+    }
+
+    function wireTooltips(root) {
+      const OFFSET = 14;
+      const PAD = 8;
+
+      function placeTooltip(tip, x, y) {
+        tip.style.setProperty("--tooltip-x", "0px");
+        tip.style.setProperty("--tooltip-y", "0px");
+
+        const w = tip.offsetWidth;
+        const h = tip.offsetHeight;
+        let left = x + OFFSET;
+        let top = y + OFFSET;
+
+        if (left + w > window.innerWidth - PAD) left = x - w - OFFSET;
+        if (top + h > window.innerHeight - PAD) top = y - h - OFFSET;
+        left = Math.max(PAD, Math.min(left, window.innerWidth - w - PAD));
+        top = Math.max(PAD, Math.min(top, window.innerHeight - h - PAD));
+
+        tip.style.setProperty("--tooltip-x", `${left}px`);
+        tip.style.setProperty("--tooltip-y", `${top}px`);
+      }
+
+      function clearTooltip(tip) {
+        tip.style.removeProperty("--tooltip-x");
+        tip.style.removeProperty("--tooltip-y");
+      }
+
+      root.querySelectorAll(".comparison-index__section-link").forEach((link) => {
+        const tip = link.querySelector(".comparison-index__tooltip");
+        if (!tip) return;
+
+        const move = (e) => placeTooltip(tip, e.clientX, e.clientY);
+        link.addEventListener("mouseenter", move);
+        link.addEventListener("mousemove", move);
+        link.addEventListener("mouseleave", () => clearTooltip(tip));
+
+        link.addEventListener("focus", () => {
+          const r = link.getBoundingClientRect();
+          placeTooltip(tip, r.left + r.width / 2, r.bottom);
+        });
+        link.addEventListener("blur", () => clearTooltip(tip));
+      });
+    }
+
+    function wireColumnLabels(card) {
+      const usId = card.querySelector(".comparison-card__side-label--us")?.id;
+      const cnId = card.querySelector(".comparison-card__side-label--cn")?.id;
+      if (usId) {
+        card.querySelectorAll(".hub-col--us").forEach((col) => {
+          col.setAttribute("aria-labelledby", usId);
+        });
+      }
+      if (cnId) {
+        card.querySelectorAll(".hub-col--cn").forEach((col) => {
+          col.setAttribute("aria-labelledby", cnId);
+        });
+      }
+    }
+
+    function mountInlineSlots(data) {
+      document.querySelectorAll(".comparison-inline-slot[data-card]:not([data-mounted])").forEach((slot) => {
+        const cardId = slot.dataset.card;
+        const card = data.cards.find((c) => c.id === cardId);
+        if (!card) return;
+
+        const rendered = renderCard(card, data, {
+          inline: true,
+          idSuffix: `-${cardId}-inline`,
+        });
+
+        wireColumnLabels(rendered);
+        slot.replaceChildren(rendered);
+        slot.dataset.mounted = "true";
+      });
+    }
+
+    function wireWidget(widget, data) {
+      if (!widget || widget.dataset.wired === "true") return;
+      widget.dataset.wired = "true";
+
+      widget.querySelectorAll(".comparison-card").forEach(wireColumnLabels);
+
+      widget.querySelectorAll("[data-section]").forEach((link) => {
+        const id = resolveAnchor(link.dataset.section);
+        if (id) link.href = `#${id}`;
+      });
+
+      widget.querySelectorAll("[data-card]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          const card = el.dataset.card;
+          if (!card) return;
+          if (el.matches(".comparison-index__section-link")) return;
+          e.preventDefault();
+          showView(widget, card);
+        });
+      });
+
+      showView(widget, "hub");
+      wireTooltips(widget);
+      mountInlineSlots(data);
+    }
+
+    async function bootstrap() {
+      let data;
+      try {
+        data = await loadData();
+      } catch (err) {
+        console.error("[comparison-index]", err);
+        document.querySelectorAll(".comparison-widget").forEach((widget) => {
+          const viewport = widget.querySelector(".comparison-widget__viewport");
+          if (viewport) {
+            viewport.innerHTML = '<p class="comparison-index__error">Could not load comparison data.</p>';
+          }
+        });
+        return;
+      }
+
+      document.querySelectorAll(".comparison-widget:not([data-rendered])").forEach((widget) => {
+        widget.dataset.rendered = "true";
+        renderWidget(widget, data);
+        wireWidget(widget, data);
+      });
+
+      mountInlineSlots(data);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bootstrap, { once: true });
+    } else {
+      bootstrap();
+    }
+  })();
+</script>

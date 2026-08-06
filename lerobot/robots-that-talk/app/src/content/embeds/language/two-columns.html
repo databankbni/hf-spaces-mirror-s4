@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+  .lcol { font-family: system-ui, sans-serif; color: #e8eaf0; max-width: 880px; margin: 0 auto; }
+  .lcol * { box-sizing: border-box; }
+  .lcol .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 16px; }
+  .lcol .chip { border: 1px solid #2a2d3a; border-radius: 999px; padding: 5px 12px; font-size: 12.5px; cursor: pointer; transition: all .14s; background: rgba(255,255,255,0.02); }
+  .lcol .chip:hover, .lcol .chip.sel { transform: translateY(-1px); }
+  .lcol .chip[data-col="persistent"].sel { border-color: #8b5cf6; color: #c4b5fd; background: rgba(139,92,246,.14); }
+  .lcol .chip[data-col="events"].sel { border-color: #ec4899; color: #f9a8d4; background: rgba(236,72,153,.14); }
+  .lcol .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 620px){ .lcol .cols { grid-template-columns: 1fr; } }
+  .lcol .card { border: 1.5px solid #2a2d3a; border-radius: 12px; padding: 14px; transition: border-color .15s, box-shadow .15s; }
+  .lcol .card.persistent { border-color: rgba(139,92,246,.4); }
+  .lcol .card.events { border-color: rgba(236,72,153,.4); }
+  .lcol .card.dim { opacity: .4; }
+  .lcol .card.hot.persistent { box-shadow: 0 0 0 2px rgba(139,92,246,.5) inset; }
+  .lcol .card.hot.events { box-shadow: 0 0 0 2px rgba(236,72,153,.5) inset; }
+  .lcol .card h4 { margin: 0; font-size: 14px; font-family: ui-monospace, monospace; }
+  .lcol .card .sub { font-size: 11.5px; color: #8b8fa8; margin: 3px 0 10px; }
+  .lcol .card .q { font-size: 12px; color: #b8bccb; font-style: italic; margin-bottom: 10px; }
+  .lcol .lane { font-size: 12px; padding: 6px 8px; border-radius: 6px; margin-bottom: 5px; background: rgba(255,255,255,0.03); display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .lcol .lane.on { background: rgba(255,255,255,0.07); }
+  .lcol .lane .ln { display:flex; align-items:center; }
+  .lcol .lane code { font-family: ui-monospace, monospace; font-size: 11.5px; }
+  .lcol .lane .tag { font-size: 10px; color: #8b8fa8; }
+  .lcol .cdot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:8px; flex:0 0 auto; }
+  .lcol .strip { display:flex; gap:2px; margin-top:12px; }
+  .lcol .strip span { flex:1; height:12px; border-radius:2px; background:rgba(255,255,255,0.06); }
+  .lcol .strip.persistent span { background:rgba(139,92,246,.5); }
+  .lcol .strip.events span.on { background:#ec4899; }
+  .lcol .striplab { font-size:10.5px; color:#8b8fa8; margin-top:6px; line-height:1.35; }
+  .lcol .why { margin-top: 14px; border: 1px solid #2a2d3a; border-left: 3px solid #8b8fa8; border-radius: 8px; padding: 11px 13px; font-size: 12.5px; color: #c8ccda; min-height: 40px; }
+  .lcol .why b { color: #e8eaf0; }
+  [data-theme="light"] .lcol { color: #1f2937; }
+  [data-theme="light"] .lcol .chip { border-color: #e2e4e9; background: #fafbfc; }
+  [data-theme="light"] .lcol .chip[data-col="persistent"].sel { color: #6d28d9; background: #f3f0fc; }
+  [data-theme="light"] .lcol .chip[data-col="events"].sel { color: #be185d; background: #fff1f5; }
+  [data-theme="light"] .lcol .card { border-color: #e2e4e9; }
+  [data-theme="light"] .lcol .card .sub, [data-theme="light"] .lcol .lane .tag { color: #6b7280; }
+  [data-theme="light"] .lcol .card .q { color: #4b5563; }
+  [data-theme="light"] .lcol .lane { background: #f5f6f8; }
+  [data-theme="light"] .lcol .lane.on { background: #eef0f4; }
+  [data-theme="light"] .lcol .strip span { background: rgba(0,0,0,0.06); }
+  [data-theme="light"] .lcol .striplab { color: #6b7280; }
+  [data-theme="light"] .lcol .why { border-color: #e2e4e9; color: #374151; }
+  [data-theme="light"] .lcol .why b { color: #111827; }
+</style>
+</head>
+<body>
+<div class="lcol">
+  <div class="chips" data-chips></div>
+  <div class="cols">
+    <div class="card persistent" data-card="persistent">
+      <h4>language_persistent</h4>
+      <div class="sub">broadcast across every frame</div>
+      <div class="q">"what is true right now?"</div>
+      <div class="lane" data-style="subtask"><span class="ln"><span class="cdot" style="background:#8b5cf6"></span><code>subtask</code></span><span class="tag">active step</span></div>
+      <div class="lane" data-style="plan"><span class="ln"><span class="cdot" style="background:#6366f1"></span><code>plan</code></span><span class="tag">numbered plan</span></div>
+      <div class="lane" data-style="memory"><span class="ln"><span class="cdot" style="background:#f59e0b"></span><code>memory</code></span><span class="tag">compressed history</span></div>
+      <div class="lane" data-style="task_aug"><span class="ln"><span class="cdot" style="background:#a78bfa"></span><code>task_aug</code></span><span class="tag">rephrasings</span></div>
+      <div class="strip persistent" data-strip="persistent"></div>
+      <div class="striplab">one value, repeated on every frame &rarr; dictionary-encodes to ~nothing</div>
+    </div>
+    <div class="card events" data-card="events">
+      <h4>language_events</h4>
+      <div class="sub">only on the exact frame</div>
+      <div class="q">"what happened at this instant?"</div>
+      <div class="lane" data-style="interjection"><span class="ln"><span class="cdot" style="background:#ec4899"></span><code>interjection</code></span><span class="tag">user utterance</span></div>
+      <div class="lane" data-style="say"><span class="ln"><span class="cdot" style="background:#06b6d4"></span><code>say</code></span><span class="tag">spoken tool call</span></div>
+      <div class="lane" data-style="vqa"><span class="ln"><span class="cdot" style="background:#10b981"></span><code>vqa</code></span><span class="tag">Q/A pair</span></div>
+      <div class="strip events" data-strip="events"></div>
+      <div class="striplab">rows only where something fired &rarr; storage scales with emissions, not frames</div>
+    </div>
+  </div>
+  <div class="why" data-why>Hover a style above. <b>Persistent</b> rows stay active until replaced and cost almost nothing (the repeated value dictionary-encodes). <b>Event</b> rows exist only where something fired, so storage scales with emissions, not frames.</div>
+</div>
+<script>
+(function(){
+  var root = document.querySelector('.lcol:not([data-init])') || document.querySelector('.lcol');
+  if(!root || root.dataset.init) return; root.dataset.init = '1';
+  var styles = [
+    {s:'subtask', col:'persistent', why:'<b>subtask</b> is the step active right now. It stays true until the next subtask replaces it, so it belongs in the broadcast column.'},
+    {s:'plan', col:'persistent', why:'<b>plan</b> is the standing high-level plan, refreshed when the user interjects. Active state, so persistent.'},
+    {s:'memory', col:'persistent', why:'<b>memory</b> is the compressed running history. It holds until updated, so persistent.'},
+    {s:'task_aug', col:'persistent', why:'<b>task_aug</b> rephrasings of the task apply to the whole episode, so persistent.'},
+    {s:'interjection', col:'events', why:'<b>interjection</b> is a user utterance at one instant. It does not persist, so it is an event on its exact frame.'},
+    {s:'say', col:'events', why:'<b>say</b> is a spoken response, a tool-call atom. It fires once, on one frame, so it is an event.'},
+    {s:'vqa', col:'events', why:'<b>vqa</b> question/answer pairs are emitted at a specific frame and view. Events, with a camera tag for disambiguation.'}
+  ];
+  // storage-cost frame strips: persistent = same value every frame; events = sparse pins
+  var NCELLS = 18, eventCells = {3:1, 11:1};
+  root.querySelectorAll('.strip').forEach(function(strip){
+    var isEvents = strip.getAttribute('data-strip') === 'events';
+    for(var i=0;i<NCELLS;i++){
+      var c = document.createElement('span');
+      if(isEvents && eventCells[i]) c.className = 'on';
+      strip.appendChild(c);
+    }
+  });
+
+  var chips = root.querySelector('[data-chips]');
+  var why = root.querySelector('[data-why]');
+  var cardP = root.querySelector('[data-card="persistent"]');
+  var cardE = root.querySelector('[data-card="events"]');
+  function clear(){
+    root.querySelectorAll('.chip').forEach(function(c){c.classList.remove('sel');});
+    root.querySelectorAll('.lane').forEach(function(l){l.classList.remove('on');});
+    cardP.classList.remove('hot','dim'); cardE.classList.remove('hot','dim');
+  }
+  styles.forEach(function(o){
+    var c = document.createElement('span');
+    c.className = 'chip'; c.textContent = o.s; c.setAttribute('data-col', o.col);
+    function on(){
+      clear(); c.classList.add('sel');
+      var hot = o.col === 'persistent' ? cardP : cardE;
+      var cold = o.col === 'persistent' ? cardE : cardP;
+      hot.classList.add('hot'); cold.classList.add('dim');
+      var lane = hot.querySelector('[data-style="'+o.s+'"]'); if(lane) lane.classList.add('on');
+      why.innerHTML = o.why;
+    }
+    c.addEventListener('mouseenter', on);
+    c.addEventListener('click', on);
+    chips.appendChild(c);
+  });
+})();
+</script>
+</body>
+</html>

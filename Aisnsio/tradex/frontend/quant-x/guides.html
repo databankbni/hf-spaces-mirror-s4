@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="theme-color" content="#0b0f17">
+<title>Guides — Quant X</title>
+<meta name="description" content="Quant X guides: install on Windows, connect NinjaTrader, MetaTrader 5 or TradingView, run your first campaign, read the morning briefing, feed the brain, master the nine gates.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0f17;--bg-raise:#0f1521;--bg-panel:#111928;
+  --line:#1d2737;--line-bright:#2a3a52;
+  --ink:#e8eef7;--ink-2:#9aa8bc;--ink-3:#5f6f86;
+  --accent:#22d3ee;--accent-dim:rgba(34,211,238,.12);--accent-line:rgba(34,211,238,.35);
+  --pos:#34d399;--warn:#fbbf24;--violet:#a78bfa;
+  --radius:14px;--radius-sm:9px;
+  --font-d:'Space Grotesk',system-ui,-apple-system,sans-serif;
+  --font-m:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --maxw:1180px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-d);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
+::selection{background:var(--accent);color:#04141a}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+.mono{font-family:var(--font-m)}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.rv.on{opacity:1;transform:none}
+
+header{position:sticky;top:0;z-index:50;background:rgba(11,15,23,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:28px;height:66px}
+.logo{font-family:var(--font-m);font-weight:700;font-size:18px;letter-spacing:.06em;white-space:nowrap}
+.logo .sl{color:var(--accent)}.logo .vx{color:var(--ink-3);font-weight:500}
+.nav-links{display:flex;gap:26px;margin-left:12px;font-size:14.5px;color:var(--ink-2)}
+.nav-links a:hover{color:var(--ink)}
+.nav-links a.here{color:var(--accent)}
+.nav-cta{margin-left:auto;display:flex;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:15px;padding:11px 22px;border-radius:10px;border:1px solid transparent;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-ghost{border-color:var(--line-bright);color:var(--ink-2)}
+.btn-ghost:hover{color:var(--ink)}
+.btn-acc{background:var(--accent);color:#04141a}
+.btn-acc:hover{box-shadow:0 6px 28px rgba(34,211,238,.35)}
+.burger{display:none;background:none;border:1px solid var(--line-bright);border-radius:8px;color:var(--ink);padding:8px 10px;cursor:pointer;font-family:var(--font-m)}
+.m-menu{display:none;border-top:1px solid var(--line);background:var(--bg-raise)}
+.m-menu.open{display:block}
+.m-menu a{display:block;padding:14px 24px;border-bottom:1px solid var(--line);color:var(--ink-2);font-size:15px}
+
+.hero{padding:72px 0 36px;position:relative;overflow:hidden}
+.hero-glow{position:absolute;inset:-40% -20% auto -20%;height:160%;pointer-events:none;background:radial-gradient(600px 320px at 30% 0%,rgba(34,211,238,.11),transparent 60%)}
+.eyebrow{font-family:var(--font-m);font-size:12.5px;letter-spacing:.22em;color:var(--accent);text-transform:uppercase;margin-bottom:18px;display:block}
+h1{font-size:clamp(34px,5vw,54px);line-height:1.06;font-weight:700;letter-spacing:-.02em}
+.hero-sub{max-width:620px;color:var(--ink-2);font-size:18px;margin-top:18px}
+.searchbar{margin-top:30px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search{font-family:var(--font-m);font-size:13px;background:var(--bg-panel);border:1px solid var(--line-bright);border-radius:10px;color:var(--ink);padding:12px 16px;flex:1;min-width:220px;max-width:420px}
+.search::placeholder{color:var(--ink-3)}
+.search:focus{outline:none;border-color:var(--accent-line)}
+
+section{padding:44px 0 90px}
+.chiprow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+.chip{font-family:var(--font-m);font-size:11px;letter-spacing:.08em;padding:7px 14px;border-radius:20px;border:1px solid var(--line-bright);color:var(--ink-2);cursor:pointer;background:none;transition:all .15s}
+.chip:hover{color:var(--ink)}
+.chip.on{background:var(--accent-dim);border-color:var(--accent-line);color:var(--accent)}
+.ggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.ggrid>*{min-width:0}
+.gcard{border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-raise);padding:22px;display:flex;flex-direction:column;gap:10px;transition:border-color .2s,transform .2s;position:relative}
+.gcard:hover{border-color:var(--accent-line);transform:translateY(-3px)}
+.gcard .cat{font-family:var(--font-m);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:8px}
+.gcard .cat::before{content:"";width:7px;height:7px;border-radius:2px;background:currentColor}
+.gcard.setup .cat{color:var(--pos)}
+.gcard.engine .cat{color:var(--accent)}
+.gcard.deploy .cat{color:var(--violet)}
+.gcard.risk .cat{color:var(--warn)}
+.gcard h3{font-size:17px;font-weight:600;line-height:1.3}
+.gcard p{font-size:13.5px;color:var(--ink-2);flex:1}
+.gcard .meta{font-family:var(--font-m);font-size:10.5px;color:var(--ink-3);display:flex;gap:14px;letter-spacing:.05em;border-top:1px solid var(--line);padding-top:12px}
+.gcard .soon{position:absolute;top:16px;right:16px;font-family:var(--font-m);font-size:9px;letter-spacing:.12em;color:var(--warn);border:1px solid rgba(251,191,36,.35);border-radius:20px;padding:3px 8px}
+.empty{padding:44px;text-align:center;color:var(--ink-3);font-family:var(--font-m);font-size:13px;grid-column:1/-1}
+
+footer{border-top:1px solid var(--line);padding:56px 0 40px;background:var(--bg-raise)}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:36px;margin-bottom:40px}
+.foot-grid h5{font-family:var(--font-m);font-size:11px;letter-spacing:.2em;color:var(--ink-3);text-transform:uppercase;margin-bottom:16px}
+.foot-grid a{display:block;color:var(--ink-2);font-size:14.5px;padding:5px 0}
+.foot-grid a:hover{color:var(--accent)}
+.foot-brand p{color:var(--ink-3);font-size:13.5px;margin-top:14px;max-width:300px}
+.legal{border-top:1px solid var(--line);padding-top:26px;font-size:12.5px;color:var(--ink-3);line-height:1.7}
+
+@media(max-width:1020px){.ggrid{grid-template-columns:repeat(2,1fr)}.foot-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){.nav-links{display:none}.burger{display:block}.nav-cta .btn-ghost{display:none}}
+@media(max-width:640px){.ggrid{grid-template-columns:1fr}.foot-grid{grid-template-columns:1fr}.nav{gap:12px;height:60px}.logo{font-size:14.5px}.nav-cta{gap:8px}.nav-cta .btn{padding:9px 13px;font-size:13px;border-radius:8px}}
+  .guide-soon{cursor:not-allowed;opacity:.62}
+  .guide-soon:hover{transform:none !important}
+</style>
+</head>
+<body data-qx="marketing">
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="index.html">QUANT<span class="sl"> //</span> <span class="vx">X</span></a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="how-it-works.html">How</a>
+      <a href="index.html#data">Engine</a>
+      <a href="dashboard.html">Desk</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="guides.html" class="here">Guides</a>
+    </nav>
+      <span data-qx-switch="quantx"></span>
+      <span data-qx-session></span>
+    <div class="nav-cta">
+      <a class="btn btn-ghost" href="/login?mode=signup">Sign in</a>
+      <a class="btn btn-acc" href="pricing.html">Get Quant X</a>
+      <button class="burger mono" id="burger" aria-label="Menu" aria-expanded="false">≡</button>
+    </div>
+  </div>
+  <nav class="m-menu" id="mmenu" aria-label="Mobile">
+    <a href="how-it-works.html">How</a><a href="dashboard.html">Desk</a><a href="pricing.html">Pricing</a><a href="guides.html">Guides</a><a href="/login?mode=signup">Sign in</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="wrap">
+    <span class="eyebrow rv">Guides</span>
+    <h1 class="rv">From switch-on<br>to first survivor.</h1>
+    <p class="hero-sub rv">Plain-English guides for every station of the machine — setup, campaigns, the brain, the gates, and deploying to your platform. No coding anywhere.</p>
+    <div class="searchbar rv"><input class="search" id="gsearch" placeholder="search guides… e.g. tradovate, prop, roll"></div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="chiprow" id="gchips">
+      <button class="chip on" data-c="all">ALL</button>
+      <button class="chip" data-c="setup">GETTING STARTED</button>
+      <button class="chip" data-c="engine">THE ENGINE</button>
+      <button class="chip" data-c="deploy">DEPLOY</button>
+      <button class="chip" data-c="risk">RISK &amp; PROP</button>
+    </div>
+    <div class="ggrid" id="ggrid"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="logo" href="index.html">QUANT<span class="sl"> //</span> <span class="vx">X</span></a>
+        <p>The self-learning AI quant for the futures market. It invents, validates and briefs — you decide.</p>
+      </div>
+      <div><h5>Quant X</h5><a href="how-it-works.html">How it works</a><a href="index.html#data">Data engine</a><a href="dashboard.html">Command Deck</a><a href="pricing.html">Pricing</a></div>
+      <div><h5>Product</h5><a href="pricing.html">Quant X Base</a><a href="loaded.html">Quant X Loaded</a><a href="pricing.html">Quant X Desk</a><a href="guides.html">Guides</a></div>
+      <div><h5>Company</h5><a href="legal.html#terms">Terms</a><a href="legal.html#privacy">Privacy</a><a href="legal.html#risk">Risk disclaimer</a></div>
+    </div>
+    <div class="legal">
+      <p class="mono">QUANT X is a product of TradeX. © 2026 TradeX. All rights reserved. Futures trading involves substantial risk of loss and is not suitable for all investors. Quant X is research software, not financial advice.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+const GUIDES=[
+ {c:'setup', t:'Install Quant X on Windows',            p:'System requirements, the installer walkthrough, and the first-boot checklist — from download to a running engine in ~20 minutes.', min:8,  lvl:'STARTER'},
+ {c:'setup', t:'Your first campaign',                  p:'Pick a symbol universe, session window and card domains, then launch a breeding run and read its first-generation results.', min:12, lvl:'STARTER'},
+ {c:'setup', t:'Reading the morning briefing',         p:'What every line of the 06:30 Telegram briefing means — survivors, passports, regime notes, and how one-tap sign-off works.', min:6,  lvl:'STARTER'},
+ {c:'setup', t:'Feeding the brain your research',      p:'Drop in PDFs, books and notes. How Quant X distills them into knowledge cards, and how to review what it learned.', min:9,  lvl:'STARTER'},
+ {c:'engine',t:'Understanding the nine gates',         p:'Gate-by-gate: what each one tests, why the order matters, and how to read a kill report without mourning.', min:14, lvl:'CORE'},
+ {c:'engine',t:'The 14 data feed families',            p:'A tour of every feed — order flow to COT to term structure — and the engineered features strategies actually see.', min:16, lvl:'CORE'},
+ {c:'engine',t:'Contract rolls without tears',         p:'How Quant X builds roll-adjusted continuous series, models roll drag, and why your backtests stop lying at expiry.', min:10, lvl:'CORE'},
+ {c:'engine',t:'Decay watch explained',                p:'How nightly re-scoring works, what a decay flag means, and the rotation playbook when an edge starts to fade.', min:8,  lvl:'CORE'},
+ {c:'deploy',t:'Connect NinjaTrader',                  p:'Export a survivor as a NinjaTrader strategy, attach it to your chart, and keep the sign-off rails on.', min:10, lvl:'DEPLOY'},
+ {c:'deploy',t:'Trade a Tradovate account',           p:'Run the exported NinjaScript in NinjaTrader against your Tradovate connection — contract mapping and the kill switch.', min:10, lvl:'DEPLOY'},
+ {c:'deploy',t:'Trade a Rithmic account',             p:'Route the exported strategy through NinjaTrader on your Rithmic connection, for operators who want pro-grade fills.', min:12, lvl:'DEPLOY'},
+ {c:'deploy',t:'Micro contracts for small accounts',   p:'Running the same survivors on MES, MNQ, MCL and MGC — sizing, costs and what changes at micro scale.', min:7,  lvl:'DEPLOY'},
+ {c:'risk',  t:'Prop-firm mode setup',                 p:'Trailing drawdown, daily loss limits and consistency rules — configuring Desk tier to keep a funded account funded.', min:11, lvl:'RISK'},
+ {c:'risk',  t:'Portfolio construction 101',           p:'Correlation budgeting, margin-aware sizing and why six uncorrelated mediocre strategies beat one hero.', min:13, lvl:'RISK'},
+ {c:'risk',  t:'The sign-off discipline',              p:'Why nothing trades without your approval, and how to build a 5-minute morning review routine that sticks.', min:5,  lvl:'RISK'},
+];
+const grid=document.getElementById('ggrid');
+let cat='all',q='';
+function render(){
+  const list=GUIDES.filter(g=>(cat==='all'||g.c===cat)&&(!q||(g.t+' '+g.p).toLowerCase().includes(q)));
+  grid.innerHTML=list.map(g=>`<a class="gcard ${g.c}" href="#" onclick="return false" aria-disabled="true" class="guide-soon">
+    <span class="soon">AT LAUNCH</span>
+    <span class="cat">${{setup:'Getting started',engine:'The engine',deploy:'Deploy',risk:'Risk & prop'}[g.c]}</span>
+    <h3>${g.t}</h3><p>${g.p}</p>
+    <span class="meta"><span>${g.min} MIN READ</span><span>${g.lvl}</span></span>
+  </a>`).join('')||'<div class="empty">no guides match — try another term</div>';
+  document.querySelectorAll('.rv').forEach(el=>el.classList.add('on'));
+}
+document.querySelectorAll('#gchips .chip').forEach(ch=>ch.addEventListener('click',()=>{
+  document.querySelectorAll('#gchips .chip').forEach(c=>c.classList.remove('on'));ch.classList.add('on');
+  cat=ch.dataset.c;render();
+}));
+document.getElementById('gsearch').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
+render();
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{threshold:.1});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+const burger=document.getElementById('burger'),mmenu=document.getElementById('mmenu');
+burger.addEventListener('click',()=>{const o=mmenu.classList.toggle('open');burger.setAttribute('aria-expanded',o)});
+</script>
+<script src="/quant-x/js/shell.js" defer></script>
+</body>
+</html>

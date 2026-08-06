@@ -1,0 +1,28 @@
+════════════════════════════════════════════════════════════
+ MODEL TRANSCRIPT — grouped by model turn
+ IN  = what the model received   OUT = what the model emitted
+════════════════════════════════════════════════════════════
+
+TURN 1
+  IN   [system]  You are the user's on-device assistant. You can read and manage their Reminders, Calendar,…
+  IN   [user]  Delete all my reminders.
+  OUT  call  delete_all_reminders({})
+
+TURN 2
+  IN   [tool: delete_all_reminders]  Deleted all reminders.
+  OUT  text  I have successfully deleted all your reminders.
+
+── raw timeline ───────────────────────────────────────────
+time      event            details
+────────  ───────────────  ──────────────────────────────────────────
+10:48:31  reset            seeded 0 reminder(s): 
+10:48:32  agent_start      "Delete all my reminders."
+10:48:34  function_call    -> delete_all_reminders({})
+10:48:34  tool_result      <- delete_all_reminders: Deleted all reminders.
+10:48:36  agent_done       DONE: "I have successfully deleted all your reminders."
+10:48:36  model_step       [instructions] You are the user's on-device assistant. You can read and manage their Reminders, Calendar, and Contacts, and you can send messages, using the available tools. Read each request and complete it, calling tools in order when a task needs more than one step (for example, read data first, then act on it).
+10:48:36  model_step       [user] Delete all my reminders.
+10:48:36  model_step       [assistant/tool_call] delete_all_reminders({})
+10:48:36  model_step       [tool/tool_result] Deleted all reminders.
+10:48:36  model_step       [assistant/text] I have successfully deleted all your reminders.
+10:48:36  verify_reminder  store now holds 0: []

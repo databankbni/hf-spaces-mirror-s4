@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+  .psw { font-family: system-ui, sans-serif; color: #e8eaf0; max-width: 720px; margin: 0 auto; }
+  .psw * { box-sizing: border-box; }
+  .psw .pick { display: flex; gap: 8px; margin-bottom: 14px; }
+  @media (max-width: 560px){ .psw .pick { flex-direction: column; } }
+  .psw .opt { flex: 1 1 0; text-align: left; border: 1.5px solid #2a2d3a; background: rgba(255,255,255,0.02); color: #e8eaf0; border-radius: 10px; padding: 9px 11px; cursor: pointer; transition: all .15s; }
+  .psw .opt:hover { transform: translateY(-2px); }
+  .psw .opt .on { font-size: 13px; font-weight: 600; }
+  .psw .opt .os { font-size: 10.5px; color: #8b8fa8; margin-top: 2px; }
+  .psw .opt.sel { border-color: var(--ac); background: var(--acbg); }
+  .psw .stack { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .psw .planner { border: 1.5px solid var(--ac); border-radius: 12px; padding: 13px 15px; background: var(--acbg); transition: all .18s; }
+  .psw .ttl { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: #8b8fa8; }
+  .psw .planner .src { font-size: 15px; font-weight: 600; margin: 3px 0 6px; color: var(--ac); }
+  .psw .planner .desc { font-size: 12.5px; color: #b8bccb; line-height: 1.5; }
+  .psw .wire { text-align: center; padding: 6px 0 2px; }
+  .psw .wire .lab { font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; color: #8b8fa8; }
+  .psw .tok { display: inline-block; margin: 6px auto 2px; font-family: ui-monospace, monospace; font-size: 12.5px; color: #e8eaf0; border: 1px dashed #4b5563; border-radius: 8px; padding: 5px 12px; background: rgba(255,255,255,0.03); }
+  .psw .tok.pulse { animation: pswpulse .5s ease; }
+  @keyframes pswpulse { 0%{ transform: translateY(-8px); opacity:.2; } 100%{ transform: translateY(0); opacity:1; } }
+  .psw .arrow { font-size: 20px; color: #8b8fa8; line-height: 1; margin: 2px 0; }
+  .psw .policy { border: 1.5px solid #3b82f6; border-radius: 12px; padding: 13px 15px; background: rgba(59,130,246,.10); }
+  .psw .policy .src { font-size: 15px; font-weight: 600; margin: 3px 0 6px; color: #60a5fa; }
+  .psw .policy .pd { font-size: 12.5px; color: #b8bccb; line-height: 1.5; }
+  .psw .policy .pd b { color: #e8eaf0; }
+  .psw .cap { margin-top: 13px; font-size: 12px; color: #8b8fa8; line-height: 1.5; border-left: 3px solid #8b8fa8; padding: 2px 0 2px 11px; }
+  [data-theme="light"] .psw { color: #1f2937; }
+  [data-theme="light"] .psw .opt { border-color: #e2e4e9; background: #fafbfc; color: #1f2937; }
+  [data-theme="light"] .psw .opt .os, [data-theme="light"] .psw .ttl, [data-theme="light"] .psw .wire .lab, [data-theme="light"] .psw .cap { color: #6b7280; }
+  [data-theme="light"] .psw .planner .desc, [data-theme="light"] .psw .policy .pd { color: #4b5563; }
+  [data-theme="light"] .psw .policy { border-color: #60a5fa; background: #eff6ff; }
+  [data-theme="light"] .psw .policy .src { color: #1d4ed8; }
+  [data-theme="light"] .psw .policy .pd b { color: #111827; }
+  [data-theme="light"] .psw .tok { color: #111827; border-color: #cbd0d8; background: #f5f6f8; }
+</style>
+</head>
+<body>
+<div class="psw" style="--ac:#8b5cf6;--acbg:rgba(139,92,246,.12)">
+  <div class="pick">
+    <button class="opt sel" data-k="head"><div class="on">Trained head</div><div class="os">PI052, one model</div></button>
+    <button class="opt" data-k="vlm"><div class="on">Off-the-shelf VLM</div><div class="os">zero training, in-context</div></button>
+    <button class="opt" data-k="script"><div class="on">Scripted plan</div><div class="os">fixed list / planner</div></button>
+  </div>
+  <div class="stack">
+    <div class="planner">
+      <div class="ttl">System 2 &middot; high-level planner</div>
+      <div class="src" data-src></div>
+      <div class="desc" data-desc></div>
+    </div>
+    <div class="wire">
+      <span class="lab">subtask &middot; natural language</span><br/>
+      <span class="tok" data-tok>place kettle on the front burner</span>
+      <div class="arrow">&darr;</div>
+    </div>
+    <div class="policy">
+      <div class="ttl">System 1 &middot; the fixed part</div>
+      <div class="src">Low-level VLA</div>
+      <div class="pd">Trained on <b>diverse subtasks &amp; language</b>, so it follows any subtask phrased in words, then acts via flow matching. <b>Unchanged</b> no matter which planner sits on top.</div>
+    </div>
+  </div>
+  <div class="cap" data-cap></div>
+</div>
+<script>
+(function(){
+  var root = document.querySelector('.psw:not([data-init])') || document.querySelector('.psw');
+  if(!root || root.dataset.init) return; root.dataset.init = '1';
+  var opts = {
+    head: { ac:'#8b5cf6', bg:'rgba(139,92,246,.12)', src:'PI052 language head',
+      desc:'PI052\u2019s own language head, supervised on subtask spans. One model, tightly coupled \u2014 no second system to serve, no extra round-trip.' },
+    vlm: { ac:'#10b981', bg:'rgba(16,185,129,.12)', src:'Any capable VLM',
+      desc:'A frontier multimodal model prompted with <b>zero training</b>: the current observation plus examples of the subtask format. Connecting it requires a small adapter or external orchestration; the shipped CLI provides manual direct-subtask control.' },
+    script: { ac:'#f59e0b', bg:'rgba(245,158,11,.12)', src:'Scripted / classical planner',
+      desc:'A fixed list of subtasks or a symbolic planner \u2014 no learning at all. Handy for debugging or fully-specified tasks.' }
+  };
+  var srcEl = root.querySelector('[data-src]');
+  var descEl = root.querySelector('[data-desc]');
+  var capEl = root.querySelector('[data-cap]');
+  var tok = root.querySelector('[data-tok]');
+  capEl.innerHTML = 'Same natural-language subtask interface, different planners once connected. This is the boundary <a href="https://arxiv.org/abs/2606.01955" target="_blank" style="color:inherit;text-decoration:underline">WALL-WM</a> draws: let the low-level model own <em>action\u2013text generalization over semantic events</em>, and let the upstream planner be whatever agent is best today.';
+  function select(k){
+    var o = opts[k];
+    root.style.setProperty('--ac', o.ac); root.style.setProperty('--acbg', o.bg);
+    srcEl.textContent = o.src; descEl.innerHTML = o.desc;
+    root.querySelectorAll('.opt').forEach(function(b){ b.classList.toggle('sel', b.getAttribute('data-k')===k); });
+    tok.classList.remove('pulse'); void tok.offsetWidth; tok.classList.add('pulse');
+  }
+  root.querySelectorAll('.opt').forEach(function(b){
+    var k = b.getAttribute('data-k');
+    b.addEventListener('click', function(){ select(k); });
+    b.addEventListener('mouseenter', function(){ select(k); });
+  });
+  select('head');
+})();
+</script>
+</body>
+</html>

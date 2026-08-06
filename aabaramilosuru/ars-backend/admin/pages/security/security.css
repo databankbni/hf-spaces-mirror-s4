@@ -1,0 +1,234 @@
+/* ========================================
+   Security Page - Premium Redesign
+   ======================================== */
+
+/* ── Security Grid ───────────────────────────── */
+
+.security-page .security-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-6);
+    margin-bottom: var(--space-6);
+}
+
+/* ── Security Card ───────────────────────────── */
+
+.security-page .security-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-6);
+    backdrop-filter: blur(12px);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: fadeInUp 0.4s ease both;
+}
+
+.security-page .security-card:nth-child(1) { animation-delay: 0s; }
+.security-page .security-card:nth-child(2) { animation-delay: 0.05s; }
+.security-page .security-card:nth-child(3) { animation-delay: 0.1s; }
+.security-page .security-card:nth-child(4) { animation-delay: 0.15s; }
+
+.security-page .security-card:hover {
+    box-shadow: var(--shadow-lg);
+    border-color: rgba(99, 102, 241, 0.15);
+    transform: translateY(-1px);
+}
+
+/* ── Card Header ─────────────────────────────── */
+
+.security-page .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-5);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--border);
+}
+
+.security-page .card-title {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--text-primary);
+}
+
+.security-page .card-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.security-page .security-card:hover .card-icon {
+    transform: scale(1.1) rotate(-5deg);
+}
+
+.security-page .card-icon.shield { background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.05)); color: var(--success); }
+.security-page .card-icon.lock   { background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(59, 130, 246, 0.05)); color: var(--info); }
+.security-page .card-icon.alert  { background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.05)); color: var(--warning); }
+.security-page .card-icon.users  { background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(99, 102, 241, 0.05)); color: var(--primary); }
+
+/* ── Setting Item ────────────────────────────── */
+
+.security-page .setting-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-4) var(--space-2);
+    border-bottom: 1px solid var(--border);
+    transition: all 0.2s ease;
+    border-left: 2px solid transparent;
+}
+
+.security-page .setting-item:hover {
+    background: var(--bg-tertiary);
+    border-left-color: var(--primary);
+}
+
+.security-page .setting-item:last-child { border-bottom: none; }
+
+.security-page .setting-info { flex: 1; }
+
+.security-page .setting-name {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    transition: color var(--transition-fast);
+}
+
+.security-page .setting-item:hover .setting-name { color: var(--primary-light); }
+
+.security-page .setting-desc {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+}
+
+/* ── Threat List ─────────────────────────────── */
+
+.security-page .threat-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.security-page .threat-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    border-left: 3px solid var(--error);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.security-page .threat-item:hover {
+    background: var(--bg-tertiary);
+    transform: translateX(4px);
+}
+
+.security-page .threat-item.warning { border-left-color: var(--warning); }
+
+.security-page .threat-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--error-bg);
+    color: var(--error);
+    flex-shrink: 0;
+}
+
+.security-page .threat-item.warning .threat-icon { background: var(--warning-bg); color: var(--warning); }
+
+.security-page .threat-info { flex: 1; }
+
+.security-page .threat-title {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+}
+
+.security-page .threat-time {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+/* ── Session List ────────────────────────────── */
+
+.security-page .session-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.security-page .session-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.security-page .session-item:hover {
+    background: var(--bg-tertiary);
+    transform: translateX(4px);
+}
+
+.security-page .session-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-tertiary);
+    color: var(--text-muted);
+    flex-shrink: 0;
+}
+
+.security-page .session-info { flex: 1; }
+
+.security-page .session-device {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+}
+
+.security-page .session-details {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.security-page .session-status {
+    padding: 4px 12px;
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.02em;
+}
+
+.security-page .session-status.active {
+    background: var(--success-bg);
+    color: var(--success);
+}
+
+.security-page .session-status.old {
+    background: var(--bg-tertiary);
+    color: var(--text-muted);
+}
+
+/* ── Responsive ──────────────────────────────── */
+
+@media (max-width: 768px) {
+    .security-page .security-grid { grid-template-columns: 1fr; }
+}

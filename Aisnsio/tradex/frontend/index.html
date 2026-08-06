@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>TradeX · AI Strategy Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<!-- display=swap: text renders in the fallback immediately rather than
+     blocking on the webfont — a blank page is worse than the wrong face. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"/>
+<link rel="stylesheet" href="/css/style.css"/>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+<link rel="apple-touch-icon" href="/favicon.svg"/>
+<meta name="theme-color" content="#0b0f17"/>
+</head>
+<body>
+<div id="app">
+
+  <header class="hud">
+    <div class="brand">
+      <div class="logo">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2 L21 7 V17 L12 22 L3 17 V7 Z" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M8.4 8.4 L15.6 15.6 M15.6 8.4 L8.4 15.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>TRADEX</h1>
+        <div class="sub" id="brandSub">COMMAND DECK</div>
+      </div>
+    </div>
+
+    <div class="prodswitch" role="navigation" aria-label="Switch product">
+      <a href="/" class="on" aria-current="page">Trade X AI</a>
+      <a href="/quant-x/">Quant X</a>
+    </div>
+
+    <div class="status-pills">
+      <div class="acct" id="acctBar"></div>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <main id="view"><!-- rendered per tab --></main>
+
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/charts.js"></script>
+<script src="/js/tabs/auth.js"></script>
+<script src="/js/tabs/home.js"></script>
+<script src="/js/tabs/dashboard.js"></script>
+<script src="/js/tabs/builder.js"></script>
+<script src="/js/tabs/optimizer.js"></script>
+<script src="/js/tabs/account.js"></script>
+<script src="/js/tabs/hub.js"></script>
+<script src="/js/tabs/history.js"></script>
+<script src="/js/tabs/consistency.js"></script>
+<script src="/js/tabs/market.js"></script>
+<script src="/js/tabs/livetrades.js"></script>
+<script src="/js/tabs/mt5.js"></script>
+<script src="/js/tabs/admin.js"></script>
+<script src="/js/tabs/discover.js"></script>
+<script src="/js/tabs/kb.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>

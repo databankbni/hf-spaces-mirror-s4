@@ -1,0 +1,99 @@
+import Sidenote from "../../../components/Sidenote.astro";
+import Wide from "../../../components/Wide.astro";
+import HtmlEmbed from "../../../components/HtmlEmbed.astro";
+
+## The annotation pipeline
+
+Labeling demonstrations with subtasks is not a new idea. What changed is that it finally became cheap and reliable enough to do automatically, at the scale a dataset needs. Hand-annotating is brutal: a 30-second episode at 30 Hz is 900 frames, and marking subtask boundaries, writing a plan, and deciding what to remember, consistently across thousands of episodes, is hours of tedious work. Two annotators don't always agree either.
+
+The obvious shortcut, "ask a model to do it", did not work well enough for a long time: VLMs hallucinated objects and cut boundaries inconsistently, and annotations you cannot trust are worse than none because you train on them. That is what flipped. **Current open VLMs are finally good enough.** Self-hosted behind an OpenAI-compatible endpoint, they can watch an episode and produce subtask boundaries, plans, and grounded answers, not perfectly but well enough to leverage. The shipped path uses Qwen with `vllm serve` on a Hugging Face Job.
+
+Concretely, pointed at a 30-second "make a cup of tea" episode, the pipeline returns something like this, with timestamps read straight off the frames:
+
+```text
+0.0–6.2s   go to the counter
+6.2–13.0s  pick up the kettle
+13.0–21.4s place the kettle on the front burner
+21.4–27.0s turn the burner on
+plan:      1. pick up kettle  2. place on burner  3. turn it on
+memory @13s: I picked up the kettle.
+vqa @8s:   Q: where is the kettle?  A: [bbox 412, 260, 488, 360]
+```
+
+A year ago the same prompt would have invented a teapot that was never in frame and split one grab across two boundaries. The difference is not a clever trick; the base models got good enough to ground.
+
+That is what `lerobot-annotate` does: point it at a LeRobot dataset with no language and it watches each episode with a VLM, writing subtasks, plans, memory, interjections, and VQA into both language columns straight in `data/chunk-*/file-*.parquet`.
+
+<Wide>
+<HtmlEmbed
+  id="annotation-pipeline"
+  src="language/annotation-pipeline.html"
+  title="lerobot-annotate, end to end"
+  desc="One shared Qwen-VL server drives all three modules, each staging JSONL that the validator checks before the writer rewrites parquet and updates the tool metadata in meta/info.json."
+  frameless
+/>
+</Wide>
+
+### How subtasks are generated
+
+The `plan` module does not ask for subtasks in one shot. It uses the two-step **describe then segment** flow:
+
+1. **Describe.** The VLM narrates only what it actually sees in the chosen camera, with no guessing about the task.
+2. **Segment.** That grounded description is fed back in, and the VLM splits the episode into consecutive atomic subtasks, guided by a causal event-boundary rule (a new event starts when an object becomes held, is released, reaches a new location, or a lid changes state).
+
+Both passes see the episode as **timestamped contact sheets**: frames sampled at a fixed rate (one every 0.5s by default) packed into JPEG grids, each frame's time burned into its corner so the model can cite exact boundary times. This is far cheaper in vision tokens than one image per frame, so sampling stays dense; long episodes are windowed at the same density and merged.
+
+<Sidenote>
+  The contact-sheet format comes from <a href="https://macrodata.co/blog/annotating-robot-video-subtasks#contact-sheets-better-and-cheaper">Macrodata Labs</a>, building on <a href="https://labs.scale.com/blog/path-to-large-scale-dense-video-captioning">Scale's dense-captioning work</a> (contact sheets beat per-frame vision tokens for long-horizon labeling). Macrodata's <a href="https://macrodata.co/blog/annotating-robot-video-subtasks#final-segmentation-recipe">field report</a> added the atomic completed-event boundaries and cheap second-pass relabel that <code>lerobot-annotate</code> follows, on top of the π0.7-style describe-then-segment flow.
+</Sidenote>
+
+### Running it on Hugging Face Jobs
+
+Annotating a real dataset needs a GPU large enough to serve the VLM, so `lerobot-annotate` can dispatch itself to [Hugging Face Jobs](https://huggingface.co/docs/hub/en/jobs). Authenticate once, then add `--job.target=<flavor>` to the same command you would run locally:
+
+```bash
+hf auth login
+
+uv run lerobot-annotate \
+    --repo_id=user/my_dataset \
+    --new_repo_id=user/my_dataset_annotated \
+    --push_to_hub=true \
+    --vlm.model_id=Qwen/Qwen3.6-27B \
+    --vlm.num_gpus=1 \
+    --vlm.serve_command="vllm serve Qwen/Qwen3.6-27B --tensor-parallel-size 1 --max-model-len 32768 --gpu-memory-utilization 0.8 --uvicorn-log-level warning --port {port}" \
+    --vlm.serve_ready_timeout_s=1800 \
+    --vlm.chat_template_kwargs='{"enable_thinking": false}' \
+    --job.target=h200
+```
+
+This submits a single-GPU `h200` job, installs LeRobot on the `vllm/vllm-openai` image, boots the VLM server, and runs the annotation modules across the dataset. The command streams the remote logs; `Ctrl-C` detaches without cancelling the job. With `--push_to_hub=true`, the result is uploaded to `--new_repo_id` (or back to `--repo_id` when that is unset). Without it, the annotated dataset disappears when the job ends.
+
+For a larger dataset, switch to `--job.target=h200x4`, set `--vlm.parallel_servers` and `--vlm.num_gpus` to match, and increase `--job.timeout`. Changing only the hardware flavor still starts one VLM server.
+
+The full flag reference and validation rules live in the [annotation-pipeline docs](https://huggingface.co/docs/lerobot/main/en/annotation_pipeline).
+
+### Roughly what it costs
+
+**A concrete number:** annotating 100 typical 30-second, single-camera episodes costs roughly **$1.20 of H200 compute** in our runs. For small datasets, much of the job is provisioning the worker and loading the model into vLLM rather than processing episodes. Reusing a warm server or batching more episodes into one job can reduce the effective cost per episode further.
+
+### Benchmarking subtasks on WGO-Bench
+
+To benchmark the **subtask** slice, we ran `lerobot-annotate` (Qwen3.6-27B, self-hosted vLLM) on [WGO-Bench](https://huggingface.co/datasets/macrodata/WGO-Bench), Macrodata Labs' public benchmark of **100** robot and egocentric episodes with **743** human-annotated subtask segments. It scores **0.197** Segment F1, 0.610 matched-label accuracy, and **0.121** end-to-end semantic F1, roughly **1.8×** the 0.110 open baseline (Qwen 3.6 Flash).
+
+**Are those results good?** They are an encouraging first result: the end-to-end score is roughly **1.8× the open baseline**, and once a predicted segment matches a human segment, its label agrees **61% of the time**. The clearest opportunity is boundary detection—the 0.197 Segment F1 shows that predicted transitions do not yet consistently align with human segmentation. Because the stricter 0.121 end-to-end score combines both boundary and label quality, the pipeline is already useful for bootstrapping annotations at scale while leaving substantial room for improvement. Credit to Macrodata for the benchmark, annotation protocol, and segmentation recipes we incorporated.
+
+**Reproduce the run.** Benchmark dataset: [macrodata/WGO-Bench](https://huggingface.co/datasets/macrodata/WGO-Bench). Annotated output (full 100 episodes): [pepijn223/wgo_bench_lerobot_subtask_qwen_full](https://huggingface.co/datasets/pepijn223/wgo_bench_lerobot_subtask_qwen_full).
+
+### Where the ideas come from
+
+The pipeline stands on prior work, roughly one influence per module:
+
+| Feature | Source |
+|:---|:---|
+| Subtask granularity, "how, not what", interjection taxonomy | [Hi Robot](https://arxiv.org/abs/2502.19417), [π0.7](https://pi.website/pi07) |
+| Timestamped contact sheets, atomic segmentation, WGO-Bench | [Macrodata Labs](https://macrodata.co/blog/annotating-robot-video-subtasks) |
+| Contact-sheet dense captioning | [Scale AI](https://labs.scale.com/blog/path-to-large-scale-dense-video-captioning) |
+| Memory compression (minimal info, keep outcomes, drop attributes) | [MEM](https://arxiv.org/abs/2603.03596) |
+| Grounded VQA (bounding boxes, keypoints) | [ECoT](https://arxiv.org/abs/2407.08693), [Steerable VLA Policies](https://arxiv.org/abs/2602.13193) |
+
+The pipeline is a first step for automatic language annotations. It is built to grow. A new module (trajectory traces, affordances), a new prompt template, or a quality fix to an existing module is a very welcome PR. Modules live under <code>src/lerobot/annotations/steerable_pipeline/modules/</code>. Once those rows exist, the next chapter shows how recipes select them in time and turn them into training samples.

@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="generator" content="Astro v5.18.2">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- SEO -->
+    <title>Forty-Four Minutes Before First Pitch: An LLM Fallback Chain and a Live Probability Gauge in One Session | Field Notes</title>
+
+
+
+<link rel="canonical" href="https://startaitools.com/posts/broadcast-day-llm-fallback-jchads-challenge/">
+
+<meta name="description" content="Groq quota died 44 minutes before a live broadcast. The fix was a 4-tier LLM fallback chain ending in a facts-only renderer. Then we shipped JChad's Challenge in the same session.">
+
+<meta name="robots" content="index, follow">
+
+<meta property="og:title" content="Forty-Four Minutes Before First Pitch: An LLM Fallback Chain and a Live Probability Gauge in One Session | Field Notes">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://intentsolutions.io/og-image.svg">
+<meta property="og:url" content="https://startaitools.com/posts/broadcast-day-llm-fallback-jchads-challenge/">
+
+<meta property="og:description" content="Groq quota died 44 minutes before a live broadcast. The fix was a 4-tier LLM fallback chain ending in a facts-only renderer. Then we shipped JChad's Challenge in the same session.">
+
+
+
+<meta property="og:site_name" content="intent solutions io">
+
+
+
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="twitter:title" content="Forty-Four Minutes Before First Pitch: An LLM Fallback Chain and a Live Probability Gauge in One Session | Field Notes">
+<meta name="twitter:image" content="https://intentsolutions.io/og-image.svg">
+
+<meta name="twitter:description" content="Groq quota died 44 minutes before a live broadcast. The fix was a 4-tier LLM fallback chain ending in a facts-only renderer. Then we shipped JChad's Challenge in the same session.">
+
+
+
+
+    <!-- Site-level structured data (Organization + WebSite) -->
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","name":"Intent Solutions","url":"https://intentsolutions.io/","logo":"https://intentsolutions.io/favicon.svg","sameAs":["https://github.com/jeremylongshore","https://linkedin.com/in/jeremylongshore","https://claudecodeplugins.io"]},{"@context":"https://schema.org","@type":"WebSite","name":"Intent Solutions","url":"https://intentsolutions.io/"}]</script>
+
+    <!-- Umami analytics — self-hosted at analytics.intentsolutions.io (Intent
+         Solutions VPS). Replaces the Firebase Analytics block on 2026-06-10 to
+         remove the last GCP dependency from the marketing site. Umami auto-
+         tracks page views; emit custom events with window.umami.track(name, props). -->
+    <script defer src="https://analytics.intentsolutions.io/script.js" data-website-id="474bce85-f97d-409c-aba5-1e1ff36ee571" data-domains="intentsolutions.io"></script>
+  <link rel="stylesheet" href="/_astro/a2a.CeHTlFWO.css">
+<style>.nav-panel[data-astro-cid-4lunwx2e]{position:absolute;top:100%;left:50%;transform:translate(-50%) translateY(6px);padding-top:10px;opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s;z-index:60}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-panel[data-astro-cid-4lunwx2e]{opacity:1;visibility:visible;transform:translate(-50%) translateY(0)}.nav-panel-inner[data-astro-cid-4lunwx2e]{min-width:270px;background:#09090bf5;border:1px solid rgba(63,63,70,.6);border-radius:.75rem;padding:.5rem;box-shadow:0 20px 50px #0000008c,0 0 0 1px #f973160f;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}.nav-item[data-astro-cid-4lunwx2e]{display:flex;flex-direction:column;gap:.1rem;padding:.55rem .7rem;border-radius:.5rem;text-decoration:none;transition:background .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover{background:#f9731614}.nav-item-label[data-astro-cid-4lunwx2e]{font-size:.86rem;font-weight:600;color:#e4e4e7;transition:color .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover .nav-item-label[data-astro-cid-4lunwx2e]{color:#ff8a2a}.nav-item-desc[data-astro-cid-4lunwx2e]{font-size:.72rem;color:#71717a}.nav-ext[data-astro-cid-4lunwx2e]{font-size:.7rem;color:#71717a;margin-left:.3rem}.nav-chevron[data-astro-cid-4lunwx2e]{transition:transform .18s ease}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-chevron[data-astro-cid-4lunwx2e]{transform:rotate(180deg)}.burger-bar[data-astro-cid-4lunwx2e]{display:block;width:18px;height:1.6px;background:currentColor;border-radius:2px;transition:transform .2s ease,opacity .2s ease}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(1){transform:translateY(6.6px) rotate(45deg)}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(2){opacity:0}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(3){transform:translateY(-6.6px) rotate(-45deg)}
+</style></head>
+  <body>
+    
+  <nav class="sticky top-0 z-50 backdrop-blur-md bg-zinc-950/70 border-b border-zinc-800/60" data-astro-cid-4lunwx2e>
+  <div class="container mx-auto px-6 sm:px-8" data-astro-cid-4lunwx2e>
+    <div class="flex items-center justify-between h-16" data-astro-cid-4lunwx2e>
+      <a href="/" class="home-link" aria-label="Intent Solutions home" style="gap: 0.6rem;" data-astro-cid-4lunwx2e>
+        <!-- Brand mark — actual logo render -->
+        <img src="/images/logo-mark.png" alt="" width="28" height="28" aria-hidden="true" style="flex-shrink: 0; display: block;" data-astro-cid-4lunwx2e>
+        <span class="hidden sm:inline-block font-display font-bold tracking-tight text-zinc-50" style="font-size: 1.02rem; line-height: 1;" data-astro-cid-4lunwx2e>
+          Intent<span style="color: #FF7A1A;" data-astro-cid-4lunwx2e>&nbsp;Solutions</span>
+        </span>
+      </a>
+
+      <!-- Desktop navigation -->
+      <div class="hidden lg:flex items-center gap-1" data-astro-cid-4lunwx2e>
+        <div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Solutions
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/#solutions" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Claude Code Systems
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Custom setups, plugins &amp; team training</span>
+                    </a><a href="/agents" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        AI Agents
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Intent Agent Models for any workflow</span>
+                    </a><a href="/private-ai" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Private AI
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>ChatGPT-class AI on your own cloud</span>
+                    </a><a href="/automation" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Automation
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>n8n workflows that erase manual work</span>
+                    </a><a href="/cloud" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Cloud &amp; Data
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Google Cloud-native architectures</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Resources
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/field-notes" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Field Notes
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Notes from the build</span>
+                    </a><a href="/projects" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Projects
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Shipped work &amp; case studies</span>
+                    </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Demos
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Click through working systems</span>
+                    </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Plugin Marketplace
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>270+ Claude Code plugins</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Work With Us
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/learn" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Learn
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Executive onramps &amp; team enablement</span>
+                    </a><a href="/colab" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Colab
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Implementation partner in your repo</span>
+                    </a><a href="/resellers" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Resellers
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Distribution partner program</span>
+                    </a><a href="/#contact" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Contact
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Start a conversation</span>
+                    </a>
+                </div>
+              </div>
+            </div>
+
+        <a href="/about" class="px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>About</a>
+
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm ml-4" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+      </div>
+
+      <!-- Mobile / tablet: CTA + hamburger -->
+      <div class="lg:hidden flex items-center gap-2" data-astro-cid-4lunwx2e>
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm whitespace-nowrap" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+        <button type="button" id="nav-burger" class="flex flex-col items-center justify-center w-11 h-11 gap-[5px] rounded-md text-zinc-300" aria-expanded="false" aria-controls="nav-mobile" aria-label="Open menu" data-astro-cid-4lunwx2e>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="nav-mobile" class="lg:hidden hidden border-t border-zinc-800/60 bg-zinc-950/95 backdrop-blur-md" data-astro-cid-4lunwx2e>
+    <div class="container mx-auto px-6 py-5 flex flex-col gap-5" data-astro-cid-4lunwx2e>
+      <div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Solutions
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/#solutions" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Claude Code Systems
+                </a><a href="/agents" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  AI Agents
+                </a><a href="/private-ai" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Private AI
+                </a><a href="/automation" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Automation
+                </a><a href="/cloud" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Cloud &amp; Data
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Resources
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/field-notes" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Field Notes
+                </a><a href="/projects" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Projects
+                </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Demos ↗
+                </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Plugin Marketplace ↗
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Work With Us
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/learn" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Learn
+                </a><a href="/colab" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Colab
+                </a><a href="/resellers" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Resellers
+                </a><a href="/#contact" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Contact
+                </a>
+            </div>
+          </div>
+      <a href="/about" class="py-1 text-sm font-medium text-zinc-200" data-astro-cid-4lunwx2e>About</a>
+    </div>
+  </div>
+</nav>
+
+
+
+<script type="module">function d(){const n=document.getElementById("nav-burger"),a=document.getElementById("nav-mobile");n&&a&&!n.dataset.bound&&(n.dataset.bound="1",n.addEventListener("click",()=>{const e=n.getAttribute("aria-expanded")==="true";n.setAttribute("aria-expanded",String(!e)),n.setAttribute("aria-label",e?"Open menu":"Close menu"),a.classList.toggle("hidden",e)})),document.querySelectorAll(".nav-group").forEach(e=>{const t=e.querySelector(".nav-trigger");!t||t.dataset.bound||(t.dataset.bound="1",t.addEventListener("click",s=>{s.stopPropagation();const r=e.classList.contains("open");document.querySelectorAll(".nav-group.open").forEach(o=>{o.classList.remove("open"),o.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")}),e.classList.toggle("open",!r),t.setAttribute("aria-expanded",String(!r))}))}),document.documentElement.dataset.navBound||(document.documentElement.dataset.navBound="1",document.addEventListener("click",()=>{document.querySelectorAll(".nav-group.open").forEach(e=>{e.classList.remove("open"),e.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}),document.addEventListener("keydown",e=>{e.key==="Escape"&&document.querySelectorAll(".nav-group.open").forEach(t=>{t.classList.remove("open"),t.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}))}document.addEventListener("DOMContentLoaded",d);document.addEventListener("astro:page-load",d);</script>
+
+  <main class="min-h-screen bg-zinc-950">
+    <article class="py-16 sm:py-24">
+      <div class="container mx-auto px-6 sm:px-8 max-w-3xl">
+        <a href="/field-notes/" class="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-300 transition-smooth mb-10">
+          &larr; Field Notes
+        </a>
+
+        <header class="mb-12">
+          <div class="flex flex-wrap items-center gap-3 text-sm text-zinc-500 mb-4">
+            <time datetime="2026-04-29">April 29, 2026</time>
+            
+                <span class="text-zinc-700">&middot;</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-engineering
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      claude-code
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      devops
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      sports
+                    </span>
+                </div>
+              
+          </div>
+          <h1 class="text-h1 font-bold text-zinc-50 mb-4">Forty-Four Minutes Before First Pitch: An LLM Fallback Chain and a Live Probability Gauge in One Session</h1>
+          <p class="text-body-lg text-zinc-400">Groq quota died 44 minutes before a live broadcast. The fix was a 4-tier LLM fallback chain ending in a facts-only renderer. Then we shipped JChad&#39;s Challenge in the same session.</p>
+        </header>
+
+        <div class="prose-field-notes">
+          <h2 id="tldr">TL;DR</h2>
+<p>At 22:31 on 2026-04-29, Groq’s daily token quota for <code>braves-booth</code> (on-demand tier, 100K tokens/day) blew through 96.7% with first pitch 44 minutes away. The site was up and the data was flowing, but the storylines pane — the LLM-generated narrative the broadcast actually consumes — was about to go blank. The fix that landed before the broadcast started was a four-stage fallback chain: NVIDIA NIM Llama 3.3 70B as new primary, Groq 70B as warm secondary, Groq 8B as cold tertiary, and a deterministic facts-only renderer as the final floor. By the time the chain was deployed and serving, the producer asked for a second feature — a live AB-by-AB Monte Carlo probability gauge tracking a named on-air prediction by executive producer Jonathan Chadwick. JChad’s Challenge shipped in the same session, prior-art-checked, math-modelled, and live on the dashboard before the third inning. The thesis of this post is that when your free LLM tier dies 44 minutes before a live broadcast, the resilience pattern is the product. The same posture — ship the floor, then ship the feature — carried us from incident response into a genuinely novel artifact in one window.</p>
+<h2 id="section-1--the-44-minute-crisis">Section 1 — The 44-minute crisis</h2>
+<p>The Braves Booth Intelligence dashboard runs at <code>dixieroad.org</code> (since this session, also at the new canonical <code>scorecardecho.com</code>). It is the radio booth’s pre-game and live-game cockpit: GUMBO poller pulling MLB Stats every five seconds, a FastAPI Python sidecar driving pybaseball lookups, an Express backend assembling pre-game briefings, an SSE-pushed React frontend. The narrative copy that the booth reads on air is generated by an LLM call — <code>callLLM()</code> — which hits Groq’s free tier serving Llama 3.3 70B Versatile. That had been fine for nineteen straight game days.</p>
+<p>The check-in at 22:31 was routine. All three containers green. <code>/api/health</code> returning 200 in 40ms. SSE streaming. Logs clean except for one line that wasn’t:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>groq.error.RateLimitError: 429 Too Many Requests</span></span>
+<span class="line"><span>{</span></span>
+<span class="line"><span>  "error": {</span></span>
+<span class="line"><span>    "type": "tokens",</span></span>
+<span class="line"><span>    "message": "Rate limit reached for model llama-3.3-70b-versatile in organization</span></span>
+<span class="line"><span>                org_xxx: Limit 100000 tokens per day, Used 96749, Requested 4108"</span></span>
+<span class="line"><span>  }</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>96,749 of 100,000 tokens used. Daily ceiling. Three thousand tokens of headroom against a single pre-game request that costs four thousand. First pitch in 44 minutes. The broadcast doesn’t care that we’re on a free tier.</p>
+<p>There were three real options. Pay Groq for a paid tier — fast, but it requires a billing decision the project doesn’t have approval for and a credit card that nobody had on file at 22:31. Wire Vertex AI on GCP — the dormant Vertex code path was still in the codebase from the Cloud Run era — but that would mean re-enabling a billable surface area we’d intentionally walked away from on 2026-04-14. Or build resilience: a fallback chain that survives any single provider’s quota event, with the floor low enough that storylines never come back empty.</p>
+<p>The third option was the only one that buys you something past tonight.</p>
+<h2 id="section-2--the-4-tier-fallback-design">Section 2 — The 4-tier fallback design</h2>
+<p>The first version of the chain was Groq 70B → Groq 8B → facts-only. That’s what landed in PR #52 a few minutes after midnight in transcript time. The second version — landed within the same hour, before broadcast — slotted NVIDIA NIM in as the new primary after a quick spec compare:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Provider</th><th>Daily token cap</th><th>Per-minute cap</th><th>Authentication</th></tr></thead><tbody><tr><td>Groq Llama 3.3 70B (on-demand)</td><td>100K tokens/day</td><td>6K TPM</td><td>API key</td></tr><tr><td>NVIDIA NIM Llama 3.3 70B free</td><td>None</td><td>~40 RPM</td><td>API key</td></tr><tr><td>Groq Llama 3.1 8B free</td><td>500K tokens/day</td><td>30K TPM</td><td>API key</td></tr></tbody></table>
+<p>The big win is the absent daily cap on NVIDIA’s free tier. The braves-booth never bursts past 40 requests per minute — pregame is one large call, live narratives fire on inning boundaries — so request-rate limiting is not the binding constraint. Tokens-per-day is the constraint that just killed us, and NVIDIA doesn’t have one.</p>
+<p>The wrapper that made this practical is small. The whole thing is one TypeScript module:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#6A737D">// backend/src/services/llm.ts (excerpt)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">type</span><span style="color:#B392F0"> LLMResult</span><span style="color:#F97583"> =</span></span>
+<span class="line"><span style="color:#F97583">  |</span><span style="color:#E1E4E8"> { </span><span style="color:#FFAB70">ok</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> true</span><span style="color:#E1E4E8">; </span><span style="color:#FFAB70">text</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> string</span><span style="color:#E1E4E8">; </span><span style="color:#FFAB70">provider</span><span style="color:#F97583">:</span><span style="color:#B392F0"> Provider</span><span style="color:#E1E4E8">; </span><span style="color:#FFAB70">model</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> string</span><span style="color:#E1E4E8"> }</span></span>
+<span class="line"><span style="color:#F97583">  |</span><span style="color:#E1E4E8"> { </span><span style="color:#FFAB70">ok</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> false</span><span style="color:#E1E4E8">; </span><span style="color:#FFAB70">reason</span><span style="color:#F97583">:</span><span style="color:#9ECBFF"> 'all-providers-failed'</span><span style="color:#E1E4E8"> };</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">const</span><span style="color:#79B8FF"> CHAIN</span><span style="color:#F97583">:</span><span style="color:#B392F0"> Provider</span><span style="color:#E1E4E8">[] </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> [</span><span style="color:#9ECBFF">'nvidia'</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">'groq-70b'</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">'groq-8b'</span><span style="color:#E1E4E8">];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">export</span><span style="color:#F97583"> async</span><span style="color:#F97583"> function</span><span style="color:#B392F0"> callLLM</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">prompt</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> string</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">opts</span><span style="color:#F97583">:</span><span style="color:#B392F0"> CallOpts</span><span style="color:#E1E4E8">)</span><span style="color:#F97583">:</span><span style="color:#B392F0"> Promise</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#B392F0">LLMResult</span><span style="color:#E1E4E8">> {</span></span>
+<span class="line"><span style="color:#F97583">  for</span><span style="color:#E1E4E8"> (</span><span style="color:#F97583">const</span><span style="color:#79B8FF"> provider</span><span style="color:#F97583"> of</span><span style="color:#79B8FF"> CHAIN</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#E1E4E8"> (</span><span style="color:#F97583">!</span><span style="color:#B392F0">isConfigured</span><span style="color:#E1E4E8">(provider)) </span><span style="color:#F97583">continue</span><span style="color:#E1E4E8">;          </span><span style="color:#6A737D">// skip if no API key</span></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#E1E4E8"> (</span><span style="color:#B392F0">isCircuitOpen</span><span style="color:#E1E4E8">(provider)) </span><span style="color:#F97583">continue</span><span style="color:#E1E4E8">;          </span><span style="color:#6A737D">// skip if recent fail</span></span>
+<span class="line"><span style="color:#F97583">    try</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">      const</span><span style="color:#79B8FF"> text</span><span style="color:#F97583"> =</span><span style="color:#F97583"> await</span><span style="color:#B392F0"> invokeProvider</span><span style="color:#E1E4E8">(provider, prompt, opts);</span></span>
+<span class="line"><span style="color:#B392F0">      closeCircuit</span><span style="color:#E1E4E8">(provider);</span></span>
+<span class="line"><span style="color:#F97583">      return</span><span style="color:#E1E4E8"> { ok: </span><span style="color:#79B8FF">true</span><span style="color:#E1E4E8">, text, provider, model: </span><span style="color:#B392F0">modelFor</span><span style="color:#E1E4E8">(provider) };</span></span>
+<span class="line"><span style="color:#E1E4E8">    } </span><span style="color:#F97583">catch</span><span style="color:#E1E4E8"> (err) {</span></span>
+<span class="line"><span style="color:#F97583">      const</span><span style="color:#79B8FF"> status</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> (err </span><span style="color:#F97583">as</span><span style="color:#B392F0"> ProviderError</span><span style="color:#E1E4E8">)?.status;</span></span>
+<span class="line"><span style="color:#F97583">      const</span><span style="color:#79B8FF"> transient</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> status </span><span style="color:#F97583">===</span><span style="color:#79B8FF"> 429</span><span style="color:#F97583"> ||</span><span style="color:#E1E4E8"> status </span><span style="color:#F97583">===</span><span style="color:#79B8FF"> 413</span><span style="color:#F97583"> ||</span><span style="color:#E1E4E8"> status </span><span style="color:#F97583">>=</span><span style="color:#79B8FF"> 500</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#F97583">      if</span><span style="color:#E1E4E8"> (transient) {</span></span>
+<span class="line"><span style="color:#B392F0">        openCircuit</span><span style="color:#E1E4E8">(provider, </span><span style="color:#6A737D">/* coolMs= */</span><span style="color:#79B8FF"> 60_000</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#E1E4E8">        log.</span><span style="color:#B392F0">warn</span><span style="color:#E1E4E8">({ provider, status }, </span><span style="color:#9ECBFF">'llm provider transient — falling through'</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#F97583">        continue</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">      }</span></span>
+<span class="line"><span style="color:#6A737D">      // 4xx that isn't 429/413 — unrecoverable for THIS call; fall through anyway</span></span>
+<span class="line"><span style="color:#E1E4E8">      log.</span><span style="color:#B392F0">error</span><span style="color:#E1E4E8">({ provider, status, err }, </span><span style="color:#9ECBFF">'llm provider unrecoverable — falling through'</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#F97583">  return</span><span style="color:#E1E4E8"> { ok: </span><span style="color:#79B8FF">false</span><span style="color:#E1E4E8">, reason: </span><span style="color:#9ECBFF">'all-providers-failed'</span><span style="color:#E1E4E8"> };</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>Three things in that block earn their place. First, <code>isCircuitOpen(provider)</code> — a sixty-second cool-down per provider after any transient error. Without it the chain re-pings a dead provider on every request and you get cascading 429s that consume what little quota recovers. Second, the explicit handling of HTTP 413 alongside 429. Groq’s 8B fallback turned out to be 413-prone on parallel narrative calls that fit the tokens-per-minute window but exceeded the per-request size limit; treating 413 like 429 keeps the chain moving instead of bailing. Third, returning a tagged <code>{ ok: false }</code> result rather than throwing — the caller is responsible for deciding what “no LLM” means in context.</p>
+<p>Above this wrapper sits the storylines pipeline, which handles <code>ok: false</code> by rendering from facts alone:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#6A737D">// backend/src/services/pregame.ts (excerpt)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">const</span><span style="color:#79B8FF"> llmResult</span><span style="color:#F97583"> =</span><span style="color:#F97583"> await</span><span style="color:#B392F0"> callLLM</span><span style="color:#E1E4E8">(</span><span style="color:#B392F0">buildStorylinesPrompt</span><span style="color:#E1E4E8">(state), {</span></span>
+<span class="line"><span style="color:#E1E4E8">  maxTokens: </span><span style="color:#79B8FF">1200</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  temperature: </span><span style="color:#79B8FF">0.7</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">});</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">if</span><span style="color:#E1E4E8"> (llmResult.ok) {</span></span>
+<span class="line"><span style="color:#F97583">  return</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    storylines: </span><span style="color:#B392F0">parseStorylinesJSON</span><span style="color:#E1E4E8">(llmResult.text),</span></span>
+<span class="line"><span style="color:#E1E4E8">    provenance: {</span></span>
+<span class="line"><span style="color:#E1E4E8">      source: </span><span style="color:#9ECBFF">'llm'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">      provider: llmResult.provider,</span></span>
+<span class="line"><span style="color:#E1E4E8">      model: llmResult.model,</span></span>
+<span class="line"><span style="color:#E1E4E8">      generatedAt: Date.</span><span style="color:#B392F0">now</span><span style="color:#E1E4E8">(),</span></span>
+<span class="line"><span style="color:#E1E4E8">    },</span></span>
+<span class="line"><span style="color:#E1E4E8">  };</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// All LLM providers exhausted. Render from raw stats.</span></span>
+<span class="line"><span style="color:#E1E4E8">log.</span><span style="color:#B392F0">warn</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'llm chain exhausted — rendering facts-only briefing'</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#F97583">return</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  storylines: </span><span style="color:#B392F0">renderFactsOnly</span><span style="color:#E1E4E8">(state),     </span><span style="color:#6A737D">// deterministic, no model</span></span>
+<span class="line"><span style="color:#E1E4E8">  provenance: {</span></span>
+<span class="line"><span style="color:#E1E4E8">    source: </span><span style="color:#9ECBFF">'facts-only'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    generatedAt: Date.</span><span style="color:#B392F0">now</span><span style="color:#E1E4E8">(),</span></span>
+<span class="line"><span style="color:#E1E4E8">  },</span></span>
+<span class="line"><span style="color:#E1E4E8">};</span></span></code></pre>
+<p>The <code>renderFactsOnly()</code> renderer is the floor. It’s a pure function over the same state object the LLM prompt is built from. It produces shorter, drier paragraphs — “Tarik Skubal enters with a 2.72 ERA and 9.41 K/9 over 36.1 IP. Ronald Acuña Jr. is hitting .276 with a .894 OPS at home” — but nothing on the broadcast page goes blank. The producer can read it on air without apology.</p>
+<p>The provenance field is load-bearing. Whichever path served the request gets stamped on the response. The frontend can choose to show “narrative by NVIDIA Llama 3.3 70B” in a footer or hide it entirely, but the audit trail is always there, and the in-memory cache key incorporates it so a facts-only briefing doesn’t permanently shadow a healthy LLM call. As soon as a provider comes back, the next request blows past the cache.</p>
+<p>The deploy itself was uneventful. <code>pnpm test</code> — 105 tests pass. <code>pnpm typecheck</code> — clean. Image rebuild, rolling restart, smoke test against <code>/api/pregame/824930</code> showed a fresh narrative arriving from NVIDIA: Acuña, Skubal, real numbers, no error log lines. PR #52 merged at 23:11. First pitch was 7:15 PM ET, twenty-four minutes later. The chain has held since.</p>
+<h2 id="section-3--jchads-challenge">Section 3 — JChad’s Challenge</h2>
+<p>The voice memo at 23:13 was characteristically ambitious: “Executive producer Jonathan Chadwick made a prediction that Matt Olson would be at .300 by the time they got to Denver batting average. I need you to pull all the stats, the Braves schedule, figure out all the possibilities, different ways in which… break it down into highly likely… make it fun though, fun project. We’re gonna post a little something maybe on the website. Called Jay Chad’s Challenge. Jay Chad Olson’s BA Challenge. I don’t know.”</p>
+<p>That’s a one-paragraph prompt for a feature with three unknowns: the math model, the prior art, and the live update mechanism. Plan mode kicked in.</p>
+<h3 id="prior-art-research">Prior art research</h3>
+<p>Before writing a line of TypeScript I ran the originality question — has anyone shipped a live, AB-by-AB probability tracker tied to a specific player milestone with a hard deadline? Searched MLB.com, FanGraphs, Baseball-Reference, MLB Player Tracker, Baseball Savant Game Feed, OddsTrader, FanGraphs Steamer Rest-of-Season projections. The closest analogs:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Existing project</th><th>What it does</th><th>What it is missing</th></tr></thead><tbody><tr><td>MLB.com 2022 Aaron Judge HR pace tracker</td><td>Daily pace projection toward 60+ HRs</td><td>Daily, not live; pace not probability; no on-air tie</td></tr><tr><td>FanGraphs ZiPS / Steamer RoS</td><td>Daily-updated player projections</td><td>Daily; aggregate; no fan-facing widget</td></tr><tr><td>Baseball-Reference Milestone Watch</td><td>Static career-milestone countdowns</td><td>Static; no probability layer</td></tr><tr><td>OddsTrader player props</td><td>Sportsbook single-game prop projections</td><td>Single-game; sportsbook UX, not booth UX</td></tr><tr><td>Baseball Savant Game Feed</td><td>Live pitch-by-pitch Statcast</td><td>Pitch-level, not season-arc-milestone</td></tr></tbody></table>
+<p>None of them surface a live probability gauge that moves with each at-bat, anchored to a named on-air call by a specific person with a hard date deadline. That’s a small, defensible niche. The combination of <em>live</em>, <em>named-call-anchored</em>, and <em>deadline-shaped</em> clears the originality bar even though every individual ingredient (Monte Carlo, probability gauge, pace tracker) is well-trodden.</p>
+<h3 id="math-model">Math model</h3>
+<p>The first instinct — single binomial against remaining at-bats — undersells what’s actually happening. Olson’s path to .300 by Denver depends on <em>which</em> games are left, <em>who</em> he’s facing, and <em>where</em> they’re being played. The model that landed is a per-game Monte Carlo walking the actual schedule with per-game adjustments stacked multiplicatively against a blended baseline <code>pTrue</code>.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#6A737D">// backend/src/services/olson-challenge.ts (excerpt)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">function</span><span style="color:#B392F0"> blendTrueTalent</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#FFAB70">  seasonAvg</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> number</span><span style="color:#E1E4E8">,    </span><span style="color:#6A737D">// 2026 to date</span></span>
+<span class="line"><span style="color:#FFAB70">  careerAvg</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> number</span><span style="color:#E1E4E8">,    </span><span style="color:#6A737D">// last 3 seasons from getPlayerBio()</span></span>
+<span class="line"><span style="color:#FFAB70">  rolling21</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> number</span><span style="color:#E1E4E8">,    </span><span style="color:#6A737D">// rolling last-21-days from game log</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> number</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> blended</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> 0.45</span><span style="color:#F97583"> *</span><span style="color:#E1E4E8"> seasonAvg </span><span style="color:#F97583">+</span><span style="color:#79B8FF"> 0.30</span><span style="color:#F97583"> *</span><span style="color:#E1E4E8"> careerAvg </span><span style="color:#F97583">+</span><span style="color:#79B8FF"> 0.25</span><span style="color:#F97583"> *</span><span style="color:#E1E4E8"> rolling21;</span></span>
+<span class="line"><span style="color:#F97583">  return</span><span style="color:#B392F0"> clamp</span><span style="color:#E1E4E8">(blended, </span><span style="color:#79B8FF">0.220</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">0.330</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">function</span><span style="color:#B392F0"> pTrueForGame</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#FFAB70">  baseline</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> number</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70">  game</span><span style="color:#F97583">:</span><span style="color:#B392F0"> ScheduledGame</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70">  splits</span><span style="color:#F97583">:</span><span style="color:#B392F0"> PlayerSplits</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> number</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">  let</span><span style="color:#E1E4E8"> p </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> baseline;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // Opp starter handedness</span></span>
+<span class="line"><span style="color:#F97583">  if</span><span style="color:#E1E4E8"> (game.opponentSP.throws </span><span style="color:#F97583">===</span><span style="color:#9ECBFF"> 'L'</span><span style="color:#E1E4E8">) p </span><span style="color:#F97583">*=</span><span style="color:#E1E4E8"> splits.vsLHP_factor </span><span style="color:#F97583">??</span><span style="color:#79B8FF"> 0.84</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#F97583">  else</span><span style="color:#E1E4E8">                                p </span><span style="color:#F97583">*=</span><span style="color:#E1E4E8"> splits.vsRHP_factor </span><span style="color:#F97583">??</span><span style="color:#79B8FF"> 1.07</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // Opp starter ERA tier</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> era</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> game.opponentSP.seasonERA;</span></span>
+<span class="line"><span style="color:#F97583">  if</span><span style="color:#E1E4E8">      (era </span><span style="color:#F97583">&#x3C;</span><span style="color:#79B8FF"> 3.0</span><span style="color:#E1E4E8">)  p </span><span style="color:#F97583">*=</span><span style="color:#79B8FF"> 0.92</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#F97583">  else</span><span style="color:#F97583"> if</span><span style="color:#E1E4E8"> (era </span><span style="color:#F97583">&#x3C;</span><span style="color:#79B8FF"> 4.5</span><span style="color:#E1E4E8">)  p </span><span style="color:#F97583">*=</span><span style="color:#79B8FF"> 1.00</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#F97583">  else</span><span style="color:#E1E4E8">                 p </span><span style="color:#F97583">*=</span><span style="color:#79B8FF"> 1.08</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // Park factor (small static table keyed by venueId)</span></span>
+<span class="line"><span style="color:#E1E4E8">  p </span><span style="color:#F97583">*=</span><span style="color:#79B8FF"> PARK_FACTORS</span><span style="color:#E1E4E8">[game.venueId] </span><span style="color:#F97583">??</span><span style="color:#79B8FF"> 1.00</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // Home / Away</span></span>
+<span class="line"><span style="color:#E1E4E8">  p </span><span style="color:#F97583">*=</span><span style="color:#E1E4E8"> game.isHome </span><span style="color:#F97583">?</span><span style="color:#E1E4E8"> splits.homeFactor </span><span style="color:#F97583">:</span><span style="color:#E1E4E8"> splits.awayFactor;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">  return</span><span style="color:#B392F0"> clamp</span><span style="color:#E1E4E8">(p, </span><span style="color:#79B8FF">0.180</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">0.380</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>The clamps are not cosmetic. Without them, a brutal matchup (lefty starter, sub-3.00 ERA, pitcher’s park, on the road) can multiplicatively zero out the per-game <code>pTrue</code>, and a juicy one (righty starter, 5.00+ ERA, hitter’s park, at home) can peg it at one. Both extremes are wrong as priors. Olson is a real hitter against real pitching with real variance. Clamping to <code>[0.180, 0.380]</code> is the cheap way to keep the simulator honest.</p>
+<p>The Monte Carlo loop is twenty lines:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#F97583">function</span><span style="color:#B392F0"> simulate</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#FFAB70">  state</span><span style="color:#F97583">:</span><span style="color:#B392F0"> ChallengeState</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70">  remaining</span><span style="color:#F97583">:</span><span style="color:#B392F0"> ScheduledGame</span><span style="color:#E1E4E8">[],</span></span>
+<span class="line"><span style="color:#FFAB70">  splits</span><span style="color:#F97583">:</span><span style="color:#B392F0"> PlayerSplits</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70">  baseline</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> number</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70">  N</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> 10_000</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span><span style="color:#F97583">:</span><span style="color:#B392F0"> SimulationResult</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> finals</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> number</span><span style="color:#E1E4E8">[] </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> [];</span></span>
+<span class="line"><span style="color:#F97583">  let</span><span style="color:#E1E4E8"> aboveTarget </span><span style="color:#F97583">=</span><span style="color:#79B8FF"> 0</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">  for</span><span style="color:#E1E4E8"> (</span><span style="color:#F97583">let</span><span style="color:#E1E4E8"> run </span><span style="color:#F97583">=</span><span style="color:#79B8FF"> 0</span><span style="color:#E1E4E8">; run </span><span style="color:#F97583">&#x3C;</span><span style="color:#79B8FF"> N</span><span style="color:#E1E4E8">; run</span><span style="color:#F97583">++</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#F97583">    let</span><span style="color:#79B8FF"> H</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> state.hitsActual;</span></span>
+<span class="line"><span style="color:#F97583">    let</span><span style="color:#79B8FF"> AB</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> state.atBatsActual;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    for</span><span style="color:#E1E4E8"> (</span><span style="color:#F97583">const</span><span style="color:#79B8FF"> game</span><span style="color:#F97583"> of</span><span style="color:#E1E4E8"> remaining) {</span></span>
+<span class="line"><span style="color:#F97583">      const</span><span style="color:#79B8FF"> ab</span><span style="color:#F97583"> =</span><span style="color:#B392F0"> sampleABDistribution</span><span style="color:#E1E4E8">(rng);          </span><span style="color:#6A737D">// 5/4/3/2/0 weighted</span></span>
+<span class="line"><span style="color:#F97583">      if</span><span style="color:#E1E4E8"> (ab </span><span style="color:#F97583">===</span><span style="color:#79B8FF"> 0</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">continue</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#F97583">      const</span><span style="color:#79B8FF"> p</span><span style="color:#F97583"> =</span><span style="color:#B392F0"> pTrueForGame</span><span style="color:#E1E4E8">(baseline, game, splits);</span></span>
+<span class="line"><span style="color:#F97583">      const</span><span style="color:#79B8FF"> h</span><span style="color:#F97583"> =</span><span style="color:#B392F0"> sampleBinomial</span><span style="color:#E1E4E8">(ab, p, rng);          </span><span style="color:#6A737D">// pure JS, ~10 lines</span></span>
+<span class="line"><span style="color:#79B8FF">      H</span><span style="color:#F97583"> +=</span><span style="color:#E1E4E8"> h;</span></span>
+<span class="line"><span style="color:#79B8FF">      AB</span><span style="color:#F97583"> +=</span><span style="color:#E1E4E8"> ab;</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    const</span><span style="color:#79B8FF"> finalAvg</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> H</span><span style="color:#F97583"> /</span><span style="color:#79B8FF"> AB</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">    finals.</span><span style="color:#B392F0">push</span><span style="color:#E1E4E8">(finalAvg);</span></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#E1E4E8"> (finalAvg </span><span style="color:#F97583">>=</span><span style="color:#79B8FF"> 0.300</span><span style="color:#E1E4E8">) aboveTarget</span><span style="color:#F97583">++</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  finals.</span><span style="color:#B392F0">sort</span><span style="color:#E1E4E8">((</span><span style="color:#FFAB70">a</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">b</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">=></span><span style="color:#E1E4E8"> a </span><span style="color:#F97583">-</span><span style="color:#E1E4E8"> b);</span></span>
+<span class="line"><span style="color:#F97583">  return</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    probAtOrAbove: aboveTarget </span><span style="color:#F97583">/</span><span style="color:#79B8FF"> N</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    median: finals[</span><span style="color:#79B8FF">N</span><span style="color:#F97583"> >></span><span style="color:#79B8FF"> 1</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#E1E4E8">    p10: finals[Math.</span><span style="color:#B392F0">floor</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">N</span><span style="color:#F97583"> *</span><span style="color:#79B8FF"> 0.10</span><span style="color:#E1E4E8">)],</span></span>
+<span class="line"><span style="color:#E1E4E8">    p90: finals[Math.</span><span style="color:#B392F0">floor</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">N</span><span style="color:#F97583"> *</span><span style="color:#79B8FF"> 0.90</span><span style="color:#E1E4E8">)],</span></span>
+<span class="line"><span style="color:#E1E4E8">  };</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>10,000 runs × ~30 remaining games × ~4 ABs per game × the per-game adjustment work runs in well under 50ms in pure JS. There’s no external dependency, no Python sidecar call, no statistical library. The RNG is a deterministic xorshift32 seeded from <code>(playerId, gamePk, h, ab, lastUpdateMs)</code> so the same input state produces the same probability — important for caching and for the “if today flops” hypothetical the booth wanted to surface.</p>
+<h3 id="frontend-gauge">Frontend gauge</h3>
+<p>The card lives in IdleView between NextGameCard and StandingsSection. It subscribes to an SSE stream relayed off the existing GUMBO poller’s per-player boxscore extraction, which already detects line changes; the new event type is <code>olson-challenge</code>, the route is <code>/api/olson-challenge</code>, and the polling fallback for between-games hits the same route every five minutes:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="tsx"><code><span class="line"><span style="color:#6A737D">// frontend/src/hooks/useOlsonChallenge.ts (excerpt)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">export</span><span style="color:#F97583"> function</span><span style="color:#B392F0"> useOlsonChallenge</span><span style="color:#E1E4E8">() {</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#E1E4E8"> [</span><span style="color:#79B8FF">state</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">setState</span><span style="color:#E1E4E8">] </span><span style="color:#F97583">=</span><span style="color:#B392F0"> useState</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#B392F0">OlsonChallengeState</span><span style="color:#F97583"> |</span><span style="color:#79B8FF"> null</span><span style="color:#E1E4E8">>(</span><span style="color:#79B8FF">null</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // Live mode: subscribe to SSE</span></span>
+<span class="line"><span style="color:#B392F0">  useEventStream</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'/api/events'</span><span style="color:#E1E4E8">, {</span></span>
+<span class="line"><span style="color:#B392F0">    onEvent</span><span style="color:#E1E4E8">: (</span><span style="color:#FFAB70">ev</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">=></span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">      if</span><span style="color:#E1E4E8"> (ev.type </span><span style="color:#F97583">===</span><span style="color:#9ECBFF"> 'olson-challenge'</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#B392F0">        setState</span><span style="color:#E1E4E8">((</span><span style="color:#FFAB70">prev</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">=></span><span style="color:#E1E4E8"> ({</span></span>
+<span class="line"><span style="color:#F97583">          ...</span><span style="color:#E1E4E8">ev.data,</span></span>
+<span class="line"><span style="color:#E1E4E8">          trend: prev </span><span style="color:#F97583">?</span><span style="color:#E1E4E8"> Math.</span><span style="color:#B392F0">sign</span><span style="color:#E1E4E8">(ev.data.probAtOrAbove </span><span style="color:#F97583">-</span><span style="color:#E1E4E8"> prev.probAtOrAbove) </span><span style="color:#F97583">:</span><span style="color:#79B8FF"> 0</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">        }));</span></span>
+<span class="line"><span style="color:#E1E4E8">      }</span></span>
+<span class="line"><span style="color:#E1E4E8">    },</span></span>
+<span class="line"><span style="color:#E1E4E8">  });</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // Idle mode: poll every 5 min when no live game</span></span>
+<span class="line"><span style="color:#B392F0">  usePolling</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#E1E4E8">    () </span><span style="color:#F97583">=></span><span style="color:#B392F0"> fetchOlsonChallenge</span><span style="color:#E1E4E8">().</span><span style="color:#B392F0">then</span><span style="color:#E1E4E8">(setState),</span></span>
+<span class="line"><span style="color:#6A737D">    /* intervalMs= */</span><span style="color:#79B8FF"> 5</span><span style="color:#F97583"> *</span><span style="color:#79B8FF"> 60_000</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#6A737D">    /* enabled= */</span><span style="color:#F97583"> !</span><span style="color:#E1E4E8">state?.liveGameInProgress,</span></span>
+<span class="line"><span style="color:#E1E4E8">  );</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">  return</span><span style="color:#E1E4E8"> state;</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>The trend pill — <code>▲ +3%</code> after a hit, <code>▼ -2%</code> after an out, animates briefly — is the bit that gives the gauge its 538-election-needle-shaped charm. The probability ticking up <em>during the at-bat</em> is the thing nobody else has shipped, because nobody else has tied a probability gauge to a named on-air call with a hard deadline. That’s the originality budget the prior-art research bought.</p>
+<p>By the end of the session: 22 backend tests passing, 127 total backend suite green, frontend typecheck clean, frontend tests green. The card was rendering live on the IdleView. PR #53 included the JChad’s Challenge backend and frontend; PR was merged. The same session also included a vanity-but-warranted domain rebrand to <code>scorecardecho.com</code> via the Porkbun API (DNS records updated, Caddy block rewritten, dixieroad.org 301-redirected to the new canonical), so the JChad’s Challenge endpoint went live at both <code>https://dixieroad.org/api/olson-challenge</code> and <code>https://scorecardecho.com/api/olson-challenge</code>.</p>
+<h2 id="section-4--what-we-gave-up">Section 4 — What we gave up</h2>
+<p>The fallback chain and the gauge each carry tradeoffs that deserve naming, because resilience patterns and live widgets both have a way of accumulating debt that’s invisible on launch day.</p>
+<p><strong>A latency hop on cold-path requests.</strong> The chain’s circuit-breaker is per-provider, not global. A NVIDIA blip that opens its breaker re-routes the next request to Groq 70B with a small added latency from the failed first call. We measured roughly 200-400ms of dead time per cold-path, which on a 1.5-second pre-game generation is a 13-26% tail-latency tax. We accepted it. The alternative — racing all three providers in parallel — burns three times the token budget and is the exact failure mode the chain exists to prevent.</p>
+<p><strong>Model variance across providers.</strong> NVIDIA’s Llama 3.3 70B and Groq’s Llama 3.3 70B <em>should</em> return identical or near-identical text for identical prompts. They don’t. The serving stacks differ, sampling defaults differ, and even at temperature 0 we observe small lexical differences that occasionally surface in the booth’s narrative voice. We handle this by writing the storylines prompt to be model-portable (no provider-specific markdown quirks, no chain-of-thought prompting that varies in how each backend handles it) and by accepting that a cold-path narrative may read slightly differently from a hot-path one. A purist might want strict equivalence and a single primary; we’d rather have the chain.</p>
+<p><strong>Infrastructure surface area.</strong> Three API keys instead of one. Three sets of failure modes to monitor. Three providers’ terms of service to track. The NVIDIA NIM key landed in <code>.env</code>, gitignored, never committed; the rotation discipline is on the human, not the code. We added a startup log line that prints which providers are configured (<code>llm chain: nvidia=ok groq-70b=ok groq-8b=ok facts-only=ok</code>) so a missing key is obvious in a fresh deploy. That’s the cheapest version of monitoring; a Prometheus counter per provider per outcome is what we’d add next.</p>
+<p><strong>JChad’s Challenge is single-player.</strong> The math model is hard-coded around Matt Olson and around the .300-by-Denver call. We considered making it generic — any player, any milestone, any deadline — and explicitly rejected the generalization. Generic widgets are not stories. The story is <em>Chad called this on-air, Matt Olson is hitting .297, the Denver series is in eleven games, here is the live probability</em>. A generic version of that is a stat tool for analysts. The specific version is a fan-shaped, broadcast-shaped artifact. If a second on-air call surfaces, we’ll lift the abstraction then.</p>
+<p><strong>The probability surfaces a real number to a public audience.</strong> This is the tradeoff that took the longest to think through. A 38% probability tells a story; a 38% probability that drifts to 22% mid-game tells a different and slightly cruel story; a 38% probability that drifts to 22% mid-game <em>and is wrong because the per-game adjustments are imperfect</em> tells a story we don’t want to tell. We anchored on <em>transparency over precision</em>: the card has an expandable detail panel showing the median final AVG, the P10/P90 band, the hardest and easiest remaining matchups, and the deterministic “if today goes well” / “if today flops” hypotheticals. The model is openly imperfect; the imperfection is part of the story; the booth has more to talk about, not less.</p>
+<h2 id="also-shipped">Also shipped</h2>
+<p>The day’s cycle of work touched four other projects in parallel with the broadcast-day work, in roughly descending order of stakes.</p>
+<p><strong>The stale-briefing schema fix that ran 22:09–22:20 was the warm-up act for the LLM chain.</strong> The producer flagged “Casey Mize is the starter tonight” — except Mize was scratched and Skubal was the actual probable. The 22:08 briefing from the night before still had four “Mize” mentions and zero “Skubal” because the briefing was cached in SQLite without any pitcher-identity stamp. The fix: a migration that adds <code>away_pitcher_id</code> and <code>home_pitcher_id</code> columns to <code>pregame_briefings</code>, a write-path stamp on every briefing generation, and a read-path validator that compares stored pitcher IDs against the current <code>gameState.probablePitchers</code> and invalidates plus regenerates on mismatch. Branch <code>fix/pregame-pitcher-id-validation</code>, PR #51, merged. Validation proven live by tampering with stored IDs and watching the log emit <code>"Pregame briefing invalidated", reason="probable pitcher changed (stored away=666157 home=702275, current away=669373 home=702275)"</code>. Same posture as the LLM chain: durable schema, observable log, no human-only failsafe.</p>
+<p><strong>Twenty CRM v1.22.4 → v2.1.0 major upgrade with rollback discipline.</strong> The Twenty deploy had been pinned at v1.22.4 for reproducibility. The user asked for current; current was v2.1.0, which crosses a major and includes DB migrations. The sequence: pre-upgrade <code>pg_dump</code> to a 211KB gzipped file (the rollback artifact), release-notes scan for breaking changes (mostly fixes + i18n + AI feature defaults — no compose-config breakage), <code>TAG=v2.1</code> in <code>.env</code>, <code>docker compose up -d</code>. Post-upgrade verification: API health green, all 13 cohort People records preserved, the cohort Opportunity intact, 16 Notes intact, all 7 EMAIL_* env vars survived (SMTP wiring lived through the major upgrade because it was env-driven, not config-file-driven), all 5 containers healthy. Watchtower reconfigured to track <code>v2.1</code> floating tag for patches at 03:15 UTC. The 13 cohort members also got re-attributed from the placeholder “API CcA” creator to “Jeremy Longshore” via direct DB update on <code>createdByWorkspaceMemberId</code> and <code>createdByName</code> while preserving <code>createdBySource='API'</code> for audit honesty.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># Rollback recipe (what we'd run if v2.1 broke after restart)</span></span>
+<span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> compose</span><span style="color:#9ECBFF"> down</span></span>
+<span class="line"><span style="color:#B392F0">gunzip</span><span style="color:#F97583"> &#x3C;</span><span style="color:#9ECBFF"> .twenty-pre-v2-backup.sql.gz</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> docker</span><span style="color:#9ECBFF"> exec</span><span style="color:#79B8FF"> -i</span><span style="color:#9ECBFF"> twenty-db-1</span><span style="color:#9ECBFF"> psql</span><span style="color:#79B8FF"> -U</span><span style="color:#9ECBFF"> postgres</span><span style="color:#9ECBFF"> twenty</span></span>
+<span class="line"><span style="color:#B392F0">sed</span><span style="color:#79B8FF"> -i</span><span style="color:#9ECBFF"> 's/^TAG=v2.1$/TAG=v1.22.4/'</span><span style="color:#9ECBFF"> .env</span></span>
+<span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> compose</span><span style="color:#9ECBFF"> up</span><span style="color:#79B8FF"> -d</span></span>
+<span class="line"><span style="color:#6A737D"># Verify against the backup-time row counts in person/opportunity/note/noteTarget</span></span></code></pre>
+<p>The rollback recipe is the durable artifact. If you don’t write the rollback recipe before the upgrade, the upgrade is a one-way door pretending to be a two-way door.</p>
+<p><strong>Kobiton plugin pilot — JWT REST API breakthrough.</strong> Earlier in the M1 review window we’d assumed a credential gap would block end-to-end Appium drive-throughs against Kobiton’s automate API. That assumption was overturned this session: the OAuth flow yields a JWT, the JWT works against Kobiton’s REST endpoints, and a full Appium session against a real device completed. Eight GitHub issues were backfilled with the citations, the snapshot tag was cut, and the R1 sitrep email went out to Stu and Frank. The pilot is now positioned for R2 mid-cycle re-validation on May 4.</p>
+<p><strong>Nixtla v1.9.0 release with public-readiness audit + 13-epic build plan.</strong> The day’s nixtla work landed v1.9.0, including F1 SDK migration baseline (the audit table that was corrected mid-PR via gemini and coderabbit review comments), a black-formatted timegpt-finetune-lab, a CI fix dropping the backslash escapes in the jq split filter for the plugin-validator, and a dependency floor bump to <code>nixtla>=0.7.3</code> across 7 plugins plus root. The 35-skill migration to the new validator landed alongside; a Tessl PR was audited and declined; the F1+F2 foundation work was scaffolded with a 13-epic build plan committed to beads.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># nixtla v1.9.0 release sanity check (post-tag)</span></span>
+<span class="line"><span style="color:#B392F0">git</span><span style="color:#9ECBFF"> fetch</span><span style="color:#79B8FF"> --tags</span></span>
+<span class="line"><span style="color:#B392F0">git</span><span style="color:#9ECBFF"> tag</span><span style="color:#79B8FF"> -l</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> grep</span><span style="color:#9ECBFF"> '^v1.9.0$'</span><span style="color:#6A737D">                                      # exists</span></span>
+<span class="line"><span style="color:#B392F0">git</span><span style="color:#9ECBFF"> log</span><span style="color:#9ECBFF"> v1.8.0..v1.9.0</span><span style="color:#79B8FF"> --oneline</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> wc</span><span style="color:#79B8FF"> -l</span><span style="color:#6A737D">                          # commit count</span></span>
+<span class="line"><span style="color:#B392F0">gh</span><span style="color:#9ECBFF"> release</span><span style="color:#9ECBFF"> view</span><span style="color:#9ECBFF"> v1.9.0</span><span style="color:#79B8FF"> --json</span><span style="color:#9ECBFF"> publishedAt,assets,body</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> jq</span><span style="color:#9ECBFF"> .</span><span style="color:#6A737D">      # release artifact</span></span>
+<span class="line"><span style="color:#B392F0">pnpm</span><span style="color:#79B8FF"> -r</span><span style="color:#9ECBFF"> exec</span><span style="color:#9ECBFF"> audit-harness</span><span style="color:#9ECBFF"> verify</span><span style="color:#6A737D">                                  # no drift</span></span></code></pre>
+<h2 id="closing--the-thesis-revisited">Closing — the thesis revisited</h2>
+<p>The thesis at the top of this post was that the resilience pattern is the product. By the end of the session that statement reads less like a slogan and more like a description. The fallback chain <em>is</em> the broadcast-grade narrative engine — the LLM is just the fastest implementation of one of the four tiers. JChad’s Challenge <em>is</em> a feature only because the resilience floor was solid enough by 23:11 to free up the next 90 minutes for novel work. The chain bought the gauge. The gauge wouldn’t exist without the chain.</p>
+<p>The deeper lesson, the one I want to hold onto: when a free tier dies 44 minutes before a broadcast, “ship it” and “ship the floor” are the same instruction. You don’t get to choose between the urgent fix and the durable fix. You ship the durable fix because there isn’t time for two passes. The version of this story where we paid Groq for a paid tier and went back to bed gets us through tonight; the version where we built the fallback chain gets us through every tonight after that. Same window, same hour, two completely different artifacts at the end of it. The producer’s prediction-tracking widget is the receipt for picking the second version.</p>
+<h2 id="related-posts">Related Posts</h2>
+<ul>
+<li><a href="/posts/collaboratively-shaped-roadmap/">Four Primitives, Three Reviews: How a Contributor PR Reshaped a Roadmap</a> — design-rationale case study on convergent review reshaping a planned release</li>
+<li><a href="/posts/braves-postgame-expansion-and-two-ai-lessons/">Braves Postgame Expansion and Two AI Lessons</a> — earlier cycle of broadcast-grade resilience work in the same booth dashboard</li>
+<li><a href="/posts/audit-harness-v010-enforcement-travels-with-code/">audit-harness v0.10: Enforcement Travels With the Code</a> — the durable-fix-not-urgent-fix posture as applied to test enforcement infrastructure</li>
+</ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZHlEDc" prefix="r1" component-url="/_astro/Footer.D_bfTucM.js" component-export="default" renderer-url="/_astro/client.B_PwMJWB.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;Footer&quot;,&quot;value&quot;:true}" await-children><footer style="background:rgb(9 9 11);border-top:1px solid rgba(39,39,42,0.6);padding:4.5rem 0 2rem"><div style="max-width:72rem;margin:0 auto;padding:0 2rem"><div class="footer-top" style="display:grid;grid-template-columns:1.4fr 0.8fr 0.9fr 1.4fr;gap:2.5rem;margin-bottom:3.5rem"><div><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem"><span style="width:0.5rem;height:0.5rem;border-radius:50%;background:rgb(251 146 60);box-shadow:0 0 8px rgba(249,115,22,0.55);flex-shrink:0"></span><span style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:0.04em;color:rgb(228 228 231)">Intent <span style="color:#FF7A1A">Solutions</span></span></div><p style="font-size:0.875rem;color:rgb(82 82 91);line-height:1.7;max-width:22rem;margin-bottom:1.5rem">creating industries that don&#x27;t exist</p><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgb(63 63 70);margin:0">gulf shores, alabama</p></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Services</p><a href="/learn" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Learn</a><a href="/colab" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Colab</a><a href="/agents" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Agents</a><a href="/private-ai" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Private AI</a><a href="/automation" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Automation</a><a href="/cloud" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cloud &amp; Data</a><a href="/resellers" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Resellers</a></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Resources</p><a href="/field-notes" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Field Notes</a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Claude Code Plugins</a><a href="https://github.com/jeremylongshore" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">GitHub</a><a href="https://huggingface.co/intent-solutions-io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Hugging Face</a><a href="https://whop.com/claude-code-cowork-accelerator/" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cowork Accelerator</a><div style="margin-top:1.25rem"><a href="mailto:jeremy@intentsolutions.io" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">jeremy@intentsolutions.io</a></div></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">FAQ</p><div style="display:flex;flex-direction:column"><details class="footer-faq"><summary><span>What exactly is a Claude Code setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>We configure Claude Code for your specific tech stack, team size, and workflows — custom CLAUDE.md files, curated plugin packs, slash commands, MCP connections, and hooks, tuned so your team gets value from day one.</p></details><details class="footer-faq"><summary><span>Do I need to know how to code?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Not at all. The Learn track is built for decision-makers and team leads — we show you what Claude Code can do and how it fits your org, no coding required.</p></details><details class="footer-faq"><summary><span>What&#x27;s included in the discovery call?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>A 30-minute conversation where we learn about your team, workflows, and goals. You&#x27;ll get honest recommendations — or an honest &#x27;not a fit.&#x27; No pressure, no pitch deck.</p></details><details class="footer-faq"><summary><span>What happens after the initial setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Every engagement includes a support window. We stay available for questions, plugin tweaks, and workflow adjustments — enterprise clients get ongoing retainers with quarterly workshops.</p></details></div></div></div><div aria-hidden="true" style="height:1px;background:linear-gradient(to right, transparent, rgba(39,39,42,0.8), transparent);margin-bottom:1.75rem"></div><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem"><p style="font-size:0.75rem;color:rgb(63 63 70);margin:0">© 2025 intent solutions io. all rights reserved.</p><div style="display:flex;align-items:center;gap:1.5rem"><a href="/terms" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Terms of Service</a><a href="/privacy" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Privacy Policy</a><a href="/acceptable-use" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Acceptable Use</a></div></div></div></footer><!--astro:end--></astro-island>
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Forty-Four Minutes Before First Pitch: An LLM Fallback Chain and a Live Probability Gauge in One Session","description":"Groq quota died 44 minutes before a live broadcast. The fix was a 4-tier LLM fallback chain ending in a facts-only renderer. Then we shipped JChad's Challenge in the same session.","datePublished":"2026-04-29","author":{"@type":"Person","name":"Jeremy Longshore"},"publisher":{"@type":"Organization","name":"intent solutions io","url":"https://intentsolutions.io"},"mainEntityOfPage":"https://startaitools.com/posts/broadcast-day-llm-fallback-jchads-challenge/"}</script>
+
+  </body></html>

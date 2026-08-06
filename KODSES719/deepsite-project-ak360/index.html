@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knights of Day — Colorado Springs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            900: '#0A1628',
+                            800: '#0F2042',
+                            700: '#162D5A',
+                            600: '#1C3A72',
+                            500: '#23478A',
+                        },
+                        gold: {
+                            400: '#FDC94D',
+                            500: '#FDB813',
+                            600: '#E5A510',
+                            700: '#C99000',
+                        }
+                    },
+                    fontFamily: {
+                        heading: ['Montserrat', 'sans-serif'],
+                        body: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0A1628; color: #FFFFFF; overflow-x: hidden; }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Montserrat', sans-serif; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulseGold {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(253, 184, 19, 0.4); }
+            50% { box-shadow: 0 0 0 15px rgba(253, 184, 19, 0); }
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .animate-fade-up { animation: fadeInUp 0.8s ease-out forwards; }
+        .animate-pulse-gold { animation: pulseGold 2s infinite; }
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+        .delay-400 { animation-delay: 0.4s; }
+        .delay-500 { animation-delay: 0.5s; }
+        .opacity-start { opacity: 0; }
+
+        .gold-shimmer {
+            background: linear-gradient(90deg, #FDB813 0%, #FDC94D 25%, #FFFFFF 50%, #FDC94D 75%, #FDB813 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 4s linear infinite;
+        }
+
+        .hero-gradient {
+            background: linear-gradient(135deg, #0A1628 0%, #0F2042 40%, #162D5A 70%, #0F2042 100%);
+        }
+
+        .nav-blur {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        .mobile-menu { max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out; }
+        .mobile-menu.open { max-height: 600px; }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #FDB813 !important;
+            box-shadow: 0 0 0 3px rgba(253, 184, 19, 0.2);
+        }
+
+        .btn-press:active { transform: scale(0.97); }
+
+        .check-gold {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23FDB813' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: center;
+            min-width: 24px;
+            min-height: 24px;
+        }
+
+        .gold-glow {
+            box-shadow: 0 0 30px rgba(253, 184, 19, 0.15), inset 0 0 30px rgba(253, 184, 19, 0.05);
+        }
+
+        .service-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .service-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(253, 184, 19, 0.12), 0 0 0 1px rgba(253, 184, 19, 0.25);
+        }
+        .service-card:hover .service-icon {
+            background: rgba(253, 184, 19, 0.15);
+            border-color: rgba(253, 184, 19, 0.4);
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0A1628; }
+        ::-webkit-scrollbar-thumb { background: #FDB813; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #E5A510; }
+    </style>
+</head>
+<body class="bg-navy-900 text-white antialiased">
+
+    <!-- NAVIGATION -->
+    <header id="header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <a href="#hero" class="flex items-center gap-3 group">
+                    <img src="https://huggingface.co/spaces/KODSES719/deepsite-project-ak360/resolve/main/images/1000033769.png" alt="Knights of Day Electrical & Solar Logo" class="w-12 h-12 rounded-lg object-cover transform group-hover:rotate-6 transition-transform duration-300">
+                    <div class="flex flex-col">
+                        <span class="font-heading font-black text-lg leading-tight tracking-wider text-white">KNIGHTS OF DAY</span>
+                      
+                    </div>
+                </a>
+
+                <nav class="hidden md:flex items-center gap-8">
+                    <a href="#services" class="text-sm font-medium text-gray-300 hover:text-gold-500 transition-colors duration-300">Services</a>
+                    <a href="#backup" class="text-sm font-medium text-gray-300 hover:text-gold-500 transition-colors duration-300">Backup Power</a>
+                    <a href="#solar" class="text-sm font-medium text-gray-300 hover:text-gold-500 transition-colors duration-300">Solar</a>
+                    <a href="#contact" class="text-sm font-medium text-gray-300 hover:text-gold-500 transition-colors duration-300">Contact</a>
+                </nav>
+
+                <div class="hidden md:flex items-center gap-4">
+                    <a href="tel:719-287-7920" class="flex items-center gap-2 text-sm text-gray-300 hover:text-gold-500 transition-colors">
+                        <i data-lucide="phone" class="w-4 h-4"></i>
+                        <span>719-287-7920</span>
+                    </a>
+                    <a href="#contact" class="bg-gold-500 hover:bg-gold-600 text-navy-900 font-heading font-bold text-sm px-5 py-2.5 rounded-lg transition-all duration-300 btn-press animate-pulse-gold">
+                        Call Us Today
+                    </a>
+                </div>
+
+                <button id="mobileMenuBtn" class="md:hidden text-white p-2" aria-label="Toggle menu">
+                    <i data-lucide="menu" class="w-6 h-6" id="menuIcon"></i>
+                </button>
+            </div>
+
+            <div id="mobileMenu" class="mobile-menu md:hidden">
+                <div class="py-4 space-y-3 border-t border-navy-600">
+                    <a href="#services" class="block text-gray-300 hover:text-gold-500 font-medium py-2 mobile-link">Services</a>
+                    <a href="#backup" class="block text-gray-300 hover:text-gold-500 font-medium py-2 mobile-link">Backup Power</a>
+                    <a href="#solar" class="block text-gray-300 hover:text-gold-500 font-medium py-2 mobile-link">Solar</a>
+                    <a href="#contact" class="block text-gray-300 hover:text-gold-500 font-medium py-2 mobile-link">Contact</a>
+                    <div class="pt-3 border-t border-navy-600">
+                        <a href="tel:719-287-7920" class="flex items-center gap-2 text-gold-500 font-medium py-2">
+                            <i data-lucide="phone" class="w-4 h-4"></i>
+                            719-287-7920
+                        </a>
+                        <a href="#contact" class="inline-block mt-2 bg-gold-500 text-navy-900 font-heading font-bold text-sm px-5 py-2.5 rounded-lg mobile-link">
+                            Call Us Today
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <section id="hero" class="relative min-h-screen flex items-center hero-gradient overflow-hidden">
+        <div class="absolute top-0 right-0 w-1/2 h-full opacity-10">
+            <div class="absolute top-20 right-20 w-72 h-72 bg-gold-500 rounded-full blur-[120px]"></div>
+            <div class="absolute bottom-20 right-40 w-96 h-96 bg-gold-500 rounded-full blur-[150px]"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16 w-full">
+            <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+                <!-- Left: Text -->
+                <div class="space-y-8">
+                    <div class="opacity-start animate-fade-up inline-flex items-center gap-2 bg-gold-500/10 border border-gold-500/30 rounded-full px-5 py-2">
+                        <i data-lucide="zap" class="w-4 h-4 text-gold-500"></i>
+                        <span class="text-gold-400 font-heading font-bold text-sm tracking-wider uppercase">Licensed Electrical &amp; Solar Services</span>
+                    </div>
+
+                    <h1 class="opacity-start animate-fade-up delay-100 font-heading font-black text-4xl sm:text-5xl md:text-6xl lg:text-7xl leading-[0.95] tracking-tight">
+                        YOUR HOME.<br>OUR <span class="gold-shimmer">EXPERTISE.</span>
+                    </h1>
+
+                    <p class="opacity-start animate-fade-up delay-200 text-base sm:text-lg text-gray-300 leading-relaxed max-w-xl">
+                        From <span class="text-white font-semibold">full electrical installations</span> and <span class="text-white font-semibold">safety inspections</span> to <span class="text-gold-500 font-bold">solar panel systems</span> and <span class="text-gold-500 font-bold">home backup power</span> — Knights of Day is Colorado Springs' trusted, licensed electrical professional. One call for everything your home needs.
+                    </p>
+
+                    <div class="opacity-start animate-fade-up delay-300 flex flex-col sm:flex-row gap-4">
+                        <a href="#contact" class="group inline-flex items-center justify-center gap-2 bg-gold-500 hover:bg-gold-600 text-navy-900 font-heading font-bold text-base px-8 py-4 rounded-xl transition-all duration-300 btn-press shadow-lg shadow-gold-500/20 hover:shadow-gold-500/40">
+                            Call Us Today
+                            <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
+                        </a>
+                        <a href="tel:719-287-7920" class="flex items-center gap-2 text-white hover:text-gold-500 transition-colors font-medium">
+                            <i data-lucide="phone" class="w-4 h-4 text-gold-500"></i>
+                            719-287-7920
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right: Photo -->
+                <div class="opacity-start animate-fade-up delay-400 rounded-2xl overflow-hidden border border-navy-500/30 shadow-2xl min-h-[280px] lg:min-h-[400px] relative">
+                    <img src="https://huggingface.co/spaces/KODSES719/deepsite-project-ak360/resolve/main/images/1000033769.png" alt="Professional electrical installation service" class="absolute inset-0 w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-navy-900/60 via-transparent to-transparent"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="services" class="relative py-20 lg:py-28 bg-navy-800 overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold-500/30 to-transparent"></div>
+        <div class="absolute inset-0 opacity-[0.02]" style="background-image: radial-gradient(circle at 1px 1px, rgba(253,184,19,0.5) 1px, transparent 0); background-size: 40px 40px;"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <div class="inline-flex items-center gap-2 bg-gold-500/10 border border-gold-500/30 rounded-full px-5 py-2 mb-4">
+                    <i data-lucide="wrench" class="w-4 h-4 text-gold-500"></i>
+                    <span class="text-gold-400 font-heading font-bold text-sm tracking-wider uppercase">Full-Service Electrical</span>
+                </div>
+                <h2 class="font-heading font-black text-3xl sm:text-4xl lg:text-5xl text-white">
+                    OUR <span class="text-gold-500">SERVICES</span>
+                </h2>
+                <p class="mt-4 text-gray-400 max-w-2xl mx-auto text-lg">
+                    Whether you need a simple repair or a complete home upgrade, our licensed electrician handles it all — safely, professionally, and on time.
+                </p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Electrical Installations -->
+                <div class="service-card reveal bg-navy-900/50 border border-navy-600/40 rounded-2xl p-7 group">
+                    <div class="service-icon w-14 h-14 bg-gold-500/10 border border-gold-500/20 rounded-xl flex items-center justify-center mb-5 transition-colors">
+                        <i data-lucide="plug-zap" class="w-7 h-7 text-gold-500"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-white mb-3">Electrical Installations</h3>
+                    <p class="text-gray-400 leading-relaxed text-sm">Full installations for new construction, remodels, and upgrades. From panels to outlets, we do it right the first time.</p>
+                </div>
+
+                <!-- Lighting Solutions -->
+                <div class="service-card reveal delay-100 bg-navy-900/50 border border-navy-600/40 rounded-2xl p-7 group">
+                    <div class="service-icon w-14 h-14 bg-gold-500/10 border border-gold-500/20 rounded-xl flex items-center justify-center mb-5 transition-colors">
+                        <i data-lucide="lightbulb" class="w-7 h-7 text-gold-500"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-white mb-3">Lighting Solutions</h3>
+                    <p class="text-gray-400 leading-relaxed text-sm">Indoor, outdoor, recessed, and accent lighting. We design and install lighting that transforms your space and saves energy.</p>
+                </div>
+
+                <!-- Wiring & Rewiring -->
+                <div class="service-card reveal delay-200 bg-navy-900/50 border border-navy-600/40 rounded-2xl p-7 group">
+                    <div class="service-icon w-14 h-14 bg-gold-500/10 border border-gold-500/20 rounded-xl flex items-center justify-center mb-5 transition-colors">
+                        <i data-lucide="cable" class="w-7 h-7 text-gold-500"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-white mb-3">Wiring &amp; Rewiring</h3>
+                    <p class="text-gray-400 leading-relaxed text-sm">Old wiring? Additions? We handle complete home rewiring and new circuit runs with professional-grade materials and code compliance.</p>
+                </div>
+
+                <!-- Safety Inspections -->
+                <div class="service-card reveal delay-300 bg-navy-900/50 border border-navy-600/40 rounded-2xl p-7 group">
+                    <div class="service-icon w-14 h-14 bg-gold-500/10 border border-gold-500/20 rounded-xl flex items-center justify-center mb-5 transition-colors">
+                        <i data-lucide="shield-check" class="w-7 h-7 text-gold-500"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-white mb-3">Safety Inspections</h3>
+                    <p class="text-gray-400 leading-relaxed text-sm">Thorough electrical safety inspections to ensure your home meets code and your family stays protected from hidden hazards.</p>
+                </div>
+
+                <!-- Smoke Detector Setup -->
+                <div class="service-card reveal bg-navy-900/50 border border-navy-600/40 rounded-2xl p-7 group">
+                    <div class="service-icon w-14 h-14 bg-gold-500/10 border border-gold-500/20 rounded-xl flex items-center justify-center mb-5 transition-colors">
+                        <i data-lucide="siren" class="w-7 h-7 text-gold-500"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-white mb-3">Smoke Detector Setup</h3>
+                    <p class="text-gray-400 leading-relaxed text-sm">Hardwired and interconnected smoke and CO detectors installed to code — so your home alerts you when it matters most.</p>
+                </div>
+
+                <!-- Electrical Repairs -->
+                <div class="service-card reveal delay-100 bg-navy-900/50 border border-navy-600/40 rounded-2xl p-7 group">
+                    <div class="service-icon w-14 h-14 bg-gold-500/10 border border-gold-500/20 rounded-xl flex items-center justify-center mb-5 transition-colors">
+                        <i data-lucide="wrench" class="w-7 h-7 text-gold-500"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-white mb-3">Electrical Repairs</h3>
+                    <p class="text-gray-400 leading-relaxed text-sm">Flickering lights? Tripping breakers? We diagnose and fix electrical issues fast — safely and affordably.</p>
+                </div>
+
+                <!-- Emergency Services -->
+                <div class="service-card reveal delay-200 bg-navy-900/50 border border-navy-600/40 rounded-2xl p-7 group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-red-500/90 text-white text-[10px] font-heading font-bold tracking-wider px-3 py-1 rounded-bl-lg">24/7</div>
+                    <div class="service-icon w-14 h-14 bg-gold-500/10 border border-gold-500/20 rounded-xl flex items-center justify-center mb-5 transition-colors">
+                        <i data-lucide="siren" class="w-7 h-7 text-gold-500"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-white mb-3">Emergency Services</h3>
+                    <p class="text-gray-400 leading-relaxed text-sm">Electrical emergency? We're available when you need us most. Fast response for outages, sparking, and dangerous situations.</p>
+                </div>
+
+                <!-- Solar Panel Installation -->
+                <div class="service-card reveal delay-300 bg-gradient-to-br from-navy-900/80 to-navy-800/60 border-2 border-gold-500/30 rounded-2xl p-7 group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-gold-500 text-navy-900 text-[10px] font-heading font-bold tracking-wider px-3 py-1 rounded-bl-lg">SPECIALTY</div>
+                    <div class="service-icon w-14 h-14 bg-gold-500/10 border border-gold-500/20 rounded-xl flex items-center justify-center mb-5 transition-colors">
+                        <i data-lucide="sun" class="w-7 h-7 text-gold-500"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-white mb-3">Solar Panel Installation</h3>
+                    <p class="text-gray-400 leading-relaxed text-sm">Go solar with professional panel installation, backup integration, net metering setup, and Critter Guard protection.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BACKUP POWER -->
+    <section id="backup" class="relative py-20 lg:py-28 bg-navy-900 overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold-500/30 to-transparent"></div>
+        <div class="absolute bottom-0 right-0 w-96 h-96 bg-gold-500/5 rounded-full blur-[120px]"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="reveal grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+                <!-- Photo -->
+                <div class="rounded-2xl overflow-hidden border border-navy-500/30 shadow-2xl h-[320px] lg:h-[440px] relative" style="background: linear-gradient(135deg, #0F2042 0%, #162D5A 50%, #1C3A72 100%);">
+                    <img src="https://huggingface.co/spaces/KODSES719/deepsite-project-ak360/resolve/main/images/1000034314.png" alt="Jackery Explorer 5000 Plus and Smart Transfer Switch installation" class="absolute inset-0 w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-navy-900/70 via-transparent to-transparent"></div>
+                </div>
+
+                <!-- Content -->
+                <div class="space-y-6">
+                    <div class="inline-flex items-center gap-2 bg-gold-500/10 border border-gold-500/30 rounded-full px-5 py-2">
+                        <i data-lucide="battery-charging" class="w-4 h-4 text-gold-500"></i>
+                        <span class="text-gold-400 font-heading font-bold text-sm tracking-wider uppercase">Home Backup Power</span>
+                    </div>
+
+                    <h2 class="font-heading font-black text-3xl sm:text-4xl lg:text-5xl text-white leading-tight">
+                        KEEP YOUR HOME <span class="text-gold-500">POWERED</span><br>NO MATTER WHAT
+                    </h2>
+
+                    <p class="text-gray-300 text-lg leading-relaxed">
+                        When the grid goes down, the <span class="text-gold-500 font-bold">Whole Home Backup</span> and <span class="text-gold-500 font-bold">Battery Systems</span> keep your essentials running — refrigerator, lights, Wi-Fi, medical devices, and more.
+                    </p>
+
+                    <ul class="space-y-3">
+                        <li class="flex items-start gap-3">
+                            <div class="check-gold mt-0.5"></div>
+                            <span class="text-white font-medium">Automatic transfer — your home switches to backup instantly</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <div class="check-gold mt-0.5"></div>
+                            <span class="text-white font-medium">Powers essential circuits: fridge, Wi-Fi, lights, fans</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <div class="check-gold mt-0.5"></div>
+                            <span class="text-white font-medium">Professional installation by licensed electrician</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <div class="check-gold mt-0.5"></div>
+                            <span class="text-white font-medium">Optional solar panel integration for unlimited runtime</span>
+                        </li>
+                    </ul>
+
+                    <!-- Buy Direct callout -->
+                    <div class="bg-navy-800/60 border border-gold-500/30 rounded-xl p-5">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 bg-gold-500/20 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
+                                <i data-lucide="badge-dollar-sign" class="w-5 h-5 text-gold-500"></i>
+                            </div>
+                            <div>
+                              <h2 class="font-heading font-black text-2xl sm:text-3xl lg:text-4xl text-white leading-tight">
+                        OUR<span class="text-gold-500"></span><br>RECOMMANDATION
+                    </h2>
+                                <p class="font-heading font-bold text-sm text-gold-400">Buy Direct &amp; Save</p>
+                                <p class="text-sm text-gray-300 mt-1">Jackery Explorer 5000 Plus &amp; STS sold separately. Purchase direct from <span class="text-gold-500 font-bold">Jackery.com</span> for manufacturer pricing and financing options.</p>
+                                <p class="text-xs text-gray-400 mt-2">*Double your solar input with a 2nd Jackery Explorer 5000 Plus.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- QR Code + Video -->
+                    <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 pt-2">
+                        <div class="flex flex-col items-center gap-2 flex-shrink-0">
+                            <a href="https://www.jackery.com/products/jackery-explorer-5000-plus" target="_blank" rel="noopener noreferrer">
+                                <img src="https://huggingface.co/spaces/KODSES719/deepsite-project-ak360/resolve/main/images/5563dfd831ddbb2a1ebd5ba38267f3824cc5b112593000ac37_g.png" alt="QR Code" class="w-28 h-28 rounded-lg hover:opacity-80 transition-opacity cursor-pointer">
+                            </a>
+                            <p class="text-xs text-gray-400">Scan or Click to visit Jackery.com</p>
+                        </div>
+                        <div class="flex flex-col items-center gap-2">
+                            <div class="relative">
+                                <video id="jackeryVideo" controls playsinline class="w-[352px] sm:w-[422px] rounded-lg border border-navy-500/30 shadow-md">
+                                    <source src="https://huggingface.co/spaces/KODSES719/deepsite-project-ak360/resolve/main/videos/Jackery_5000_Plus_Power.mp4" type="video/mp4">
+                                    Your browser does not support the video tag.
+                                </video>
+                                <button id="videoFullscreenBtn" class="absolute top-2 right-2 bg-navy-900/80 hover:bg-gold-500 text-white hover:text-navy-900 p-1.5 rounded-lg transition-all duration-200 z-10" title="Fullscreen">
+                                    <i data-lucide="maximize" class="w-4 h-4 pointer-events-none"></i>
+                                </button>
+                            </div>
+                            <p class="text-xs text-gray-400">Jackery Explorer 5000 Plus</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SOLAR -->
+    <section id="solar" class="relative py-20 lg:py-28 bg-navy-800 overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold-500/30 to-transparent"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="reveal grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+                <!-- Content -->
+                <div class="space-y-6 order-2 lg:order-1">
+                    <div class="inline-flex items-center gap-2 bg-gold-500/10 border border-gold-500/30 rounded-full px-5 py-2">
+                        <i data-lucide="sun" class="w-4 h-4 text-gold-500"></i>
+                        <span class="text-gold-400 font-heading font-bold text-sm tracking-wider uppercase">Solar Solutions</span>
+                    </div>
+
+                    <h2 class="font-heading font-black text-3xl sm:text-4xl lg:text-5xl text-white leading-tight">
+                        SOLAR PANEL<br><span class="text-gold-500">INSTALLATION</span>
+                    </h2>
+
+                    <p class="text-gray-300 text-lg leading-relaxed">
+                        Harness Colorado's 300+ days of sunshine. Our professional solar installation integrates seamlessly with battery backup systems.
+                    </p>
+
+                    <ul class="space-y-3">
+                        <li class="flex items-start gap-3">
+                            <div class="check-gold mt-0.5"></div>
+                            <span class="text-white font-medium">Professional-grade solar panels &amp; materials</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <div class="check-gold mt-0.5"></div>
+                            <span class="text-white font-medium">All permits &amp; engineering planset included</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <div class="check-gold mt-0.5"></div>
+                            <span class="text-white font-medium">Full installation by licensed electrician</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <div class="check-gold mt-0.5"></div>
+                            <span class="text-white font-medium">Critter Guard add-on available to protect your panels</span>
+                        </li>
+                    </ul>
+
+                    <a href="#contact" class="group inline-flex items-center gap-2 text-gold-500 font-heading font-bold hover:text-gold-400 transition-colors">
+                        Get a Free Solar Quote
+                        <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                    </a>
+                </div>
+
+                <!-- Photo -->
+                <div class="order-1 lg:order-2">
+                    <div class="rounded-2xl overflow-hidden border border-navy-500/30 shadow-2xl h-[320px] lg:h-[500px] relative" style="background: linear-gradient(135deg, #0F2042 0%, #162D5A 50%, #1C3A72 100%);">
+                        <img src="https://huggingface.co/spaces/KODSES719/deepsite-project-ak360/resolve/main/images/1000034855.jpg" alt="Solar Panel Installation" class="absolute inset-0 w-full h-full object-contain">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CRITTER GUARD -->
+    <section id="critterguard" class="relative py-20 lg:py-28 bg-navy-900 overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold-500/30 to-transparent"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="reveal grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+                <!-- Photo -->
+                <div class="rounded-2xl overflow-hidden border border-navy-500/30 shadow-2xl h-[320px] lg:h-[420px] relative" style="background: linear-gradient(135deg, #0F2042 0%, #162D5A 50%, #1C3A72 100%);">
+                    <img src="https://huggingface.co/spaces/KODSES719/deepsite-project-ak360/resolve/main/images/1000034312.jpg" alt="Critter Guard Panel Protection" class="absolute inset-0 w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-navy-900/70 via-transparent to-transparent"></div>
+                </div>
+
+                <!-- Content -->
+                <div class="space-y-6">
+                    <div class="inline-flex items-center gap-2 bg-gold-500/10 border border-gold-500/30 rounded-full px-5 py-2">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-gold-500"></i>
+                        <span class="text-gold-400 font-heading font-bold text-sm tracking-wider uppercase">Add-On Protection</span>
+                    </div>
+
+                    <h2 class="font-heading font-black text-3xl sm:text-4xl lg:text-5xl text-white leading-tight">
+                        CRITTER GUARD<br><span class="text-gold-500">PROTECTION</span>
+                    </h2>
+
+                    <p class="text-gray-300 text-lg leading-relaxed">
+                        Squirrels, birds, and other pests love nesting under solar panels — causing costly damage and fire hazards. Our Critter Guard keeps your solar investment safe and your panels performing at their best.
+                    </p>
+
+                    <ul class="space-y-3">
+                        <li class="flex items-start gap-3">
+                            <div class="check-gold mt-0.5"></div>
+                            <span class="text-white font-medium">Prevents pest nesting and wire damage</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <div class="check-gold mt-0.5"></div>
+                            <span class="text-white font-medium">Maintains airflow and panel efficiency</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <div class="check-gold mt-0.5"></div>
+                            <span class="text-white font-medium">Professional installation — built to last</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHY CHOOSE US -->
+    <section class="relative py-20 lg:py-28 bg-navy-800 overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold-500/30 to-transparent"></div>
+        <div class="absolute inset-0 opacity-[0.02]" style="background-image: radial-gradient(circle at 1px 1px, rgba(253,184,19,0.5) 1px, transparent 0); background-size: 40px 40px;"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <div class="inline-flex items-center gap-2 bg-gold-500/10 border border-gold-500/30 rounded-full px-5 py-2 mb-4">
+                    <i data-lucide="award" class="w-4 h-4 text-gold-500"></i>
+                    <span class="text-gold-400 font-heading font-bold text-sm tracking-wider uppercase">Why Knights of Day</span>
+                </div>
+                <h2 class="font-heading font-black text-3xl sm:text-4xl lg:text-5xl text-white">
+                    WHY <span class="text-gold-500">CHOOSE US</span>
+                </h2>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+                <div class="reveal bg-navy-900/50 border border-navy-600/40 rounded-2xl p-7 text-center">
+                    <div class="w-14 h-14 bg-gold-500/10 border border-gold-500/20 rounded-xl flex items-center justify-center mx-auto mb-5">
+                        <i data-lucide="award" class="w-7 h-7 text-gold-500"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-lg text-white mb-2">Licensed &amp; Professional</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Fully licensed electrician with the expertise to handle any residential electrical project.</p>
+                </div>
+
+                
+
+                <div class="reveal delay-300 bg-navy-900/50 border border-navy-600/40 rounded-2xl p-7 text-center">
+                    <div class="w-14 h-14 bg-gold-500/10 border border-gold-500/20 rounded-xl flex items-center justify-center mx-auto mb-5">
+                        <i data-lucide="map-pin" class="w-7 h-7 text-gold-500"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-lg text-white mb-2">Local &amp; Trusted</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">We're Colorado Springs locals. Our reputation is our livelihood — we stand behind every job.</p>
+                </div>
+
+                <div class="reveal delay-400 bg-navy-900/50 border border-navy-600/40 rounded-2xl p-7 text-center">
+                    <div class="w-14 h-14 bg-gold-500/10 border border-gold-500/20 rounded-xl flex items-center justify-center mx-auto mb-5">
+                        <i data-lucide="file-check" class="w-7 h-7 text-gold-500"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-lg text-white mb-2">We Handle Permits</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">All permits, inspections, and paperwork managed by us. You don't lift a finger.</p>
+                </div>
+
+                <div class="reveal delay-500 bg-navy-900/50 border border-navy-600/40 rounded-2xl p-7 text-center">
+                    <div class="w-14 h-14 bg-gold-500/10 border border-gold-500/20 rounded-xl flex items-center justify-center mx-auto mb-5">
+                        <i data-lucide="phone-call" class="w-7 h-7 text-gold-500"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-lg text-white mb-2">Emergency Available</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Electrical emergencies don't wait — and neither do we. Fast response when you need it most.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA + CONTACT -->
+    <section id="contact" class="relative py-20 lg:py-28 bg-navy-900 overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold-500/30 to-transparent"></div>
+        <div class="absolute bottom-0 right-0 w-96 h-96 bg-gold-500/5 rounded-full blur-[120px]"></div>
+
+        <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="reveal space-y-8">
+                <div class="inline-flex items-center gap-2 bg-gold-500/10 border border-gold-500/30 rounded-full px-5 py-2">
+                    <i data-lucide="zap" class="w-4 h-4 text-gold-500"></i>
+                    <span class="text-gold-400 font-heading font-bold text-sm tracking-wider uppercase">Get Started</span>
+                </div>
+
+                <h2 class="font-heading font-black text-3xl sm:text-4xl lg:text-5xl text-white leading-tight">
+                    READY TO UPGRADE<br>
+                    <span class="text-gold-500">YOUR HOME?</span>
+                </h2>
+
+                <p class="text-gray-300 text-lg leading-relaxed max-w-2xl mx-auto">
+                    Whether you need a quick repair, a full electrical installation, or a complete home backup power system — we've got you covered.
+                </p>
+
+                <div class="space-y-4">
+                    <a href="tel:719-287-7920" class="flex items-center justify-center gap-3 text-white hover:text-gold-500 transition-colors font-medium text-lg">
+                        <i data-lucide="phone" class="w-5 h-5 text-gold-500"></i>
+                        Call/Text Office: 719-287-7920
+                    </a>
+                    <a href="tel:719-377-8859" class="flex items-center justify-center gap-3 text-white hover:text-gold-500 transition-colors font-medium text-lg">
+                        <i data-lucide="smartphone" class="w-5 h-5 text-gold-500"></i>
+                        Cell: 719-377-8859
+                    </a>
+                    <a href="mailto:kodses719@gmail.com" class="flex items-center justify-center gap-3 text-white hover:text-gold-500 transition-colors font-medium text-lg">
+                        <i data-lucide="mail" class="w-5 h-5 text-gold-500"></i>
+                        kodses719@gmail.com
+                    </a>
+                </div>
+
+                <div class="flex items-center justify-center gap-6 sm:gap-8 pt-4">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="award" class="w-5 h-5 text-gold-500"></i>
+                        <span class="text-sm font-heading font-bold tracking-widest text-gray-300 uppercase">Licensed</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="briefcase" class="w-5 h-5 text-gold-500"></i>
+                        <span class="text-sm font-heading font-bold tracking-widest text-gray-300 uppercase">Professional</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="shield-check" class="w-5 h-5 text-gold-500"></i>
+                        <span class="text-sm font-heading font-bold tracking-widest text-gray-300 uppercase">Reliable</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="relative bg-navy-950 border-t border-navy-700/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <img src="https://huggingface.co/spaces/KODSES719/deepsite-project-ak360/resolve/main/images/1000033769.png" alt="Knights of Day Electrical & Solar Logo" class="w-10 h-10 rounded-lg object-cover">
+                    <div class="flex flex-col">
+                        <span class="font-heading font-black text-sm tracking-wider text-white">KNIGHTS OF DAY</span>
+                        
+                    </div>
+                </div>
+                <p class="text-sm text-gray-500">&copy; <span id="currentYear"></span> Knights of Day SES. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- FLOATING CTA (MOBILE) -->
+    <div id="floatingCta" class="fixed bottom-6 right-6 z-40 lg:hidden opacity-0 translate-y-10 transition-all duration-500">
+        <a href="tel:719-287-7920" class="flex items-center justify-center w-14 h-14 bg-gold-500 rounded-full shadow-xl shadow-gold-500/30 animate-pulse-gold">
+            <i data-lucide="phone" class="w-6 h-6 text-navy-900"></i>
+        </a>
+    </div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        lucide.createIcons();
+
+        // Header scroll
+        const header = document.getElementById('header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 80) {
+                header.classList.add('nav-blur', 'bg-navy-900/90', 'border-b', 'border-navy-700/40', 'shadow-xl');
+            } else {
+                header.classList.remove('nav-blur', 'bg-navy-900/90', 'border-b', 'border-navy-700/40', 'shadow-xl');
+            }
+        });
+
+        // Mobile menu
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        let menuOpen = false;
+
+        mobileMenuBtn.addEventListener('click', () => {
+            menuOpen = !menuOpen;
+            mobileMenu.classList.toggle('open');
+            const icon = document.getElementById('menuIcon');
+            icon.setAttribute('data-lucide', menuOpen ? 'x' : 'menu');
+            lucide.createIcons();
+        });
+
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => {
+                menuOpen = false;
+                mobileMenu.classList.remove('open');
+                const icon = document.getElementById('menuIcon');
+                icon.setAttribute('data-lucide', 'menu');
+                lucide.createIcons();
+            });
+        });
+
+        // Scroll reveal
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // Floating CTA
+        const floatingCta = document.getElementById('floatingCta');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 600) {
+                floatingCta.classList.remove('opacity-0', 'translate-y-10');
+                floatingCta.classList.add('opacity-100', 'translate-y-0');
+            } else {
+                floatingCta.classList.add('opacity-0', 'translate-y-10');
+                floatingCta.classList.remove('opacity-100', 'translate-y-0');
+            }
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    const headerOffset = 80;
+                    const elementPosition = target.getBoundingClientRect().top;
+                    const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+                    window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Year
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+        // Video fullscreen toggle
+        const jackeryVideo = document.getElementById('jackeryVideo');
+        const videoFullscreenBtn = document.getElementById('videoFullscreenBtn');
+
+        if (jackeryVideo && videoFullscreenBtn) {
+            videoFullscreenBtn.addEventListener('click', function() {
+                try {
+                    if (jackeryVideo.requestFullscreen) {
+                        jackeryVideo.requestFullscreen();
+                    } else if (jackeryVideo.webkitRequestFullscreen) {
+                        jackeryVideo.webkitRequestFullscreen();
+                    } else if (jackeryVideo.webkitEnterFullscreen) {
+                        jackeryVideo.webkitEnterFullscreen();
+                    } else if (jackeryVideo.msRequestFullscreen) {
+                        jackeryVideo.msRequestFullscreen();
+                    }
+                } catch (e) {
+                    console.error('Fullscreen not available:', e);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

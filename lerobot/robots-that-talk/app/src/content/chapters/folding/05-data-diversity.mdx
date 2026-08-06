@@ -1,0 +1,33 @@
+import Wide from "../../../components/Wide.astro";
+import diversityGridImg from "../../assets/image/lerobot-data-collection_level12_rac_2_2026-02-08_1_grid_15x10.jpg";
+
+## Data Overview
+
+After weeks of collection we had **5,688 episodes** across 8 setups, the **full dataset**. Not all of them are equally useful: some contain hesitations, inconsistent strategies, or poor fold quality. Later in the project, we built a smaller **high-quality dataset** of 1,200 episodes by selecting the best recordings from the full set and adding new demonstrations collected with a more unified strategy. Here are both side by side:
+
+### Dataset Statistics
+
+| Metric | Full dataset | High-quality dataset |
+|:---|:---:|:---:|
+| Total episodes | **5,688** | **1,200** |
+| Total frames | **14.1M** | **3.2M** |
+| Total hours | **~131 h** | **~30 h** |
+| FPS | **30** | **30** |
+| Cameras | **3** (base 480×640, wrists 720×1280) | **3** (same) |
+| Action dims | **16** (7 joints + gripper × 2 arms) | **16** (same) |
+
+All data is stored in the [**LeRobotDataset v3.0**](https://huggingface.co/blog/lerobot-datasets-v3) format, which encodes camera streams as video rather than individual images. This makes the dataset almost **10x more compressed** compared to storing raw frames, making it practical to share and stream datasets of this scale.
+
+The grid below shows one frame from each of 100 different episodes. Notice the variation in t-shirt color, background, camera viewpoint, and robot height.
+
+<Wide>
+<img src={diversityGridImg.src} alt="Trajectory diversity grid showing variation in t-shirt color, background, camera viewpoint, and robot height" style="width:100%; border-radius: 8px;" />
+</Wide>
+
+Explore the dataset yourself with the [LeRobot Data Visualizer](https://huggingface.co/spaces/lerobot/visualize_dataset):
+
+<Wide>
+<div className="card" style="overflow: hidden; border-radius: 10px;">
+  <iframe src="https://lerobot-visualize-dataset.hf.space/?path=%2Flerobot%2Fhigh_quality_folding%2Fepisode_0" width="100%" height="800" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" style="border: none;"></iframe>
+</div>
+</Wide>

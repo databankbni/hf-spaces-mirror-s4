@@ -1,0 +1,13 @@
+<script setup lang="ts">
+import { adminApi } from '@/lib/api'
+import ImageListView from '@/components/ImageListView.vue'
+</script>
+
+<template>
+  <ImageListView
+    kind="poster"
+    :list-fn="adminApi.getPosters"
+    :image-fn="adminApi.getPosterImage"
+    :fetch-fn="adminApi.fetchPoster"
+  />
+</template>

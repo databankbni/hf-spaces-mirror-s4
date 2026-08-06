@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Debate Arena</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- GSAP loaded per Spec 03 §2: directly via script tag, no build step -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head>
+<body>
+  <main id="app">
+    <header>
+      <h1>🎤 AI Debate Arena</h1>
+      <p class="subtitle">Type a topic. Two AIs argue it out. A judge delivers the verdict.</p>
+    </header>
+
+    <!-- Spec 03 §2 hook points — do NOT rename these IDs without updating script.js -->
+    <form id="topic-form">
+      <!-- v1.3: mode toggle. Default = open-ended (user judges when ready).
+           Classic = fixed 5-turn + auto-verdict (the original v1.0 behavior). -->
+      <div id="mode-toggle" role="radiogroup" aria-label="Debate mode">
+        <label><input type="radio" name="mode" value="open" checked> Open-ended</label>
+        <label><input type="radio" name="mode" value="classic"> Classic (5 turns)</label>
+      </div>
+
+      <input
+        type="text"
+        id="topic-input"
+        placeholder="e.g. Is remote work better than office work?"
+        maxlength="500"
+        autocomplete="off"
+        required
+      >
+      <button type="submit" id="start-btn">Start Debate</button>
+
+      <!-- v1.1 per-side model selection. Collapsed by default to preserve the
+           "just type a topic" UX; populated from /models by script.js, and
+           hidden entirely if the provider returns no model list. -->
+      <details id="advanced">
+        <summary>Advanced: choose models per side</summary>
+        <div class="model-row">
+          <label>
+            <span class="for-color">For</span>
+            <select id="model-for" disabled>
+              <option value="">Same as default</option>
+            </select>
+          </label>
+          <label>
+            <span class="against-color">Against</span>
+            <select id="model-against" disabled>
+              <option value="">Same as default</option>
+            </select>
+          </label>
+        </div>
+        <p class="hint">The moderator always uses the default model.</p>
+      </details>
+    </form>
+
+    <div id="status" class="hidden">Debate in progress…</div>
+
+    <!-- v1.3: open-ended controls. Hidden until an open-ended debate pauses.
+         "Another round" = GET /debate/{sid}/next (one more For+Against).
+         "Judge it now"  = POST /debate/{sid}/verdict (user ends it).
+         "Stop"          = DELETE the session and reset the UI. -->
+    <div id="open-controls" class="hidden">
+      <button type="button" id="next-round-btn">Another round</button>
+      <button type="button" id="judge-btn">Judge it now</button>
+      <button type="button" id="stop-btn">Stop</button>
+    </div>
+
+    <div id="transcript" aria-live="polite"></div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

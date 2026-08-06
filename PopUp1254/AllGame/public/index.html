@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>AGamePortal — เลือกเกม</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; min-height: 100vh;
+      font-family: 'Kanit', system-ui, sans-serif;
+      background: linear-gradient(-45deg, #0d0d1a, #1a1040, #0d1f3c, #1a2e1a);
+      background-size: 400% 400%;
+      animation: bgAnim 20s ease infinite;
+      color: #fff;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 40px 20px;
+    }
+    @keyframes bgAnim {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    h1 {
+      font-size: 2.2rem; font-weight: 700; letter-spacing: 2px;
+      background: linear-gradient(135deg, #fff 0%, #ffd700 50%, #fff 100%);
+      background-clip: text; -webkit-background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 12px rgba(255,215,0,.4));
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .subtitle { color: rgba(255,255,255,.55); font-size: .85rem; margin-bottom: 40px; text-align: center; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .gameCard {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 18px;
+      padding: 28px 24px;
+      text-decoration: none;
+      color: #fff;
+      display: flex; flex-direction: column; gap: 10px;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+      backdrop-filter: blur(6px);
+    }
+    .gameCard:hover, .gameCard:active {
+      transform: translateY(-4px);
+      background: rgba(255,255,255,.1);
+      border-color: rgba(255,215,0,.5);
+    }
+
+    .gameCard .icon { font-size: 2.6rem; }
+    .gameCard .title { font-size: 1.25rem; font-weight: 700; }
+    .gameCard .desc { font-size: .82rem; color: rgba(255,255,255,.65); line-height: 1.5; }
+    .gameCard .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .tag {
+      font-size: .68rem; padding: 3px 10px; border-radius: 99px;
+      background: rgba(255,255,255,.1); color: rgba(255,255,255,.75);
+    }
+    .tag.multiplayer { background: rgba(255,107,107,.25); color: #ff9f9f; }
+    .tag.coop { background: rgba(78,205,196,.25); color: #7fe8e0; }
+
+    footer { margin-top: 48px; font-size: .72rem; color: rgba(255,255,255,.35); text-align: center; }
+  </style>
+</head>
+<body>
+  <h1>🎮 AGamePortal</h1>
+  <div class="subtitle">เลือกเกมที่อยากเล่น — ทุกเกมเป็น Real-time Multiplayer</div>
+
+  <div class="grid">
+    <a class="gameCard" href="/tower/">
+      <div class="icon">⚔️</div>
+      <div class="title">Battle War: Remaster</div>
+      <div class="desc">เกมป้องกันฐาน วางแผนกองทัพ ต่อสู้กับผู้เล่นอื่นแบบเรียลไทม์ พร้อมระบบ Buff และอัปเกรดยูนิต</div>
+      <div class="tags">
+        <span class="tag multiplayer">Multiplayer</span>
+        <span class="tag">Strategy</span>
+        <span class="tag">PixiJS</span>
+      </div>
+    </a>
+
+    <a class="gameCard" href="/market/">
+      <div class="icon">🏪</div>
+      <div class="title">MarketShop</div>
+      <div class="desc">จัดการร้านค้าร่วมกับเพื่อน ขนของขึ้นเชล ต้อนรับลูกค้า เก็บเงิน และอัปเกรดร้านให้ใหญ่ขึ้น</div>
+      <div class="tags">
+        <span class="tag coop">Co-op</span>
+        <span class="tag">Simulation</span>
+        <span class="tag">Top-down 2D</span>
+      </div>
+    </a>
+  </div>
+
+  <footer>AGamePortal · Powered by Express + Socket.io</footer>
+</body>
+</html>

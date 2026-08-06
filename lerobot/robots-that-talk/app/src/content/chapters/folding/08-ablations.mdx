@@ -1,0 +1,245 @@
+import Note from "../../../components/Note.astro";
+import Sidenote from "../../../components/Sidenote.astro";
+import Wide from "../../../components/Wide.astro";
+import Stack from "../../../components/Stack.astro";
+import Accordion from "../../../components/Accordion.astro";
+import HtmlEmbed from "../../../components/HtmlEmbed.astro";
+import Video from "../../../components/Video.astro";
+
+import sarmEp300 from "../../assets/image/lerobot-data-collection_level2_final_quality3_ep300_progress.gif";
+import sarmEp2500 from "../../assets/image/lerobot-data-collection_level12_rac_2_2026-02-08_1_ep2500_progress.gif";
+import sarmEp2200 from "../../assets/image/lerobot-data-collection_level12_rac_2_2026-02-08_1_ep2200_progress.gif";
+
+## From Data to Deployment
+
+With the data collected, hardware running, and evaluation protocol fixed, we began training. What follows is the chronological story of how we iterated from a barely-working baseline to a 90% success rate, and what we learned at each step.
+
+### First attempt: training on all data
+
+We started with the simplest possible recipe: train π0 and π0.5 on the full dataset of 5,688 episodes for 200k steps each (taking around 27 hours in our case).
+
+| Experiment | Model | Data | Steps | Key change |
+|:---:|:---:|:---|:---:|:---|
+| 1.1 | π0 | All data (5,688 episodes) | 200k | Baseline |
+| 1.2 | π0.5 | All data (5,688 episodes) | 200k | Baseline |
+
+When we evaluated, the results were mixed. Experiment 1.1 (π0) achieved 40% total success rate (80% Level 1) but 0% Level 2. Experiment 1.2 (π0.5) managed only 20% total (40% Level 1), also with 0% Level 2. The models could sometimes fold a laid-out shirt, but they were slow and produced poor-quality folds. Level 2 (spreading a messy shirt before folding) was completely out of reach.
+
+Watching the rollouts, we suspected that the problem was in the data. Different operators used different grip points and strategies for unspreading the shirt, and the diversity in our dataset was high. The model didn't converge enough and was producing indecisive motions.
+
+An additional early lesson: **undertraining makes the policy shaky**. Make sure your model has converged before drawing conclusions about what works.
+
+---
+
+### Improving the data
+
+Before adding algorithmic complexity, we addressed the data quality problem directly.
+
+#### Filtering
+
+We filtered episodes in two ways:
+
+1. **End-state image filtering** to discard episodes where the final frame doesn't show a properly folded shirt. If the end result isn't good, the demonstration isn't useful.
+2. **Length-based filtering** using the LeRobot data visualizer to remove outliers. Episodes that are suspiciously short tend to be low quality.
+
+#### Stage-Aware Reward Modeling (SARM)
+
+To go beyond binary keep/discard filtering, we trained a reward model: **[SARM](https://huggingface.co/docs/lerobot/v0.5.1/sarm)** (Stage-Aware Reward Modeling). The core problem SARM solves: how do you measure "progress" in a long, multi-stage task like t-shirt folding, where demonstrations vary wildly in length and strategy? You can't just use elapsed time, a shirt that's fully flattened might happen at frame 200 in one demo and frame 800 in another. SARM instead learns a semantic notion of progress that generalizes across demonstrations.
+
+**How it works.** SARM is a **vision-language** reward model built on a frozen [CLIP](https://openai.com/index/clip/) backbone. It takes **8 RGB frames** (sampled 1 second apart from the base camera), a **task description** ("fold the t-shirt"), and the robot's **joint state**. The language conditioning means the same model could in principle score different tasks; it's not hard-coded to folding.
+
+The images and text are encoded by CLIP into embeddings. These flow into a **Stage Transformer**, which classifies which subtask the robot is in (e.g., "grab", "flatten", "fold", "place"), and a **Subtask Transformer**, conditioned on the predicted stage, which estimates fine-grained progress τ within that stage. The final output is a single progress score (`stage + τ`, normalized to [0, 1]). This two-level decomposition makes the reward signal stable across demonstrations of different lengths and styles: a fully flattened shirt always maps to roughly the same progress value, regardless of how long it took to get there. The score is used downstream for **data curation** (ranking episodes by quality) and **RABC training weights** (emphasizing high-progress actions during policy training).
+
+<Wide>
+<HtmlEmbed
+  id="sarm-architecture"
+  src="folding/pi05-sarm-architecture.html"
+  title="SARM Architecture"
+  desc="Data flows left to right. Inputs are encoded by CLIP, then two transformers predict stage and within-stage progress. The resulting score is used for data curation and training weights. Hover any component for details."
+  config={{ initialTab: "sarm", hideTabBar: true }}
+  frameless
+/>
+</Wide>
+
+**Training data.** SARM supports multi-stage annotations, but we use it in **single-stage mode**: the entire task (Level 2, which includes Level 1) is treated as one stage with progress going linearly from 0 to 1. This means no human subtask annotation is needed, progress labels are derived directly from the frame index within each episode.
+
+Once trained, SARM can score *any* trajectory, including noisy demonstrations it was never trained on. It predicts a 0–1 progression signal at every timestep, correctly identifying **mistakes** (drops in value) and **progress** (increases) in real time:
+
+<Wide>
+<Stack layout="3-column" gap="small">
+  <img src={sarmEp300.src} alt="SARM annotation on episode 300" style="width:100%; border-radius: 8px;" />
+  <img src={sarmEp2500.src} alt="SARM annotation on episode 2500" style="width:100%; border-radius: 8px;" />
+  <img src={sarmEp2200.src} alt="SARM annotation on episode 2200" style="width:100%; border-radius: 8px;" />
+</Stack>
+</Wide>
+
+We annotated every episode in both datasets using SARM. This gave us continuous per-timestep quality scores that we could use in two ways: for **data curation** (scoring and ranking episodes) and for **reward-weighted training** (which we introduce next).
+
+---
+
+### Better training recipes
+
+With cleaner data and SARM scores in hand, we turned to how the model trains on that data.
+
+#### Relative actions
+
+Following the [UMI](https://arxiv.org/abs/2402.10329) approach, we switched from absolute actions to **relative action trajectories**: each action in the chunk is an offset from the robot's current state at prediction time, not from the previous action. The state observation remains absolute; only the action targets are relative. This avoids error accumulation (unlike true delta).
+
+<HtmlEmbed
+  id="action-representations"
+  src="folding/action-representations.html"
+  title="Action Representations"
+  desc="Relative trajectory (blue) references all actions to the current state. Delta (yellow) chains each action to the previous one, accumulating error. Absolute (red) requires a global coordinate frame. Diagram adapted from UMI (Chi et al., 2024)."
+/>
+
+See the [LeRobot action representations docs](https://huggingface.co/docs/lerobot/v0.5.1/action_representations) for a full guide.
+
+The result: experiment 1.3 (π0.5 + relative actions) jumped to **35% total success rate and 70% Level 1**, up from 1.2's 20% total and 40% Level 1. 
+
+<Sidenote>
+  π0.5 is likely pretrained with relative actions, so 1.3 fine-tunes in a regime consistent with pretraining, while 1.2 fine-tunes against it.
+</Sidenote>
+
+#### RABC (Reward-Advantage-Based Conditioning)
+
+Next, we put SARM's per-timestep scores to work during training with **[RABC](https://huggingface.co/docs/lerobot/v0.5.1/sarm)** (Reward-Aligned Behavior Cloning). Standard behavior cloning treats every action in the dataset equally. RABC instead computes a per-timestep "progress delta" from SARM (the change in predicted task progress over one action chunk) and uses it to weight the training loss. A threshold κ controls how selective the weighting is: actions with progress above κ get full weight, those below are softly down-weighted, and negative-progress actions are clipped to zero weight entirely. The result is that the policy focuses on the best moments in each demonstration without discarding entire episodes.
+
+<HtmlEmbed
+  id="rabc-explainer"
+  src="folding/rabc-explainer.html"
+  title="How RABC works"
+  desc="Top: SARM progress curve for a simulated episode. Background color shows where progress advances (green), stalls (yellow), or regresses (red). Bottom: the resulting per-timestep training weight. Drag the κ slider to see how selectivity changes."
+/>
+
+#### Combining everything
+
+Experiment 1.7 combined **relative actions + RABC**. The result: **40% total success rate, 80% Level 1**, the best of initial training.
+
+| Experiment | Key change | Total SR | Level 1 SR | Level 2 SR |
+|:---:|:---|:---:|:---:|:---:|
+| 1.1 | π0 baseline | 40% | 80% | 0% |
+| 1.2 | π0.5 baseline | 20% | 40% | 0% |
+| 1.3 | π0.5 + Relative actions | 35% (+15) | 70% (+30) | 0% (+0) |
+| 1.7 | π0.5 + Relative + RABC | **40%** (+20) | **80%** (+40) | **0%** (+0) |
+
+The trend was encouraging, but one number was impossible to ignore: **every initial-training experiment achieved exactly 0% Level 2 success**. Algorithmic improvements alone couldn't compensate for the inconsistency in the full dataset.
+
+#### DAgger: targeted corrections
+
+Throughout our work on Level 1, we developed and integrated **DAgger** (Dataset Aggregation) as a [Human-in-the-Loop (HIL)](https://github.com/huggingface/lerobot/tree/main/examples/hil) data collection method in LeRobot. The idea: the operator watches the policy run, pauses when it fails, teleoperates a recovery, and hands control back. This generates correction data precisely where the model struggles. We add **both** the autonomous segments (where the policy acted on its own) and the human corrections back into the training dataset. 
+
+<HtmlEmbed
+  id="dagger-explainer"
+  src="folding/dagger-explainer.html"
+  title="DAgger Loop"
+  desc="The DAgger cycle: the policy runs until it fails, a human operator takes over to demonstrate the correct recovery, and the correction is recorded as new training data. Click to advance manually."
+  frameless
+/>
+
+We didn't test DAgger in an isolated experiment, but added the correction data to both the full dataset and the high-quality dataset. In our early experiments, using DAgger to collect targeted corrections proved very beneficial for making the policy more robust to failures; the model learns to recover from states it would otherwise get stuck in. The full [Human-in-the-Loop infrastructure](https://github.com/huggingface/lerobot/tree/main/examples/hil) is now merged into LeRobot for anyone to use.
+
+---
+
+### The breakthrough: high-quality data
+
+No initial-training experiment cracked Level 2. We needed a fundamentally better dataset.
+
+We went back to data collection with a clear plan: collect new demonstrations, with a more **unified strategy** across operators. Every episode followed similar grip points, sequences, and timing. We also manually curated the best episodes from the large dataset, selecting only those with consistent technique and clear progress.
+
+The result was the **high-quality dataset**: 1,200 episodes combining the best of the original data with new, strategically collected demonstrations. 
+
+We then **fine-tuned** the best initial-training checkpoints on this curated dataset for 100k steps:
+
+| Experiment | Base | Key change | Total SR | Level 1 SR | Level 2 SR |
+|:---:|:---:|:---|:---:|:---:|:---:|
+| 2.1 | 1.3 | HQ data only | 40% (+5) | 70% (+0) | 10% (+10) |
+| 2.2 | 1.3 | HQ + RABC + Relative | **75%** (+40) | **100%** (+30) | **50%** (+50) |
+| 2.5 | 1.7 | HQ + RABC + Relative | **90%** (+50) | **100%** (+20) | **80%** (+80) |
+
+The jump was dramatic. Experiment 2.5 reached **90% total success rate**: 100% Level 1, 80% Level 2, up from 40% with initial training. The same architecture, the same training recipe, just better data and more fine-tuning.
+
+Both 2.2 and 2.5 used the same recipe (HQ + RABC + Relative Actions), but 2.5 fine-tuned from 1.7 (the stronger base with relative actions + RABC already baked in) while 2.2 fine-tuned from 1.3. The difference (75% → 90%) likely reflects this stronger starting point. Data quality was the single biggest lever, and RABC's effect was strongest on **Level 2**, the longer, harder task where emphasizing the best demonstrations mattered most.
+
+Here is an uncut Level 1 evaluation run from Experiment 2.5, 15 minutes of continuous folding, no human intervention:
+
+<Video src="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/lerobot/level1.mp4" />
+
+<p style="text-align: center; color: var(--muted-color); font-size: 0.85rem; margin-top: 0;">Autonomous folding from flat state (Level 1)</p>
+
+-------------
+
+We evaluate on two difficulty levels. Level 1 starts from a laid-out t-shirt; Level 2 starts from a crumpled mess and requires spreading, folding, and placing the shirt aside. Results are from our best model (Experiment 2.5), evaluated over 20 rollouts:
+
+| Task | Success Rate | Avg. Completion Time |
+|:---|:---:|:---:|
+| **Level 1** Laid-out to Fold | **100%** | **40.8 s** |
+| **Level 2** Messy to Spread to Fold to Place aside | **80%** | **95.9 s** |
+| **Combined** (Total SR) | **90%** | |
+
+<Sidenote>
+  All evaluations filmed and scored from video. 20 rollouts per experiment (10 per level). Full methodology in the [Model and Evaluation Setup](#model-and-evaluation-setup) section.
+</Sidenote>
+
+---
+
+### What didn't work
+
+Not every idea improved results:
+
+- **RABC on the full dataset** (experiments 1.4, 1.5; without relative actions): we applied SARM's reward weighting directly during initial training on the full dataset, with different selectivity thresholds. Both performed worse than the baseline (1.4: 15% total, 1.5: 0% total). The reward model was only trained on the high-quality dataset, so when applied to the larger dataset it likely down-weighted too much Level 1 data, meaning the model couldn't reliably accomplish the first steps of the task.
+- **Mirroring augmentation** (experiment 2.3): only 5% total success rate. Mirroring the data doubles the number of valid strategies the model sees, which is the opposite of what we needed: convergence on a single consistent approach.
+- **Larger chunk size** (experiment 2.4, chunk=45): no improvement over the default chunk size of 30.
+
+---
+
+### Full comparison
+
+Now that the full journey is clear, here is the complete picture across all 11 experiments.
+
+| # | Model | Data | Steps | Key change |
+|:---:|:---:|:---|:---:|:---|
+| 1.1 | π0 | All | 200k | Baseline |
+| 1.2 | π0.5 | All | 200k | Baseline |
+| 1.3 | π0.5 | All | 200k | Relative actions |
+| 1.4 | π0.5 | All | 200k | RABC κ=0.01 |
+| 1.5 | π0.5 | All | 200k | RABC κ=0.0215 |
+| 1.7 | π0.5 | All | 200k | Rel + RABC κ=0.0215 |
+| 2.1 | π0.5 | HQ | 100k | From 1.3 |
+| 2.2 | π0.5 | HQ | 100k | From 1.3 + RABC + Rel |
+| 2.3 | π0.5 | HQ + mirror | 100k | From 1.3 + Rel + mirroring |
+| 2.4 | π0.5 | HQ | 100k | From 1.3 · chunk=45 |
+| 2.5 | π0.5 | HQ | 100k | From 1.7 + RABC + Rel |
+
+<HtmlEmbed
+  id="experiment-results"
+  src="folding/experiment-results.html"
+  title="Experiment Results"
+  desc="Bars show success rate for the selected level; balloons show Bayesian Beta posterior. Letters above each bar are CLD groups from STEP sequential testing (Bonferroni α=0.10/55). Shared letter means not significantly different. Toggle between Total, Level 1, and Level 2 to re-sort and update. Hover for details."
+/>
+
+Total score captures partial progress that binary success rate misses: even failed rollouts earn credit for completed subtasks. The CLD letters (from **[STEP](https://arxiv.org/abs/2503.10966)** sequential testing with **Bonferroni correction**, α = 0.10, per-pair α < 0.0018, n<sub>max</sub> = 50, following the [Toyota Research Institute (TRI) statistical evaluation framework](https://medium.com/toyotaresearch/statistical-thinking-for-robot-policy-evaluation-from-rigorous-a-b-testing-to-effective-0ae886fbd68d)) tell a clear story: **fine-tuning separates from initial training**. Experiments 2.5 and 2.2 form group 'a', statistically distinct from the bulk of initial-training experiments which cluster in groups 'c' and 'd'. Given the stochasticity in rollouts, not every visible gap between bars reflects a true performance difference. Within initial training, no experiment separates from another, meaning the algorithmic changes (RABC, relative actions, normalization) did not produce a statistically detectable improvement on their own when trained on the full dataset. The jump only comes from switching to curated high-quality data in fine-tuning. Toggle to Level 2 and the separation is even starker: every initial-training experiment sits in group 'b' with 0% success, while 2.5 stands alone in group 'a'.
+
+An important caveat: a non-significant result does not mean the policies are identical. Collecting more rollouts (STEP supports up to n<sub>max</sub> = 50) might still differentiate them, and more granular metrics like partial task progress or the failure-mode and timing analyses below can reveal meaningful behavioral differences even when success rates overlap.
+
+Success rate isn't the full picture. A policy that succeeds but takes twice as long or produces sloppy folds isn't really better. The heatmap below breaks down per-subtask timing and fold quality across experiments, revealing which policies are not just more reliable but also faster and more precise:
+
+<HtmlEmbed
+  id="subtask-heatmap"
+  src="folding/subtask-heatmap.html"
+  title="Subtask Timing Heatmap"
+  desc="Each cell shows the experiment's time relative to the cross-experiment average for that subtask (1.0× = average). The two summary columns after the divider show aggregate L1 completion time and fold quality (1–5). Hover for absolute times. Empty cells indicate the subtask was never completed."
+/>
+
+Speed and quality correlate strongly with data quality: fine-tuned experiments fold 2–3× faster than initial training (40s vs 100s+), and fold quality only breaks past 3.0 with high-quality training data. Faster isn't a separate goal from better: it's a consequence of the policy learning a clear, unambiguous strategy.
+
+### Where the policies fail
+
+Understanding *how* each experiment fails, not just whether it fails, is essential for knowing what to try next. The chart below breaks down every failed rollout by the subtask where the policy got stuck. Level 2 failures are dominated by "Unfold", most initial-training policies can't reliably spread a messy shirt, so they never reach the folding steps. Fine-tuning dramatically reduces unfold failures (2.5 has just 2). Switch to Level 1 (where unfolding is skipped) and the pattern shifts: failures spread across mid-task folds, and the best fine-tuned experiments nearly eliminate them entirely.
+
+<HtmlEmbed
+  id="failure-analysis"
+  src="folding/failure-analysis.html"
+  title="Failure Analysis"
+  desc="Breakdown of failure modes across experiments for Level 1, Level 2. Use the tabs to switch between levels. Each bar shows which subtask the policy failed at, revealing where different experiments struggle."
+/>
+

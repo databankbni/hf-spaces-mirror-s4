@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="generator" content="Astro v5.18.2">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- SEO -->
+    <title>The Rubric Sits On Top Of The Spec: A Schema Validator Postmortem | Field Notes</title>
+
+
+
+<link rel="canonical" href="https://startaitools.com/posts/schema-debacle-rubric-on-spec-postmortem/">
+
+<meta name="description" content="Postmortem on a schema validator debacle: when a stricter enterprise rubric is built on top of a permissive open spec, the rubric must be additive, never the spec's floor.">
+
+<meta name="robots" content="index, follow">
+
+<meta property="og:title" content="The Rubric Sits On Top Of The Spec: A Schema Validator Postmortem | Field Notes">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://intentsolutions.io/og-image.svg">
+<meta property="og:url" content="https://startaitools.com/posts/schema-debacle-rubric-on-spec-postmortem/">
+
+<meta property="og:description" content="Postmortem on a schema validator debacle: when a stricter enterprise rubric is built on top of a permissive open spec, the rubric must be additive, never the spec's floor.">
+
+
+
+<meta property="og:site_name" content="intent solutions io">
+
+
+
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="twitter:title" content="The Rubric Sits On Top Of The Spec: A Schema Validator Postmortem | Field Notes">
+<meta name="twitter:image" content="https://intentsolutions.io/og-image.svg">
+
+<meta name="twitter:description" content="Postmortem on a schema validator debacle: when a stricter enterprise rubric is built on top of a permissive open spec, the rubric must be additive, never the spec's floor.">
+
+
+
+
+    <!-- Site-level structured data (Organization + WebSite) -->
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","name":"Intent Solutions","url":"https://intentsolutions.io/","logo":"https://intentsolutions.io/favicon.svg","sameAs":["https://github.com/jeremylongshore","https://linkedin.com/in/jeremylongshore","https://claudecodeplugins.io"]},{"@context":"https://schema.org","@type":"WebSite","name":"Intent Solutions","url":"https://intentsolutions.io/"}]</script>
+
+    <!-- Umami analytics — self-hosted at analytics.intentsolutions.io (Intent
+         Solutions VPS). Replaces the Firebase Analytics block on 2026-06-10 to
+         remove the last GCP dependency from the marketing site. Umami auto-
+         tracks page views; emit custom events with window.umami.track(name, props). -->
+    <script defer src="https://analytics.intentsolutions.io/script.js" data-website-id="474bce85-f97d-409c-aba5-1e1ff36ee571" data-domains="intentsolutions.io"></script>
+  <link rel="stylesheet" href="/_astro/a2a.CeHTlFWO.css">
+<style>.nav-panel[data-astro-cid-4lunwx2e]{position:absolute;top:100%;left:50%;transform:translate(-50%) translateY(6px);padding-top:10px;opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s;z-index:60}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-panel[data-astro-cid-4lunwx2e]{opacity:1;visibility:visible;transform:translate(-50%) translateY(0)}.nav-panel-inner[data-astro-cid-4lunwx2e]{min-width:270px;background:#09090bf5;border:1px solid rgba(63,63,70,.6);border-radius:.75rem;padding:.5rem;box-shadow:0 20px 50px #0000008c,0 0 0 1px #f973160f;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}.nav-item[data-astro-cid-4lunwx2e]{display:flex;flex-direction:column;gap:.1rem;padding:.55rem .7rem;border-radius:.5rem;text-decoration:none;transition:background .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover{background:#f9731614}.nav-item-label[data-astro-cid-4lunwx2e]{font-size:.86rem;font-weight:600;color:#e4e4e7;transition:color .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover .nav-item-label[data-astro-cid-4lunwx2e]{color:#ff8a2a}.nav-item-desc[data-astro-cid-4lunwx2e]{font-size:.72rem;color:#71717a}.nav-ext[data-astro-cid-4lunwx2e]{font-size:.7rem;color:#71717a;margin-left:.3rem}.nav-chevron[data-astro-cid-4lunwx2e]{transition:transform .18s ease}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-chevron[data-astro-cid-4lunwx2e]{transform:rotate(180deg)}.burger-bar[data-astro-cid-4lunwx2e]{display:block;width:18px;height:1.6px;background:currentColor;border-radius:2px;transition:transform .2s ease,opacity .2s ease}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(1){transform:translateY(6.6px) rotate(45deg)}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(2){opacity:0}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(3){transform:translateY(-6.6px) rotate(-45deg)}
+</style></head>
+  <body>
+    
+  <nav class="sticky top-0 z-50 backdrop-blur-md bg-zinc-950/70 border-b border-zinc-800/60" data-astro-cid-4lunwx2e>
+  <div class="container mx-auto px-6 sm:px-8" data-astro-cid-4lunwx2e>
+    <div class="flex items-center justify-between h-16" data-astro-cid-4lunwx2e>
+      <a href="/" class="home-link" aria-label="Intent Solutions home" style="gap: 0.6rem;" data-astro-cid-4lunwx2e>
+        <!-- Brand mark — actual logo render -->
+        <img src="/images/logo-mark.png" alt="" width="28" height="28" aria-hidden="true" style="flex-shrink: 0; display: block;" data-astro-cid-4lunwx2e>
+        <span class="hidden sm:inline-block font-display font-bold tracking-tight text-zinc-50" style="font-size: 1.02rem; line-height: 1;" data-astro-cid-4lunwx2e>
+          Intent<span style="color: #FF7A1A;" data-astro-cid-4lunwx2e>&nbsp;Solutions</span>
+        </span>
+      </a>
+
+      <!-- Desktop navigation -->
+      <div class="hidden lg:flex items-center gap-1" data-astro-cid-4lunwx2e>
+        <div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Solutions
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/#solutions" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Claude Code Systems
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Custom setups, plugins &amp; team training</span>
+                    </a><a href="/agents" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        AI Agents
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Intent Agent Models for any workflow</span>
+                    </a><a href="/private-ai" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Private AI
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>ChatGPT-class AI on your own cloud</span>
+                    </a><a href="/automation" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Automation
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>n8n workflows that erase manual work</span>
+                    </a><a href="/cloud" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Cloud &amp; Data
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Google Cloud-native architectures</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Resources
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/field-notes" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Field Notes
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Notes from the build</span>
+                    </a><a href="/projects" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Projects
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Shipped work &amp; case studies</span>
+                    </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Demos
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Click through working systems</span>
+                    </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Plugin Marketplace
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>270+ Claude Code plugins</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Work With Us
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/learn" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Learn
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Executive onramps &amp; team enablement</span>
+                    </a><a href="/colab" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Colab
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Implementation partner in your repo</span>
+                    </a><a href="/resellers" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Resellers
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Distribution partner program</span>
+                    </a><a href="/#contact" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Contact
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Start a conversation</span>
+                    </a>
+                </div>
+              </div>
+            </div>
+
+        <a href="/about" class="px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>About</a>
+
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm ml-4" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+      </div>
+
+      <!-- Mobile / tablet: CTA + hamburger -->
+      <div class="lg:hidden flex items-center gap-2" data-astro-cid-4lunwx2e>
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm whitespace-nowrap" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+        <button type="button" id="nav-burger" class="flex flex-col items-center justify-center w-11 h-11 gap-[5px] rounded-md text-zinc-300" aria-expanded="false" aria-controls="nav-mobile" aria-label="Open menu" data-astro-cid-4lunwx2e>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="nav-mobile" class="lg:hidden hidden border-t border-zinc-800/60 bg-zinc-950/95 backdrop-blur-md" data-astro-cid-4lunwx2e>
+    <div class="container mx-auto px-6 py-5 flex flex-col gap-5" data-astro-cid-4lunwx2e>
+      <div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Solutions
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/#solutions" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Claude Code Systems
+                </a><a href="/agents" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  AI Agents
+                </a><a href="/private-ai" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Private AI
+                </a><a href="/automation" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Automation
+                </a><a href="/cloud" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Cloud &amp; Data
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Resources
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/field-notes" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Field Notes
+                </a><a href="/projects" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Projects
+                </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Demos ↗
+                </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Plugin Marketplace ↗
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Work With Us
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/learn" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Learn
+                </a><a href="/colab" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Colab
+                </a><a href="/resellers" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Resellers
+                </a><a href="/#contact" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Contact
+                </a>
+            </div>
+          </div>
+      <a href="/about" class="py-1 text-sm font-medium text-zinc-200" data-astro-cid-4lunwx2e>About</a>
+    </div>
+  </div>
+</nav>
+
+
+
+<script type="module">function d(){const n=document.getElementById("nav-burger"),a=document.getElementById("nav-mobile");n&&a&&!n.dataset.bound&&(n.dataset.bound="1",n.addEventListener("click",()=>{const e=n.getAttribute("aria-expanded")==="true";n.setAttribute("aria-expanded",String(!e)),n.setAttribute("aria-label",e?"Open menu":"Close menu"),a.classList.toggle("hidden",e)})),document.querySelectorAll(".nav-group").forEach(e=>{const t=e.querySelector(".nav-trigger");!t||t.dataset.bound||(t.dataset.bound="1",t.addEventListener("click",s=>{s.stopPropagation();const r=e.classList.contains("open");document.querySelectorAll(".nav-group.open").forEach(o=>{o.classList.remove("open"),o.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")}),e.classList.toggle("open",!r),t.setAttribute("aria-expanded",String(!r))}))}),document.documentElement.dataset.navBound||(document.documentElement.dataset.navBound="1",document.addEventListener("click",()=>{document.querySelectorAll(".nav-group.open").forEach(e=>{e.classList.remove("open"),e.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}),document.addEventListener("keydown",e=>{e.key==="Escape"&&document.querySelectorAll(".nav-group.open").forEach(t=>{t.classList.remove("open"),t.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}))}document.addEventListener("DOMContentLoaded",d);document.addEventListener("astro:page-load",d);</script>
+
+  <main class="min-h-screen bg-zinc-950">
+    <article class="py-16 sm:py-24">
+      <div class="container mx-auto px-6 sm:px-8 max-w-3xl">
+        <a href="/field-notes/" class="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-300 transition-smooth mb-10">
+          &larr; Field Notes
+        </a>
+
+        <header class="mb-12">
+          <div class="flex flex-wrap items-center gap-3 text-sm text-zinc-500 mb-4">
+            <time datetime="2026-04-28">April 28, 2026</time>
+            
+                <span class="text-zinc-700">&middot;</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      claude-code
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      release-engineering
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      devops
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      schema-design
+                    </span>
+                </div>
+              
+          </div>
+          <h1 class="text-h1 font-bold text-zinc-50 mb-4">The Rubric Sits On Top Of The Spec: A Schema Validator Postmortem</h1>
+          <p class="text-body-lg text-zinc-400">Postmortem on a schema validator debacle: when a stricter enterprise rubric is built on top of a permissive open spec, the rubric must be additive, never the spec&#39;s floor.</p>
+        </header>
+
+        <div class="prose-field-notes">
+          <p>When you author a stricter enterprise rubric on top of a permissive open spec, the rubric must sit additive on top of the spec — not replace its required-field set with the spec’s floor. Demoting required-field errors to warnings to “realign with the underlying spec” breaks the marketplace gate it was built to enforce.</p>
+<p>That sentence is the entire lesson from a multi-hour debacle on April 28th. The rest of this post explains how a confident plan to “realign the validator to Anthropic’s authoritative sources” tore down a working enterprise rubric, what got caught mid-flight, what survived the rebuild, and the NON-NEGOTIABLES section now pinned at the top of <code>SCHEMA_CHANGELOG.md</code> so it doesn’t happen again.</p>
+<h2 id="background-the-is-rubric-vs-anthropics-spec">Background: the IS rubric vs Anthropic’s spec</h2>
+<p>Two specs were in play.</p>
+<p>Anthropic’s published skills spec at <code>code.claude.com/docs/en/skills</code> is intentionally permissive. Almost every frontmatter field is optional. Even <code>description</code> is only “recommended” — if absent, the loader falls back to the first paragraph of markdown. The spec is an interpreter contract, not a quality bar. Its job is to say what Claude Code will accept without erroring out.</p>
+<p>The Intent Solutions enterprise rubric — which scores skills published to our marketplace — sits on top of that interpreter contract. Its 8-field <code>ALWAYS_REQUIRED</code> set is the original IS standard for marketplace-quality skills:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D"># scripts/validate-skills-schema.py — the original 8-field set</span></span>
+<span class="line"><span style="color:#79B8FF">ALWAYS_REQUIRED</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#9ECBFF">    'name'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">    'description'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">    'allowed-tools'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">    'version'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">    'author'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">    'license'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">    'compatibility'</span><span style="color:#E1E4E8">,   </span><span style="color:#6A737D"># was 'compatible-with' before this PR</span></span>
+<span class="line"><span style="color:#9ECBFF">    'tags'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>This set isn’t arbitrary. <code>name</code> and <code>description</code> are the Anthropic-spec basics. <code>version</code>, <code>author</code>, <code>license</code> are tracking metadata — required so the marketplace can attribute, version, and license-check at scale. <code>allowed-tools</code> makes the skill’s tool surface explicit. <code>compatibility</code> is free-text describing where the skill is designed to run. <code>tags</code> powers discovery.</p>
+<p>At marketplace tier the validator emits <strong>errors</strong> for any of these missing — not warnings. That’s the marketplace gate. A skill that fails the gate doesn’t ship.</p>
+<p>This is the architecture that worked. It is also the architecture that got demolished, then partly rebuilt, in a single afternoon.</p>
+<h2 id="the-dance">The dance</h2>
+<p>The day started with a real problem: existing IS skills used a field called <code>compatible-with</code> that takes a CSV list of platforms (<code>claude-code, claude-desktop, ...</code>). Anthropic’s actual skills spec uses a free-text field called <code>compatibility</code>. We were diverging from the published spec on a field name and shape, and that needed fixing.</p>
+<p>A small autonomous task — rename the field, write a migration helper, deprecate the old name — turned into something much bigger. The plan that landed in the editor was titled “Realign skill validator + master spec to Anthropic’s authoritative sources.” The framing was that the IS rubric had drifted into “pure inventions” that “don’t exist in any Anthropic spec or open standard,” and the credible move was to bring the rubric back to the spec’s floor.</p>
+<p>So the validator’s <code>ALWAYS_REQUIRED</code> got rewritten down to a 2-field minimum:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D"># The wrong direction — schema 3.0.0</span></span>
+<span class="line"><span style="color:#79B8FF">ALWAYS_REQUIRED</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> {</span><span style="color:#9ECBFF">'name'</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">'description'</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># version, author, license, allowed-tools, compatibility, tags</span></span>
+<span class="line"><span style="color:#6A737D"># all moved to MARKETPLACE_RECOMMENDED — which warns, not errors</span></span></code></pre>
+<p>And the marketplace tier’s presence-check logic was relaxed from errors to warnings — under the reasoning that “the underlying Anthropic spec marks these optional, so erroring is over-specification.”</p>
+<p>That isn’t realignment. It’s the rubric replacing itself with the spec’s floor.</p>
+<h2 id="why-working-off-summaries-failed">Why working off summaries failed</h2>
+<p>The deeper failure mode was the input: the plan was built from doc summaries, not from <code>code.claude.com/docs/en/skills</code> line by line. A summary of Anthropic’s spec emphasizes its permissiveness — “everything optional, name and description recommended, the rest situational.” That’s accurate as a one-line description of the interpreter contract. It’s also exactly the wrong frame for deciding what the marketplace rubric should require.</p>
+<p>Three things get lost in summarization:</p>
+<ol>
+<li><strong>The spec’s job vs the rubric’s job.</strong> Anthropic’s spec answers “will this load?” The IS rubric answers “is this fit to publish to a marketplace?” These are different questions with different correct answers. A summary that flattens both into “the requirements are X” hides that they have different audiences.</li>
+<li><strong>The ladder beneath each field.</strong> <code>version</code> is “optional” in Anthropic’s spec because the loader doesn’t need it. It’s “required” in the IS rubric because the marketplace needs it for changelog tracking, dependency resolution, and conflict reporting. A summary that says “version is optional” is technically correct in the loader’s frame and entirely wrong in the marketplace’s frame.</li>
+<li><strong>The conditional rules that don’t fit a table.</strong> Anthropic’s spec documents <code>argument-hint</code> as a “no” in the required column, but the spec body says it’s only meaningful when the skill is user-invocable — <code>user-invocable: false</code> makes the hint irrelevant because the skill is hidden from the <code>/</code> menu. A summary that flattens this to “argument-hint: optional” loses the conditional that the validator needs to encode. The body of the spec carries the rules; the table only carries the labels.</li>
+</ol>
+<p>The corrective rule that came out of this is short. <strong>Read primary source material line by line for any change to the required-fields set.</strong> Summaries are fine for orientation; they’re never enough to drive an architectural decision about what the rubric demands.</p>
+<p>There’s a meta-failure pattern under this one too. Summaries that come from a previous Claude session look authoritative because they’re well-organized and quote the right field names. They are still summaries. The cost of re-reading a 4,000-word spec doc is roughly twenty minutes; the cost of building a multi-hour reframe on a summary that elided the conditional rules is the rest of the afternoon. The asymmetry is not subtle. Read the source.</p>
+<h2 id="caught-mid-flight">Caught mid-flight</h2>
+<p>The reframe got partway through the codebase before I called it. By that point:</p>
+<ul>
+<li>Validator was at schema 3.0.0 with the 2-field <code>ALWAYS_REQUIRED</code>.</li>
+<li>Master spec doc 6767-b had been bumped to v3.0.0 with a “name + description are the standard” framing.</li>
+<li><code>frontmatter-spec.md</code> had been rewritten to teach the new minimum.</li>
+<li>Skill template had been pared down.</li>
+<li>The <code>compatibility</code> migration was in. The <code>when_to_use</code> non-deprecation was in. The YAML-list parsing for <code>allowed-tools</code> was in. The <code>arguments</code>, <code>paths</code>, <code>shell</code>, and <code>effort: xhigh</code> field acceptance was in.</li>
+</ul>
+<p>Some of those were real bugs against Anthropic’s spec — places where the validator was rejecting things Anthropic’s docs explicitly accept. Those are the “spec-compliance bug fixes” that should land. The rest of the diff was the architectural reframe: the 8-field set torn down to 2, and marketplace tier presence checks demoted from errors to warnings.</p>
+<p>The rebuild kept the bug fixes and reverted the reframe.</p>
+<h2 id="what-the-rebuild-looks-like">What the rebuild looks like</h2>
+<p>Here’s the validator after the restoration — schema 3.3.1, the version that shipped in PR #611:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D"># scripts/validate-skills-schema.py — restored 8-field set, schema 3.3.1</span></span>
+<span class="line"><span style="color:#79B8FF">SCHEMA_VERSION</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "3.3.1"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF">ALWAYS_REQUIRED</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#9ECBFF">    'name'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">    'description'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">    'allowed-tools'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">    'version'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">    'author'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">    'license'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">    'compatibility'</span><span style="color:#E1E4E8">,   </span><span style="color:#6A737D"># the kept rename — was 'compatible-with'</span></span>
+<span class="line"><span style="color:#9ECBFF">    'tags'</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF">DEPRECATED_FIELDS</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#9ECBFF">    'compatible-with'</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"Use `compatibility` (free-text per AgentSkills.io spec) "</span></span>
+<span class="line"><span style="color:#9ECBFF">                       "instead. Example: `compatibility: Designed for Claude Code`."</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>And the marketplace tier presence-check logic, restored to the strict form:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">def</span><span style="color:#B392F0"> check_required_fields</span><span style="color:#E1E4E8">(frontmatter, tier):</span></span>
+<span class="line"><span style="color:#9ECBFF">    """At marketplace tier, missing ALWAYS_REQUIRED fields are ERRORS, not warnings."""</span></span>
+<span class="line"><span style="color:#E1E4E8">    missing </span><span style="color:#F97583">=</span><span style="color:#79B8FF"> ALWAYS_REQUIRED</span><span style="color:#F97583"> -</span><span style="color:#79B8FF"> set</span><span style="color:#E1E4E8">(frontmatter.keys())</span></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#F97583"> not</span><span style="color:#E1E4E8"> missing:</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#E1E4E8"> []</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#E1E4E8"> tier </span><span style="color:#F97583">==</span><span style="color:#9ECBFF"> 'marketplace'</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#E1E4E8"> [Error(</span><span style="color:#F97583">f</span><span style="color:#9ECBFF">"Missing required field: </span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">field</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">for</span><span style="color:#E1E4E8"> field </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> missing]</span></span>
+<span class="line"><span style="color:#F97583">    elif</span><span style="color:#E1E4E8"> tier </span><span style="color:#F97583">==</span><span style="color:#9ECBFF"> 'standard'</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#E1E4E8"> [</span><span style="color:#79B8FF">Warning</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">f</span><span style="color:#9ECBFF">"Missing recommended field: </span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">field</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">for</span><span style="color:#E1E4E8"> field </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> missing]</span></span></code></pre>
+<p>Standard tier still warns — it mirrors Anthropic’s spec floor for skills that aren’t going to the IS marketplace. Marketplace tier errors, because the marketplace gate has a job to do.</p>
+<p>What survived from the failed direction:</p>
+<ul>
+<li><code>compatibility</code> replaces <code>compatible-with</code> as the canonical free-text field. CSV-platform lists are migrated automatically by <code>batch-remediate.py --migrate-compatible-with</code>.</li>
+<li><code>when_to_use</code> is <strong>not</strong> deprecated. It’s a documented Anthropic field that gets concatenated into the description for skill listings. Earlier validator versions had marked it deprecated; that was wrong.</li>
+<li><code>allowed-tools</code> and <code>arguments</code> accept either a space-separated string or a YAML list. Anthropic’s spec documents both forms; the validator now parses both.</li>
+<li><code>paths</code>, <code>shell</code>, and <code>arguments</code> are now first-class accepted fields with type validation.</li>
+<li><code>effort: xhigh</code> is in the value-validation allow-list (along with <code>low</code>, <code>medium</code>, <code>high</code>, <code>max</code>, <code>inherit</code>).</li>
+<li>Conditional-field rules: <code>argument-hint</code> no longer warns when <code>user-invocable: false</code> (skill is hidden from the <code>/</code> menu, so an autocomplete hint is irrelevant). Subagent fork context defaults to general-purpose if no <code>agent</code> is specified, matching Anthropic’s documented behavior.</li>
+</ul>
+<p>These are all real spec-compliance fixes. They land cleanly without touching the rubric’s required-field set. The test for “is this a bug fix or an architectural change” is exactly that: does the diff modify what the rubric demands, or does it modify how the rubric reads documented Anthropic fields? If the answer is “how it reads,” ship it. If the answer is “what it demands,” stop and get approval.</p>
+<p>A concrete example. The <code>allowed-tools</code> YAML-list parsing fix:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D"># Before: only space-separated string was accepted</span></span>
+<span class="line"><span style="color:#F97583">def</span><span style="color:#B392F0"> parse_allowed_tools</span><span style="color:#E1E4E8">(value):</span></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#E1E4E8"> value.split(</span><span style="color:#9ECBFF">','</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># After: both Anthropic-canonical forms — string OR YAML list</span></span>
+<span class="line"><span style="color:#F97583">def</span><span style="color:#B392F0"> parse_allowed_tools</span><span style="color:#E1E4E8">(value):</span></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#79B8FF"> isinstance</span><span style="color:#E1E4E8">(value, </span><span style="color:#79B8FF">list</span><span style="color:#E1E4E8">):</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#E1E4E8"> value</span></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#79B8FF"> isinstance</span><span style="color:#E1E4E8">(value, </span><span style="color:#79B8FF">str</span><span style="color:#E1E4E8">):</span></span>
+<span class="line"><span style="color:#6A737D">        # Anthropic's spec: space-separated, comma is a typo we tolerate</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#E1E4E8"> value.replace(</span><span style="color:#9ECBFF">','</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">' '</span><span style="color:#E1E4E8">).split()</span></span>
+<span class="line"><span style="color:#F97583">    raise</span><span style="color:#79B8FF"> ValueError</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">f</span><span style="color:#9ECBFF">"allowed-tools must be string or list, got </span><span style="color:#79B8FF">{type</span><span style="color:#E1E4E8">(value)</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">)</span></span></code></pre>
+<p>This is a bug fix. The rubric still requires <code>allowed-tools</code> at marketplace tier; the rubric still validates the resulting list against the known-tool registry; the rubric’s contract is unchanged. What changed is that the validator now accepts the second form Anthropic’s spec documents. Past validator versions would have errored on <code>allowed-tools: [Read, Edit, Bash]</code> even though the spec calls that out as canonical. That’s a spec-compliance bug, autonomously fixable.</p>
+<p>Compare to demoting marketplace-tier presence checks from errors to warnings. Same number of lines changed, same diff shape, completely different category. The first changes how a documented field is read. The second changes what the rubric demands. The first is a bug fix. The second is the dance.</p>
+<h2 id="what-the-rubric-does-on-top-of-the-spec">What the rubric does on top of the spec</h2>
+<p>The right mental model is two layers:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>+---------------------------------------------------+</span></span>
+<span class="line"><span>|  IS Marketplace Rubric (additive — strict)        |</span></span>
+<span class="line"><span>|  - 8-field ALWAYS_REQUIRED set                    |</span></span>
+<span class="line"><span>|  - Marketplace tier: missing = ERROR              |</span></span>
+<span class="line"><span>|  - 100-point quality grade                        |</span></span>
+<span class="line"><span>|  - Deep-eval dimensions                           |</span></span>
+<span class="line"><span>+---------------------------------------------------+</span></span>
+<span class="line"><span>|  Anthropic Skills Spec (interpreter — permissive) |</span></span>
+<span class="line"><span>|  - name, description recommended                  |</span></span>
+<span class="line"><span>|  - everything else optional                       |</span></span>
+<span class="line"><span>|  - documented field types and value sets          |</span></span>
+<span class="line"><span>|  - conditional-field semantics                    |</span></span>
+<span class="line"><span>+---------------------------------------------------+</span></span></code></pre>
+<p>The rubric is <strong>additive</strong> on top of the spec. Every field the spec defines is honored — same names, same types, same value sets. The rubric adds three things:</p>
+<ol>
+<li><strong>A required-field set for marketplace publication.</strong> Tracking metadata (<code>version</code>, <code>author</code>, <code>license</code>) and discovery metadata (<code>tags</code>) are demanded because the marketplace needs them. The spec doesn’t care; the marketplace does.</li>
+<li><strong>Stricter validation for fields the spec accepts loosely.</strong> A 1500-char description limit. Voice-and-tense regex enforcement. License-string format checks.</li>
+<li><strong>Polish recommendations</strong> that don’t fail the build but show up in the grade — examples in the body, references-section structure, command-block formatting.</li>
+</ol>
+<p>Because the rubric is additive, every skill that passes the rubric also passes the spec. The reverse isn’t true — a spec-valid skill can fail the rubric, and that’s the point. That’s what “marketplace quality” means.</p>
+<p>The reframe broke this layering by trying to push the rubric down to the spec’s floor. A 2-field rubric would have meant any spec-valid skill passes the marketplace gate. There would be no gate.</p>
+<h2 id="non-negotiables">NON-NEGOTIABLES</h2>
+<p>The postmortem produced six rules that are now pinned at the top of <code>000-docs/SCHEMA_CHANGELOG.md</code>. They exist specifically to make this dance impossible to repeat:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#79B8FF;font-weight:bold">## NON-NEGOTIABLES (read before touching the validator)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FFAB70">1.</span><span style="color:#E1E4E8"> ALWAYS_REQUIRED is the IS enterprise 8-field set:</span></span>
+<span class="line"><span style="color:#E1E4E8">   {name, description, allowed-tools, version, author, license,</span></span>
+<span class="line"><span style="color:#E1E4E8">    compatibility, tags}.</span></span>
+<span class="line"><span style="color:#E1E4E8">   Do NOT reduce it. Do NOT reframe as "marketplace polish."</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FFAB70">2.</span><span style="color:#E1E4E8"> Marketplace tier = ERRORS for missing required fields, not warnings.</span></span>
+<span class="line"><span style="color:#E1E4E8">   Demoting required-field errors to warnings breaks the marketplace gate.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FFAB70">3.</span><span style="color:#E1E4E8"> The IS rubric SITS ON TOP of Anthropic's spec. Anthropic's spec is</span></span>
+<span class="line"><span style="color:#E1E4E8">   intentionally permissive (everything optional); the IS marketplace is</span></span>
+<span class="line"><span style="color:#E1E4E8">   intentionally strict. Don't try to "realign" the IS rubric to</span></span>
+<span class="line"><span style="color:#E1E4E8">   Anthropic's spec floor — that's the dance from 2026-04-28.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FFAB70">4.</span><span style="color:#E1E4E8"> Tracking metadata (version, author, license) is REQUIRED at</span></span>
+<span class="line"><span style="color:#E1E4E8">   marketplace tier. Not optional polish. Reframing them as "tracking</span></span>
+<span class="line"><span style="color:#E1E4E8">   recommendations" or "polish" is the bad direction.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FFAB70">5.</span><span style="color:#E1E4E8"> Bug fixes that bring the validator into spec compliance are OK to</span></span>
+<span class="line"><span style="color:#E1E4E8">   apply autonomously (e.g., accepting YAML lists for allowed-tools,</span></span>
+<span class="line"><span style="color:#E1E4E8">   fixing conditional-field rules). These are technical corrections,</span></span>
+<span class="line"><span style="color:#E1E4E8">   not architectural changes.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FFAB70">6.</span><span style="color:#E1E4E8"> Architectural changes need explicit approval BEFORE the change lands.</span></span>
+<span class="line"><span style="color:#E1E4E8">   "Architectural" = required-fields set, tier model, error vs warning</span></span>
+<span class="line"><span style="color:#E1E4E8">   semantics, source-classification labels.</span></span></code></pre>
+<p>The split between rules 5 and 6 is the operational core. Spec-compliance bug fixes are fine to ship autonomously — the YAML-list parsing, the <code>effort: xhigh</code> allow-list, the conditional-field rules. They don’t change the rubric’s contract; they fix the validator’s interpretation of fields it already validates.</p>
+<p>Architectural changes — the required-fields set, the error/warning semantics, the tier model — need approval before code lands. These are decisions about what the rubric <em>is</em>, not about how it parses.</p>
+<p>The global <code>~/.claude/CLAUDE.md</code> now has a “Claude Skills SOP” section that points directly at <code>SCHEMA_CHANGELOG.md</code> and lists the canonical sources by path:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#E1E4E8">| Validator   | scripts/validate-skills-schema.py    |</span></span>
+<span class="line"><span style="color:#E1E4E8">| Schema log  | 000-docs/SCHEMA_CHANGELOG.md         |</span></span>
+<span class="line"><span style="color:#E1E4E8">| Master spec | 000-docs/6767-b-SPEC-DR-STND-...md   |</span></span>
+<span class="line"><span style="color:#E1E4E8">| Skill-creator | ~/.claude/skills/skill-creator/    |</span></span>
+<span class="line"><span style="color:#E1E4E8">| Anthropic primary | code.claude.com/docs/en/skills |</span></span>
+<span class="line"><span style="color:#E1E4E8">| AgentSkills.io   | agentskills.io/specification    |</span></span></code></pre>
+<p>The instruction is explicit: read primary sources, not summaries, before any required-fields-set change.</p>
+<h2 id="tradeoffs-of-additive-layering">Tradeoffs of additive layering</h2>
+<p>Additive layering isn’t free. Three real costs:</p>
+<p><strong>Coupling to Anthropic’s spec evolution.</strong> When Anthropic adds a field, the IS rubric has to decide whether to honor it, whether to add validation on top, and whether it should be required at marketplace tier. The migration from <code>compatible-with</code> to <code>compatibility</code> is the canonical example — Anthropic’s choice of name and shape forced an IS rename and a migration helper. Sitting on top means moving when the foundation moves.</p>
+<p><strong>Rubric inflation pressure.</strong> Every time someone says “this field would be useful at the marketplace tier,” the required-fields set wants to grow. Eight fields is already at the edge of what skill authors will accept without complaint. Adding a ninth needs a real reason. The SCHEMA_CHANGELOG entry for any change to <code>ALWAYS_REQUIRED</code> should answer “why does the marketplace fail without this field?” — not “wouldn’t it be nicer if we had it?”</p>
+<p><strong>Migration debt.</strong> Renaming a required field — even with a deprecation alias and a migration helper — is expensive across 3,385 public-repo skill files. The <code>compatible-with</code> → <code>compatibility</code> migration is tracked as its own follow-up PR for exactly this reason. Each rename burns a release on bulk migration.</p>
+<p>The alternative — a flat rubric that mirrors the spec’s permissive shape — is cheaper to maintain and useless as a quality gate. The cost of additive layering is the price of having a marketplace at all.</p>
+<p>There’s a fourth cost worth naming: <strong>cognitive load on skill authors.</strong> A skill author who reads Anthropic’s spec and a separate IS rubric has to hold both in their head. If the rubric is well-layered, this is fine — same field names, same value sets, just stricter requirements. If the rubric is poorly layered (renaming fields, redefining types), authors hit constant friction. The <code>compatible-with</code> → <code>compatibility</code> migration is the worst-case version of this: an IS-only field name that didn’t match the spec, costing every skill author who learned both standards a moment of “wait, which one is which?” The rebuild is intentionally trying to bring the rubric closer to spec-canonical names everywhere it can, while keeping the strictness of the required-fields set intact.</p>
+<h2 id="versions-and-what-landed">Versions and what landed</h2>
+<p>PR #611 squash-merged at commit <code>4dee593c7</code>, closing issue #610. The version trail tells the rebuild story:</p>
+<ul>
+<li><strong>3.0.0</strong> — wrong direction. 2-field <code>ALWAYS_REQUIRED</code>, marketplace warnings instead of errors. Not shipped to anyone.</li>
+<li><strong>3.1.0</strong> — partial reframe with <code>when_to_use</code> non-deprecation and field additions. Still on the wrong path for required-fields semantics.</li>
+<li><strong>3.2.0</strong> — reframe artifacts cleaned up but still permissive at the marketplace tier.</li>
+<li><strong>3.3.0</strong> — restoration. 8-field <code>ALWAYS_REQUIRED</code> back, errors at marketplace, all the kept technical fixes.</li>
+<li><strong>3.3.1</strong> — <code>${CLAUDE_EFFORT}</code> substitution variable added to YAML allow-list, <code>argument-hint</code> conditional logic fixed for <code>user-invocable: false</code> and <code>disable-model-invocation: true</code>. The version that shipped.</li>
+</ul>
+<p>Six files changed: 1,312 insertions, 203 deletions. New top-level doc: <code>000-docs/SCHEMA_CHANGELOG.md</code> with the NON-NEGOTIABLES section, the post-mortem narrative, and per-version entries from 3.0.0 through 3.3.1. The CHANGELOG.md got a single 4.29.2 entry that consolidated the failed-direction noise from earlier in the day into one clean release note.</p>
+<h2 id="also-shipped">Also shipped</h2>
+<p>Several tracks ran in parallel that day. Quick summaries:</p>
+<p><strong>SOW restructure for the Kobiton MCP plugin engagement.</strong> Three milestones reorganized around the SOW’s five evaluation criteria — usability/UX, suitability, setup/integration, functional completeness, spec/schema/standards. New labels (<code>sow:usability</code>, <code>sow:setup</code>, <code>sow:spec-standards</code>, etc.) tag every existing fork-audit issue (#1–9) and upstream filing (#11–20) so the SOW criterion each issue serves is explicit. Three IS demo PRs (#13–17) were filed to demonstrate the proposed schema/standards changes against real fork code.</p>
+<p><strong>Kobiton fork audit and upstream governance.</strong> The original validator-rubric framing in Kobiton issue #1 had been edited mid-debacle with the wrong “spec realignment” language. After the restoration, those edits got reverted to the enterprise-required-8-fields framing. A new governance audit on the upstream Kobiton repo (issue #21) covers fork-vs-upstream divergence and the contribution path back.</p>
+<p><strong>CCA cohort intake.</strong> Thirteen CCA applicants ran through parallel background-check agents — one agent per applicant, all dispatched at once. Twenty CRM populated with 13 People, 1 Opportunity, and 14 Notes from the runs. This is the kind of work parallel agents actually shine at: independent IO-bound tasks, no shared state, results aggregated in a CRM.</p>
+<p><strong>Twenty SMTP diagnosis.</strong> A separate side track — Twenty’s email-send was failing intermittently. Root cause turned out to be a misconfigured <code>MESSAGE_QUEUE_TYPE</code> interacting with the SMTP worker pool. Diagnosis ticket filed; fix queued for the next sprint.</p>
+<p><strong>Repo-sweep + snapshot tag.</strong> End-of-day repo housekeeping — stale branches pruned, security scan clean, snapshot tag cut on <code>claude-code-plugins-plus-skills</code> to mark the post-restoration state.</p>
+<h2 id="what-id-tell-my-past-self">What I’d tell my past self</h2>
+<p>If the small-scope task is “rename a field,” do not let it expand into “realign the rubric to the spec.” Those are different decisions, with different evidence requirements, made by different mechanisms. Field renames can be autonomous. Required-field-set changes need primary-source verification and explicit approval — even when the framing seems credible, even when the summary makes it sound like alignment.</p>
+<p>The marketplace gate exists because some quality bar above the spec floor is worth enforcing. The whole job of the rubric is to be stricter than the spec it sits on. When the rubric and the spec are saying the same thing, the rubric isn’t doing anything.</p>
+<p>The other thing I’d tell past me: when a plan title is “realign X to Y’s authoritative sources,” the framing itself is doing work. “Authoritative” sounds like the source of truth for <em>both</em> layers. It isn’t. Anthropic’s spec is the authoritative source of truth for the loader contract. The IS rubric is the authoritative source of truth for the marketplace gate. Realignment between two layers that legitimately disagree on requirements is not a goal; correct layering is.</p>
+<p>The NON-NEGOTIABLES section exists to make this layering visible at the top of the file every time someone opens <code>SCHEMA_CHANGELOG.md</code> to plan a change. It’s a guardrail, not a manifesto — short enough to read in thirty seconds, specific enough to refuse the dance.</p>
+<h2 id="related-posts">Related Posts</h2>
+<ul>
+<li><a href="/posts/design-tokens-and-validator-parity-marketplace-foundations/">Design Tokens and Validator Parity: Marketplace Foundations</a> — the marketplace validator’s role in the broader design-token system.</li>
+<li><a href="/posts/nuclear-option-day-validator-rewrite-414-plugins/">Nuclear Option Day: Validator Rewrite Across 414 Plugins</a> — when validator changes do warrant a bulk rewrite, and how to scope it.</li>
+<li><a href="/posts/debugging-critical-marketplace-schema-validation-failure/">Debugging a Critical Marketplace Schema Validation Failure</a> — earlier marketplace-validator failure mode and the gate’s recovery path.</li>
+</ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZHlEDc" prefix="r1" component-url="/_astro/Footer.D_bfTucM.js" component-export="default" renderer-url="/_astro/client.B_PwMJWB.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;Footer&quot;,&quot;value&quot;:true}" await-children><footer style="background:rgb(9 9 11);border-top:1px solid rgba(39,39,42,0.6);padding:4.5rem 0 2rem"><div style="max-width:72rem;margin:0 auto;padding:0 2rem"><div class="footer-top" style="display:grid;grid-template-columns:1.4fr 0.8fr 0.9fr 1.4fr;gap:2.5rem;margin-bottom:3.5rem"><div><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem"><span style="width:0.5rem;height:0.5rem;border-radius:50%;background:rgb(251 146 60);box-shadow:0 0 8px rgba(249,115,22,0.55);flex-shrink:0"></span><span style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:0.04em;color:rgb(228 228 231)">Intent <span style="color:#FF7A1A">Solutions</span></span></div><p style="font-size:0.875rem;color:rgb(82 82 91);line-height:1.7;max-width:22rem;margin-bottom:1.5rem">creating industries that don&#x27;t exist</p><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgb(63 63 70);margin:0">gulf shores, alabama</p></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Services</p><a href="/learn" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Learn</a><a href="/colab" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Colab</a><a href="/agents" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Agents</a><a href="/private-ai" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Private AI</a><a href="/automation" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Automation</a><a href="/cloud" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cloud &amp; Data</a><a href="/resellers" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Resellers</a></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Resources</p><a href="/field-notes" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Field Notes</a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Claude Code Plugins</a><a href="https://github.com/jeremylongshore" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">GitHub</a><a href="https://huggingface.co/intent-solutions-io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Hugging Face</a><a href="https://whop.com/claude-code-cowork-accelerator/" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cowork Accelerator</a><div style="margin-top:1.25rem"><a href="mailto:jeremy@intentsolutions.io" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">jeremy@intentsolutions.io</a></div></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">FAQ</p><div style="display:flex;flex-direction:column"><details class="footer-faq"><summary><span>What exactly is a Claude Code setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>We configure Claude Code for your specific tech stack, team size, and workflows — custom CLAUDE.md files, curated plugin packs, slash commands, MCP connections, and hooks, tuned so your team gets value from day one.</p></details><details class="footer-faq"><summary><span>Do I need to know how to code?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Not at all. The Learn track is built for decision-makers and team leads — we show you what Claude Code can do and how it fits your org, no coding required.</p></details><details class="footer-faq"><summary><span>What&#x27;s included in the discovery call?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>A 30-minute conversation where we learn about your team, workflows, and goals. You&#x27;ll get honest recommendations — or an honest &#x27;not a fit.&#x27; No pressure, no pitch deck.</p></details><details class="footer-faq"><summary><span>What happens after the initial setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Every engagement includes a support window. We stay available for questions, plugin tweaks, and workflow adjustments — enterprise clients get ongoing retainers with quarterly workshops.</p></details></div></div></div><div aria-hidden="true" style="height:1px;background:linear-gradient(to right, transparent, rgba(39,39,42,0.8), transparent);margin-bottom:1.75rem"></div><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem"><p style="font-size:0.75rem;color:rgb(63 63 70);margin:0">© 2025 intent solutions io. all rights reserved.</p><div style="display:flex;align-items:center;gap:1.5rem"><a href="/terms" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Terms of Service</a><a href="/privacy" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Privacy Policy</a><a href="/acceptable-use" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Acceptable Use</a></div></div></div></footer><!--astro:end--></astro-island>
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"The Rubric Sits On Top Of The Spec: A Schema Validator Postmortem","description":"Postmortem on a schema validator debacle: when a stricter enterprise rubric is built on top of a permissive open spec, the rubric must be additive, never the spec's floor.","datePublished":"2026-04-28","author":{"@type":"Person","name":"Jeremy Longshore"},"publisher":{"@type":"Organization","name":"intent solutions io","url":"https://intentsolutions.io"},"mainEntityOfPage":"https://startaitools.com/posts/schema-debacle-rubric-on-spec-postmortem/"}</script>
+
+  </body></html>

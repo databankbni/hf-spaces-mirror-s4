@@ -1,0 +1,289 @@
+/* ========================================
+   Analytics Page - Premium Redesign
+   ======================================== */
+
+/* ── Period Selector ─────────────────────────── */
+
+.analytics-page .period-selector {
+    display: flex;
+    gap: var(--space-1);
+    margin-bottom: var(--space-6);
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    padding: 4px;
+    width: fit-content;
+    border: 1px solid var(--border);
+}
+
+.analytics-page .period-btn {
+    padding: var(--space-2) var(--space-5);
+    border-radius: var(--radius-md);
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.analytics-page .period-btn:hover {
+    color: var(--text-primary);
+}
+
+.analytics-page .period-btn.active {
+    background: var(--gradient-primary);
+    color: white;
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+}
+
+/* ── Analytics Grid ──────────────────────────── */
+
+.analytics-page .analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-5);
+    margin-bottom: var(--space-6);
+}
+
+/* ── Metric Card ─────────────────────────────── */
+
+.analytics-page .metric-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-6);
+    backdrop-filter: blur(12px);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: fadeInUp 0.4s ease both;
+}
+
+.analytics-page .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--gradient-primary);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.analytics-page .metric-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 100% 0%, rgba(99, 102, 241, 0.06), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.analytics-page .metric-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-xl);
+    border-color: rgba(99, 102, 241, 0.25);
+}
+
+.analytics-page .metric-card:hover::before { opacity: 1; }
+.analytics-page .metric-card:hover::after { opacity: 1; }
+
+/* ── Metric Header ───────────────────────────── */
+
+.analytics-page .metric-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--space-4);
+}
+
+.analytics-page .metric-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-xl);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.analytics-page .metric-card:hover .metric-icon {
+    transform: scale(1.1) rotate(-5deg);
+}
+
+.analytics-page .metric-icon.users  { background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(99, 102, 241, 0.05)); color: var(--primary); }
+.analytics-page .metric-icon.revenue{ background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.05)); color: var(--success); }
+.analytics-page .metric-icon.views  { background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(59, 130, 246, 0.05)); color: var(--info); }
+.analytics-page .metric-icon.engagement { background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.05)); color: var(--warning); }
+
+/* ── Metric Trend ────────────────────────────── */
+
+.analytics-page .metric-trend {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    letter-spacing: 0.01em;
+}
+
+.analytics-page .metric-trend.up { background: var(--success-bg); color: var(--success); }
+.analytics-page .metric-trend.down { background: var(--error-bg); color: var(--error); }
+
+/* ── Metric Value & Label ────────────────────── */
+
+.analytics-page .metric-value {
+    font-size: var(--font-size-3xl);
+    font-weight: var(--font-weight-extrabold);
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}
+
+.analytics-page .metric-label {
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
+    font-weight: var(--font-weight-medium);
+}
+
+/* ── Chart Section ───────────────────────────── */
+
+.analytics-page .chart-section {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: var(--space-6);
+    margin-bottom: var(--space-6);
+}
+
+.analytics-page .chart-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-6);
+    backdrop-filter: blur(12px);
+    transition: all var(--transition-normal);
+}
+
+.analytics-page .chart-card:hover {
+    box-shadow: var(--shadow-lg);
+    border-color: rgba(99, 102, 241, 0.15);
+}
+
+.analytics-page .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-5);
+}
+
+.analytics-page .chart-title {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--text-primary);
+}
+
+/* ── Chart Actions ───────────────────────────── */
+
+.analytics-page .chart-actions {
+    display: flex;
+    gap: var(--space-1);
+}
+
+.analytics-page .chart-btn {
+    padding: 6px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.analytics-page .chart-btn:hover,
+.analytics-page .chart-btn.active {
+    background: var(--gradient-primary);
+    color: white;
+    border-color: var(--primary);
+    box-shadow: 0 2px 6px rgba(99, 102, 241, 0.25);
+}
+
+.analytics-page .chart-container {
+    height: 300px;
+    position: relative;
+}
+
+/* ── Top List ────────────────────────────────── */
+
+.analytics-page .top-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.analytics-page .top-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.analytics-page .top-item:hover {
+    background: var(--bg-tertiary);
+    border-color: var(--primary);
+    transform: translateX(4px);
+}
+
+.analytics-page .top-rank {
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: var(--font-weight-bold);
+    color: white;
+    background: var(--gradient-primary);
+    flex-shrink: 0;
+}
+
+.analytics-page .top-rank.gold { background: linear-gradient(135deg, #FFD700, #FFA500); }
+.analytics-page .top-rank.silver { background: linear-gradient(135deg, #C0C0C0, #A0A0A0); }
+.analytics-page .top-rank.bronze { background: linear-gradient(135deg, #CD7F32, #8B4513); }
+
+.analytics-page .top-info { flex: 1; min-width: 0; }
+
+.analytics-page .top-name {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.analytics-page .top-value {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+}
+
+/* ── Responsive ──────────────────────────────── */
+
+@media (max-width: 1200px) {
+    .analytics-page .analytics-grid { grid-template-columns: repeat(2, 1fr); }
+    .analytics-page .chart-section { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+    .analytics-page .analytics-grid { grid-template-columns: 1fr; }
+    .analytics-page .period-selector { width: 100%; justify-content: center; }
+}

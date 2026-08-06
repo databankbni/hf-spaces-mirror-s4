@@ -1,0 +1,56 @@
+% Article preamble — compile with XeLaTeX + Biber (npm run export:latex:pdf).
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{TeX Gyre Cursor}
+\input{cjk-font.tex}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{caption}
+% CITATION_SETUP_MARKER
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{cleveref}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{calc}
+
+\geometry{margin=1in}
+\setstretch{1.1}
+\renewcommand{\contentsname}{}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!70!black,
+  citecolor=blue!70!black,
+  urlcolor=blue!70!black,
+  breaklinks=true,
+  bookmarksnumbered=true,
+}
+
+\titleformat{\section}{\large\bfseries}{\thesection}{0.75em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.75em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.75em}{}
+
+\crefname{section}{§}{§§}
+\Crefname{section}{Section}{Sections}
+
+% Part I glossary / accordion entries
+\newcommand{\glossaryentry}[1]{%
+  \par\addvspace{0.75\baselineskip}%
+  \noindent\textbf{#1.}\ %
+}
+
+\newcommand{\comparisonbandtitle}[1]{\subsubsection*{#1}}

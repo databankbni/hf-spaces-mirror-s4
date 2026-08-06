@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Quantarion — Kaprekar Spectral Geometry</title>
+
+<style>
+
+body{
+    font-family: monospace;
+    background:#0b0b0f;
+    color:#e6e6e6;
+    margin:0;
+    padding:40px;
+}
+
+h1{
+    color:#5ee1ff;
+}
+
+h2{
+    color:#ffd166;
+}
+
+section{
+    margin-bottom:60px;
+}
+
+pre{
+    background:#111;
+    padding:20px;
+    border-radius:8px;
+    overflow:auto;
+}
+
+.bar{
+    background:#4cc9f0;
+    height:18px;
+    margin:6px 0;
+}
+
+.graph{
+    background:#111;
+    padding:20px;
+    border-radius:8px;
+}
+
+.node{
+    fill:#ffd166;
+}
+
+.link{
+    stroke:#5ee1ff;
+}
+
+footer{
+    margin-top:80px;
+    color:#777;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>QUANTARION · PHI-377 SPECTRAL GEOMETRY</h1>
+<p>
+Kaprekar Spectral Analysis Framework  
+Node #10878 · Louisville KY  
+Author: James A. Skaggs
+</p>
+
+<section>
+
+<h2>Minimal Dynamical Pipeline</h2>
+
+<pre>
+digits
+  ↓
+difference lattice (54 states)
+  ↓
+compressed shell graph
+  ↓
+weighted Laplacian
+  ↓
+spectral diffusion
+  ↓
+entropy collapse → 6174
+</pre>
+
+</section>
+
+
+<section>
+
+<h2>Difference Lattice (54 states)</h2>
+
+<pre>
+y
+9 | (9,9)
+8 | (9,8) (8,8)
+7 | (9,7) (8,7) (7,7)
+6 | (9,6) (8,6) (7,6) (6,6)
+5 | (9,5) (8,5) (7,5) (6,5) (5,5)
+4 | (9,4) (8,4) (7,4) (6,4) (5,4) (4,4)
+3 | (9,3) (8,3) (7,3) (6,3) (5,3) (4,3) (3,3)
+2 | (9,2) (8,2) (7,2) (6,2) (5,2) (4,2) (3,2) (2,2)
+1 | (9,1) (8,1) (7,1) (6,1) (5,1) (4,1) (3,1) (2,1) (1,1)
+0 | (9,0) (8,0) (7,0) (6,0) (5,0) (4,0) (3,0) (2,0) (1,0)
+
+    1 2 3 4 5 6 7 8 9 → x
+</pre>
+
+</section>
+
+
+
+<section>
+
+<h2>Primary Dynamical Flow</h2>
+
+<pre>
+(9,0)
+  ↓
+(8,1)
+  ↓
+(7,2)
+  ↓
+(6,3)
+  ↓
+(5,4)
+  ↓
+(4,2)
+  ↓
+(6,2)
+  ↓
+(6,2) ← attractor class
+</pre>
+
+</section>
+
+
+
+<section>
+
+<h2>State Compression Hierarchy</h2>
+
+<pre>
+54 lattice states
+      ↓ symmetry
+24 ordered-digit classes
+      ↓ digit permutation symmetry
+12 dynamical classes
+      ↓
+7 shell layers
+      ↓
+1 attractor (6174)
+</pre>
+
+</section>
+
+
+
+<section>
+
+<h2>Shell Distribution</h2>
+
+<div class="bar" style="width:92%">τ7 1980</div>
+<div class="bar" style="width:70%">τ6 1508</div>
+<div class="bar" style="width:64%">τ5 1379</div>
+<div class="bar" style="width:52%">τ4 1124</div>
+<div class="bar" style="width:100%">τ3 2124</div>
+<div class="bar" style="width:25%">τ2 519</div>
+<div class="bar" style="width:18%">τ1 356</div>
+
+<p>τ0 = 6174</p>
+
+</section>
+
+
+
+<section>
+
+<h2>Weighted Shell Chain</h2>
+
+<pre>
+τ1 ──√(356·519)── τ2
+τ2 ──√(519·2124)─ τ3
+τ3 ──√(2124·1124) τ4
+τ4 ──√(1124·1379) τ5
+τ5 ──√(1379·1508) τ6
+τ6 ──√(1508·1980) τ7
+</pre>
+
+</section>
+
+
+
+<section>
+
+<h2>Spectral Structure</h2>
+
+<pre>
+λ0 = 0
+λ1 ≈ 0.20
+λ2 ≈ 0.64
+λ3 ≈ 1.00
+λ4 ≈ 1.36
+λ5 ≈ 1.80
+λ6 ≈ 2.00
+
+mirror symmetry
+
+λ ↔ 2 − λ
+</pre>
+
+</section>
+
+
+
+<section>
+
+<h2>Graph Engine Placeholder</h2>
+
+<div class="graph">
+<svg width="600" height="220">
+
+<line class="link" x1="60" y1="110" x2="150" y2="110"/>
+<line class="link" x1="150" y1="110" x2="240" y2="110"/>
+<line class="link" x1="240" y1="110" x2="330" y2="110"/>
+<line class="link" x1="330" y1="110" x2="420" y2="110"/>
+<line class="link" x1="420" y1="110" x2="510" y2="110"/>
+
+<circle class="node" cx="60" cy="110" r="12"/>
+<circle class="node" cx="150" cy="110" r="12"/>
+<circle class="node" cx="240" cy="110" r="12"/>
+<circle class="node" cx="330" cy="110" r="12"/>
+<circle class="node" cx="420" cy="110" r="12"/>
+<circle class="node" cx="510" cy="110" r="12"/>
+
+</svg>
+</div>
+
+</section>
+
+
+
+<section>
+
+<h2>Future Model Extensions</h2>
+
+<pre>
+Planned modules:
+
+KaprekarFlowEngine
+  full integer iteration
+
+DifferenceLatticeGraph
+  54-state transition structure
+
+ShellCompressionModel
+  symmetry reduction
+
+SpectralLaplacianBuilder
+  weighted graph Laplacian
+
+EigenSolver
+  diffusion spectrum
+
+EntropyFlowAnalyzer
+  collapse dynamics
+</pre>
+
+</section>
+
+
+
+<footer>
+
+Quantarion Spectral Geometry Framework  
+Kaprekar Dynamical Systems Research
+
+</footer>
+
+</body>
+</html>

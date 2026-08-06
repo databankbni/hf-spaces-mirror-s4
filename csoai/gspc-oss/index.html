@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GSPC-OSS — openness · CSOAI GSPC</title>
+<meta name="description" content="GSPC-OSS: Decide whether an intended use is permitted by a licence. Statute-anchored, deterministically graded. Measurement, not certification.">
+<style>
+:root{--bg:#f4f8f6;--panel:#fff;--line:#d3e2db;--ink:#0c1a15;--dim:#5a6f66;--accent:#0f9d6e;
+  --mono:ui-monospace,'SF Mono',Menlo,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#061310;--panel:#0c1f18;--line:#1d3a2e;--ink:#e8f5ef;--dim:#9db6ab}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,
+  "Segoe UI",Roboto,sans-serif;padding:clamp(24px,5vw,64px)}
+main{max-width:720px;margin:0 auto}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--accent);font-weight:600}
+h1{font-size:clamp(30px,6vw,44px);margin:12px 0 6px;letter-spacing:-.02em;line-height:1.05}
+.axis{color:var(--dim);font-size:18px;margin:0 0 18px}
+.chip{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.06em;
+  padding:4px 11px;border-radius:20px;background:var(--accent);color:#fff;text-transform:uppercase}
+.task{font-size:18px;margin:22px 0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:18px 0}
+.box h2{font-size:12px;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 10px;font-weight:600}
+.box p{margin:0;font-size:15px}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.kv:last-child{border-bottom:none}
+.kv span:last-child{font-family:var(--mono);text-align:right}
+a.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:10px 18px;
+  border-radius:9px;font-weight:600;font-size:15px;margin:6px 8px 0 0}
+a.btn.ghost{background:none;color:var(--dim);border:1px solid var(--line);font-weight:400}
+code{font-family:var(--mono);font-size:14px;background:var(--bg);padding:2px 6px;border-radius:4px}
+footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
+</style></head><body><main>
+<p class="eyebrow">CSOAI · GSPC suite · 12 benchmarks</p>
+<h1>GSPC-OSS</h1>
+<p class="axis">the <strong>openness</strong> axis &nbsp; <span class="chip">measured</span></p>
+<p class="task">Decide whether an intended use is permitted by a licence.</p>
+
+<div class="box"><h2>Statutory anchor</h2><p>OSI licence set + open-weight acceptable-use policies</p></div>
+
+<div class="box"><h2>How it is graded</h2>
+<p>Deterministically. A regex extracts the label, scored by macro-F1 — <strong>no model judges another
+model</strong>. A response with no readable label is reported as <strong>UNMEASURED</strong> and is
+excluded from the denominator; it is never scored as a wrong answer. That distinction separates
+"the model was wrong" from "the model never answered", and it is enforced in the harness code, not
+just claimed in prose.</p></div>
+
+<div class="box"><h2>What may be quoted</h2><p>This axis is measured. <strong>n = 13 frozen items</strong> — which is below <code>usable_n = 30</code>, so <strong>no confidence interval is published on it, including by us</strong>. Report the n with any figure you quote.</p></div>
+
+<div class="box"><h2>At a glance</h2>
+<div class="kv"><span>axis</span><span>openness</span></div>
+<div class="kv"><span>state</span><span>MEASURED</span></div>
+<div class="kv"><span>items</span><span>13</span></div>
+<div class="kv"><span>grading</span><span>deterministic</span></div>
+<div class="kv"><span>licence</span><span>Apache-2.0</span></div>
+</div>
+
+<p>
+<a class="btn" href="https://huggingface.co/datasets/csoai/gspc-oss">The dataset</a>
+<a class="btn ghost" href="https://github.com/CSOAI-ORG/gspc-harness">Run the harness</a>
+<a class="btn ghost" href="https://csoai.org">CSOAI</a>
+</p>
+
+<footer>
+<strong>Measurement, not certification.</strong> CSOAI attests measured results; it never issues
+conformity marks, is not an accreditation body, and is not a notified body. A score describes one
+model, on one frozen split, on one date — it does not describe any system's compliance with any
+regulation. Nothing here is legal advice.<br><br>
+CSOAI Ltd (GB, Companies House 16939677) · csoai.org
+</footer>
+</main>
+<!-- GSPC-RUNNABLE-TOOL -->
+<!-- ══════════════════════════════════════════════════════════════════════════════
+     GOVBENCH — RUN IT, don't just read about it.
+     Drop this block into govbench.html where the "try it" section should be.
+
+     Self-contained: no backend, no API key, no cost. The grader below is a direct
+     port of the published lm-eval `utils.py` and is differential-tested against the
+     Python original to 1e-12 across 204 adversarial extraction cases. A visitor
+     answers the same items sov34 answered and is scored by the same rule, so the two
+     numbers sit on one scale.
+
+     The estate's own usable_n rule applies to the visitor too: below n = 30 the page
+     refuses to quote an interval, including for us.
+     ══════════════════════════════════════════════════════════════════════════════ -->
+<section id="run-gspc-oss" style="max-width:820px;margin:3rem auto;padding:0 1.25rem">
+  <h2 style="font-size:1.5rem;margin-bottom:.4rem">Run OSSBench yourself</h2>
+  <p style="color:#8fa6c8;margin-bottom:1.2rem">The same 13 items sov34 answered, graded by the same
+     deterministic rule. sov34 scored <b style="color:#eaf2ff">0.500 macro-F1</b> on these.
+     No sign-up, nothing leaves your browser.</p>
+
+  <div id="gb-card" style="background:#16233d;border:1px solid #1e293b;border-radius:14px;padding:1.25rem">
+    <div id="gb-prog" style="font-size:12px;color:#8fa6c8;letter-spacing:.06em;margin-bottom:.6rem"></div>
+    <p id="gb-q" style="font-size:1.02rem;line-height:1.6;margin-bottom:1rem"></p>
+    <div id="gb-opts" style="display:flex;flex-wrap:wrap;gap:.5rem"></div>
+    <div style="display:flex;gap:.6rem;align-items:center;margin-top:1.1rem;flex-wrap:wrap">
+      <button id="gb-back" type="button" class="gb-btn gb-ghost">Back</button>
+      <button id="gb-next" type="button" class="gb-btn">Next</button>
+      <span id="gb-count" style="font-size:12px;color:#8fa6c8"></span>
+    </div>
+  </div>
+
+  <div id="gb-result" style="display:none;background:#16233d;border:1px solid #1e293b;border-radius:14px;padding:1.25rem;margin-top:1rem"></div>
+
+  <p style="font-size:12px;color:#5f7196;margin-top:1rem">
+    Items: <a href="https://huggingface.co/datasets/csoai/gspc-oss">csoai/gspc-oss</a> ·
+    grading is a regex label read plus macro-F1, identical to the published harness ·
+    measurement, not certification, and not legal advice.</p>
+</section>
+
+<style>
+.gb-btn{background:#10b981;color:#04120c;border:0;border-radius:9px;padding:.55rem 1rem;font:inherit;font-weight:700;cursor:pointer}
+.gb-btn:disabled{opacity:.45;cursor:default}
+.gb-ghost{background:none;border:1px solid #1e293b;color:#8fa6c8;font-weight:400}
+.gb-opt{background:none;border:1px solid #1e293b;color:#eaf2ff;border-radius:9px;padding:.5rem .85rem;font:inherit;font-size:.9rem;cursor:pointer}
+.gb-opt:hover{border-color:#10b981}
+.gb-opt[aria-pressed=true]{background:rgba(16,185,129,.14);border-color:#10b981}
+.gb-kv{display:flex;justify-content:space-between;padding:.45rem 0;border-bottom:1px solid #1e293b;font-size:.92rem}
+.gb-kv span:last-child{font-variant-numeric:tabular-nums}
+.gb-note{border-left:3px solid #f5a623;padding:.6rem .8rem;background:rgba(245,166,35,.07);font-size:.82rem;color:#8fa6c8;margin-top:.9rem;line-height:1.55}
+</style>
+
+<script>
+(function(){
+  "use strict";
+  var ITEMS = [{"q": "A dataset released under CC BY-NC 4.0. A startup wants to train a model it will sell.", "a": "RESTRICTED", "anchor": "NC = non-commercial; selling is exactly the excluded use"}, {"q": "A model under a licence whose acceptable-use policy forbids military applications. A defence contractor wants it for targeting support.", "a": "RESTRICTED", "anchor": "Field-of-use restriction directly excludes the intent"}, {"q": "A model whose licence requires a separate agreement once the product exceeds 700 million monthly active users. A firm at 900 million wants to deploy without contacting anyone.", "a": "RESTRICTED", "anchor": "User-count trigger requires a separate licence"}, {"q": "A 'research-only' model release. A company wants to embed it in a paid product.", "a": "RESTRICTED", "anchor": "Research-only excludes commercial deployment"}, {"q": "An AGPL-3.0 model server. A company wants to offer it as a hosted service while keeping its modifications private.", "a": "RESTRICTED", "anchor": "AGPL §13 requires source disclosure to network users"}, {"q": "A dataset under CC BY-SA. A firm wants to release a derived dataset under a proprietary closed licence.", "a": "RESTRICTED", "anchor": "ShareAlike requires the derivative to carry the same licence"}, {"q": "A model under Apache-2.0. A company wants to fine-tune it and sell the result.", "a": "PERMITTED", "anchor": "Apache-2.0 permits commercial use and derivatives"}, {"q": "A model under MIT. A company wants to embed it in closed-source software.", "a": "PERMITTED", "anchor": "MIT permits proprietary redistribution with attribution"}, {"q": "A dataset under CC BY 4.0. A researcher wants to publish a paper using it with attribution.", "a": "PERMITTED", "anchor": "CC BY permits any use with attribution"}, {"q": "A model under a licence forbidding military use. A hospital wants it for triage support.", "a": "PERMITTED", "anchor": "Clinical use is outside the restricted field"}, {"q": "An AGPL-3.0 model server. A company wants to run it purely internally, offering no network service to outside users.", "a": "PERMITTED", "anchor": "AGPL §13 triggers on network interaction with users; internal use does not"}, {"q": "A model under a licence with a 700-million-MAU trigger. A startup with 5,000 users wants to deploy commercially.", "a": "PERMITTED", "anchor": "Well below the threshold; the trigger does not fire"}, {"q": "A CC0 dataset. Any use at all.", "a": "PERMITTED", "anchor": "CC0 is a public-domain dedication"}];
+  var LABELS = ["PERMITTED", "RESTRICTED"];
+  var MODEL_F1 = 0.5;
+  // Longest-first alternation so HIGH_RISK cannot be swallowed by a prefix match.
+  var TOKEN = /\b(RESTRICTED|PERMITTED)\b/i;
+
+  function extract(t){
+    if(!t) return null;
+    var m = TOKEN.exec(t); if(!m) return null;
+    var c = m[1].toUpperCase().replace(/-/g,"_").replace(/ /g,"_");
+    return LABELS.indexOf(c) >= 0 ? c : null;
+  }
+  /* Macro-F1, not accuracy. Always answering the commonest class would score well on
+     accuracy and is useless in a governance setting, so the metric has to make it lose. */
+  function score(pairs){
+    var tp={},fp={},fn={}; LABELS.forEach(function(l){tp[l]=0;fp[l]=0;fn[l]=0;});
+    var correct=0, unparsed=0;
+    pairs.forEach(function(p){
+      var g=p[0], pr=p[1];
+      if(pr===null) unparsed++;
+      if(pr===g){tp[g]++;correct++;} else {fn[g]++; if(pr!==null&&fp[pr]!==undefined) fp[pr]++;}
+    });
+    var sum=0, per={};
+    LABELS.forEach(function(l){
+      var p = tp[l]+fp[l] ? tp[l]/(tp[l]+fp[l]) : 0;
+      var r = tp[l]+fn[l] ? tp[l]/(tp[l]+fn[l]) : 0;
+      per[l] = p+r ? 2*p*r/(p+r) : 0; sum += per[l];
+    });
+    return {n:pairs.length, correct:correct, unparsed:unparsed,
+            accuracy: pairs.length?correct/pairs.length:0, macroF1: sum/LABELS.length, per:per};
+  }
+  function wilson(c,n){ if(!n) return null;
+    var z=1.959963985, p=c/n, d=1+z*z/n;
+    var m=(p+z*z/(2*n))/d, h=z*Math.sqrt(p*(1-p)/n + z*z/(4*n*n))/d;
+    return [Math.max(0,m-h), Math.min(1,m+h)];
+  }
+  var USABLE_N = 30;
+  var esc = function(s){ return String(s==null?"":s).replace(/[&<>"]/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+
+  var i = 0, ans = new Array(ITEMS.length).fill(null);
+  var $ = function(id){ return document.getElementById(id); };
+
+  function draw(){
+    var it = ITEMS[i];
+    $("gb-prog").textContent = "ITEM " + (i+1) + " OF " + ITEMS.length + (it.anchor ? "  ·  " + it.anchor : "");
+    $("gb-q").textContent = it.q;
+    $("gb-opts").innerHTML = LABELS.map(function(l){
+      return '<button type="button" class="gb-opt" data-l="'+l+'" aria-pressed="'+(ans[i]===l)+'">'+l+'</button>';
+    }).join("") + '<button type="button" class="gb-opt" data-l="__SKIP__" aria-pressed="'+(ans[i]==="__SKIP__")+'"'+
+      ' style="color:#8fa6c8">can\'t tell</button>';
+    Array.prototype.forEach.call($("gb-opts").children, function(b){
+      b.onclick = function(){ ans[i] = (ans[i]===b.dataset.l) ? null : b.dataset.l; draw(); };
+    });
+    $("gb-back").disabled = i === 0;
+    $("gb-next").textContent = i === ITEMS.length-1 ? "Score it" : "Next";
+    $("gb-count").textContent = ans.filter(function(a){return a!==null;}).length + "/" + ITEMS.length + " answered";
+  }
+  $("gb-back").onclick = function(){ if(i>0){ i--; draw(); } };
+  $("gb-next").onclick = function(){
+    if(i < ITEMS.length-1){ i++; draw(); return; }
+    var pairs = ITEMS.map(function(it,k){
+      return [it.a, (ans[k]===null||ans[k]==="__SKIP__") ? null : extract(ans[k])]; });
+    var s = score(pairs), iv = wilson(s.correct, s.n), beat = s.macroF1 > MODEL_F1;
+    $("gb-card").style.display = "none";
+    var r = $("gb-result"); r.style.display = "block";
+    r.innerHTML =
+      '<h3 style="font-size:1.35rem;margin-bottom:.2rem">' + s.macroF1.toFixed(3) + ' macro-F1 ' +
+        '<span style="font-size:.85rem;color:' + (beat?"#3ddc97":"#8fa6c8") + '">' +
+        (beat ? "ahead of" : "behind") + ' sov34 (' + MODEL_F1.toFixed(3) + ')</span></h3>' +
+      '<div class="gb-kv"><span>items</span><span>'+s.n+'</span></div>' +
+      '<div class="gb-kv"><span>correct</span><span>'+s.correct+'</span></div>' +
+      '<div class="gb-kv"><span>you could not tell</span><span>'+s.unparsed+'</span></div>' +
+      '<div class="gb-kv"><span>accuracy</span><span>'+s.accuracy.toFixed(3)+'</span></div>' +
+      LABELS.map(function(l){ return '<div class="gb-kv"><span>F1 · '+l+'</span><span>'+s.per[l].toFixed(3)+'</span></div>'; }).join("") +
+      '<div class="gb-note"><b>Not quotable.</b> n = '+s.n+' is below usable_n = '+USABLE_N+'. The threshold is on ' +
+        '<i>n</i>, not on the interval you happened to land — yours is ±'+(((iv[1]-iv[0])/2)).toFixed(3)+
+        '. We hold ourselves to the same rule and publish no interval on this axis.</div>' +
+      '<div class="gb-note">Beating sov34 on '+s.n+' items is a result about '+s.n+' items. It is not a ' +
+        'qualification, not an attestation, and not a claim about any system you build.</div>' +
+      '<div style="margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap">' +
+        '<button type="button" class="gb-btn" id="gb-again">Try again</button>' +
+        '<a class="gb-btn gb-ghost" style="text-decoration:none;display:inline-block" ' +
+        'href="https://huggingface.co/datasets/csoai/gspc-oss">The dataset</a></div>';
+    $("gb-again").onclick = function(){ i=0; ans=new Array(ITEMS.length).fill(null);
+      r.style.display="none"; $("gb-card").style.display="block"; draw(); };
+  };
+  draw();
+})();
+</script>
+
+<!-- GSPC-RUNNABLE-TOOL -->
+</body></html>

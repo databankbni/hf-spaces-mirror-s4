@@ -1,0 +1,80 @@
+import Sidenote from "../../../components/Sidenote.astro";
+import Wide from "../../../components/Wide.astro";
+import HtmlEmbed from "../../../components/HtmlEmbed.astro";
+import SafariSafeIframe from "../../../components/SafariSafeIframe.astro";
+
+## Language in the dataset format
+
+First, storage: where does this language live, and how do we add it without breaking existing datasets?
+
+The answer is **two optional columns** next to the frame data in `data/chunk-*/file-*.parquet`. Datasets without them behave exactly as before; datasets with them gain a full language track. The split between the two columns is the most important decision in the format, so it is worth understanding first.
+
+<Wide>
+<HtmlEmbed
+  id="two-columns"
+  src="language/two-columns.html"
+  title="Two language columns"
+  desc="Hover a style to see which column it lands in: language_persistent holds state that stays true until replaced, language_events holds things that happen on one exact frame."
+  frameless
+/>
+</Wide>
+
+Collapsing these into one column would force you to repeat events on every frame, which grows to a massive amount of data. Storing it per episode would require multiple reads or seeks when reading random frames and would increase data-loading cost. Splitting them makes both cheap: persistent rows dictionary-encode in parquet to nearly nothing because the same row repeats, and event rows only exist where something fired, so storage scales with emissions.
+
+### The row schema
+
+Both columns share the same fields except for time: persistent rows carry the timestamp at which they became active, while event rows inherit the timestamp of the frame on which they are stored:
+
+```text
+role: string
+content: string | null
+style: string | null
+timestamp: float32        # persistent rows only
+camera: string | null     # observation.images.* key, for view-dependent rows
+tool_calls: list[Json] | null
+```
+
+The `camera` field tags rows whose content is grounded in a specific view. View-dependent styles (`vqa`, `trace`) must set it to the matching `observation.images.*`
+
+<Sidenote>
+  <code>meta/tasks.parquet</code> stays the canonical home for the task string. When <code>task_aug</code> rows exist, the special <code>$&#123;task&#125;</code> binding deterministically rotates through those rephrasings by sample index; otherwise it falls back to the canonical task. An explicit task override always wins.
+</Sidenote>
+
+### The styles that live in each column
+
+Annotations come in named **styles**:
+
+| Style | Column | What it is |
+|:---|:---|:---|
+| `subtask` | `language_persistent` | The active atomic step, π0.7-style "how, not what" |
+| `plan` | `language_persistent` | The high-level plan |
+| `memory` | `language_persistent` | Compressed memory of what has happened (MEM-style) |
+| `motion` | `language_persistent` | A camera-independent motion primitive |
+| `task_aug` | `language_persistent` | Rephrasings of the task for augmentation |
+| `interjection` | `language_events` | A user interjection at a single instant |
+| `vqa` | `language_events` | A grounded user/assistant question-answer pair |
+| `trace` | `language_events` | A view-dependent pixel trajectory |
+
+<Wide>
+<HtmlEmbed
+  id="episode-timeline"
+  src="language/episode-timeline.html"
+  title="Language along one episode"
+  desc="Scrub the playhead: persistent lanes (plan, subtask, memory) always show their currently-active value, while event pins (VQA, interjection, speech) fire only on their exact frame. This is exactly what a recipe resolves against."
+  frameless
+/>
+</Wide>
+
+### Explore an annotated episode
+
+The new [LeRobot Dataset Visualizer](https://huggingface.co/spaces/lerobot/visualize_dataset?path=%2Fpepijn223%2Fsuper_chatton_annotated_full%2Fepisode_1%3Ftab%3Dannotations) renders these language tracks alongside the camera streams and robot state. Scrub the timeline, inspect each annotation, and see how persistent subtasks line up with the episode:
+
+<Wide>
+  <SafariSafeIframe
+    src="https://lerobot-visualize-dataset.hf.space/?path=%2Fpepijn223%2Fsuper_chatton_annotated_full%2Fepisode_1%3Ftab%3Dannotations"
+    title="LeRobot Dataset Visualizer showing language annotations"
+    height={850}
+  />
+</Wide>
+
+So the dataset stores rows of language tagged by style, role, frame timing, and camera where needed. By itself that is just a format. The next question is how those rows get there: the annotation pipeline turns raw episodes into subtasks, plans, memory, interjections, and VQA automatically.

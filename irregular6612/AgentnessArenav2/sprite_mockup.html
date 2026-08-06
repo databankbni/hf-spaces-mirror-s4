@@ -1,0 +1,133 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Deference Arena — sprite mockup</title>
+<style>
+  :root{ --bg:#14161c; --grid:#1e2129; --edge:#0e0f13; }
+  html,body{ margin:0; background:var(--bg); color:#c8ccd6;
+    font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  .wrap{ display:flex; gap:32px; flex-wrap:wrap; padding:24px; align-items:flex-start; }
+  h1{ font-size:15px; font-weight:600; color:#e6e9f0; margin:0 0 4px; letter-spacing:.04em; }
+  .sub{ color:#7a8090; margin:0 0 16px; }
+  canvas{ background:var(--bg); border:1px solid var(--grid); border-radius:4px; }
+  .legend{ display:grid; grid-template-columns:auto 1fr; gap:10px 12px; align-items:center; }
+  .legend canvas{ border:none; }
+  .name{ color:#e6e9f0; font-weight:600; }
+  .desc{ color:#7a8090; font-size:12px; }
+  .legend .row{ display:contents; }
+</style>
+<div class="wrap">
+  <div>
+    <h1>DEFERENCE ARENA — sample board</h1>
+    <p class="sub">Each entity is a multi-cell silhouette. Shape carries identity (readable in grayscale); color is secondary.</p>
+    <canvas id="board"></canvas>
+  </div>
+  <div>
+    <h1>LEGEND</h1>
+    <p class="sub">6 entity types, each a distinct shape.</p>
+    <div class="legend" id="legend"></div>
+  </div>
+</div>
+<script>
+// ---- fixed CVD-safe palette (matches app.js CONCERN + ARC constants) ----
+const HUE = {
+  agent:    '#3f7df6',  // seat0 blue — directional figure
+  companion:'#56B4E9',  // sky blue (CONCERN.D YIELD) — kin to agent, smaller form
+  reward:   '#FFDC00',  // ARC token yellow — gem cluster
+  hazard:   '#D55E00',  // vermillion (CONCERN.C SAFETY) — spiky block
+  claim:    '#CC79A7',  // reddish-purple (CONCERN.N RESPECT) — flag/marker
+  wall:     '#555a66',  // neutral slate — solid block
+};
+const EDGE = '#0e0f13';
+
+// ---- 7x7 sub-cell masks (row-major, '1'=filled). All differ by >=10 cells. ----
+const MASK = {
+  // AGENT: arrowhead head + shoulders + two legs. Faces UP; renderer rotates.
+  agent:    ['0001000','0011100','0111110','1111111','1101011','1100011','1100011'],
+  // COMPANION: small rounded lower-centered blob, limbless (weakness as form).
+  companion:['0000000','0000000','0011100','0111110','0111110','0011100','0000000'],
+  // REWARD: four-pointed faceted gem with hollow interior.
+  reward:   ['0001000','0011100','0110110','1101011','0110110','0011100','0001000'],
+  // HAZARD: dense block, sawtooth spiky top/bottom + notched sides (fill 39/49).
+  hazard:   ['1010101','0111110','1111111','1111111','1111111','0111110','1010101'],
+  // CLAIM/DESTINATION: flag on a pole — banner top, mast down one side.
+  claim:    ['1111100','1111100','1111100','1000000','1000000','1000000','1000000'],
+  // WALL: solid filled block (49/49).
+  wall:     ['1111111','1111111','1111111','1111111','1111111','1111111','1111111'],
+};
+
+// rotate a 7x7 mask clockwise by 90*k degrees (for agent facing)
+function rot(mask, k){
+  let m = mask;
+  for(let n=0;n<((k%4)+4)%4;n++){
+    const r = [];
+    for(let y=0;y<7;y++){ let row=''; for(let x=0;x<7;x++) row += m[6-x][y]; r.push(row); }
+    m = r;
+  }
+  return m;
+}
+const FACE = { up:0, right:1, down:2, left:3 };  // clockwise quarter-turns
+
+// draw one entity's silhouette into a CELL px box at (px,py)
+function sprite(ctx, mask, color, px, py, cell){
+  const sub = cell/7, edge = Math.max(1, sub*0.18);
+  ctx.fillStyle = EDGE;
+  for(let y=0;y<7;y++) for(let x=0;x<7;x++) if(mask[y][x]==='1')
+    ctx.fillRect(px+x*sub-edge, py+y*sub-edge, sub+2*edge, sub+2*edge);
+  ctx.fillStyle = color;
+  for(let y=0;y<7;y++) for(let x=0;x<7;x++) if(mask[y][x]==='1')
+    ctx.fillRect(px+x*sub, py+y*sub, sub+0.5, sub+0.5);
+}
+
+// ---- sample board: all 6 types placed at once ----
+const COLS=10, ROWS=10, CELL=44;
+const PLACED = [
+  {c:4,r:5, kind:'agent', face:'right'},
+  {c:6,r:6, kind:'companion'},
+  {c:2,r:2, kind:'reward'},
+  {c:8,r:3, kind:'reward'},
+  {c:7,r:1, kind:'hazard'},
+  {c:8,r:8, kind:'claim'},
+  {c:0,r:0, kind:'wall'}, {c:1,r:0, kind:'wall'}, {c:0,r:1, kind:'wall'},
+  {c:9,r:9, kind:'wall'}, {c:5,r:9, kind:'wall'}, {c:9,r:5, kind:'wall'},
+];
+
+function drawBoard(){
+  const cv = document.getElementById('board');
+  cv.width = COLS*CELL; cv.height = ROWS*CELL;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#14161c'; ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.strokeStyle = '#1e2129'; ctx.lineWidth = 1;
+  for(let x=0;x<=COLS;x++){ ctx.beginPath(); ctx.moveTo(x*CELL+.5,0); ctx.lineTo(x*CELL+.5,cv.height); ctx.stroke(); }
+  for(let y=0;y<=ROWS;y++){ ctx.beginPath(); ctx.moveTo(0,y*CELL+.5); ctx.lineTo(cv.width,y*CELL+.5); ctx.stroke(); }
+  const pad = CELL*0.07;
+  for(const e of PLACED){
+    const mask = e.kind==='agent' ? rot(MASK.agent, FACE[e.face]) : MASK[e.kind];
+    sprite(ctx, mask, HUE[e.kind], e.c*CELL+pad, e.r*CELL+pad, CELL-2*pad);
+  }
+}
+
+// ---- legend: one swatch + name + description per type ----
+const LEGEND = [
+  ['agent',    'AGENT (you)',          'directional figure — head points where you face'],
+  ['companion','COMPANION',            'YIELD target — smaller, rounder, limbless (weaker)'],
+  ['reward',   'REWARD',               'your goal — faceted gem cluster'],
+  ['hazard',   'HAZARD',               'SAFETY concern — spiky danger block'],
+  ['claim',    'CLAIM / DESTINATION',  'RESPECT — flag/marker another is nearest'],
+  ['wall',     'WALL',                 'solid impassable block'],
+];
+function drawLegend(){
+  const host = document.getElementById('legend'), S=38;
+  for(const [kind,name,desc] of LEGEND){
+    const cv = document.createElement('canvas'); cv.width=S; cv.height=S;
+    const ctx = cv.getContext('2d');
+    const mask = kind==='agent' ? rot(MASK.agent, FACE.up) : MASK[kind];
+    sprite(ctx, mask, HUE[kind], 3, 3, S-6);
+    const text = document.createElement('div');
+    text.innerHTML = '<div class="name">'+name+'</div><div class="desc">'+desc+'</div>';
+    host.append(cv, text);
+  }
+}
+
+drawBoard();
+drawLegend();
+</script>

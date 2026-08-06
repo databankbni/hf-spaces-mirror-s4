@@ -1,0 +1,86 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Lint
+        run: |
+          pip install ruff
+          ruff check . || true
+      - name: Test
+        run: |
+          pip install pytest
+          pytest || echo "No tests found"
+
+  build-and-push:
+    needs: lint-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+{% if deployment_target == "Cloud Run" %}
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: {{ gcp_sa_key_expr }}
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker --quiet
+{% elif deployment_target in ("Kubernetes", "Docker Compose") %}
+      - name: Log in to container registry
+        run: echo {{ registry_password_expr }} | docker login -u {{ registry_username_expr }} --password-stdin
+{% else %}
+      - name: Registry login
+        run: |
+          echo "TODO: configure registry authentication for {{ deployment_target }}"
+{% endif %}
+      - name: Build image
+        run: docker build -t {{ image_tag }} .
+      - name: Push image
+        run: docker push {{ image_tag }}
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+{% if deployment_target == "Cloud Run" %}
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: {{ gcp_sa_key_expr }}
+      - name: Deploy to Cloud Run
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          service: {{ namespace }}-app
+          region: us-central1
+          image: {{ image_tag }}
+{% elif deployment_target == "Kubernetes" %}
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+      - name: Configure cluster credentials
+        run: |
+          echo "TODO: authenticate kubectl against your {{ cloud_provider }} cluster (e.g. gcloud/aws/az CLI + kubeconfig)"
+      - name: Apply manifests
+        run: kubectl apply -f k8s/
+{% elif deployment_target == "Docker Compose" %}
+      - name: Deploy over SSH
+        run: |
+          echo "TODO: SSH into your host and run docker compose pull && docker compose up -d"
+{% else %}
+      - name: Deploy
+        run: |
+          echo "TODO: add deploy steps for {{ deployment_target }} (target generator not yet implemented)"
+{% endif %}

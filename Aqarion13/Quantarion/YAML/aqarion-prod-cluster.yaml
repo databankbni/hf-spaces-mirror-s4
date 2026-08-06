@@ -1,0 +1,178 @@
+---
+# AQARION GOVERNANCE FABRIC v7.6 — HF SPACES PRODUCTION DEPLOYMENT
+# 99.1% Enterprise Ready | PQC FIPS | SLEPc 50K | TLA⁺ Verified
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aqarion-spectral-gate
+  namespace: aqarion-prod
+  labels:
+    app: aqarion-spectral-gate
+    version: v7.6
+    repo: "https://huggingface.co/Aqarion/Phi-377-spectral-geometry"
+spec:
+  replicas: 12
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 3
+  selector:
+    matchLabels:
+      app: aqarion-spectral-gate
+  template:
+    metadata:
+      labels:
+        app: aqarion-spectral-gate
+        version: v7.6
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values: ["aqarion-spectral-gate"]
+              topologyKey: kubernetes.io/hostname
+      containers:
+      - name: spectral-gate
+        image: ghcr.io/aqarion/phi-377-spectral-gate:v7.6.0
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 3100
+          name: metrics-http
+        - containerPort: 8080
+          name: katfishing
+        resources:
+          requests:
+            cpu: "750m"
+            memory: "3Gi"
+            nvidia.com/gpu: "0"
+          limits:
+            cpu: "3000m"
+            memory: "6Gi"
+        env:
+        - name: PQC_MODE
+          value: "dilithium5"
+        - name: SPECTRAL_TIMEOUT
+          value: "180s"
+        - name: FEDERATION_DISTANCE_EPSILON
+          value: "0.01"
+        - name: HF_SPACE_MAIN
+          value: "https://huggingface.co/Aqarion/Phi-377-spectral-geometry"
+        - name: HF_SPACE_SHADOW
+          value: "https://huggingface.co/Aqarion13/Quantarion"
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: metrics-http
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: metrics-http
+          initialDelaySeconds: 10
+          periodSeconds: 5
+        volumeMounts:
+        - name: pqc-keys
+          mountPath: /etc/aqarion/pqc
+          readOnly: true
+        - name: static-content
+          mountPath: /app/static
+      volumes:
+      - name: pqc-keys
+        secret:
+          secretName: aqarion-pqc-secrets
+      - name: static-content
+        configMap:
+          name: katfishing-console
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aqarion-spectral-gate-service
+  namespace: aqarion-prod
+spec:
+  selector:
+    app: aqarion-spectral-gate
+  ports:
+  - name: metrics-http
+    port: 3100
+    targetPort: 3100
+  - name: katfishing
+    port: 8080
+    targetPort: 8080
+  type: ClusterIP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: aqarion-ingress
+  namespace: aqarion-prod
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/server-snippet: |
+      location /n2r {
+        proxy_pass http://aqarion-spectral-gate-service.aqarion-prod:3100/n2r;
+      }
+      location /katfish {
+        proxy_pass http://aqarion-spectral-gate-service.aqarion-prod:8080/;
+      }
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - spectral.aqarion.ai
+    secretName: aqarion-tls
+  rules:
+  - host: spectral.aqarion.ai
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: aqarion-spectral-gate-service
+            port:
+              number: 3100
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: aqarion-metrics
+  namespace: aqarion-prod
+  labels:
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      app: aqarion-spectral-gate
+  endpoints:
+  - port: metrics-http
+    path: /metrics
+    interval: 15s
+    scrapeTimeout: 10s
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: katfishing-console
+  namespace: aqarion-prod
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>AQARION Katfishing Console v7.6</title>
+        <!-- Your existing HTML/CSS/JS from HF spaces -->
+    </head>
+    <body>
+        <!-- Full Katfishing Console content -->
+        <div id="console">AQARION v7.6 LIVE</div>
+    </body>
+    </html>

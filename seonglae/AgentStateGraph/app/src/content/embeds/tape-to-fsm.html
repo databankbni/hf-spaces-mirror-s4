@@ -1,0 +1,276 @@
+<!-- Tape -> FSM: a trace tape feeds a read-head that drives the FSM state (mini of the dashboard landing) -->
+<div class="tape-fsm"></div>
+<style>
+  .tape-fsm { position: relative; width: 100%; font-family: inherit; }
+  .tape-fsm .tf-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .tape-fsm .tf-select {
+    border: 1px solid var(--border-color); background: var(--page-bg); color: var(--text-color);
+    border-radius: 6px; padding: 4px 8px; font-size: 12px; font-family: inherit; cursor: pointer;
+  }
+  .tape-fsm .tf-select:focus { outline: none; border-color: var(--asg-ours, #3d5a80); }
+  .tape-fsm .tf-meta { font-size: 11px; color: var(--muted-color); }
+  .tape-fsm .tf-stage {
+    display: grid; grid-template-columns: 132px 1fr; grid-template-rows: 1fr; gap: 14px;
+    height: 460px;
+  }
+  .tape-fsm .tf-tape-wrap {
+    position: relative; border: 1px solid var(--border-color); border-radius: 10px;
+    background: var(--surface-bg); overflow: hidden; cursor: ns-resize; touch-action: none;
+    min-width: 0; min-height: 0;
+  }
+  .tape-fsm .tf-readhead {
+    position: absolute; left: 0; right: 0; top: 50%; height: 28px; transform: translateY(-50%);
+    background: color-mix(in srgb, var(--asg-ours, #3d5a80) 14%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--asg-ours, #3d5a80) 45%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--asg-ours, #3d5a80) 45%, transparent);
+    pointer-events: none; z-index: 2;
+  }
+  .tape-fsm .tf-readhead::after {
+    content: '▸'; position: absolute; left: 6px; top: 50%; transform: translateY(-50%);
+    color: var(--asg-ours, #3d5a80); font-size: 12px;
+  }
+  .tape-fsm .tf-tape { position: absolute; left: 0; right: 0; top: 0; transition: transform 0.3s cubic-bezier(.4,0,.2,1); }
+  .tape-fsm .tf-tape.tf-dragging { transition: none; }
+  .tape-fsm .tf-cell {
+    height: 28px; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 24px;
+    font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; color: var(--muted-color);
+    border-bottom: 1px dashed var(--border-color); white-space: nowrap;
+  }
+  .tape-fsm .tf-cell.tf-start { border-top: 2px solid color-mix(in srgb, var(--asg-rpni, #8fa6c4) 60%, transparent); }
+  .tape-fsm .tf-cell .tf-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--asg-rpni, #8fa6c4); flex: none; }
+  .tape-fsm .tf-cell.tf-active { color: var(--text-color); font-weight: 600; }
+  .tape-fsm .tf-cell.tf-active .tf-dot { background: var(--asg-ours, #3d5a80); }
+  .tape-fsm .tf-graph-wrap {
+    position: relative; border: 1px solid var(--border-color); border-radius: 10px;
+    background: var(--surface-bg); overflow: hidden; min-width: 0; min-height: 0;
+  }
+  .tape-fsm svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .tape-fsm .tf-node circle { fill: var(--page-bg); stroke: var(--border-color); stroke-width: 2; transition: all 0.3s ease; }
+  .tape-fsm .tf-node text { fill: var(--muted-color); font-size: 9px; font-family: var(--font-mono, monospace); text-anchor: middle; transition: fill 0.3s ease; }
+  .tape-fsm .tf-node.tf-on circle { fill: var(--asg-ours, #3d5a80); stroke: var(--asg-ours, #3d5a80); }
+  .tape-fsm .tf-node.tf-on text { fill: var(--asg-ours, #3d5a80); font-weight: 700; }
+  .tape-fsm .tf-edge { stroke: var(--border-color); stroke-width: 1.5; fill: none; transition: stroke 0.3s ease, stroke-width 0.3s ease; marker-end: url(#tf-arrow); }
+  .tape-fsm .tf-edge.tf-fire { stroke: var(--asg-ours, #3d5a80); stroke-width: 3; }
+  .tape-fsm .tf-controls { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+  .tape-fsm .tf-btn {
+    border: 1px solid var(--border-color); background: var(--page-bg); color: var(--text-color);
+    border-radius: 6px; padding: 4px 12px; font-size: 12px; cursor: pointer; font-family: inherit;
+  }
+  .tape-fsm .tf-btn:hover { border-color: var(--asg-ours, #3d5a80); color: var(--asg-ours, #3d5a80); }
+  .tape-fsm .tf-step { padding: 4px 9px; font-size: 10px; line-height: 1; }
+  .tape-fsm .tf-speedwrap { display: inline-flex; align-items: center; gap: 5px; }
+  .tape-fsm .tf-speedwrap .tf-select { padding: 3px 6px; }
+  .tape-fsm .tf-slider { flex: 1; min-width: 80px; accent-color: var(--asg-ours, #3d5a80); }
+  @media (max-width: 560px) { .tape-fsm .tf-controls { flex-wrap: wrap; } }
+  .tape-fsm .tf-label { font-size: 11px; color: var(--muted-color); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tape-fsm .tf-label b { color: var(--text-color); }
+</style>
+<script>
+(() => {
+  const bootstrap = () => {
+    const root = document.querySelector('.tape-fsm:not([data-mounted])');
+    if (!root) return;
+    root.dataset.mounted = 'true';
+
+    // ---- Representative datasets (each its own alphabet, FSM layout, and sample traces) ----
+    const DATASETS = {
+      sweagent: {
+        name: 'SWE-agent', domain: 'coding', alphabet: 24,
+        pos: { init:[58,32], search:[58,108], edit:[178,108], execute:[178,32], submit:[118,180] },
+        edges: [['init','search'],['search','edit'],['edit','execute'],['execute','search'],['execute','submit'],['execute','edit']],
+        traces: [
+          { ok:true,  steps:['init','search','edit','execute','search','edit','execute','submit'] },
+          { ok:false, steps:['init','search','edit','execute','edit','execute','edit','execute'] },
+        ],
+      },
+      'tau2-telecom': {
+        name: 'tau2-bench telecom', domain: 'customer service', alphabet: 42,
+        pos: { init:[44,38], lookup:[140,32], diagnose:[214,92], tool:[176,166], respond:[70,166], resolve:[34,98] },
+        edges: [['init','lookup'],['lookup','diagnose'],['diagnose','tool'],['tool','respond'],['respond','resolve'],['lookup','respond'],['respond','lookup']],
+        traces: [
+          { ok:true,  steps:['init','lookup','diagnose','tool','respond','resolve'] },
+          { ok:false, steps:['init','lookup','respond','lookup','respond','lookup','respond'] },
+        ],
+      },
+      webarena: {
+        name: 'WebArena', domain: 'web', alphabet: 24,
+        pos: { init:[58,32], navigate:[178,32], click:[178,108], type:[58,108], submit:[118,180] },
+        edges: [['init','navigate'],['navigate','click'],['click','type'],['type','submit'],['type','click'],['click','navigate']],
+        traces: [
+          { ok:true,  steps:['init','navigate','click','type','submit'] },
+          { ok:false, steps:['init','navigate','click','type','click','type','click','type'] },
+        ],
+      },
+      swesmith: {
+        name: 'SWE-smith', domain: 'coding', alphabet: 9,
+        pos: { init:[58,32], locate:[58,108], patch:[178,108], test:[178,32], submit:[118,180] },
+        edges: [['init','locate'],['locate','patch'],['patch','test'],['test','locate'],['test','submit'],['test','patch']],
+        traces: [
+          { ok:true,  steps:['init','locate','patch','test','submit'] },
+          { ok:false, steps:['init','locate','patch','test','patch','test','patch','test'] },
+        ],
+      },
+      mind2web: {
+        name: 'Mind2Web', domain: 'web', alphabet: 7,
+        pos: { init:[58,32], click:[178,32], type:[178,108], select:[58,108], submit:[118,180] },
+        edges: [['init','click'],['click','type'],['type','select'],['select','submit'],['type','click'],['click','select']],
+        traces: [
+          { ok:true,  steps:['init','click','type','select','submit'] },
+          { ok:false, steps:['init','click','type','click','type','click','type'] },
+        ],
+      },
+      agentnet: {
+        name: 'AgentNet', domain: 'desktop GUI', alphabet: 24,
+        pos: { init:[44,38], open:[140,32], click:[214,92], type:[176,166], scroll:[70,166], save:[34,98] },
+        edges: [['init','open'],['open','click'],['click','type'],['type','save'],['click','scroll'],['scroll','click']],
+        traces: [
+          { ok:true,  steps:['init','open','click','type','save'] },
+          { ok:false, steps:['init','open','click','scroll','click','scroll','click','scroll'] },
+        ],
+      },
+    };
+
+    root.innerHTML = `
+      <div class="tf-top">
+        <label class="tf-meta" for="tf-ds">Dataset</label>
+        <select class="tf-select" id="tf-ds">
+          ${Object.entries(DATASETS).map(([k,v]) => `<option value="${k}">${v.name}</option>`).join('')}
+        </select>
+        <span class="tf-meta tf-domain"></span>
+      </div>
+      <div class="tf-stage">
+        <div class="tf-tape-wrap"><div class="tf-readhead"></div><div class="tf-tape"></div></div>
+        <div class="tf-graph-wrap"></div>
+      </div>
+      <div class="tf-controls">
+        <button class="tf-btn" data-play>Pause</button>
+        <button class="tf-btn tf-step" data-prev title="Step back">&#9664;</button>
+        <button class="tf-btn tf-step" data-next title="Step forward">&#9654;</button>
+        <input class="tf-slider" type="range" min="0" max="1" value="0" />
+        <label class="tf-meta tf-speedwrap">Speed
+          <select class="tf-select" data-speed>
+            <option value="1500">0.5&times;</option>
+            <option value="750" selected>1&times;</option>
+            <option value="375">2&times;</option>
+            <option value="188">4&times;</option>
+          </select>
+        </label>
+        <span class="tf-label"></span>
+      </div>`;
+
+    const tapeEl = root.querySelector('.tf-tape');
+    const wrapEl = root.querySelector('.tf-tape-wrap');
+    const graphEl = root.querySelector('.tf-graph-wrap');
+    const btn = root.querySelector('[data-play]');
+    const slider = root.querySelector('.tf-slider');
+    const label = root.querySelector('.tf-label');
+    const sel = root.querySelector('#tf-ds');
+    const domainEl = root.querySelector('.tf-domain');
+    const prevBtn = root.querySelector('[data-prev]');
+    const nextBtn = root.querySelector('[data-next]');
+    const speedSel = root.querySelector('[data-speed]');
+    const CELL = 28;
+    const NS = 'http://www.w3.org/2000/svg';
+
+    let SEQ = [], STATES = [], EDGES = [], POS = {}, nodeEls = {}, edgeEls = {};
+    let head = 0, playing = true, timer = null, speed = 750;
+
+    function buildDataset(key) {
+      const ds = DATASETS[key];
+      POS = ds.pos; EDGES = ds.edges; STATES = Object.keys(ds.pos);
+      SEQ = [];
+      ds.traces.forEach((t, ti) => t.steps.forEach((s, si) =>
+        SEQ.push({ sym:s, traceIdx:ti, ok:t.ok, start: si===0 })));
+      domainEl.textContent = ds.domain + ' · |A| = ' + ds.alphabet;
+      slider.max = SEQ.length - 1;
+
+      // tape cells
+      tapeEl.innerHTML = SEQ.map((s, i) =>
+        `<div class="tf-cell${s.start?' tf-start':''}" data-i="${i}"><span class="tf-dot"></span>${s.sym}</div>`).join('');
+
+      // graph
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 240 226');
+      svg.innerHTML = `<defs><marker id="tf-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--border-color)"/></marker></defs>`;
+      edgeEls = {};
+      EDGES.forEach(([a,b]) => {
+        const [x1,y1] = POS[a], [x2,y2] = POS[b];
+        const mx = (x1+x2)/2, my = (y1+y2)/2;
+        const back = STATES.indexOf(b) < STATES.indexOf(a);
+        const bend = back ? 26 : 0;
+        const p = document.createElementNS(NS, 'path');
+        p.setAttribute('d', `M${x1},${y1} Q${mx+bend},${my+bend} ${x2},${y2}`);
+        p.setAttribute('class', 'tf-edge');
+        svg.appendChild(p);
+        edgeEls[a+'>'+b] = p;
+      });
+      nodeEls = {};
+      STATES.forEach(s => {
+        const [x,y] = POS[s];
+        const g = document.createElementNS(NS, 'g');
+        g.setAttribute('class', 'tf-node');
+        g.innerHTML = `<circle cx="${x}" cy="${y}" r="13"></circle><text x="${x}" y="${y+25}">${s}</text>`;
+        svg.appendChild(g);
+        nodeEls[s] = g;
+      });
+      graphEl.innerHTML = '';
+      graphEl.appendChild(svg);
+
+      head = 0;
+    }
+
+    function clamp(v) { return Math.max(0, Math.min(SEQ.length - 1, v)); }
+
+    function paint() {
+      const s = SEQ[head];
+      const prev = head > 0 && !s.start ? SEQ[head-1].sym : null;
+      const offset = wrapEl.clientHeight/2 - CELL/2 - head*CELL;
+      tapeEl.style.transform = `translateY(${offset}px)`;
+      root.querySelectorAll('.tf-cell').forEach(c => c.classList.toggle('tf-active', +c.dataset.i === head));
+      Object.values(nodeEls).forEach(n => n.classList.remove('tf-on'));
+      if (nodeEls[s.sym]) nodeEls[s.sym].classList.add('tf-on');
+      Object.values(edgeEls).forEach(e => e.classList.remove('tf-fire'));
+      if (prev && edgeEls[prev+'>'+s.sym]) edgeEls[prev+'>'+s.sym].classList.add('tf-fire');
+      slider.value = head;
+      label.innerHTML = `trace <b>#${s.traceIdx+1}</b> ${s.ok?'(success)':'(stuck)'} &middot; step <b>${head+1}/${SEQ.length}</b>`;
+    }
+    function step() { head = (head+1) % SEQ.length; paint(); }
+    function play() { playing=true; btn.textContent='Pause'; clearInterval(timer); timer=setInterval(step, speed); }
+    function pause() { playing=false; btn.textContent='Play'; clearInterval(timer); }
+
+    btn.addEventListener('click', () => playing ? pause() : play());
+    prevBtn.addEventListener('click', () => { pause(); head = clamp(head - 1); paint(); });
+    nextBtn.addEventListener('click', () => { pause(); head = clamp(head + 1); paint(); });
+    slider.addEventListener('input', () => { pause(); head = clamp(+slider.value); paint(); });
+    speedSel.addEventListener('change', () => { speed = +speedSel.value; if (playing) play(); });
+    sel.addEventListener('change', () => { buildDataset(sel.value); paint(); play(); });
+
+    // ---- Scroll like the dashboard: wheel + drag to scrub the read-head ----
+    wrapEl.addEventListener('wheel', (e) => {
+      e.preventDefault(); pause();
+      head = clamp(head + (e.deltaY > 0 ? 1 : -1));
+      paint();
+    }, { passive: false });
+
+    let dragging = false, startY = 0, startHead = 0;
+    wrapEl.addEventListener('pointerdown', (e) => {
+      dragging = true; startY = e.clientY; startHead = head; pause();
+      tapeEl.classList.add('tf-dragging'); wrapEl.setPointerCapture(e.pointerId);
+    });
+    wrapEl.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const delta = Math.round((startY - e.clientY) / CELL);
+      head = clamp(startHead + delta); paint();
+    });
+    const endDrag = () => { dragging = false; tapeEl.classList.remove('tf-dragging'); };
+    wrapEl.addEventListener('pointerup', endDrag);
+    wrapEl.addEventListener('pointercancel', endDrag);
+
+    buildDataset('sweagent');
+    paint();
+    play();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootstrap, { once:true });
+  else bootstrap();
+})();
+</script>

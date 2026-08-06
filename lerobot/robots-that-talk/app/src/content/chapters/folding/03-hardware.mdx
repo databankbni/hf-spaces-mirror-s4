@@ -1,0 +1,77 @@
+import Note from "../../../components/Note.astro";
+import Sidenote from "../../../components/Sidenote.astro";
+import Stack from "../../../components/Stack.astro";
+import Accordion from "../../../components/Accordion.astro";
+import Image from "../../../components/Image.astro";
+import openArmsImg from "../../assets/image/ogp.webp";
+import footpedalImg from "../../assets/image/footpedal.jpg";
+import openArmMini1 from "../../assets/image/openarm-mini1.jpg";
+import openArmMini2 from "../../assets/image/openarm-mini2.jpg";
+import uiImg from "../../assets/image/ui.png";
+
+## Hardware
+
+LeRobot handles the software stack, but you still need the physical hardware. Below we cover the base robot, custom grippers, a cheap 3D-printed teleop setup that outperformed the expensive one, and the camera layout.
+
+### The Robot: Bimanual OpenArm
+
+For starters, the robot. We used the **bimanual [OpenArm](https://huggingface.co/docs/lerobot/v0.5.1/openarm)**. These are open-source, human-like robot arms developed by [Enactic](https://openarm.dev) and sold by multiple vendors like [WowRobo](https://shop.wowrobo.com). Two reasons drove this choice:
+
+1. **Smaller teleop gap.** When the robot's kinematics match a human arm, the teleoperator's motions transfer more naturally, meaning less mental remapping and faster learning. The humanoid form factor also aligns with where the ecosystem is heading: more human-form robots means more transferable data.
+2. **Open source, good specs.** Solid payload, good reach, and fully open hardware. We extended the upper arm (the bicep segment) by **+5 cm** to increase reach since our setup doesn't have a hip or torso to provide additional workspace.
+
+Everything is mounted on **aluminum extrusion profiles**, which let us quickly iterate on the physical arrangement and adjust both teleop and robot height between sessions to increase data diversity. We also designed **custom grippers with a larger surface area**, giving the robot a broader contact patch to grip, pinch, and slide fabric reliably. All [custom hardware modifications](https://huggingface.co/datasets/lerobot/openarms-hardware-modifications) (extended bicep, gripper jaws, covers) are available.
+
+<img src={openArmsImg.src} alt="OpenArm bimanual robot setup" style="width:100%; border-radius: 8px;" />
+
+### Teleop Arms: OpenArm Mini
+
+Next, we need a way to control the robot. We started with full-size OpenArm as leader arms for teleoperation. They seemed like the natural choice: same kinematics as the follower arms, one-to-one mapping.
+
+However, we quickly realized we needed a teleoperator arm with less inertia, that allows for fast and precise manipulation, and more adaptability to different human morphologies. This led us to experiment with friction and gravity compensation - which improved the operator's experience, but ultimately we decided to develop the **OpenArm Mini**: small, Feetech-based, 3D-printed leader arms based on the [SO-101](https://github.com/TheRobotStudio/SO-ARM100) design. These gave us:
+1. **Less inertia** for quicker and more deliberate motions that cloth folding demands
+2. **Arm-length agnostic** and adaptable to any human operator size
+3. **Incredibly cheap** (~120 EUR per arm) making it easy to scale to multiple stations
+4. **Still supports itself**: strong enough to move during human-in-the-loop corrective data collection
+
+One small detail mattered more than expected: the **wrist strap**. It locks the operator's wrist to the leader arm, providing rotational control essential for precise manipulation.
+
+Another feature that made a surprisingly big difference: when both your hands are on the leader arms, you need a hands-free way to **start and stop episode recording**. USB foot pedals solved this elegantly.
+
+<Note variant="info" emoji="🔗">
+  [OpenArm Mini repo (3D print files, BOM, LeRobot integration)](https://github.com/pkooij/open-arms-mini)
+</Note>
+
+<div style="display: flex; gap: 8px; max-width: 70%; margin: 0 auto;">
+  <img src={openArmMini1.src} alt="OpenArm Mini leader arm" style="width: 50%; border-radius: 8px; object-fit: cover;" />
+  <div style="width: 50%; display: flex; flex-direction: column; gap: 8px;">
+    <img src={openArmMini2.src} alt="OpenArm Mini leader arm with wrist strap" style="width: 100%; border-radius: 8px; flex: 1; object-fit: cover;" />
+    <img src={footpedalImg.src} alt="USB foot pedal for episode control" style="width: 100%; border-radius: 8px; flex: 1; object-fit: cover;" />
+  </div>
+</div>
+
+<br/>
+
+### Sensors
+
+We use **three cameras**, each serving a purpose. The **base camera** is mounted between the arms and provides a wide-angle overview of the full workspace, the model's primary understanding of the task state. The two **wrist cameras** are mounted directly on the end-effectors. Because they move with the grippers, they provide a natural depth signal and give a close-up view for precise manipulation. They also act as a proxy for touch, being so close to the grippers, they capture contact details: grip quality, slip, that humans normally sense through their fingers. More details about the resolution and FPS of each later on. While additional cameras could help, every extra image stream requires more compute and time to process; three was the tradeoff we settled on.
+
+<Note variant="info" emoji="🔗">
+  Camera links: <a href="https://www.amazon.fr/-/en/Fafeicy-Camera-Module-Million-Conferencing/dp/B08GLSPTXY" target="_blank">Base camera (Fafeicy OV2710)</a> / <a href="https://www.arducam.com/12mp-imx708-usb-uvc-102-wide-angle-fixed-focus-camera-module-3.html" target="_blank">Wrist cameras (Arducam IMX708)</a>
+</Note>
+
+<Sidenote>
+  The base camera has a slight fisheye effect which is totally fine, as the model learns to handle it.
+</Sidenote>
+
+Beyond RGB cameras, the only other sensor data we used were the **joint encoders** from the arm's motors. No torque sensors, no force/touch sensing, no audio, no IMUs, no depth cameras. All the results in this blog were achieved with just camera images and joint positions. While additional sensing modalities could potentially improve performance, the overhead of integrating, calibrating, and maintaining extra sensors adds real engineering complexity. Given how well this minimal setup performed, it's hard to argue the tradeoff is worth it for this application.
+
+### LeRobot Integration
+
+Besides integrating the OpenArm robot into LeRobot, we needed two additional pieces of infrastructure: a low-level driver and an operator-friendly interface.
+
+On the driver side, we added **CAN-bus** support. CAN-bus is the communication protocol the arm's motors use. Think of it as a shared wire where LeRobot sends position commands ("move joint 3 to 45°") and reads back the current joint angles. 
+
+On the operator side, we built a **recording UI** so non-technical operators can start, stop, and review episodes without touching the CLI. With 8 setups running in parallel, having a simple interface that anyone on the team could use without training was essential for keeping data collection moving.
+
+With the hardware in place, the next step was the hardest and most time-consuming part of the entire project: collecting good data. And "good" is much harder to define than it sounds.

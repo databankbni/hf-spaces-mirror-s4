@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lifestylo Weekly Reflection</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --surface2: #243044;
+      --text: #e8edf4;
+      --muted: #8b9cb3;
+      --accent: #6ee7b7;
+      --accent2: #60a5fa;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --radius: 12px;
+      --font: "Segoe UI", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: linear-gradient(160deg, #0f1419 0%, #162032 50%, #0f1419 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    .container { max-width: 860px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    header { margin-bottom: 2rem; }
+    header h1 { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; }
+    header p { color: var(--muted); margin-top: 0.35rem; font-size: 0.95rem; }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 0.75rem;
+      background: var(--surface);
+      padding: 1.25rem;
+      border-radius: var(--radius);
+      border: 1px solid #2a3548;
+      margin-bottom: 1.5rem;
+    }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.35rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    select, button {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: var(--surface2);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    button {
+      align-self: end;
+      cursor: pointer;
+      background: linear-gradient(135deg, #059669, #10b981);
+      border: none;
+      font-weight: 600;
+      transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.9; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .secondary {
+      background: var(--surface2);
+      border: 1px solid #334155;
+      margin-bottom: 1.5rem;
+    }
+    .status {
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .status.show { display: block; }
+    .status.info { background: #1e3a5f; border: 1px solid #2563eb; }
+    .status.error { background: #3f1d1d; border: 1px solid var(--danger); }
+    .report { display: none; }
+    .report.show { display: block; }
+    .headline {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--accent);
+    }
+    .week-label { color: var(--muted); font-size: 0.85rem; margin-bottom: 1.5rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid #2a3548;
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .card h2 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.65rem;
+    }
+    .card p { white-space: pre-wrap; }
+    .card ul { padding-left: 1.2rem; }
+    .card li { margin-bottom: 0.35rem; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+    .tag {
+      font-size: 0.75rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: #1e293b;
+      color: var(--accent2);
+    }
+    @media (max-width: 640px) {
+      .controls { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Weekly Reflection Engine (1.0.0)</h1>
+      <p>Deterministic analysis + one reflection agent. Not a chronological event list.</p>
+    </header>
+
+    <button class="secondary" id="seedBtn">Reset demo data</button>
+
+    <div class="controls">
+      <div>
+        <label for="userSelect">User</label>
+        <select id="userSelect"><option value="">Loading…</option></select>
+      </div>
+      <div>
+        <label for="weekSelect">Week</label>
+        <select id="weekSelect"><option value="">Select user first</option></select>
+      </div>
+      <button id="generateBtn" disabled>Generate report</button>
+    </div>
+
+    <div class="status" id="status"></div>
+    <div class="report" id="report"></div>
+  </div>
+
+  <script>
+    const userSelect = document.getElementById("userSelect");
+    const weekSelect = document.getElementById("weekSelect");
+    const generateBtn = document.getElementById("generateBtn");
+    const seedBtn = document.getElementById("seedBtn");
+    const statusEl = document.getElementById("status");
+    const reportEl = document.getElementById("report");
+
+    function showStatus(msg, type = "info") {
+      statusEl.textContent = msg;
+      statusEl.className = `status show ${type}`;
+    }
+
+    function hideStatus() {
+      statusEl.className = "status";
+    }
+
+    async function api(path, options = {}) {
+      const res = await fetch(`/api${path}`, {
+        headers: { "Content-Type": "application/json" },
+        ...options,
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: res.statusText }));
+        throw new Error(err.detail || "Request failed");
+      }
+      return res.json();
+    }
+
+    async function loadUsers() {
+      const users = await api("/users");
+      userSelect.innerHTML = users.length
+        ? users.map(u => `<option value="${u.id}">${u.name}</option>`).join("")
+        : '<option value="">No users — seed data first</option>';
+      if (users.length) await loadWeeks(users[0].id);
+    }
+
+    async function loadWeeks(userId) {
+      weekSelect.innerHTML = '<option value="">Loading…</option>';
+      generateBtn.disabled = true;
+      if (!userId) {
+        weekSelect.innerHTML = '<option value="">Select user first</option>';
+        return;
+      }
+      const weeks = await api(`/users/${userId}/weeks`);
+      weekSelect.innerHTML = weeks.map(w =>
+        `<option value="${w.week_start}">${w.label}</option>`
+      ).join("");
+      generateBtn.disabled = weeks.length === 0;
+    }
+
+    function renderReport(data) {
+      const r = data.report;
+      reportEl.innerHTML = `
+        <div class="headline">${escapeHtml(r.headline)}</div>
+        <div class="week-label">${r.week_start} → ${r.week_end}</div>
+
+        ${textSection("Week Story", r.week_story)}
+        ${keyMomentsSection(r.progress, r.setbacks)}
+        ${listSection("Week in Numbers", r.week_in_numbers)}
+        ${listSection("Period Comparison", r.period_comparison)}
+        ${insightsSection(r.insights)}
+        ${listSection("What Changed", r.what_changed)}
+        ${textSection("Emotional Pattern", r.emotional_pattern)}
+        ${listSection("Recommendation", r.recommendation)}
+        ${listSection("Contradictions", r.contradictions)}
+        ${listSection("Memory connections", r.memory_connections)}
+      `;
+      reportEl.classList.add("show");
+    }
+
+    function textSection(title, text) {
+      if (!text || !String(text).trim()) return "";
+      return `
+        <div class="card">
+          <h2>${title}</h2>
+          <p>${escapeHtml(text)}</p>
+        </div>`;
+    }
+
+    function keyMomentsSection(progress, setbacks) {
+      const items = [
+        ...(progress || []).map(i => ({ text: i, kind: "progress" })),
+        ...(setbacks || []).map(i => ({ text: i, kind: "setback" })),
+      ];
+      if (!items.length) return "";
+      return `
+        <div class="card">
+          <h2>Key Moments</h2>
+          <ul>${items.map(i => `<li>${escapeHtml(i.text)}</li>`).join("")}</ul>
+        </div>`;
+    }
+
+    function listSection(title, items) {
+      if (!items || !items.length) return "";
+      return `
+        <div class="card">
+          <h2>${title}</h2>
+          <ul>${items.map(i => `<li>${escapeHtml(String(i))}</li>`).join("")}</ul>
+        </div>`;
+    }
+
+    function insightsSection(insights) {
+      if (!insights || !insights.length) return "";
+      return `
+        <div class="card">
+          <h2>Insights</h2>
+          <ul>${insights.map(i => `
+            <li>
+              <strong>${escapeHtml(i.claim)}</strong>
+              <span class="tag">${escapeHtml(i.confidence)}</span>
+              ${i.evidence && i.evidence.length ? `<ul>${i.evidence.map(e => `<li>${escapeHtml(e)}</li>`).join("")}</ul>` : ""}
+            </li>`).join("")}
+          </ul>
+        </div>`;
+    }
+
+    function escapeHtml(s) {
+      const d = document.createElement("div");
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    userSelect.addEventListener("change", () => loadWeeks(userSelect.value));
+    seedBtn.addEventListener("click", async () => {
+      seedBtn.disabled = true;
+      showStatus("Resetting database and re-indexing memory…");
+      try {
+        const result = await api("/seed", { method: "POST" });
+        showStatus(`Seeded demo user: ${result.user_name}`, "info");
+        await loadUsers();
+      } catch (e) {
+        showStatus(e.message, "error");
+      } finally {
+        seedBtn.disabled = false;
+      }
+    });
+
+    generateBtn.addEventListener("click", async () => {
+      generateBtn.disabled = true;
+      reportEl.classList.remove("show");
+      showStatus("Running analysis pipeline and reflection agent…");
+      try {
+        const data = await api("/reports/generate", {
+          method: "POST",
+          body: JSON.stringify({
+            user_id: userSelect.value,
+            week_start: weekSelect.value,
+          }),
+        });
+        hideStatus();
+        renderReport(data);
+      } catch (e) {
+        showStatus(e.message, "error");
+      } finally {
+        generateBtn.disabled = false;
+      }
+    });
+
+    loadUsers().catch(e => showStatus(e.message, "error"));
+  </script>
+</body>
+</html>

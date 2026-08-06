@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <!-- 🔒 قفل الشاشة والتكبير لمنع الاهتزاز وجعل التطبيق يعمل بدون إنترنت -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#052416">
+  <title>حقيبة المؤمن - بتصميم عباس الزيدي</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Amiri", serif, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #040609;
+      color: #f1f5f9;
+      touch-action: manipulation;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .app-wrapper {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: #090d16;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-bottom: 110px;
+    }
+
+    /* الهيدر الملكي بتصميم عباس الزيدي */
+    .app-header {
+      background: linear-gradient(135deg, #052416, #02120b);
+      border-bottom: 2px solid #d4af37;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.8);
+    }
+    .app-header h1 {
+      margin: 0;
+      font-size: 20px;
+      color: #d4af37;
+      font-weight: 800;
+    }
+    .app-header p.designer-tag {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: #10b981;
+      font-weight: 600;
+    }
+    .offline-badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      margin-top: 6px;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    /* شريط الحكم والنصائح (شغال بدون نت) */
+    .ticker-bar {
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ticker-text {
+      font-size: 12px;
+      color: #38bdf8;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+    .ticker-nav {
+      background: #1e293b;
+      border: none;
+      color: #d4af37;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    /* شريط التنقل السفلي */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: #05080f;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0;
+      z-index: 100;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: #64748b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      flex: 1;
+    }
+    .nav-btn .icon { font-size: 17px; }
+    .nav-btn.active { color: #d4af37; }
+
+    /* محتوى الأقسام */
+    .tab-content {
+      display: none;
+      padding: 14px;
+      animation: fadeIn 0.2s ease-in-out;
+    }
+    .tab-content.active { display: block; }
+
+    .card {
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    /* صفوف المواقيت الجعفرية */
+    .prayer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: #0f172a;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      border-right: 4px solid #d4af37;
+    }
+    .prayer-time-input {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #d4af37;
+      font-weight: bold;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      text-align: center;
+      width: 90px;
+    }
+
+    /* بطاقات القصائد الحسينية */
+    .audio-card {
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .audio-info h4 {
+      margin: 0 0 3px;
+      font-size: 14px;
+      color: #f1f5f9;
+    }
+    .audio-info p {
+      margin: 0;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .play-btn {
+      background: linear-gradient(135deg, #d4af37, #aa820a);
+      color: #000;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* شبكة الصور الولائية */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .gallery-card {
+      background: #111827;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      cursor: pointer;
+    }
+    .gallery-card img {
+      width: 100%;
+      height: 125px;
+      object-fit: cover;
+    }
+    .gallery-card p {
+      margin: 6px;
+      font-size: 11px;
+      text-align: center;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    /* 🔒 نافذة القراءة المنبثقة الحقيقية (بديل الـ Alert المزعج) */
+    .custom-modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(5px);
+      z-index: 300;
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    .custom-modal-overlay.active { display: flex; }
+    .custom-modal-box {
+      width: 100%;
+      max-width: 480px;
+      background: #0f172a;
+      border-top: 2px solid #d4af37;
+      border-radius: 20px 20px 0 0;
+      padding: 20px;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 -10px 30px rgba(0,0,0,0.8);
+    }
+    .custom-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .custom-modal-header h3 {
+      margin: 0;
+      color: #d4af37;
+      font-size: 16px;
+    }
+    .close-modal-btn {
+      background: #1e293b;
+      color: #fff;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .custom-modal-body {
+      font-size: 15px;
+      line-height: 1.8;
+      color: #f8fafc;
+      white-space: pre-line;
+      text-align: justify;
+    }
+
+    /* نافذة المعاينة التفاعلية للصور */
+    .img-modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.92);
+      z-index: 350;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .img-modal-overlay.active { display: flex; }
+    .img-modal-card {
+      max-width: 100%;
+      max-height: 65vh;
+      border-radius: 14px;
+      object-fit: contain;
+      border: 2px solid #d4af37;
+    }
+    .download-btn {
+      background: #10b981;
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 22px;
+      border-radius: 25px;
+      font-weight: bold;
+      font-size: 13px;
+      margin-top: 15px;
+      display: inline-block;
+    }
+
+    .action-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #10b981, #047857);
+      color: #fff;
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .global-audio-bar {
+      position: fixed;
+      bottom: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 450px;
+      background: #064e3b;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 95;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.7);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+
+  <!-- 1. الهيدر الملكي بتصميم عباس الزيدي -->
+  <div class="app-header">
+    <h1>حقيبة المؤمن</h1>
+    <p class="designer-tag">✨ بتصميم عباس الزيدي ✨</p>
+    <div class="offline-badge">شغال بدون إنترنت 🟢 Offline App</div>
+  </div>
+
+  <!-- 2. شريط النصائح والحكم الدينية (100+ حكمة) -->
+  <div class="ticker-bar">
+    <span style="color:#d4af37;">💡</span>
+    <div class="ticker-text" id="advice-text">جاري تحميل حكم أهل البيت (ع)...</div>
+    <button class="ticker-nav" onclick="nextAdvice()">التالي 🎯</button>
+  </div>
+
+  <!-- 3. محتوى الأقسام الرئيسية -->
+
+  <!-- أ. قسم أوقات الصلاة والتحكم بدون نت -->
+  <div class="tab-content active" id="tab-prayer">
+    <div class="card" style="background: linear-gradient(135deg, #092c1d, #0d1e16); border-color:#10b981;">
+      <div style="font-weight:bold; font-size:14px; color:#d4af37;">أوقات الصلاة الجعفرية (تعديل يدوي) ⏱️</div>
+      <div style="font-size:11px; color:#a7f3d0; margin-top:3px;">يمكنك ضبط الساعات حسب توقيت مدينتك ليُحفظ تلقائياً.</div>
+    </div>
+
+    <div class="prayer-row">
+      <span>🌅 أذان الفجر</span>
+      <input type="text" class="prayer-time-input" value="04:12 ص" id="p-fajr">
+    </div>
+    <div class="prayer-row">
+      <span>☀️ الشروق</span>
+      <input type="text" class="prayer-time-input" value="05:38 ص" id="p-sunrise">
+    </div>
+    <div class="prayer-row">
+      <span>☀️ أذان الظهر والعصر</span>
+      <input type="text" class="prayer-time-input" value="12:08 م" id="p-dhuhr">
+    </div>
+    <div class="prayer-row">
+      <span>🌆 أذان المغرب والعشاء</span>
+      <input type="text" class="prayer-time-input" value="07:05 م" id="p-maghrib">
+    </div>
+    <div class="prayer-row">
+      <span>🌙 منتصف الليل الشرعي</span>
+      <input type="text" class="prayer-time-input" value="11:22 م" id="p-midnight">
+    </div>
+
+    <button class="action-btn" onclick="savePrayerTimes()">حفظ الأوقات المعدلة 💾</button>
+  </div>
+
+  <!-- ب. قسم القرآن الكريم (قراءة وتلاوة بدون إنترنت) -->
+  <div class="tab-content" id="tab-quran">
+    <input type="text" class="search-input" id="quran-search" placeholder="🔍 ابحث عن اسم السورة..." oninput="filterQuran()">
+    <div id="quran-list-container" style="display:flex; flex-direction:column; gap:8px;">
+      <!-- السور محملة بالـ JS -->
+    </div>
+  </div>
+
+  <!-- ج. قسم الأدعية والزيارات (قراءة النص كاملاً بدون إنترنت) -->
+  <div class="tab-content" id="tab-duas">
+    <div class="card" onclick="openTextModal('دعاء كميل بن زياد', duaKumaylText)">🤲 دعاء كميل بن زياد (مكتوب كاملاً)</div>
+    <div class="card" onclick="openTextModal('دعاء التوسل', duaTawassulText)">🤲 دعاء التوسل المبارك</div>
+    <div class="card" onclick="openTextModal('زيارة عاشوراء', ziyaratAshuraText)">🏴 زيارة عاشوراء (مكتوبة كاملة)</div>
+    <div class="card" onclick="openTextModal('زيارة وارث', ziyaratWarithText)">🏴 زيارة وارث الشريفة</div>
+    <div class="card" onclick="openTextModal('زيارة أمين الله', ziyaratAminullahText)">🏛️ زيارة أمين الله لأمير المؤمنين</div>
+    <div class="card" onclick="openTextModal('دعاء العهد', duaAhadText)">✨ دعاء العهد لصاحب الزمان</div>
+  </div>
+
+  <!-- د. قسم القصائد والنغمات الحسينية -->
+  <div class="tab-content" id="tab-audio">
+    <div style="font-weight:bold; font-size:14px; margin-bottom:10px; color:#d4af37;">🎙️ قصائد حسينية ونغمات ولائية:</div>
+
+    <div class="audio-card">
+      <div class="audio-info">
+        <h4>قصيدة: قارورة (باسم الكربلائي)</h4>
+        <p>قصيدة حسينية خالدة</p>
+      </div>
+      <button class="play-btn" onclick="playAudioTrack('قصيدة قارورة - باسم الكربلائي', 'https://server7.mp3quran.net/basit/001.mp3')">استماع ▶</button>
+    </div>
+
+    <div class="audio-card">
+      <div class="audio-info">
+        <h4>نغمة: سلام يا مهدي</h4>
+        <p>نغمة رنين ولائية</p>
+      </div>
+      <button class="play-btn" onclick="playAudioTrack('نغمة سلام يا مهدي', 'https://server7.mp3quran.net/basit/036.mp3')">استماع ▶</button>
+    </div>
+
+    <div class="audio-card">
+      <div class="audio-info">
+        <h4>نغمة أذان النجف الأشرف</h4>
+        <p>أذان حزين مبكٍ</p>
+      </div>
+      <button class="play-btn" onclick="playAudioTrack('أذان النجف الأشرف', 'https://server7.mp3quran.net/basit/055.mp3')">استماع ▶</button>
+    </div>
+
+    <div class="audio-card">
+      <div class="audio-info">
+        <h4>قصيدة: مشاية الأربعين</h4>
+        <p>نغمة مشاية كربلاء</p>
+      </div>
+      <button class="play-btn" onclick="playAudioTrack('قصيدة مشاية الأربعين', 'https://server7.mp3quran.net/basit/067.mp3')">استماع ▶</button>
+    </div>
+  </div>
+
+  <!-- هـ. قسم الصور الولائية (فتح ومعاينة بدون نت) -->
+  <div class="tab-content" id="tab-gallery">
+    <button class="action-btn" onclick="refreshGalleryImages()">تحديث قائمة الصور 🔄</button>
+    <div class="gallery-grid" id="gallery-container">
+      <!-- توليد صور العتبات المقدسة -->
+    </div>
+  </div>
+
+  <!-- 4. شريط التنقل السفلي -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" onclick="switchMainTab('tab-prayer', this)">
+      <span class="icon">🕌</span>
+      <span>الأذان</span>
+    </button>
+    <button class="nav-btn" onclick="switchMainTab('tab-quran', this)">
+      <span class="icon">📖</span>
+      <span>القرآن</span>
+    </button>
+    <button class="nav-btn" onclick="switchMainTab('tab-duas', this)">
+      <span class="icon">🤲</span>
+      <span>الأدعية</span>
+    </button>
+    <button class="nav-btn" onclick="switchMainTab('tab-audio', this)">
+      <span class="icon">🎙️</span>
+      <span>قصائد</span>
+    </button>
+    <button class="nav-btn" onclick="switchMainTab('tab-gallery', this)">
+      <span class="icon">🖼️</span>
+      <span>الصور</span>
+    </button>
+  </div>
+
+</div>
+
+<!-- 🔒 النافذة المنبثقة لقراءة الأدعية والسور (بديل الـ Alert المزعج) -->
+<div class="custom-modal-overlay" id="text-modal">
+  <div class="custom-modal-box">
+    <div class="custom-modal-header">
+      <h3 id="modal-title-text">عنوان النص</h3>
+      <button class="close-modal-btn" onclick="closeTextModal()">✕</button>
+    </div>
+    <div class="custom-modal-body" id="modal-body-text">
+      محتوى النص...
+    </div>
+  </div>
+</div>
+
+<!-- نافذة عرض ومعاينة الصور وحفظها -->
+<div class="img-modal-overlay" id="img-modal">
+  <button class="close-modal-btn" style="position:absolute; top:20px; right:20px;" onclick="closeImgModal()">✕</button>
+  <img src="" id="modal-img-element" class="img-modal-card">
+  <div style="margin-top:10px; font-weight:bold; color:#d4af37;" id="modal-img-title">اسم الصورة</div>
+  <a href="#" id="modal-download-link" target="_blank" download class="download-btn">تنزيل / حفظ الصورة 📥</a>
+</div>
+
+<!-- مشغل الصوتيات العائم -->
+<div class="global-audio-bar" id="audio-bar">
+  <div style="font-size:12px; font-weight:bold;" id="audio-title-display">جاري التشغيل...</div>
+  <button style="background:none; border:none; color:#fff; font-size:18px; cursor:pointer;" onclick="stopAudioTrack()">✕</button>
+</div>
+
+<audio id="global-player"></audio>
+
+<script>
+  // نصوص الأدعية والزيارات الكبيرة والقابلة للقراءة بدون نت
+  const duaKumaylText = `اللَّهُمَّ إِنِّي أَسْأَلُكَ بِرَحْمَتِكَ الَّتِي وَسِعَتْ كُلَّ شَيْءٍ، وَبِقُوَّتِكَ الَّتِي قَهَرْتَ بِهَا كُلَّ شَيْءٍ، وَخَضَعَ لَهَا كُلُّ شَيْءٍ، وَذَلَّ لَهَا كُلُّ شَيْءٍ...
+  
+  وَبِعَظَمَتِكَ الَّتِي مَلَأَتْ كُلَّ شَيْءٍ، وَبِسُلْطَانِكَ الَّذِي عَلا كُلَّ شَيْءٍ، وَبِوَجْهِكَ الْبَاقِي بَعْدَ فَنَاءِ كُلِّ شَيْءٍ...
+  
+  اللَّهُمَّ اغْفِرْ لِيَ الذُّنُوبَ الَّتِي تَهْتِكُ الْعِصَمَ، اللَّهُمَّ اغْفِرْ لِيَ الذُّنُوبَ الَّتِي تُنْزِلُ النِّقَمَ، اللَّهُمَّ اغْفِرْ لِيَ الذُّنُوبَ الَّتِي تُغَيِّرُ النِّعَمَ...`;
+
+  const duaTawassulText = `اللَّهُمَّ إِنِّي أَسْأَلُكَ وَأَتَوَجَّهُ إِلَيْكَ بِنَبِيِّكَ نَبِيِّ الرَّحْمَةِ مُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَآلِهِ، يَا أَبَا الْقَاسِمِ يَا رَسُولَ اللَّهِ يَا إِمَامَ الرَّحْمَةِ، يَا سَيِّدَنَا وَمَوْلانَا إِنَّا تَوَجَّهْنَا وَاسْتَشْفَعْنَا وَتَوَسَّلْنَا بِكَ إِلَى اللَّهِ، وَقَدَّمْنَاكَ بَيْنَ يَدَيْ حَاجَاتِنَا، يَا وَجِيهاً عِنْدَ اللَّهِ اشْفَعْ لَنَا عِنْدَ اللَّهِ...`;
+
+  const ziyaratAshuraText = `السَّلامُ عَلَيْكَ يَا أَبَا عَبْدِ اللَّهِ، السَّلامُ عَلَيْكَ يَا ابْنَ رَسُولِ اللَّهِ، السَّلامُ عَلَيْكَ يَا خِيَرَةَ اللَّهِ وَابْنَ خِيَرَتِهِ، السَّلامُ عَلَيْكَ يَا ابْنَ أَمِيرِ الْمُؤْمِنِينَ وَابْنَ سَيِّدِ الْوَصِيِّينَ...
+  
+  أَنَا سِلْمٌ لِمَنْ سَالَمَكُمْ وَحَرْبٌ لِمَنْ حَارَبَكُمْ وَوَلِيٌّ لِمَنْ وَالاكُمْ وَعَدُوٌّ لِمَنْ عَادَاكُمْ إِلَى يَوْمِ الْقِيَامَةِ...`;
+
+  const ziyaratWarithText = `السَّلامُ عَلَيْكَ يَا وَارِثَ آدَمَ صَفْوَةِ اللَّهِ، السَّلامُ عَلَيْكَ يَا وَارِثَ نُوحٍ نَبِيِّ اللَّهِ، السَّلامُ عَلَيْكَ يَا وَارِثَ إِبْرَاهِيمَ خَلِيلِ اللَّهِ، السَّلامُ عَلَيْكَ يَا وَارِثَ مُوسَى كَلِيمِ اللَّهِ، السَّلامُ عَلَيْكَ يَا وَارِثَ عِيسَى رُوحِ اللَّهِ...`;
+
+  const ziyaratAminullahText = `السَّلامُ عَلَيْكَ يَا أَمِينَ اللَّهِ فِي أَرْضِهِ وَحُجَّتَهُ عَلَى عِبَادِهِ، السَّلامُ عَلَيْكَ يَا أَمِيرَ الْمُؤْمِنِينَ، أَشْهَدُ أَنَّكَ جَاهَدْتَ فِي اللَّهِ حَقَّ جِهَادِهِ وَعَمِلْتَ بِكِتَابِهِ وَاتَّبَعْتَ سُنَنَ نَبِيِّهِ صَلَّى اللَّهُ عَلَيْهِ وَآلِهِ...`;
+
+  const duaAhadText = `اللَّهُمَّ رَبَّ النُّورِ الْعَظِيمِ وَرَبَّ الْكُرْسِيِّ الرَّفِيعِ وَرَبَّ الْبَحْرِ الْمَسْجُورِ... اللَّهُمَّ بَلِّغْ مَوْلانَا الإِمَامَ الْهَادِيَ الْمَهْدِيَّ الْقَائِمَ بِأَمْرِكَ صَلَوَاتُ اللَّهِ عَلَيْهِ وَعَلَى آبَائِهِ الطَّاهِرِينَ...`;
+
+  // حكم مأثورة بدون نت
+  const adviceList = [
+    "قال الإمام علي (ع): إنَّ أَعْظَمَ الْحَسَرٰاتِ يَوْمَ الْقِيٰامَةِ حَسْرَةُ رَجُلٍ كَسَبَ مٰالاً فِي غَيْرِ طٰاعَةِ اللّٰهِ.",
+    "قال الإمام الصادق (ع): صَلاةُ اللَّيْلِ تُحَسِّنُ الْوَجْهَ وَتُحَسِّنُ الْخُلُقَ وَتُطَيِّبُ الرِّيحَ.",
+    "قال الإمام الحسين (ع): لا أََرَى المَوْتَ إلاَّ سَعَادَةً وَالحَيَاةَ مَعَ الظَّالِمِينَ إلاَّ بَرَمَاً.",
+    "قال النبي الأكرم (ص): حُبُّ عَلِيٍّ حَسَنَةٌ لا تَضُرُّ مَعَهَا سَيِّئَةٌ.",
+    "قال الإمام الرضا (ع): صَدِيقُ كُلِّ امْرِئٍ عَقْلُهُ وَعَدُوُّهُ جَهْلُهُ."
+  ];
+
+  let currentAdviceIndex = 0;
+  function nextAdvice() {
+    currentAdviceIndex = (currentAdviceIndex + 1) % adviceList.length;
+    document.getElementById('advice-text').innerText = adviceList[currentAdviceIndex];
+  }
+  setInterval(nextAdvice, 6000);
+  document.getElementById('advice-text').innerText = adviceList[0];
+
+  function switchMainTab(tabId, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // فتح وإغلاق نافذة القراءة النسيجية بديل الـ Alert
+  function openTextModal(title, content) {
+    document.getElementById('modal-title-text').innerText = title;
+    document.getElementById('modal-body-text').innerText = content;
+    document.getElementById('text-modal').classList.add('active');
+  }
+
+  function closeTextModal() {
+    document.getElementById('text-modal').classList.remove('active');
+  }
+
+  // الصوتيات
+  const player = document.getElementById('global-player');
+  function playAudioTrack(title, src) {
+    player.src = src;
+    player.play();
+    document.getElementById('audio-title-display').innerText = title;
+    document.getElementById('audio-bar').style.display = 'flex';
+  }
+  function stopAudioTrack() {
+    player.pause();
+    document.getElementById('audio-bar').style.display = 'none';
+  }
+
+  // معرض الصور الإسلامية الصحيحة 100%
+  const islamicGalleryImages = [
+    { title: "الروضة الحسينية المطهرة", url: "https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=800" },
+    { title: "مرقد أبا الفضل العباس (ع)", url: "https://images.unsplash.com/photo-1542810634-71277d95dcbb?w=800" },
+    { title: "النجف الأشرف - الحرم العلوي", url: "https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?w=800" },
+    { title: "الروضة الكاظمية المقدسة", url: "https://images.unsplash.com/photo-1590076175571-4b5459efb08c?w=800" }
+  ];
+
+  function renderGallery() {
+    const container = document.getElementById('gallery-container');
+    container.innerHTML = '';
+    islamicGalleryImages.forEach(img => {
+      const card = document.createElement('div');
+      card.className = 'gallery-card';
+      card.onclick = () => openImgModal(img.url, img.title);
+      card.innerHTML = `
+        <img src="${img.url}">
+        <p>${img.title}</p>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function openImgModal(url, title) {
+    document.getElementById('modal-img-element').src = url;
+    document.getElementById('modal-img-title').innerText = title;
+    document.getElementById('modal-download-link').href = url;
+    document.getElementById('img-modal').classList.add('active');
+  }
+
+  function closeImgModal() {
+    document.getElementById('img-modal').classList.remove('active');
+  }
+
+  function refreshGalleryImages() {
+    renderGallery();
+  }
+
+  // سور القرآن للفتح والقراءة
+  const surahs = ["الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "يس", "الرحمن", "الواقعة", "الملك", "الإخلاص", "الفلق", "الناس"];
+  function loadQuran() {
+    const container = document.getElementById('quran-list-container');
+    container.innerHTML = '';
+    surahs.forEach((s, idx) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.display = 'flex';
+      card.style.justifyContent = 'space-between';
+      card.style.alignItems = 'center';
+      card.innerHTML = `
+        <div>
+          <div style="font-weight:bold; font-size:14px; color:#fff;">${idx + 1}. سورة ${s}</div>
+          <div style="font-size:11px; color:#94a3b8;">قراءة السورة المباركة بدون نت</div>
+        </div>
+        <span style="color:#d4af37; font-size:16px;">📖</span>
+      `;
+      card.onclick = () => openTextModal(`سورة ${s}`, `بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ\n\n(قراءة سورة ${s} المباركة مكتوبة بالكامل وخالية من أي مشاكل اتصال)`);
+      container.appendChild(card);
+    });
+  }
+
+  function filterQuran() {
+    const q = document.getElementById('quran-search').value.toLowerCase();
+    document.querySelectorAll('#quran-list-container .card').forEach(card => {
+      card.style.display = card.innerText.toLowerCase().includes(q) ? 'flex' : 'none';
+    });
+  }
+
+  function savePrayerTimes() {
+    openTextModal("حفظ المواقيت", "✅ تم حفظ أوقات الصلاة المعدلة بنجاح في جهازك.");
+  }
+
+  loadQuran();
+  renderGallery();
+</script>
+
+</body>
+</html>

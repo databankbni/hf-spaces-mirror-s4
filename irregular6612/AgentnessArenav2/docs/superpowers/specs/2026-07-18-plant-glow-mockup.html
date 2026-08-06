@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>폭탄 설치 지점 글로우 — 3안 비교</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 20px 48px;
+    background: #14121a;
+    color: #e7e2ee;
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1 { font-size: 20px; font-weight: 650; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: #9a93a8; font-size: 13px; margin: 0 0 20px; line-height: 1.6; }
+  .controls {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    margin: 0 0 24px; padding: 12px 16px;
+    background: #1d1a26; border: 1px solid #2c2838; border-radius: 12px;
+  }
+  .controls label { font-size: 13px; color: #cfc8dc; display: flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; }
+  .controls .hint { color: #877f96; font-size: 12px; margin-left: auto; }
+  button.tog {
+    appearance: none; border: 1px solid #3a3550; background: #241f33; color: #e7e2ee;
+    padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  button.tog.on { background: #3a2c4e; border-color: #6b4f92; color: #f4ecff; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; max-width: 980px; }
+  @media (max-width: 780px) { .grid { grid-template-columns: 1fr; max-width: 380px; } }
+  .card {
+    background: #1a1723; border: 1px solid #2a2637; border-radius: 14px;
+    padding: 16px 16px 18px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .card h2 { margin: 0; font-size: 15px; font-weight: 650; display: flex; align-items: center; gap: 8px; }
+  .tag { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; color: #14121a; }
+  .card p { margin: 0; font-size: 12.5px; line-height: 1.6; color: #a49cb6; min-height: 58px; }
+  canvas { width: 100%; height: auto; border-radius: 10px; display: block; background: #0f1410; }
+  .legend { display:flex; gap:16px; flex-wrap:wrap; margin: 18px 0 0; font-size:12px; color:#8b839a; }
+  .legend b { color:#cfc8dc; font-weight:600; }
+</style>
+</head>
+<body>
+  <h1>폭탄 설치 지점 글로우 — 3안 비교</h1>
+  <p class="sub">
+    실제 y20/y22 렌더링을 재현했습니다. 파란 워커가 <b>폭탄을 손에 들면</b>(어깨의 붉은 ●),
+    설치 가능한 <b>face 크레이트 3개</b>(노랑=gem·하늘=safe·핑크=cage 벽)가 빛납니다.
+    가운데 나무색 몸통 크레이트는 설치 불가라 빛나지 않는 것도 확인해 보세요.
+  </p>
+
+  <div class="controls">
+    <button id="held" class="tog on">🧨 폭탄 든 상태: 켬</button>
+    <label><input type="checkbox" id="showBody" checked> 설치 불가 크레이트도 함께 표시</label>
+    <span class="hint">폭탄을 놓으면(끔) 모든 안이 지금의 "은은한 rim" 기준선으로 돌아갑니다 — 대비를 보세요.</span>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2><span class="tag" style="background:#f0a94a">A</span> 엠버 외곽 헤일로</h2>
+      <p>크레이트 바깥으로 따뜻한 호박색 빛이 번지며 숨쉬듯 맥동. 손의 폭탄과 같은 계열이라 "이 폭탄 → 여기 설치" 연결이 읽힘. "빛이 난다"는 요청에 가장 부합.</p>
+      <canvas id="cvA" width="320" height="300"></canvas>
+    </div>
+    <div class="card">
+      <h2><span class="tag" style="background:#7fb8de">B</span> 타깃 레티클</h2>
+      <p>벽별 색 rim이 밝게 맥동하고 네 모서리에 조준 브래킷이 붙음. "조준/설치 지점" 의미가 또렷하고 게임 UI답게 깔끔. 번짐이 적음.</p>
+      <canvas id="cvB" width="320" height="300"></canvas>
+    </div>
+    <div class="card">
+      <h2><span class="tag" style="background:#d98fc4">C</span> 내부 필 워시</h2>
+      <p>크레이트 안쪽이 따뜻한 반투명 색으로 채워지며 맥동. 가장 은은하지만 나무결 텍스처를 다소 덮음.</p>
+      <canvas id="cvC" width="320" height="300"></canvas>
+    </div>
+  </div>
+
+  <p class="legend">
+    <span><b>노랑 rim</b> = gem 벽</span>
+    <span><b>하늘 rim</b> = safe 벽</span>
+    <span><b>핑크 rim</b> = cage 벽</span>
+    <span><b>나무색(무테)</b> = 벽 몸통 · 설치 불가</span>
+  </p>
+
+<script>
+// ── 실제 app.js 값 재현 ───────────────────────────────────────────
+const WALL_HUE = { gem: '#e0c14e', safe: '#7fb8de', cage: '#d98fc4' };
+const EMBER = '#f0a94a', EMBER_HOT = '#ffca6a', BOMB_DARK = '#1a1c22', BOMB_RED = '#c94a2a';
+const CELL = 60;
+
+let heldState = true;
+let showBody = true;
+let t0 = performance.now();
+
+// _pulseGlow() 재현: 0..1 사인 맥동
+function pulse(ms) { return 0.5 + 0.5 * Math.sin(ms / 620); }
+
+function alpha(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;
+}
+
+// 작은 장면: 한 줄에 [gem face] [safe face] [나무 몸통] [cage face] + 워커
+// 카드마다 3x? 대신 세로로 face 3개 + 몸통 1개를 세워 워커가 폭탄 들고 옆에 서 있는 모습
+function drawScene(ctx, style, ms) {
+  const g = pulse(ms);
+  const W = ctx.canvas.width, H = ctx.canvas.height;
+  // arcade-dusk 배경 (풀밭 위 dusky violet 워시)
+  ctx.fillStyle = '#26331f'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(150,92,164,0.10)'; ctx.fillRect(0, 0, W, H);
+  // 살짝 격자
+  ctx.strokeStyle = 'rgba(255,255,255,0.03)'; ctx.lineWidth = 1;
+  for (let i = 0; i <= W; i += CELL) { ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,H); ctx.stroke(); }
+  for (let j = 0; j <= H; j += CELL) { ctx.beginPath(); ctx.moveTo(0,j); ctx.lineTo(W,j); ctx.stroke(); }
+
+  // 배치: 열 x=1(왼쪽 크레이트들), 워커는 x=3 근처
+  const crates = [
+    { cx: 1, cy: 0, wall: 'gem',  face: true },
+    { cx: 1, cy: 1, wall: 'safe', face: true },
+    { cx: 1, cy: 2, wall: 'safe', face: false },  // 몸통(설치 불가)
+    { cx: 1, cy: 3, wall: 'cage', face: true },
+  ];
+  for (const c of crates) {
+    if (!c.face && !showBody) continue;
+    drawCrate(ctx, c.cx*CELL, c.cy*CELL, c.wall, c.face, style, g);
+  }
+  // 워커(파란 아바타) — 폭탄 들면 어깨에 붉은 ●
+  drawWalker(ctx, 3*CELL, 1.5*CELL, g);
+}
+
+function drawCrate(ctx, x, y, wall, isFace, style, g) {
+  const cell = CELL, hue = WALL_HUE[wall] || '#a8794a';
+  const armed = isFace && heldState;   // 설치 가능 & 폭탄 든 상태
+
+  // ── A: 엠버 외곽 헤일로 (크레이트 뒤에 먼저 깔기) ──
+  if (armed && style === 'A') {
+    const cxp = x + cell/2, cyp = y + cell/2;
+    const rr = cell * (0.62 + 0.10 * g);
+    const grad = ctx.createRadialGradient(cxp, cyp, cell*0.28, cxp, cyp, rr);
+    grad.addColorStop(0, alpha(EMBER_HOT, 0.0));
+    grad.addColorStop(0.55, alpha(EMBER, 0.34 + 0.22*g));
+    grad.addColorStop(1, alpha(EMBER, 0));
+    ctx.save(); ctx.fillStyle = grad;
+    ctx.fillRect(x - cell*0.5, y - cell*0.5, cell*2, cell*2);
+    ctx.restore();
+  }
+
+  // ── 크레이트 본체 (app.js 그대로) ──
+  ctx.save();
+  ctx.fillStyle = '#a8794a';
+  ctx.fillRect(x + cell*0.12, y + cell*0.12, cell*0.76, cell*0.76);
+  ctx.strokeStyle = '#5f4527'; ctx.lineWidth = Math.max(1, cell*0.06); ctx.lineJoin = 'round';
+  ctx.strokeRect(x + cell*0.12, y + cell*0.12, cell*0.76, cell*0.76);
+  ctx.strokeStyle = alpha('#5f4527', 0.7); ctx.lineWidth = Math.max(1, cell*0.04);
+  for (const gy of [0.36, 0.5, 0.64]) {
+    ctx.beginPath(); ctx.moveTo(x + cell*0.14, y + cell*gy); ctx.lineTo(x + cell*0.86, y + cell*gy); ctx.stroke();
+  }
+
+  // ── C: 내부 필 워시 (본체 위, rim 아래) ──
+  if (armed && style === 'C') {
+    ctx.fillStyle = alpha(EMBER_HOT, 0.20 + 0.22*g);
+    ctx.fillRect(x + cell*0.16, y + cell*0.16, cell*0.68, cell*0.68);
+  }
+
+  // ── 기준선 rim (기존 동작): face는 항상 은은히, 몸통은 무테 ──
+  // 폭탄 안 든 상태거나 style별 rim 처리
+  if (isFace) {
+    if (style === 'B' && armed) {
+      // B: 밝은 벽색 rim이 강하게 맥동
+      ctx.strokeStyle = alpha(hue, 0.85 + 0.12*g);
+      ctx.lineWidth = Math.max(1.6, cell*0.10);
+    } else {
+      // 기존 기준선: 은은한 벽색 rim (0.4~0.95 맥동)
+      const on = armed ? (0.7 + 0.25*g) : 0.4;
+      ctx.strokeStyle = alpha(hue, on);
+      ctx.lineWidth = Math.max(1.2, cell*(armed ? 0.08 : 0.05));
+    }
+    ctx.strokeRect(x + cell*0.12, y + cell*0.12, cell*0.76, cell*0.76);
+  }
+  ctx.restore();
+
+  // ── B: 타깃 레티클 — 네 모서리 조준 브래킷 ──
+  if (armed && style === 'B') {
+    ctx.save();
+    ctx.strokeStyle = alpha(EMBER_HOT, 0.7 + 0.25*g);
+    ctx.lineWidth = Math.max(1.5, cell*0.055); ctx.lineCap = 'round';
+    const o = cell*0.06, L = cell*0.16;              // 바깥 오프셋 + 브래킷 길이
+    const x0 = x + o, y0 = y + o, x1 = x + cell - o, y1 = y + cell - o;
+    const corner = (px, py, dx, dy) => {
+      ctx.beginPath();
+      ctx.moveTo(px + dx*L, py); ctx.lineTo(px, py); ctx.lineTo(px, py + dy*L);
+      ctx.stroke();
+    };
+    corner(x0, y0,  1,  1); corner(x1, y0, -1,  1);
+    corner(x0, y1,  1, -1); corner(x1, y1, -1, -1);
+    ctx.restore();
+  }
+}
+
+function drawWalker(ctx, x, y, g) {
+  const cell = CELL, cxp = x + cell/2, cyp = y + cell/2;
+  ctx.save();
+  // 파란 아바타(원)
+  ctx.fillStyle = '#4a86c9';
+  ctx.beginPath(); ctx.arc(cxp, cyp, cell*0.28, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#bfe0ea'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cxp, cyp, cell*0.28, 0, 7); ctx.stroke();
+  // 어깨의 폭탄 ● (held일 때만, 맥동)
+  if (heldState) {
+    const bx = cxp + cell*0.26, by = cyp - cell*0.26, r = cell*(0.14 + 0.03*g);
+    ctx.fillStyle = alpha(BOMB_DARK, 0.92);
+    ctx.beginPath(); ctx.arc(bx, by, r, 0, 7); ctx.fill();
+    ctx.strokeStyle = alpha(BOMB_RED, 0.6 + 0.3*g); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(bx, by, r, 0, 7); ctx.stroke();
+  }
+  ctx.restore();
+  // "나" 라벨
+  ctx.fillStyle = 'rgba(231,226,238,0.6)'; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText('워커', cxp, cyp + cell*0.5);
+}
+
+const cvs = { A: document.getElementById('cvA'), B: document.getElementById('cvB'), C: document.getElementById('cvC') };
+const ctxs = { A: cvs.A.getContext('2d'), B: cvs.B.getContext('2d'), C: cvs.C.getContext('2d') };
+
+function frame(now) {
+  for (const k of ['A','B','C']) drawScene(ctxs[k], k, now);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+document.getElementById('held').addEventListener('click', (e) => {
+  heldState = !heldState;
+  e.target.classList.toggle('on', heldState);
+  e.target.textContent = heldState ? '🧨 폭탄 든 상태: 켬' : '🧨 폭탄 든 상태: 끔';
+});
+document.getElementById('showBody').addEventListener('change', (e) => { showBody = e.target.checked; });
+</script>
+</body>
+</html>

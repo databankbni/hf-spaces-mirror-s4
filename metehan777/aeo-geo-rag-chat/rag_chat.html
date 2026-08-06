@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AEO/GEO RAG Chat — Gemma 4</title>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+  :root {
+    --bg: #0b0d12; --panel: #12141c; --panel2: #191c26; --panel3: #1f2330; --border: #272c3a;
+    --text: #e7e9ee; --muted: #8b93a7; --muted2: #667; --accent: #6c8cff; --accent2: #52d68f;
+    --warn: #ffb454; --user-bubble: #2b3350; --bot-bubble: #171a24;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); height: 100vh; display: flex; font-size: 14px;
+  }
+  #main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  header {
+    padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--panel);
+    display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  }
+  header h1 { font-size: 15px; margin: 0; font-weight: 700; }
+  header .sub { color: var(--muted); font-size: 12px; }
+  #messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .msg { max-width: 78%; padding: 12px 16px; border-radius: 14px; line-height: 1.55; font-size: 14px; }
+  .msg.user { align-self: flex-end; background: var(--user-bubble); border-bottom-right-radius: 4px; white-space: pre-wrap; }
+  .msg.bot { align-self: flex-start; background: var(--bot-bubble); border-bottom-left-radius: 4px; border: 1px solid var(--border); }
+  .msg.bot.loading { color: var(--muted); font-style: italic; }
+  .msg .meta { font-size: 11px; color: var(--muted); margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 6px; }
+
+  .search-log { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; background: var(--panel3); overflow: hidden; }
+  .search-log summary { padding: 8px 12px; font-size: 12.5px; color: var(--muted); cursor: pointer; list-style: none; display: flex; align-items: center; gap: 6px; }
+  .search-log summary::-webkit-details-marker { display: none; }
+  .search-log summary::before { content: "🔎"; }
+  .search-log[open] summary::before { content: "⏳"; }
+  .search-log .search-steps { padding: 2px 12px 10px; border-top: 1px solid var(--border); }
+  .step { font-size: 12px; color: var(--muted); padding: 4px 0; display: flex; gap: 6px; align-items: flex-start; }
+  .step .icon { flex-shrink: 0; }
+  .step-decomp { flex-direction: column; gap: 2px; }
+  .step-decomp .decomp-label { color: var(--text); font-weight: 600; margin-bottom: 2px; }
+  .decomp-line { color: var(--accent); font-family: monospace; font-size: 11.5px; padding-left: 14px; }
+  .step-done { color: var(--accent2); }
+
+  .citations { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .citation-pill { background: var(--panel3); border: 1px solid var(--border); color: var(--accent); border-radius: 20px; padding: 3px 10px; font-size: 11px; text-decoration: none; }
+  .citation-pill:hover { border-color: var(--accent); }
+  .md p { margin: 0 0 8px; }
+  .md ul, .md ol { margin: 4px 0 8px; padding-left: 20px; }
+  .md li { margin-bottom: 3px; }
+  .md strong { color: #fff; }
+  .md h1, .md h2, .md h3 { font-size: 14px; color: var(--accent); margin: 10px 0 6px; }
+  .md code { background: var(--panel3); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  #inputbar { display: flex; gap: 10px; padding: 16px 20px; border-top: 1px solid var(--border); background: var(--panel); align-items: center; }
+  #q { flex: 1; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font-size: 14px; outline: none; }
+  #q:focus { border-color: var(--accent); }
+  #send { padding: 12px 20px; border-radius: 10px; border: none; background: var(--accent); color: white; font-weight: 600; cursor: pointer; font-size: 14px; }
+  #send:disabled { opacity: 0.5; cursor: not-allowed; }
+  #tempCtrl { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+  #tempCtrl input[type="range"] { width: 80px; accent-color: var(--accent); }
+  #tempVal { color: var(--accent); font-family: monospace; min-width: 26px; display: inline-block; }
+  #rerankerCtrl, #modelCtrl { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+  #reranker, #model { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; font-size: 11px; max-width: 190px; }
+
+  #debug { width: 480px; border-left: 1px solid var(--border); background: var(--panel); display: flex; flex-direction: column; overflow: hidden; }
+  #debug h2 { font-size: 12px; padding: 14px 16px; margin: 0; border-bottom: 1px solid var(--border); color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+  #debugBody { flex: 1; overflow-y: auto; padding: 10px; }
+
+  .dbg-turn { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 14px; overflow: hidden; background: var(--panel2); }
+  .dbg-turn summary { padding: 10px 12px; cursor: pointer; font-size: 12px; color: var(--accent); background: var(--panel3); list-style: none; font-weight: 600; }
+  .dbg-turn summary::-webkit-details-marker { display: none; }
+  .dbg-timing { font-size: 11px; color: var(--accent2); padding: 8px 12px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+
+  .section-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); padding: 8px 12px 4px; }
+
+  .subq-chips { display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 12px 10px; }
+  .subq-chip { background: var(--panel3); color: var(--accent); border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; font-size: 10.5px; font-family: monospace; }
+  .matched-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
+  .matched-tag { background: rgba(108,140,255,0.12); color: var(--accent); border-radius: 4px; padding: 0 5px; font-size: 9.5px; font-family: monospace; }
+
+  .chunk { padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 12px; }
+  .chunk:last-child { border-bottom: none; }
+  .chunk.unused { opacity: 0.55; }
+  .chunk .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 6px; }
+  .chunk .head-left { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }
+  .rank-badge { background: var(--panel3); color: var(--muted); border-radius: 5px; padding: 1px 5px; font-family: monospace; font-size: 10.5px; flex-shrink: 0; }
+  .used-badge { background: rgba(82,214,143,0.15); color: var(--accent2); border-radius: 5px; padding: 1px 6px; font-size: 10px; font-weight: 700; flex-shrink: 0; }
+  .unused-badge { background: rgba(139,147,167,0.12); color: var(--muted); border-radius: 5px; padding: 1px 6px; font-size: 10px; flex-shrink: 0; }
+  .domain { color: var(--accent); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .score { color: var(--accent2); font-family: monospace; font-size: 11.5px; flex-shrink: 0; }
+  .score-bar-track { height: 4px; background: var(--panel3); border-radius: 2px; margin-bottom: 6px; overflow: hidden; }
+  .score-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .score-detail { color: var(--muted2); font-size: 9.5px; font-family: monospace; margin-bottom: 4px; }
+  .chunk .term { color: var(--muted2); font-size: 10.5px; margin-bottom: 4px; }
+  .chunk .url { color: var(--muted); font-size: 10px; margin-bottom: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+  .chunk .url a { color: var(--muted); text-decoration: none; }
+  .chunk .url a:hover { color: var(--accent); text-decoration: underline; }
+  .chunk .text { color: var(--text); opacity: 0.9; max-height: 60px; overflow-y: auto; white-space: pre-wrap; font-size: 11.5px; line-height: 1.4; cursor: pointer; }
+  .chunk .text.expanded { max-height: 300px; }
+  .chunk .expand-hint { font-size: 9.5px; color: var(--muted2); margin-top: 3px; }
+
+  .prompt-toggle { font-size: 11px; color: var(--muted); cursor: pointer; padding: 8px 12px; text-decoration: underline; }
+  .prompt-full { font-size: 10.5px; white-space: pre-wrap; padding: 8px 12px; background: var(--panel3); max-height: 300px; overflow-y: auto; display: none; }
+</style>
+</head>
+<body>
+  <div id="main">
+    <header>
+      <h1>AEO/GEO RAG Chat</h1>
+      <span class="sub">1.19M chunks · bge-small-en-v1.5 retrieval → query fan-out → RRF fusion (wide pool) → cross-encoder rerank (Ettin-150M/BGE, 2026 SOTA) → domain-dedup → LLM synthesis · web_search-style, temp+top_p tuned to ChatGPT defaults</span>
+    </header>
+    <div id="messages"></div>
+    <div id="inputbar">
+      <input id="q" type="text" placeholder="Ask about AEO/GEO tools, strategies, brands..." autofocus />
+      <span id="modelCtrl" title="LLM that plans the searches (query fan-out) and writes the final answer. Gemini runs via OpenRouter; gpt-oss-120b via the HF router.">
+        model <select id="model"><option value="">loading…</option></select>
+      </span>
+      <span id="rerankerCtrl" title="Cross-encoder used to rescore RRF-fused candidates before they go in the prompt. Bigger models = more accurate but slower (first use loads the model).">
+        reranker <select id="reranker"><option value="">loading…</option></select>
+      </span>
+      <span id="tempCtrl" title="Higher = more like real ChatGPT/Claude sampling (less deterministic answer ordering). Lower = more repeatable.">
+        temp <input id="temp" type="range" min="0" max="1.5" step="0.1" value="1.0" />
+        <span id="tempVal">1.0</span>
+      </span>
+      <button id="send">Send</button>
+    </div>
+  </div>
+  <div id="debug">
+    <h2>Debug: Retrieval pool + prompt per turn</h2>
+    <div id="debugBody"></div>
+  </div>
+
+<script>
+const messagesEl = document.getElementById("messages");
+const debugBody = document.getElementById("debugBody");
+const qEl = document.getElementById("q");
+const sendBtn = document.getElementById("send");
+const tempEl = document.getElementById("temp");
+const tempValEl = document.getElementById("tempVal");
+tempEl.addEventListener("input", () => { tempValEl.textContent = parseFloat(tempEl.value).toFixed(1); });
+
+const rerankerEl = document.getElementById("reranker");
+function refreshRerankerOptions() {
+  const current = rerankerEl.value;
+  fetch("/api/rerankers").then(r => r.json()).then(data => {
+    rerankerEl.innerHTML = "";
+    (data.choices || []).forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c.id;
+      opt.textContent = c.label + (c.loaded ? " ✓ loaded" : "");
+      rerankerEl.appendChild(opt);
+    });
+    rerankerEl.value = current || data.default;
+  }).catch(() => {
+    if (!rerankerEl.options.length) rerankerEl.innerHTML = '<option value="">default</option>';
+  });
+}
+refreshRerankerOptions();
+
+const modelEl = document.getElementById("model");
+function refreshModelOptions() {
+  const current = modelEl.value;
+  fetch("/api/models").then(r => r.json()).then(data => {
+    modelEl.innerHTML = "";
+    (data.choices || []).forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c.id;
+      opt.textContent = c.label + (c.available ? "" : " (no key)");
+      opt.disabled = !c.available;
+      modelEl.appendChild(opt);
+    });
+    modelEl.value = current || data.default;
+  }).catch(() => {
+    if (!modelEl.options.length) modelEl.innerHTML = '<option value="">default</option>';
+  });
+}
+refreshModelOptions();
+
+function addMessage(role, html, meta, isMarkdown) {
+  const div = document.createElement("div");
+  div.className = "msg " + role;
+  if (isMarkdown) {
+    const mdDiv = document.createElement("div");
+    mdDiv.className = "md";
+    mdDiv.innerHTML = marked.parse(html);
+    div.appendChild(mdDiv);
+  } else {
+    div.textContent = html;
+  }
+  if (meta) {
+    const m = document.createElement("div");
+    m.className = "meta";
+    m.textContent = meta;
+    div.appendChild(m);
+  }
+  messagesEl.appendChild(div);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+  return div;
+}
+
+function buildChunkEl(c) {
+  const chunk = document.createElement("div");
+  chunk.className = "chunk" + (c.used ? "" : " unused");
+
+  const head = document.createElement("div");
+  head.className = "head";
+  const headLeft = document.createElement("div");
+  headLeft.className = "head-left";
+  const rankBadge = document.createElement("span");
+  rankBadge.className = "rank-badge";
+  rankBadge.textContent = "#" + c.rank;
+  const usedBadge = document.createElement("span");
+  usedBadge.className = c.used ? "used-badge" : "unused-badge";
+  usedBadge.textContent = c.used ? "USED" : "not used";
+  const domain = document.createElement("span");
+  domain.className = "domain";
+  domain.textContent = c.domain;
+  headLeft.appendChild(rankBadge);
+  headLeft.appendChild(usedBadge);
+  headLeft.appendChild(domain);
+  const score = document.createElement("span");
+  score.className = "score";
+  score.textContent = "rerank " + c.score.toFixed(3);
+  head.appendChild(headLeft);
+  head.appendChild(score);
+  chunk.appendChild(head);
+
+  const barTrack = document.createElement("div");
+  barTrack.className = "score-bar-track";
+  const barFill = document.createElement("div");
+  barFill.className = "score-bar-fill";
+  barFill.style.width = Math.max(c.score_pct, 3) + "%";
+  barTrack.appendChild(barFill);
+  chunk.appendChild(barTrack);
+
+  if (c.embed_score !== undefined) {
+    const scoreDetail = document.createElement("div");
+    scoreDetail.className = "score-detail";
+    scoreDetail.textContent = `embed cosine: ${c.embed_score.toFixed(4)} · RRF fusion: ${c.rrf_score.toFixed(4)} · cross-encoder rerank: ${c.score.toFixed(3)}`;
+    chunk.appendChild(scoreDetail);
+  }
+
+  if (c.matched_subqueries && c.matched_subqueries.length) {
+    const matched = document.createElement("div");
+    matched.className = "matched-tags";
+    c.matched_subqueries.forEach(sq => {
+      const tag = document.createElement("span");
+      tag.className = "matched-tag";
+      tag.textContent = sq;
+      matched.appendChild(tag);
+    });
+    chunk.appendChild(matched);
+  }
+
+  const term = document.createElement("div");
+  term.className = "term";
+  term.textContent = `query term: "${c.term}" · chunk ${c.chunk_index + 1}/${c.total_chunks_in_doc} · id ${c.chunk_id}`;
+  chunk.appendChild(term);
+
+  const url = document.createElement("div");
+  url.className = "url";
+  const a = document.createElement("a");
+  a.href = c.url; a.target = "_blank"; a.textContent = c.url;
+  url.appendChild(a);
+  chunk.appendChild(url);
+
+  const text = document.createElement("div");
+  text.className = "text";
+  text.textContent = c.text + (c.text_truncated ? " […]" : "");
+  text.onclick = () => text.classList.toggle("expanded");
+  chunk.appendChild(text);
+
+  const hint = document.createElement("div");
+  hint.className = "expand-hint";
+  hint.textContent = "click to expand/collapse";
+  chunk.appendChild(hint);
+
+  return chunk;
+}
+
+function addDebugTurn(data) {
+  const details = document.createElement("details");
+  details.className = "dbg-turn";
+  details.open = true;
+
+  const summary = document.createElement("summary");
+  summary.textContent = `Q: ${data.query} (${(data.subqueries || []).length} searches)`;
+  details.appendChild(summary);
+
+  const timing = document.createElement("div");
+  timing.className = "dbg-timing";
+  const left = document.createElement("span");
+  left.textContent = `plan ${data.timing.decompose_s}s · retrieve ${data.timing.retrieve_s}s · rerank ${data.timing.rerank_s}s · generate ${data.timing.generate_s}s · total ${data.timing.total_s}s`;
+  const right = document.createElement("span");
+  right.textContent = `${data.model_label || data.model} · ${data.reranker_label || "reranker"} · temp ${data.temperature} · pool ${data.pool_size}, used ${data.top_k}`;
+  timing.appendChild(left);
+  timing.appendChild(right);
+  details.appendChild(timing);
+
+  const subqLabel = document.createElement("div");
+  subqLabel.className = "section-label";
+  subqLabel.textContent = "Decomposed searches";
+  details.appendChild(subqLabel);
+  const subqChips = document.createElement("div");
+  subqChips.className = "subq-chips";
+  (data.subqueries || []).forEach(sq => {
+    const chip = document.createElement("span");
+    chip.className = "subq-chip";
+    chip.textContent = sq;
+    subqChips.appendChild(chip);
+  });
+  details.appendChild(subqChips);
+
+  const usedLabel = document.createElement("div");
+  usedLabel.className = "section-label";
+  usedLabel.textContent = `Used in prompt (top ${data.top_k}, by cross-encoder rerank score)`;
+  details.appendChild(usedLabel);
+  (data.candidates || []).filter(c => c.used).forEach(c => details.appendChild(buildChunkEl(c)));
+
+  const otherLabel = document.createElement("div");
+  otherLabel.className = "section-label";
+  otherLabel.textContent = `Other RRF-fused candidates (reranked lower, not sent to model)`;
+  details.appendChild(otherLabel);
+  (data.candidates || []).filter(c => !c.used).forEach(c => details.appendChild(buildChunkEl(c)));
+
+  const toggle = document.createElement("div");
+  toggle.className = "prompt-toggle";
+  toggle.textContent = "Show full prompt sent to Gemma 4";
+  const promptFull = document.createElement("div");
+  promptFull.className = "prompt-full";
+  promptFull.textContent = data.prompt;
+  toggle.onclick = () => {
+    promptFull.style.display = promptFull.style.display === "block" ? "none" : "block";
+  };
+  details.appendChild(toggle);
+  details.appendChild(promptFull);
+
+  debugBody.prepend(details);
+}
+
+function addStep(container, text, cls) {
+  const p = document.createElement("div");
+  p.className = "step" + (cls ? " " + cls : "");
+  p.textContent = text;
+  container.appendChild(p);
+  return p;
+}
+
+async function send() {
+  const query = qEl.value.trim();
+  if (!query) return;
+  qEl.value = "";
+  sendBtn.disabled = true;
+  addMessage("user", query, null, false);
+
+  const botDiv = document.createElement("div");
+  botDiv.className = "msg bot";
+  const searchLog = document.createElement("details");
+  searchLog.className = "search-log";
+  searchLog.open = true;
+  const searchSummary = document.createElement("summary");
+  searchSummary.textContent = "Planning searches...";
+  const searchSteps = document.createElement("div");
+  searchSteps.className = "search-steps";
+  searchLog.appendChild(searchSummary);
+  searchLog.appendChild(searchSteps);
+  botDiv.appendChild(searchLog);
+  const answerDiv = document.createElement("div");
+  answerDiv.className = "md";
+  answerDiv.style.display = "none";
+  botDiv.appendChild(answerDiv);
+  messagesEl.appendChild(botDiv);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+
+  const searchingSteps = {};
+
+  try {
+    const temperature = parseFloat(tempEl.value);
+    const reranker = rerankerEl.value || undefined;
+    const model = modelEl.value || undefined;
+    const res = await fetch("/api/chat/stream", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query, temperature, reranker, model }),
+    });
+    if (!res.ok || !res.body) throw new Error("HTTP " + res.status);
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = "";
+    let finalData = null;
+
+    const handleEvent = (evt) => {
+      if (evt.type === "status") {
+        searchSummary.textContent = evt.msg;
+        const icon = evt.stage === "reading" ? "📚 " : evt.stage === "generating" ? "✍️ " : evt.stage === "reranking" ? "🎯 " : "🧭 ";
+        addStep(searchSteps, icon + evt.msg);
+      } else if (evt.type === "decomposition") {
+        const wrap = document.createElement("div");
+        wrap.className = "step step-decomp";
+        const label = document.createElement("div");
+        label.className = "decomp-label";
+        label.textContent = `🧭 Planned ${evt.subqueries.length} searches:`;
+        wrap.appendChild(label);
+        evt.subqueries.forEach((sq, i) => {
+          const l = document.createElement("div");
+          l.className = "decomp-line";
+          l.textContent = `${i + 1}. "${sq}"`;
+          wrap.appendChild(l);
+        });
+        searchSteps.appendChild(wrap);
+      } else if (evt.type === "searching") {
+        searchSummary.textContent = `Searching "${evt.subquery}" (${evt.index + 1}/${evt.total})...`;
+        searchingSteps[evt.index] = addStep(searchSteps, `🔎 Searching "${evt.subquery}"...`);
+      } else if (evt.type === "search_result") {
+        const top = evt.chunks[0];
+        const text = `✅ "${evt.subquery}" → ${evt.count} passages` + (top ? ` (top: ${top.domain}, score ${top.score.toFixed(3)})` : "");
+        const el = searchingSteps[evt.index];
+        if (el) { el.textContent = text; el.classList.add("step-done"); }
+        else addStep(searchSteps, text, "step-done");
+      } else if (evt.type === "final") {
+        finalData = evt;
+        searchLog.open = false;
+        searchSummary.textContent = `Searched ${evt.retrieved.length} passages across ${evt.domains.length} domains, ${evt.subqueries.length} sub-queries`;
+        answerDiv.style.display = "block";
+        if (evt.error) {
+          answerDiv.textContent = "Error: " + evt.error;
+        } else {
+          answerDiv.innerHTML = marked.parse(evt.answer || "");
+          if (evt.domains && evt.domains.length) {
+            const chips = document.createElement("div");
+            chips.className = "citations";
+            evt.domains.forEach(d => {
+              const url = (evt.retrieved.find(r => r.domain === d) || {}).url || "#";
+              const pill = document.createElement("a");
+              pill.className = "citation-pill";
+              pill.href = url; pill.target = "_blank";
+              pill.textContent = d;
+              chips.appendChild(pill);
+            });
+            botDiv.appendChild(chips);
+          }
+        }
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = `${evt.subqueries.length} searches · ${evt.model_label || evt.model} · ${evt.pool_size} candidates (RRF) → ${evt.reranker_label || "reranked"} → ${evt.top_k} used · temp ${evt.temperature} · ${evt.timing.total_s}s total (plan ${evt.timing.decompose_s}s, retrieve ${evt.timing.retrieve_s}s, rerank ${evt.timing.rerank_s}s, generate ${evt.timing.generate_s}s)`;
+        botDiv.appendChild(meta);
+        refreshRerankerOptions();
+      }
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    };
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const lines = buf.split("\n");
+      buf = lines.pop();
+      for (const l of lines) {
+        if (l.trim()) handleEvent(JSON.parse(l));
+      }
+    }
+    if (buf.trim()) handleEvent(JSON.parse(buf));
+    if (finalData) addDebugTurn(finalData);
+  } catch (e) {
+    searchSummary.textContent = "Search failed";
+    addStep(searchSteps, "❌ " + e.message);
+    answerDiv.style.display = "block";
+    answerDiv.textContent = "Request failed: " + e.message;
+  } finally {
+    sendBtn.disabled = false;
+    qEl.focus();
+  }
+}
+
+sendBtn.addEventListener("click", send);
+qEl.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") send();
+});
+</script>
+</body>
+</html>

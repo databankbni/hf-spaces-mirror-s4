@@ -1,0 +1,46 @@
+import Sidenote from "../../../components/Sidenote.astro";
+import Note from "../../../components/Note.astro";
+import Wide from "../../../components/Wide.astro";
+import Video from "../../../components/Video.astro";
+
+Flashy demos of robotic systems are popping up on our feeds almost every day, showing robots that can [build boxes](https://www.youtube.com/watch?v=_GjunG1aGi4), [clean offices](https://www.youtube.com/watch?v=h6hTw6_7NlA), and [do household tasks](https://www.youtube.com/watch?v=jjOfpsMRhL4). But we typically don't know how these systems were actually built and trained, and in some cases whether it's really the robot operating or a teleoperator behind the scenes.
+
+How does a field collaboratively learn to build better and more trustworthy robots if most systems are shrouded in mystery?
+
+To change this, we trained a robot on a challenging but highly requested task: **cloth folding**. We built and trained a bimanual robot that achieves **90% success rate** on folding a random t-shirt.
+
+<Video src="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/lerobot/level2.mp4" />
+
+<p style="text-align: center; color: var(--muted-color); font-size: 0.85rem; margin-top: 0;">Autonomous folding of crumpled t-shirts (Level 2)</p>
+
+--------
+
+To get there we used **8 bimanual robot setups**, spent **~131 hours** collecting demonstrations, and used **5,000+ GPU hours** across dozens of training runs. And to lift the veil on building end-to-end realistic robotic use cases, this blog walks through every step:
+
+- **Hardware**: which robot, cameras, and teleop system to use
+- **Data collection**: how to collect and filter high-quality demonstrations
+- **Training recipes**: which model architecture and hyperparameters work
+- **Experiments**: careful ablations to improve the overall pipeline
+- **Evaluation**: what metrics give good signal and are reliable enough
+- **Takeaways**: what we learned and what we'd do differently next time
+
+This post aims to serve as a **blueprint for building real-world robotic learning systems** with current open-source tools. Whether you are in industry, research, or your garage, this guide will help you move beyond simple toy projects.
+
+<Note variant="success">
+  This project was made possible entirely by [LeRobot](https://github.com/huggingface/lerobot). Everything discussed in this blog is available in [LeRobot v0.5.1](https://github.com/huggingface/lerobot/releases/tag/v0.5.1) and ready for the community to use.
+</Note>
+
+All resources from this project are open-source:
+| Resource | Link |
+|:---|:---|
+| **Model** | [HF Hub](https://huggingface.co/lerobot-data-collection/folding_final) |
+| **SARM Reward** | [HF Hub](https://huggingface.co/lerobot-data-collection/folding_sarm_reward) |
+| **Dataset** | [Full](https://huggingface.co/datasets/lerobot/full_folding) / [HQ](https://huggingface.co/datasets/lerobot/high_quality_folding) |
+| **OpenArm Mini** | [GitHub](https://github.com/pkooij/open-arms-mini) |
+
+
+So we want to build a robot to fold clothes, but what kind of robot should we use? A humanoid? A single arm? Or something else? Let’s have a look at the design choices around the hardware.
+
+<Sidenote>
+  If you have questions, join our <a href="https://discord.com/invite/q8Dzzpym3f" target="_blank">Discord</a>!
+</Sidenote>

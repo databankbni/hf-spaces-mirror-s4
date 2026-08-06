@@ -1,0 +1,41 @@
+import numpy as np
+import json
+
+# Plate dimensions (60 cm diameter)
+plate_radius = 30.0  # cm
+
+# Example coil_coords_2d as numpy array (89, 2) – replace with your actual data
+coil_coords_2d = np.array([...])  # shape (89, 2)
+
+# Normalize embedding coordinates to range [-1, 1] in each axis
+x_min, x_max = coil_coords_2d[:, 0].min(), coil_coords_2d[:, 0].max()
+y_min, y_max = coil_coords_2d[:, 1].min(), coil_coords_2d[:, 1].max()
+
+x_norm = 2 * (coil_coords_2d[:, 0] - x_min) / (x_max - x_min) - 1
+y_norm = 2 * (coil_coords_2d[:, 1] - y_min) / (y_max - y_min) - 1
+
+# Map to plate: (r, theta)
+r = plate_radius * np.sqrt(x_norm**2 + y_norm**2)          # radial distance
+theta = np.arctan2(y_norm, x_norm)                         # angle in radians
+
+# Build JSON structure
+coil_data = {
+    "num_coils": 89,
+    "drive_frequency_hz": 963.0,
+    "plate_radius_cm": plate_radius,
+    "coils": [
+        {
+            "index": int(i),
+            "r_cm": float(r[i]),
+            "theta_rad": float(theta[i]),
+            "theta_deg": float(np.degrees(theta[i]))
+        }
+        for i in range(89)
+    ]
+}
+
+# Save to file
+with open("coil_positions_89.json", "w") as f:
+    json.dump(coil_data, f, indent=2)
+
+print("coil_positions_89.json written.")

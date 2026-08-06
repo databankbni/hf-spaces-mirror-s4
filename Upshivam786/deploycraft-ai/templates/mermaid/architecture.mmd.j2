@@ -1,0 +1,17 @@
+graph TD
+{% for node in nodes %}
+    {{ node.id }}["{{ node.label }}"]:::{{ node.kind }}
+{% endfor %}
+
+{% for edge in edges %}
+    {{ edge.source }} {{ '-.->' if edge.style == 'dashed' else '-->' }}{% if edge.label %}|{{ edge.label }}|{% endif %} {{ edge.target }}
+{% endfor %}
+
+    classDef entry fill:#1b1e27,stroke:#6366f1,color:#e6e8ee,stroke-width:2px;
+    classDef network fill:#1b1e27,stroke:#38bdf8,color:#e6e8ee,stroke-width:2px;
+    classDef compute fill:#1b1e27,stroke:#22c55e,color:#e6e8ee,stroke-width:2px;
+    classDef cache fill:#1b1e27,stroke:#f97316,color:#e6e8ee,stroke-width:2px;
+    classDef database fill:#1b1e27,stroke:#eab308,color:#e6e8ee,stroke-width:2px;
+    classDef vector fill:#1b1e27,stroke:#ec4899,color:#e6e8ee,stroke-width:2px;
+    classDef monitoring fill:#1b1e27,stroke:#a855f7,color:#e6e8ee,stroke-width:2px;
+    classDef cicd fill:#1b1e27,stroke:#64748b,color:#e6e8ee,stroke-width:2px;

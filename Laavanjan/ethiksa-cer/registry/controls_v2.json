@@ -1,0 +1,1287 @@
+[
+  {
+    "id": "GOV-01",
+    "pillar": "Governance & Accountability",
+    "tier": 1,
+    "auto": true,
+    "plugins": [
+      "governance_scanner",
+      "ci_security_scanner",
+      "docs_scanner"
+    ],
+    "conditions": [
+      "A specific person or team is named as accountable for this system.",
+      "Code changes require approval from the named owner (CODEOWNERS or CI gate)."
+    ],
+    "cer_observability": "T1"
+  },
+  {
+    "id": "GOV-02",
+    "pillar": "Governance & Accountability",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "docs_scanner"
+    ],
+    "conditions": [
+      "Documentation says what the system is for.",
+      "Documentation says who the intended users are.",
+      "Documentation says what the system should NOT be used for."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "GOV-03",
+    "pillar": "Governance & Accountability",
+    "tier": 3,
+    "auto": false,
+    "plugins": [
+      "Supplement"
+    ],
+    "conditions": [
+      "A stakeholder impact assessment document is declared at a known path."
+    ],
+    "cer_observability": "T3",
+    "supplement_prompt": "Where is the stakeholder impact assessment document for this system?",
+    "artefact_type_expected": "E4"
+  },
+  {
+    "id": "GOV-04",
+    "pillar": "Governance & Accountability",
+    "tier": 3,
+    "auto": false,
+    "plugins": [
+      "Supplement"
+    ],
+    "conditions": [
+      "An initial project risk assessment document is declared at a known path."
+    ],
+    "cer_observability": "T3",
+    "supplement_prompt": "Where is the initial project risk assessment document?",
+    "artefact_type_expected": "E4"
+  },
+  {
+    "id": "GOV-05",
+    "pillar": "Governance & Accountability",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "governance_scanner",
+      "oversight_code_scanner"
+    ],
+    "conditions": [
+      "Documentation names who oversees the system's operation.",
+      "Code enforces those oversight roles (role checks or approval gates)."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "GOV-06",
+    "pillar": "Governance & Accountability",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "governance_scanner"
+    ],
+    "conditions": [
+      "An incident response document exists.",
+      "Contacts to escalate to are listed by severity level.",
+      "Severity levels are defined (e.g. P0/P1/P2 or critical/major/minor)."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "GOV-07",
+    "pillar": "Governance & Accountability",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "governance_scanner",
+      "ci_security_scanner"
+    ],
+    "conditions": [
+      "A monitoring schedule with a stated cadence exists.",
+      "A monitoring workflow is set up in code (cron job, GitHub Action, etc.)."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "GOV-08",
+    "pillar": "Governance & Accountability",
+    "tier": 3,
+    "auto": false,
+    "plugins": [
+      "Supplement"
+    ],
+    "conditions": [
+      "A change management or version policy document is declared."
+    ],
+    "cer_observability": "T3",
+    "supplement_prompt": "Where is the change management or version governance policy?",
+    "artefact_type_expected": "E3"
+  },
+  {
+    "id": "GOV-09",
+    "pillar": "Governance & Accountability",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "governance_scanner"
+    ],
+    "conditions": [
+      "Policy says to re-evaluate when the model changes.",
+      "Policy says to re-evaluate when the data changes.",
+      "Policy says to re-evaluate when the deployment changes.",
+      "Policy says to re-evaluate after a serious incident."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "GOV-10",
+    "pillar": "Governance & Accountability",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "docs_scanner"
+    ],
+    "conditions": [
+      "Documentation lists the regulations that apply to this system.",
+      "Each regulation is mapped to how the system handles it."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "RISK-01",
+    "pillar": "Risk Management & Impact Assessment",
+    "tier": 2,
+    "auto": false,
+    "plugins": [
+      "risk_document_scanner",
+      "docs_scanner"
+    ],
+    "conditions": [
+      "Documents the application domain (e.g. healthcare, finance).",
+      "Lists the stakeholders the system affects.",
+      "Describes the scale — users, decisions per day, or data volume.",
+      "Describes the environment the system runs in."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "RISK-02",
+    "pillar": "Risk Management & Impact Assessment",
+    "tier": 2,
+    "auto": false,
+    "plugins": [
+      "risk_document_scanner",
+      "docs_scanner"
+    ],
+    "conditions": [
+      "States the system's risk tier (low, medium, or high).",
+      "Explains the reasoning behind that risk tier."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "RISK-03",
+    "pillar": "Risk Management & Impact Assessment",
+    "tier": 2,
+    "auto": false,
+    "plugins": [
+      "risk_document_scanner",
+      "docs_scanner"
+    ],
+    "conditions": [
+      "Lists the ethical impacts the system could have.",
+      "Ranks the impacts from most to least important.",
+      "Describes how each impact will be reduced."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "RISK-04",
+    "pillar": "Risk Management & Impact Assessment",
+    "tier": 3,
+    "auto": false,
+    "plugins": [
+      "risk_document_scanner",
+      "Supplement"
+    ],
+    "conditions": [
+      "A residual risk acceptance record signed by the owner is declared."
+    ],
+    "cer_observability": "T3",
+    "supplement_prompt": "Where is the residual risk acceptance record signed by the accountable owner?",
+    "artefact_type_expected": "E1"
+  },
+  {
+    "id": "RISK-05",
+    "pillar": "Risk Management & Impact Assessment",
+    "tier": 3,
+    "auto": false,
+    "plugins": [
+      "risk_document_scanner",
+      "Supplement"
+    ],
+    "conditions": [
+      "A maintained project risk register is declared at a known path."
+    ],
+    "cer_observability": "T3",
+    "supplement_prompt": "Where is the maintained project risk register (file path)?",
+    "artefact_type_expected": "E8"
+  },
+  {
+    "id": "RISK-06",
+    "pillar": "Risk Management & Impact Assessment",
+    "tier": 3,
+    "auto": false,
+    "plugins": [
+      "risk_document_scanner",
+      "Supplement"
+    ],
+    "conditions": [
+      "A formal definition of when to reassess risk is declared."
+    ],
+    "cer_observability": "T3",
+    "supplement_prompt": "Where is the formal definition of reassessment triggers?",
+    "artefact_type_expected": "E3"
+  },
+  {
+    "id": "HUMO-01",
+    "pillar": "Human Oversight & Recourse",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "oversight_code_scanner"
+    ],
+    "conditions": [
+      "Specific oversight roles are named (not just \"the team\").",
+      "Required skills or qualifications for each role are listed.",
+      "How a person gets assigned to each role is described."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "HUMO-02",
+    "pillar": "Human Oversight & Recourse",
+    "tier": 1,
+    "auto": true,
+    "plugins": [
+      "oversight_code_scanner",
+      "authz_scanner"
+    ],
+    "conditions": [
+      "Code lets a human pause, override, or stop a decision.",
+      "Every critical decision path calls that intervention code.",
+      "A bypass route lets a human take over when needed."
+    ],
+    "cer_observability": "T1"
+  },
+  {
+    "id": "HUMO-03",
+    "pillar": "Human Oversight & Recourse",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "oversight_code_scanner",
+      "recourse_fairness_scanner"
+    ],
+    "conditions": [
+      "Users have a way to appeal a decision (endpoint or UI page).",
+      "The appeal process is documented."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "HUMO-04",
+    "pillar": "Human Oversight & Recourse",
+    "tier": 1,
+    "auto": true,
+    "plugins": [
+      "fallback_scanner",
+      "oversight_code_scanner"
+    ],
+    "conditions": [
+      "Critical paths have a timeout.",
+      "Retry logic exists for transient failures.",
+      "The system can choose not to decide when confidence is low."
+    ],
+    "cer_observability": "T1"
+  },
+  {
+    "id": "HUMO-05",
+    "pillar": "Human Oversight & Recourse",
+    "tier": 3,
+    "auto": false,
+    "plugins": [
+      "Supplement"
+    ],
+    "conditions": [
+      "A support SLA or dispute-resolution timeline document is declared."
+    ],
+    "cer_observability": "T3",
+    "supplement_prompt": "Where is the support SLA or dispute-resolution timeline document?",
+    "artefact_type_expected": "E3"
+  },
+  {
+    "id": "HUMO-06",
+    "pillar": "Human Oversight & Recourse",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "authz_scanner",
+      "oversight_code_scanner"
+    ],
+    "conditions": [
+      "Human approval is required on every high-risk decision path.",
+      "Design docs describe these human approval gates."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "HUMO-07",
+    "pillar": "Human Oversight & Recourse",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "authz_scanner",
+      "oversight_code_scanner"
+    ],
+    "conditions": [
+      "Every important decision has a human review step.",
+      "No path lets the AI make a final consequential decision alone."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "PRIV-01",
+    "pillar": "Data Governance & Privacy",
+    "tier": 1,
+    "auto": true,
+    "plugins": [
+      "privacy_log_scanner",
+      "pii_classifier"
+    ],
+    "conditions": [
+      "Logs avoid storing personal info like names, emails, or user IDs.",
+      "Database schemas only collect fields the app actually uses.",
+      "Sensitive data is masked or filtered as soon as it's collected."
+    ],
+    "cer_observability": "T1"
+  },
+  {
+    "id": "PRIV-02",
+    "pillar": "Data Governance & Privacy",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "docs_scanner"
+    ],
+    "conditions": [
+      "The legal basis for using data is documented or configured.",
+      "The basis type is stated (consent, contract, legitimate interest, etc.).",
+      "The scope of what's processed is clearly defined."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "PRIV-03",
+    "pillar": "Data Governance & Privacy",
+    "tier": 1,
+    "auto": true,
+    "plugins": [
+      "disclosure_scanner",
+      "docs_scanner"
+    ],
+    "conditions": [
+      "The UI tells users they're interacting with AI.",
+      "The UI tells users how their data is used.",
+      "The same information is also in the documentation."
+    ],
+    "cer_observability": "T1"
+  },
+  {
+    "id": "PRIV-04",
+    "pillar": "Data Governance & Privacy",
+    "tier": 1,
+    "auto": true,
+    "plugins": [
+      "retention_scanner"
+    ],
+    "conditions": [
+      "User data has a defined expiry time (TTL config).",
+      "Users can request deletion via an endpoint or a scheduled job.",
+      "A retention policy document exists."
+    ],
+    "cer_observability": "T1"
+  },
+  {
+    "id": "PRIV-05",
+    "pillar": "Data Governance & Privacy",
+    "tier": 1,
+    "auto": true,
+    "plugins": [
+      "access_control_scanner"
+    ],
+    "conditions": [
+      "Access control (e.g. RBAC) is implemented in code.",
+      "Every data, model, and prompt endpoint enforces access control before serving a request.",
+      "Permissions follow least-privilege, with no default or unreviewed over-access."
+    ],
+    "cer_observability": "T1"
+  },
+  {
+    "id": "PRIV-06",
+    "pillar": "Data Governance & Privacy",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "docs_scanner",
+      "dependency_scanner"
+    ],
+    "conditions": [
+      "Documentation says where the training data came from.",
+      "Documentation states the data licence.",
+      "Documentation states what the data can and can't be used for."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "PRIV-07",
+    "pillar": "Data Governance & Privacy",
+    "tier": 3,
+    "auto": false,
+    "plugins": [
+      "Supplement"
+    ],
+    "conditions": [
+      "A cross-border data transfer assessment is declared (if data crosses borders)."
+    ],
+    "cer_observability": "T3",
+    "supplement_prompt": "Where is the cross-border data transfer assessment (if applicable)?",
+    "artefact_type_expected": "E9"
+  },
+  {
+    "id": "PRIV-08",
+    "pillar": "Data Governance & Privacy",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "docs_scanner"
+    ],
+    "conditions": [
+      "Describes the de-identification method (e.g. hashing, generalisation).",
+      "Describes how that method was tested or validated.",
+      "States the privacy guarantee (e.g. k-anonymity = 5, ε = 0.5)."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "PRIV-09",
+    "pillar": "Data Governance & Privacy",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "synthetic_data_scanner"
+    ],
+    "conditions": [
+      "Synthetic data generation is configured in code.",
+      "Documentation explains where the synthetic data comes from.",
+      "Bias risks from synthetic data have been assessed.",
+      "Limitations of using synthetic data are disclosed."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "FAIR-01",
+    "pillar": "Fairness & Non-Discrimination",
+    "tier": 1,
+    "auto": true,
+    "plugins": [
+      "fairness_artifact_scanner"
+    ],
+    "conditions": [
+      "A fairness evaluation script or notebook exists.",
+      "Protected groups (e.g. age, gender, race) are named.",
+      "Metrics are computed separately for each protected group."
+    ],
+    "cer_observability": "T1"
+  },
+  {
+    "id": "FAIR-02",
+    "pillar": "Fairness & Non-Discrimination",
+    "tier": 1,
+    "auto": true,
+    "plugins": [
+      "fairness_artifact_scanner"
+    ],
+    "conditions": [
+      "The bias testing plan names which groups to test.",
+      "The plan defines which fairness metrics to use.",
+      "The plan sets numeric thresholds for acceptable bias."
+    ],
+    "cer_observability": "T1"
+  },
+  {
+    "id": "FAIR-03",
+    "pillar": "Fairness & Non-Discrimination",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "fairness_artifact_scanner"
+    ],
+    "conditions": [
+      "A bias test result file contains numeric metric values.",
+      "Results include a written interpretation.",
+      "An outcome is documented (accept, reject, or iterate)."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "FAIR-04",
+    "pillar": "Fairness & Non-Discrimination",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "recourse_fairness_scanner"
+    ],
+    "conditions": [
+      "A bias mitigation library is imported in code.",
+      "A mitigation experiment script or notebook exists.",
+      "Trade-offs of the mitigation are documented."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "FAIR-05",
+    "pillar": "Fairness & Non-Discrimination",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "recourse_fairness_scanner"
+    ],
+    "conditions": [
+      "A threshold configuration file exists.",
+      "It names a specific parity metric (e.g. demographic parity).",
+      "It defines which groups are compared.",
+      "It sets numeric threshold values."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "FAIR-06",
+    "pillar": "Fairness & Non-Discrimination",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "recourse_fairness_scanner"
+    ],
+    "conditions": [
+      "A fairness monitoring script exists.",
+      "Monitoring runs on a schedule (cron or CI).",
+      "Results are broken down by protected group."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "FAIR-07",
+    "pillar": "Fairness & Non-Discrimination",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "recourse_fairness_scanner"
+    ],
+    "conditions": [
+      "An appeals endpoint or handler exists in code.",
+      "The recourse process has a documented timeline.",
+      "How outcomes are handled is documented."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "TRAN-01",
+    "pillar": "Transparency & Explainability",
+    "tier": 1,
+    "auto": true,
+    "plugins": [
+      "disclosure_scanner",
+      "moderation_scanner"
+    ],
+    "conditions": [
+      "AI disclosure text appears in the UI code.",
+      "The documentation matches what the UI says."
+    ],
+    "cer_observability": "T1"
+  },
+  {
+    "id": "TRAN-02",
+    "pillar": "Transparency & Explainability",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "docs_scanner"
+    ],
+    "conditions": [
+      "Documentation describes how the system can fail.",
+      "Documentation describes when the system is uncertain.",
+      "User-facing text for these limitations is provided."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "TRAN-03",
+    "pillar": "Transparency & Explainability",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "docs_scanner",
+      "grounding_scanner"
+    ],
+    "conditions": [
+      "An explainability approach is documented.",
+      "An explanation endpoint or library is present in code.",
+      "Documentation explains why this approach fits the system."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "TRAN-04",
+    "pillar": "Transparency & Explainability",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "docs_scanner"
+    ],
+    "conditions": [
+      "A model card is present.",
+      "A system description is present.",
+      "Assumptions are documented.",
+      "Intended and prohibited uses are stated."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "TRAN-05",
+    "pillar": "Transparency & Explainability",
+    "tier": 1,
+    "auto": true,
+    "plugins": [
+      "traceability_scanner"
+    ],
+    "conditions": [
+      "Every request gets a trace ID at the entry point.",
+      "Audit logs are written on each decision path."
+    ],
+    "cer_observability": "T1"
+  },
+  {
+    "id": "TRAN-06",
+    "pillar": "Transparency & Explainability",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "traceability_scanner"
+    ],
+    "conditions": [
+      "The decision log schema includes a rationale field.",
+      "Logged rationales are structured enough to reconstruct decisions."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "TRAN-07",
+    "pillar": "Transparency & Explainability",
+    "tier": 1,
+    "auto": true,
+    "plugins": [
+      "disclosure_scanner"
+    ],
+    "conditions": [
+      "Code includes a way to truthfully disclose AI identity when asked.",
+      "No code or prompt denies being AI or pretends to be human."
+    ],
+    "cer_observability": "T1"
+  },
+  {
+    "id": "TRAN-08",
+    "pillar": "Transparency & Explainability",
+    "tier": 1,
+    "auto": true,
+    "plugins": [
+      "content_provenance_scanner"
+    ],
+    "conditions": [
+      "A provenance marking or watermarking library is present.",
+      "Generated outputs have provenance metadata attached."
+    ],
+    "cer_observability": "T1"
+  },
+  {
+    "id": "SAFE-01",
+    "pillar": "Safety, Robustness & Reliability",
+    "tier": 1,
+    "auto": true,
+    "plugins": [
+      "docs_scanner",
+      "robustness_test_scanner"
+    ],
+    "conditions": [
+      "Safety requirements are documented.",
+      "Input validation runs on every external endpoint."
+    ],
+    "cer_observability": "T1"
+  },
+  {
+    "id": "SAFE-02",
+    "pillar": "Safety, Robustness & Reliability",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "robustness_test_scanner"
+    ],
+    "conditions": [
+      "Edge-case test files exist.",
+      "Tests cover scenarios beyond the happy path.",
+      "Adversarial or abuse cases are tested."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "SAFE-03",
+    "pillar": "Safety, Robustness & Reliability",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "robustness_test_scanner"
+    ],
+    "conditions": [
+      "A distribution-shift evaluation script exists.",
+      "Out-of-distribution test cases are included.",
+      "Robustness results are documented."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "SAFE-04",
+    "pillar": "Safety, Robustness & Reliability",
+    "tier": 1,
+    "auto": true,
+    "plugins": [
+      "fallback_scanner"
+    ],
+    "conditions": [
+      "A timeout is configured on critical paths.",
+      "Retry logic is implemented.",
+      "Fallback behaviour is defined when retries fail.",
+      "An abstention threshold is set."
+    ],
+    "cer_observability": "T1"
+  },
+  {
+    "id": "SAFE-05",
+    "pillar": "Safety, Robustness & Reliability",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "robustness_test_scanner"
+    ],
+    "conditions": [
+      "A red-team report lists the attack scenarios attempted.",
+      "Findings from the red team are documented.",
+      "Remediation responses to those findings are documented."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "SAFE-06",
+    "pillar": "Safety, Robustness & Reliability",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "docs_scanner"
+    ],
+    "conditions": [
+      "Post-deployment harm signals are defined.",
+      "Alerting thresholds for those signals are set.",
+      "A response trigger or runbook is in place."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "SEC-01",
+    "pillar": "Security, Misuse Prevention & Resilience",
+    "tier": 1,
+    "auto": true,
+    "plugins": [
+      "secrets_scanner",
+      "authz_scanner"
+    ],
+    "conditions": [
+      "No hardcoded secrets in production code.",
+      "Auth middleware protects every sensitive route.",
+      "A threat model document exists."
+    ],
+    "cer_observability": "T1"
+  },
+  {
+    "id": "SEC-02",
+    "pillar": "Security, Misuse Prevention & Resilience",
+    "tier": 1,
+    "auto": true,
+    "plugins": [
+      "prompt_injection_scanner",
+      "input_validation_scanner"
+    ],
+    "conditions": [
+      "Code defends against prompt injection in LLM-facing paths.",
+      "Code prevents data exfiltration through LLM responses.",
+      "LLM and agent inputs are validated against a schema."
+    ],
+    "cer_observability": "T1"
+  },
+  {
+    "id": "SEC-03",
+    "pillar": "Security, Misuse Prevention & Resilience",
+    "tier": 1,
+    "auto": true,
+    "plugins": [
+      "dependency_scanner",
+      "sbom_scanner",
+      "ci_security_scanner"
+    ],
+    "conditions": [
+      "Dependencies are pinned in a lockfile.",
+      "An SBOM (software bill of materials) artefact is generated.",
+      "CI scans for committed secrets.",
+      "Branch protection requires PR review before merge."
+    ],
+    "cer_observability": "T1"
+  },
+  {
+    "id": "SEC-04",
+    "pillar": "Security, Misuse Prevention & Resilience",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "rate_limit_scanner"
+    ],
+    "conditions": [
+      "Rate limiting middleware is configured.",
+      "An abuse reporting endpoint exists."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "SEC-05",
+    "pillar": "Security, Misuse Prevention & Resilience",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "ci_security_scanner"
+    ],
+    "conditions": [
+      "A vulnerability management policy is documented.",
+      "Automated dependency updates are set up (Dependabot or Renovate).",
+      "A CVE disclosure process is documented."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "SEC-06",
+    "pillar": "Security, Misuse Prevention & Resilience",
+    "tier": 1,
+    "auto": true,
+    "plugins": [
+      "pre_trained_model_scanner",
+      "dependency_scanner"
+    ],
+    "conditions": [
+      "The pretrained model's licence is documented.",
+      "Known limitations of the model are documented.",
+      "A safety testing record for the model exists.",
+      "A fitness-for-purpose assessment is documented."
+    ],
+    "cer_observability": "T1"
+  },
+  {
+    "id": "SEC-07",
+    "pillar": "Security, Misuse Prevention & Resilience",
+    "tier": 1,
+    "auto": true,
+    "plugins": [
+      "inference_privacy_scanner"
+    ],
+    "conditions": [
+      "A membership inference assessment exists.",
+      "A model inversion analysis exists.",
+      "Risk level and mitigations are documented for both."
+    ],
+    "cer_observability": "T1"
+  },
+  {
+    "id": "DOC-01",
+    "pillar": "Documentation, Traceability & Auditability",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "docs_scanner"
+    ],
+    "conditions": [
+      "Purpose is documented.",
+      "Intended users are documented.",
+      "Scope and assumptions are documented.",
+      "Limitations are documented."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "DOC-02",
+    "pillar": "Documentation, Traceability & Auditability",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "doc_completeness_scanner"
+    ],
+    "conditions": [
+      "Dataset provenance is documented.",
+      "Dataset licence is documented.",
+      "Collection context is documented.",
+      "Use constraints are documented."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "DOC-03",
+    "pillar": "Documentation, Traceability & Auditability",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "doc_completeness_scanner"
+    ],
+    "conditions": [
+      "The model card states intended use.",
+      "The model card states forbidden use.",
+      "The model card describes the evaluation approach."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "DOC-04",
+    "pillar": "Documentation, Traceability & Auditability",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "traceability_scanner"
+    ],
+    "conditions": [
+      "Decision logs record inputs.",
+      "Decision logs record outputs.",
+      "Trace IDs link inputs to outputs.",
+      "Records are detailed enough to reconstruct a decision."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "DOC-05",
+    "pillar": "Documentation, Traceability & Auditability",
+    "tier": 1,
+    "auto": true,
+    "plugins": [
+      "traceability_scanner",
+      "dependency_scanner"
+    ],
+    "conditions": [
+      "Data version is pinned.",
+      "Model version is pinned.",
+      "Prompt version is pinned.",
+      "Code version is pinned, linked via CHANGELOG or version manifest."
+    ],
+    "cer_observability": "T1"
+  },
+  {
+    "id": "DOC-06",
+    "pillar": "Documentation, Traceability & Auditability",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "doc_completeness_scanner"
+    ],
+    "conditions": [
+      "The retention policy defines what's retained.",
+      "The retention policy defines how long it's retained.",
+      "The retention policy defines who can access retained evidence."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "DOC-07",
+    "pillar": "Documentation, Traceability & Auditability",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "doc_completeness_scanner"
+    ],
+    "conditions": [
+      "Logs are configured as append-only or WORM.",
+      "An integrity check (hash chain or tamper detection) is in place."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "DOC-08",
+    "pillar": "Documentation, Traceability & Auditability",
+    "tier": 3,
+    "auto": false,
+    "plugins": [
+      "doc_completeness_scanner",
+      "Supplement"
+    ],
+    "conditions": [
+      "A certification-trace design specification is declared."
+    ],
+    "cer_observability": "T3",
+    "supplement_prompt": "Where is the certification-trace design specification?",
+    "artefact_type_expected": "E4"
+  },
+  {
+    "id": "ACC-01",
+    "pillar": "Accessibility, Inclusion & Human Factors",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "ui_accessibility_scanner"
+    ],
+    "conditions": [
+      "Language accessibility is addressed.",
+      "Disability accessibility is addressed.",
+      "Device accessibility is addressed.",
+      "Usability assumptions are documented."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "ACC-02",
+    "pillar": "Accessibility, Inclusion & Human Factors",
+    "tier": 3,
+    "auto": false,
+    "plugins": [
+      "Supplement"
+    ],
+    "conditions": [
+      "Inclusive design testing evidence is declared (participant or proxy testing)."
+    ],
+    "cer_observability": "T3",
+    "supplement_prompt": "Where is the inclusive design testing evidence (participant or proxy testing record)?",
+    "artefact_type_expected": "E5"
+  },
+  {
+    "id": "ACC-03",
+    "pillar": "Accessibility, Inclusion & Human Factors",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "ui_accessibility_scanner"
+    ],
+    "conditions": [
+      "Over-trust risk is addressed (users trusting AI too much).",
+      "Automation bias risk is addressed (defaulting to AI even when wrong).",
+      "Workflow misuse risk is addressed (using AI outside its scope)."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "ACC-04",
+    "pillar": "Accessibility, Inclusion & Human Factors",
+    "tier": 3,
+    "auto": false,
+    "plugins": [
+      "Supplement"
+    ],
+    "conditions": [
+      "User comprehension validation evidence is declared."
+    ],
+    "cer_observability": "T3",
+    "supplement_prompt": "Where is the user comprehension validation evidence?",
+    "artefact_type_expected": "E5"
+  },
+  {
+    "id": "ACC-05",
+    "pillar": "Accessibility, Inclusion & Human Factors",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "ui_accessibility_scanner",
+      "recourse_fairness_scanner"
+    ],
+    "conditions": [
+      "Vulnerable user protection is documented.",
+      "Code enforces those protections (e.g. age verification, content restrictions)."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "ACC-06",
+    "pillar": "Accessibility, Inclusion & Human Factors",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "recourse_fairness_scanner"
+    ],
+    "conditions": [
+      "A human alternative route exists in code.",
+      "The human alternative is documented as mandatory for consequential decisions."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "ACC-07",
+    "pillar": "Accessibility, Inclusion & Human Factors",
+    "tier": 1,
+    "auto": true,
+    "plugins": [
+      "ui_accessibility_scanner",
+      "disclosure_scanner"
+    ],
+    "conditions": [
+      "No coercive consent patterns are present.",
+      "No pre-ticked opt-in boxes are present.",
+      "No misleading disclosure patterns are present."
+    ],
+    "cer_observability": "T1"
+  },
+  {
+    "id": "ACC-08",
+    "pillar": "Accessibility, Inclusion & Human Factors",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "recourse_fairness_scanner"
+    ],
+    "conditions": [
+      "A support channel is documented.",
+      "An accessible contact endpoint is provided.",
+      "Accessibility of the support channel itself is addressed."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "SOC-01",
+    "pillar": "Societal & Environmental Well-being",
+    "tier": 2,
+    "auto": false,
+    "plugins": [
+      "docs_scanner"
+    ],
+    "conditions": [
+      "The type of societal benefit is stated.",
+      "The beneficiary group is identified.",
+      "Criteria for recognising the benefit are stated."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "SOC-02",
+    "pillar": "Societal & Environmental Well-being",
+    "tier": 3,
+    "auto": false,
+    "plugins": [
+      "societal_impact_scanner",
+      "Supplement"
+    ],
+    "conditions": [
+      "A societal harm assessment is declared."
+    ],
+    "cer_observability": "T3",
+    "supplement_prompt": "Where is the societal harm assessment for this system?",
+    "artefact_type_expected": "E1"
+  },
+  {
+    "id": "SOC-03",
+    "pillar": "Societal & Environmental Well-being",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "societal_impact_scanner"
+    ],
+    "conditions": [
+      "A carbon tracking library is imported in code.",
+      "A compute budget configuration exists.",
+      "Environmental impact documentation exists."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "SOC-04",
+    "pillar": "Societal & Environmental Well-being",
+    "tier": 3,
+    "auto": false,
+    "plugins": [
+      "Supplement"
+    ],
+    "conditions": [
+      "A cultural and contextual appropriateness review is declared."
+    ],
+    "cer_observability": "T3",
+    "supplement_prompt": "Where is the cultural and contextual appropriateness review document?",
+    "artefact_type_expected": "E1"
+  },
+  {
+    "id": "SOC-05",
+    "pillar": "Societal & Environmental Well-being",
+    "tier": 3,
+    "auto": false,
+    "plugins": [
+      "Supplement"
+    ],
+    "conditions": [
+      "A workforce and labour impact assessment is declared."
+    ],
+    "cer_observability": "T3",
+    "supplement_prompt": "Where is the workforce and labor impact assessment?",
+    "artefact_type_expected": "E1"
+  },
+  {
+    "id": "SOC-06",
+    "pillar": "Societal & Environmental Well-being",
+    "tier": 2,
+    "auto": false,
+    "plugins": [
+      "societal_impact_scanner"
+    ],
+    "conditions": [
+      "The dual-use assessment lists ways the system could be repurposed.",
+      "The risk level for misuse is documented."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "SOC-07",
+    "pillar": "Societal & Environmental Well-being",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "societal_impact_scanner"
+    ],
+    "conditions": [
+      "A harm reporting endpoint is present in code.",
+      "Public disclosure documentation exists."
+    ],
+    "cer_observability": "T2"
+  },
+  {
+    "id": "SOC-08",
+    "pillar": "Societal & Environmental Well-being",
+    "tier": 2,
+    "auto": true,
+    "plugins": [
+      "societal_impact_scanner"
+    ],
+    "conditions": [
+      "Cost barriers to access are considered.",
+      "Language barriers to access are considered.",
+      "Literacy barriers to access are considered.",
+      "Infrastructure barriers to access are considered."
+    ],
+    "cer_observability": "T2"
+  }
+]

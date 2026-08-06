@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="theme-color" content="#0b0f17">
+<title>Pricing — Quant X</title>
+<meta name="description" content="Quant X pricing: Base, Loaded and Desk. Same engine on every tier — the difference is how much the machine already knows, and how hard you can push it. Free 14-day trial.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0f17;--bg-raise:#0f1521;--bg-panel:#111928;
+  --line:#1d2737;--line-bright:#2a3a52;
+  --ink:#e8eef7;--ink-2:#9aa8bc;--ink-3:#5f6f86;
+  --accent:#22d3ee;--accent-dim:rgba(34,211,238,.12);--accent-line:rgba(34,211,238,.35);
+  --pos:#34d399;--neg:#f87171;--warn:#fbbf24;--violet:#a78bfa;
+  --radius:14px;--radius-sm:9px;
+  --font-d:'Space Grotesk',system-ui,-apple-system,sans-serif;
+  --font-m:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --maxw:1180px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-d);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
+::selection{background:var(--accent);color:#04141a}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+.mono{font-family:var(--font-m)}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.rv.on{opacity:1;transform:none}
+.rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}
+
+header{position:sticky;top:0;z-index:50;background:rgba(11,15,23,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:28px;height:66px}
+.logo{font-family:var(--font-m);font-weight:700;font-size:18px;letter-spacing:.06em;white-space:nowrap}
+.logo .sl{color:var(--accent)}.logo .vx{color:var(--ink-3);font-weight:500}
+.nav-links{display:flex;gap:26px;margin-left:12px;font-size:14.5px;color:var(--ink-2)}
+.nav-links a{padding:6px 2px;transition:color .2s}
+.nav-links a:hover{color:var(--ink)}
+.nav-links a.here{color:var(--accent)}
+.nav-cta{margin-left:auto;display:flex;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:var(--font-d);font-weight:600;font-size:15px;padding:11px 22px;border-radius:10px;border:1px solid transparent;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn-ghost{border-color:var(--line-bright);color:var(--ink-2)}
+.btn-ghost:hover{color:var(--ink);border-color:var(--ink-3)}
+.btn-acc{background:var(--accent);color:#04141a}
+.btn-acc:hover{box-shadow:0 6px 28px rgba(34,211,238,.35)}
+.burger{display:none;background:none;border:1px solid var(--line-bright);border-radius:8px;color:var(--ink);padding:8px 10px;cursor:pointer;font-family:var(--font-m)}
+.m-menu{display:none;border-top:1px solid var(--line);background:var(--bg-raise)}
+.m-menu.open{display:block}
+.m-menu a{display:block;padding:14px 24px;border-bottom:1px solid var(--line);color:var(--ink-2);font-size:15px}
+
+.hero{position:relative;padding:80px 0 30px;overflow:hidden;text-align:center}
+.hero-glow{position:absolute;inset:-40% -20% auto -20%;height:150%;pointer-events:none;background:radial-gradient(640px 340px at 50% 0%,rgba(34,211,238,.12),transparent 60%)}
+.eyebrow{font-family:var(--font-m);font-size:12.5px;letter-spacing:.22em;color:var(--accent);text-transform:uppercase;margin-bottom:20px;display:block}
+h1{font-size:clamp(36px,5.4vw,60px);line-height:1.05;font-weight:700;letter-spacing:-.02em}
+.hero-sub{max-width:600px;color:var(--ink-2);font-size:18.5px;margin:20px auto 0}
+.hero-sub b{color:var(--ink)}
+
+section{padding:70px 0}
+/* tiers — PRICING PLACEHOLDERS: edit $79 / $149 / $349 */
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+.tier{border:1px solid var(--line);border-radius:18px;background:var(--bg-raise);padding:30px 26px;display:flex;flex-direction:column;position:relative;transition:transform .25s,border-color .25s;text-align:left}
+.tier:hover{transform:translateY(-4px)}
+.tier.hot{border-color:var(--accent-line);background:linear-gradient(180deg,rgba(34,211,238,.07),var(--bg-raise) 40%)}
+.tier .flag{position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-family:var(--font-m);font-size:10.5px;letter-spacing:.14em;font-weight:600;background:var(--accent);color:#04141a;border-radius:20px;padding:5px 14px;white-space:nowrap}
+.tier .tname{font-family:var(--font-m);font-size:13px;letter-spacing:.2em;color:var(--ink-2);text-transform:uppercase}
+.tier.hot .tname{color:var(--accent)}
+.tier .tprice{margin:16px 0 4px;font-family:var(--font-m)}
+.tier .tprice b{font-size:42px;font-weight:700;letter-spacing:-.02em}
+.tier .tprice span{font-size:14px;color:var(--ink-3)}
+.tier .tdesc{color:var(--ink-2);font-size:14.5px;margin-bottom:20px;min-height:44px}
+.tier ul{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.tier li{display:flex;gap:11px;font-size:14.5px;color:var(--ink-2);line-height:1.5}
+.tier li::before{content:"";flex:none;width:16px;height:16px;margin-top:3px;border-radius:5px;background:var(--accent-dim);border:1px solid var(--accent-line);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322d3ee' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E");background-size:10px;background-position:center;background-repeat:no-repeat}
+.tier li b{color:var(--ink)}
+.tier li.inherit{color:var(--ink-3);font-family:var(--font-m);font-size:12.5px;letter-spacing:.04em}
+.tier li.inherit::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f6f86' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");border-color:var(--line-bright);background-color:transparent;background-size:10px;background-position:center;background-repeat:no-repeat}
+.tier .btn{margin-top:auto;width:100%}
+.tier .tlink{margin-top:13px;text-align:center;font-family:var(--font-m);font-size:12.5px;color:var(--accent);letter-spacing:.04em}
+.tier .tlink:hover{text-decoration:underline}
+.price-note{margin-top:24px;text-align:center;font-family:var(--font-m);font-size:12.5px;color:var(--ink-3);letter-spacing:.04em}
+
+/* comparison table */
+h2{font-size:clamp(26px,3.6vw,40px);line-height:1.1;font-weight:700;letter-spacing:-.015em}
+.sec-head{text-align:center;margin-bottom:44px}
+.sec-head p{color:var(--ink-2);margin-top:12px}
+.cmp-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-raise)}
+.cmp{width:100%;border-collapse:collapse;font-size:14px;min-width:680px}
+.cmp th,.cmp td{padding:13px 18px;border-bottom:1px solid var(--line);text-align:center}
+.cmp th{font-family:var(--font-m);font-size:11px;letter-spacing:.16em;color:var(--ink-2);text-transform:uppercase;background:rgba(11,15,23,.5)}
+.cmp th:first-child,.cmp td:first-child{text-align:left}
+.cmp td:first-child{color:var(--ink-2)}
+.cmp td:first-child b{color:var(--ink);font-weight:600}
+.cmp tr:last-child td{border-bottom:none}
+.cmp .grp td{background:rgba(11,15,23,.45);font-family:var(--font-m);font-size:10.5px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase;padding:9px 18px}
+.cmp .y{color:var(--pos);font-weight:700}
+.cmp .n{color:var(--ink-3)}
+.cmp .v{font-family:var(--font-m);font-size:12.5px;color:var(--ink)}
+.cmp .hotcol{background:rgba(34,211,238,.05)}
+
+/* FAQ */
+.faq{max-width:800px;margin:0 auto}
+.qa{border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg-raise);margin-bottom:12px;overflow:hidden}
+.qa summary{list-style:none;cursor:pointer;padding:19px 24px;font-size:16px;font-weight:600;display:flex;align-items:center;gap:16px}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"+";margin-left:auto;font-family:var(--font-m);font-size:20px;color:var(--accent);transition:transform .25s;flex:none}
+.qa[open] summary::after{transform:rotate(45deg)}
+.qa summary:hover{color:var(--accent)}
+.qa .a{padding:0 24px 20px;color:var(--ink-2);font-size:14.5px;line-height:1.7;max-width:680px}
+.qa .a b{color:var(--ink)}
+
+footer{border-top:1px solid var(--line);padding:56px 0 40px;background:var(--bg-raise);margin-top:30px}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:36px;margin-bottom:40px}
+.foot-grid h5{font-family:var(--font-m);font-size:11px;letter-spacing:.2em;color:var(--ink-3);text-transform:uppercase;margin-bottom:16px}
+.foot-grid a{display:block;color:var(--ink-2);font-size:14.5px;padding:5px 0;transition:color .2s}
+.foot-grid a:hover{color:var(--accent)}
+.foot-brand p{color:var(--ink-3);font-size:13.5px;margin-top:14px;max-width:300px}
+.legal{border-top:1px solid var(--line);padding-top:26px;font-size:12.5px;color:var(--ink-3);line-height:1.7}
+.legal p+p{margin-top:10px}
+
+@media(max-width:1020px){.tiers{grid-template-columns:1fr;max-width:460px;margin:0 auto}.foot-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){.nav-links{display:none}.burger{display:block}.nav-cta .btn-ghost{display:none}section{padding:54px 0}}
+@media(max-width:640px){.foot-grid{grid-template-columns:1fr}.nav{gap:12px;height:60px}.logo{font-size:14.5px}.nav-cta{gap:8px}.nav-cta .btn{padding:9px 13px;font-size:13px;border-radius:8px}}
+</style>
+</head>
+<body data-qx="marketing">
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="index.html">QUANT<span class="sl"> //</span> <span class="vx">X</span></a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="how-it-works.html">How</a>
+      <a href="index.html#data">Engine</a>
+      <a href="dashboard.html">Desk</a>
+      <a href="pricing.html" class="here">Pricing</a>
+      <a href="guides.html">Guides</a>
+    </nav>
+      <span data-qx-switch="quantx"></span>
+      <span data-qx-session></span>
+    <div class="nav-cta">
+      <a class="btn btn-ghost" href="/login?mode=signup">Sign in</a>
+      <a class="btn btn-acc" href="/login?mode=signup">Get Quant X</a>
+      <button class="burger mono" id="burger" aria-label="Menu" aria-expanded="false">≡</button>
+    </div>
+  </div>
+  <nav class="m-menu" id="mmenu" aria-label="Mobile">
+    <a href="how-it-works.html">How</a><a href="dashboard.html">Desk</a><a href="pricing.html">Pricing</a><a href="guides.html">Guides</a><a href="/login?mode=signup">Sign in</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="wrap">
+    <span class="eyebrow rv">Pricing</span>
+    <h1 class="rv d1">Pick your brain.</h1>
+    <p class="hero-sub rv d2">Same engine on every tier. The difference is <b>how much the machine already knows</b> — and how hard you can push it. Every tier starts with a free 14-day trial, no card required.</p>
+  </div>
+</section>
+
+<section style="padding-top:30px">
+  <div class="wrap">
+    <!-- PRICING PLACEHOLDERS — edit the three $ values before launch -->
+    <div class="tiers">
+      <div class="tier rv">
+        <div class="tname">Quant X Base</div>
+        <div class="tprice"><b>$79</b><span>/mo</span></div>
+        <p class="tdesc">The full machine, empty brain. It gets smart as you feed it your own research.</p>
+        <ul>
+          <li><b>Data engine</b> — all 14 futures feed families</li>
+          <li><b>Strategy factory</b> — nightly invention runs</li>
+          <li><b>Nine-gate validation gauntlet</b></li>
+          <li><b>Vault + portfolio manager</b></li>
+          <li><b>Morning analyst</b> — Telegram briefings</li>
+          <li>Bring your own research — unlimited</li>
+          <li>Export: NinjaTrader · MetaTrader 5 · TradingView</li>
+        </ul>
+        <a class="btn btn-ghost" href="/login?mode=signup">Start with Base</a>
+      </div>
+      <div class="tier hot rv d1">
+        <div class="flag">STARTS INVENTING NIGHT ONE</div>
+        <div class="tname">Quant X Loaded</div>
+        <div class="tprice"><b>$149</b><span>/mo</span></div>
+        <p class="tdesc">The same machine — but the brain arrives full. Months of curated futures research, pre-installed.</p>
+        <ul>
+          <li class="inherit">EVERYTHING IN BASE, PLUS</li>
+          <li><b>Pre-loaded brain vault</b> — 380+ knowledge cards, 8 domains</li>
+          <li><b>Invents from night one</b> — no ramp-up weeks</li>
+          <li>Quarterly library updates</li>
+          <li>Guided Windows setup — no coding</li>
+        </ul>
+        <a class="btn btn-acc" href="/login?mode=signup">Get Loaded</a>
+        <a class="tlink" href="loaded.html">See what's inside the Loaded brain →</a>
+      </div>
+      <div class="tier rv d2">
+        <div class="tname">Quant X Desk</div>
+        <div class="tprice"><b>$349</b><span>/mo</span></div>
+        <p class="tdesc">For serious operators: multiple accounts, funded-account rules, and a faster machine.</p>
+        <ul>
+          <li class="inherit">EVERYTHING IN LOADED, PLUS</li>
+          <li><b>Prop-firm mode</b> — trailing DD, daily loss &amp; consistency guards</li>
+          <li><b>Multi-account</b> — distinct books per account</li>
+          <li><b>Priority compute</b> — 5× breeding speed</li>
+          <li>API access · 3 seats · priority support</li>
+        </ul>
+        <a class="btn btn-ghost" href="/login?mode=signup">Build your Desk</a>
+      </div>
+    </div>
+    <p class="price-note rv">Free 14-day trial on every tier · No card required to start · Cancel anytime · Prices shown are launch pricing</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head rv"><h2>Compare, line by line.</h2><p>Everything ships on Base. Loaded adds knowledge. Desk adds scale.</p></div>
+    <div class="cmp-wrap rv">
+      <table class="cmp">
+        <thead><tr><th style="min-width:230px">Capability</th><th>BASE</th><th class="hotcol">LOADED</th><th>DESK</th></tr></thead>
+        <tbody>
+          <tr class="grp"><td colspan="4">Engine</td></tr>
+          <tr><td><b>Data engine</b> — 14 feed families, point-in-time</td><td class="y">✓</td><td class="hotcol y">✓</td><td class="y">✓</td></tr>
+          <tr><td><b>Strategy factory</b> — nightly breeding</td><td class="v">standard queue</td><td class="hotcol v">standard queue</td><td class="v">priority · 5×</td></tr>
+          <tr><td><b>Validation gauntlet</b> — nine gates</td><td class="y">✓</td><td class="hotcol y">✓</td><td class="y">✓</td></tr>
+          <tr><td><b>Vault</b> — passports, decay watch</td><td class="y">✓</td><td class="hotcol y">✓</td><td class="y">✓</td></tr>
+          <tr class="grp"><td colspan="4">Brain</td></tr>
+          <tr><td><b>Pre-loaded library</b> — 380+ cards, 8 domains</td><td class="n">—</td><td class="hotcol y">✓</td><td class="y">✓</td></tr>
+          <tr><td><b>Quarterly library updates</b></td><td class="n">—</td><td class="hotcol y">✓</td><td class="y">✓</td></tr>
+          <tr><td><b>Your own research ingestion</b></td><td class="v">unlimited</td><td class="hotcol v">unlimited</td><td class="v">unlimited</td></tr>
+          <tr class="grp"><td colspan="4">Deploy</td></tr>
+          <tr><td><b>Morning briefings</b> — Telegram, one-tap sign-off</td><td class="y">✓</td><td class="hotcol y">✓</td><td class="y">✓</td></tr>
+          <tr><td><b>Portfolio manager</b> — correlation-screened</td><td class="y">✓</td><td class="hotcol y">✓</td><td class="y">✓</td></tr>
+          <tr><td><b>Export</b> — NinjaTrader · MetaTrader 5 · TradingView</td><td class="y">✓</td><td class="hotcol y">✓</td><td class="y">✓</td></tr>
+          <tr><td><b>Prop-firm mode</b> — funded-account guards</td><td class="n">—</td><td class="hotcol n">—</td><td class="y">✓</td></tr>
+          <tr><td><b>Multi-account books</b></td><td class="v">1 account</td><td class="hotcol v">1 account</td><td class="v">up to 5</td></tr>
+          <tr class="grp"><td colspan="4">Platform</td></tr>
+          <tr><td><b>Guided Windows setup</b></td><td class="n">self-serve docs</td><td class="hotcol y">✓ guided</td><td class="y">✓ guided</td></tr>
+          <tr><td><b>API access</b> — vault &amp; briefings</td><td class="n">—</td><td class="hotcol n">—</td><td class="y">✓</td></tr>
+          <tr><td><b>Seats</b></td><td class="v">1</td><td class="hotcol v">1</td><td class="v">3</td></tr>
+          <tr><td><b>Support</b></td><td class="v">community</td><td class="hotcol v">standard</td><td class="v">priority desk</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head rv"><h2>Billing questions.</h2></div>
+    <div class="faq">
+      <details class="qa rv"><summary>How does the free trial work?</summary><div class="a">Every tier starts with <b>14 days free, no card required</b>. The engine runs full campaigns during the trial — you'll see real briefings before you pay anything. Downgrade, upgrade or cancel any time from Settings.</div></details>
+      <details class="qa rv"><summary>Can I switch tiers later?</summary><div class="a">Yes. Upgrades apply immediately (the Loaded library installs the same night — it invents from your first upgraded run). Downgrades apply at the next billing cycle. Your vault and your own research cards travel with you across tiers.</div></details>
+      <details class="qa rv"><summary>If I downgrade from Loaded, do I lose the library?</summary><div class="a">The curated library pauses (no new curated cards or updates), but <b>strategies it already bred stay yours</b>, and every card you added from your own research remains active.</div></details>
+      <details class="qa rv"><summary>Do I need to pay for market data separately?</summary><div class="a">Research and validation feeds are bundled in every tier. For live execution, your platform (NinjaTrader, MetaTrader 5 or TradingView) uses its own data connection — any exchange data fees there are between you and your broker, as normal.</div></details>
+      <details class="qa rv"><summary>Is there a lifetime or annual option?</summary><div class="a">Annual billing with two months free is planned at launch. If you run a trading desk or a prop firm and want volume or whitelabel terms, contact us — Desk is the floor, not the ceiling.</div></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="logo" href="index.html">QUANT<span class="sl"> //</span> <span class="vx">X</span></a>
+        <p>The self-learning AI quant for the futures market. It invents, validates and briefs — you decide.</p>
+      </div>
+      <div><h5>Quant X</h5><a href="how-it-works.html">How it works</a><a href="index.html#data">Data engine</a><a href="dashboard.html">Command Deck</a><a href="pricing.html">Pricing</a></div>
+      <div><h5>Product</h5><a href="pricing.html">Quant X Base</a><a href="loaded.html">Quant X Loaded</a><a href="pricing.html">Quant X Desk</a><a href="guides.html">Guides</a></div>
+      <div><h5>Company</h5><a href="legal.html#terms">Terms</a><a href="legal.html#privacy">Privacy</a><a href="legal.html#risk">Risk disclaimer</a></div>
+    </div>
+    <div class="legal">
+      <p class="mono">QUANT X is a product of TradeX. © 2026 TradeX. All rights reserved.</p>
+      <p><b>Risk disclosure:</b> Futures and derivatives trading involves substantial risk of loss and is not suitable for all investors. Quant X is algorithmic research and validation software, not financial advice. Past performance — including backtested, simulated and hypothetical results — is not indicative of future results. Nothing trades without your explicit approval.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+const burger=document.getElementById('burger'),mmenu=document.getElementById('mmenu');
+burger.addEventListener('click',()=>{const o=mmenu.classList.toggle('open');burger.setAttribute('aria-expanded',o)});
+</script>
+<script src="/quant-x/js/shell.js" defer></script>
+</body>
+</html>

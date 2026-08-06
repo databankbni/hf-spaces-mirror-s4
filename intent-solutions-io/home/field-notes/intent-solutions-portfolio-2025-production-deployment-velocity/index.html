@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="generator" content="Astro v5.18.2">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- SEO -->
+    <title>Intent Solutions Portfolio 2025: Five Production Platforms and the Architecture Behind 4-Day Deployments | Field Notes</title>
+
+
+
+<link rel="canonical" href="https://startaitools.com/posts/intent-solutions-portfolio-2025-production-deployment-velocity/">
+
+<meta name="description" content="Deep dive into Intent Solutions' five production platforms: DiagnosticPro, Hustle, CostPlusDB, ClaudeCodePlugins, and the technical architecture enabling concept-to-production deployment in days, not months.">
+
+<meta name="robots" content="index, follow">
+
+<meta property="og:title" content="Intent Solutions Portfolio 2025: Five Production Platforms and the Architecture Behind 4-Day Deployments | Field Notes">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://intentsolutions.io/og-image.svg">
+<meta property="og:url" content="https://startaitools.com/posts/intent-solutions-portfolio-2025-production-deployment-velocity/">
+
+<meta property="og:description" content="Deep dive into Intent Solutions' five production platforms: DiagnosticPro, Hustle, CostPlusDB, ClaudeCodePlugins, and the technical architecture enabling concept-to-production deployment in days, not months.">
+
+
+
+<meta property="og:site_name" content="intent solutions io">
+
+
+
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="twitter:title" content="Intent Solutions Portfolio 2025: Five Production Platforms and the Architecture Behind 4-Day Deployments | Field Notes">
+<meta name="twitter:image" content="https://intentsolutions.io/og-image.svg">
+
+<meta name="twitter:description" content="Deep dive into Intent Solutions' five production platforms: DiagnosticPro, Hustle, CostPlusDB, ClaudeCodePlugins, and the technical architecture enabling concept-to-production deployment in days, not months.">
+
+
+
+
+    <!-- Site-level structured data (Organization + WebSite) -->
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","name":"Intent Solutions","url":"https://intentsolutions.io/","logo":"https://intentsolutions.io/favicon.svg","sameAs":["https://github.com/jeremylongshore","https://linkedin.com/in/jeremylongshore","https://claudecodeplugins.io"]},{"@context":"https://schema.org","@type":"WebSite","name":"Intent Solutions","url":"https://intentsolutions.io/"}]</script>
+
+    <!-- Umami analytics — self-hosted at analytics.intentsolutions.io (Intent
+         Solutions VPS). Replaces the Firebase Analytics block on 2026-06-10 to
+         remove the last GCP dependency from the marketing site. Umami auto-
+         tracks page views; emit custom events with window.umami.track(name, props). -->
+    <script defer src="https://analytics.intentsolutions.io/script.js" data-website-id="474bce85-f97d-409c-aba5-1e1ff36ee571" data-domains="intentsolutions.io"></script>
+  <link rel="stylesheet" href="/_astro/a2a.CeHTlFWO.css">
+<style>.nav-panel[data-astro-cid-4lunwx2e]{position:absolute;top:100%;left:50%;transform:translate(-50%) translateY(6px);padding-top:10px;opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s;z-index:60}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-panel[data-astro-cid-4lunwx2e]{opacity:1;visibility:visible;transform:translate(-50%) translateY(0)}.nav-panel-inner[data-astro-cid-4lunwx2e]{min-width:270px;background:#09090bf5;border:1px solid rgba(63,63,70,.6);border-radius:.75rem;padding:.5rem;box-shadow:0 20px 50px #0000008c,0 0 0 1px #f973160f;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}.nav-item[data-astro-cid-4lunwx2e]{display:flex;flex-direction:column;gap:.1rem;padding:.55rem .7rem;border-radius:.5rem;text-decoration:none;transition:background .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover{background:#f9731614}.nav-item-label[data-astro-cid-4lunwx2e]{font-size:.86rem;font-weight:600;color:#e4e4e7;transition:color .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover .nav-item-label[data-astro-cid-4lunwx2e]{color:#ff8a2a}.nav-item-desc[data-astro-cid-4lunwx2e]{font-size:.72rem;color:#71717a}.nav-ext[data-astro-cid-4lunwx2e]{font-size:.7rem;color:#71717a;margin-left:.3rem}.nav-chevron[data-astro-cid-4lunwx2e]{transition:transform .18s ease}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-chevron[data-astro-cid-4lunwx2e]{transform:rotate(180deg)}.burger-bar[data-astro-cid-4lunwx2e]{display:block;width:18px;height:1.6px;background:currentColor;border-radius:2px;transition:transform .2s ease,opacity .2s ease}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(1){transform:translateY(6.6px) rotate(45deg)}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(2){opacity:0}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(3){transform:translateY(-6.6px) rotate(-45deg)}
+</style></head>
+  <body>
+    
+  <nav class="sticky top-0 z-50 backdrop-blur-md bg-zinc-950/70 border-b border-zinc-800/60" data-astro-cid-4lunwx2e>
+  <div class="container mx-auto px-6 sm:px-8" data-astro-cid-4lunwx2e>
+    <div class="flex items-center justify-between h-16" data-astro-cid-4lunwx2e>
+      <a href="/" class="home-link" aria-label="Intent Solutions home" style="gap: 0.6rem;" data-astro-cid-4lunwx2e>
+        <!-- Brand mark — actual logo render -->
+        <img src="/images/logo-mark.png" alt="" width="28" height="28" aria-hidden="true" style="flex-shrink: 0; display: block;" data-astro-cid-4lunwx2e>
+        <span class="hidden sm:inline-block font-display font-bold tracking-tight text-zinc-50" style="font-size: 1.02rem; line-height: 1;" data-astro-cid-4lunwx2e>
+          Intent<span style="color: #FF7A1A;" data-astro-cid-4lunwx2e>&nbsp;Solutions</span>
+        </span>
+      </a>
+
+      <!-- Desktop navigation -->
+      <div class="hidden lg:flex items-center gap-1" data-astro-cid-4lunwx2e>
+        <div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Solutions
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/#solutions" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Claude Code Systems
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Custom setups, plugins &amp; team training</span>
+                    </a><a href="/agents" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        AI Agents
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Intent Agent Models for any workflow</span>
+                    </a><a href="/private-ai" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Private AI
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>ChatGPT-class AI on your own cloud</span>
+                    </a><a href="/automation" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Automation
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>n8n workflows that erase manual work</span>
+                    </a><a href="/cloud" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Cloud &amp; Data
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Google Cloud-native architectures</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Resources
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/field-notes" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Field Notes
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Notes from the build</span>
+                    </a><a href="/projects" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Projects
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Shipped work &amp; case studies</span>
+                    </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Demos
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Click through working systems</span>
+                    </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Plugin Marketplace
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>270+ Claude Code plugins</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Work With Us
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/learn" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Learn
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Executive onramps &amp; team enablement</span>
+                    </a><a href="/colab" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Colab
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Implementation partner in your repo</span>
+                    </a><a href="/resellers" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Resellers
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Distribution partner program</span>
+                    </a><a href="/#contact" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Contact
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Start a conversation</span>
+                    </a>
+                </div>
+              </div>
+            </div>
+
+        <a href="/about" class="px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>About</a>
+
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm ml-4" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+      </div>
+
+      <!-- Mobile / tablet: CTA + hamburger -->
+      <div class="lg:hidden flex items-center gap-2" data-astro-cid-4lunwx2e>
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm whitespace-nowrap" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+        <button type="button" id="nav-burger" class="flex flex-col items-center justify-center w-11 h-11 gap-[5px] rounded-md text-zinc-300" aria-expanded="false" aria-controls="nav-mobile" aria-label="Open menu" data-astro-cid-4lunwx2e>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="nav-mobile" class="lg:hidden hidden border-t border-zinc-800/60 bg-zinc-950/95 backdrop-blur-md" data-astro-cid-4lunwx2e>
+    <div class="container mx-auto px-6 py-5 flex flex-col gap-5" data-astro-cid-4lunwx2e>
+      <div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Solutions
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/#solutions" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Claude Code Systems
+                </a><a href="/agents" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  AI Agents
+                </a><a href="/private-ai" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Private AI
+                </a><a href="/automation" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Automation
+                </a><a href="/cloud" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Cloud &amp; Data
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Resources
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/field-notes" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Field Notes
+                </a><a href="/projects" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Projects
+                </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Demos ↗
+                </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Plugin Marketplace ↗
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Work With Us
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/learn" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Learn
+                </a><a href="/colab" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Colab
+                </a><a href="/resellers" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Resellers
+                </a><a href="/#contact" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Contact
+                </a>
+            </div>
+          </div>
+      <a href="/about" class="py-1 text-sm font-medium text-zinc-200" data-astro-cid-4lunwx2e>About</a>
+    </div>
+  </div>
+</nav>
+
+
+
+<script type="module">function d(){const n=document.getElementById("nav-burger"),a=document.getElementById("nav-mobile");n&&a&&!n.dataset.bound&&(n.dataset.bound="1",n.addEventListener("click",()=>{const e=n.getAttribute("aria-expanded")==="true";n.setAttribute("aria-expanded",String(!e)),n.setAttribute("aria-label",e?"Open menu":"Close menu"),a.classList.toggle("hidden",e)})),document.querySelectorAll(".nav-group").forEach(e=>{const t=e.querySelector(".nav-trigger");!t||t.dataset.bound||(t.dataset.bound="1",t.addEventListener("click",s=>{s.stopPropagation();const r=e.classList.contains("open");document.querySelectorAll(".nav-group.open").forEach(o=>{o.classList.remove("open"),o.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")}),e.classList.toggle("open",!r),t.setAttribute("aria-expanded",String(!r))}))}),document.documentElement.dataset.navBound||(document.documentElement.dataset.navBound="1",document.addEventListener("click",()=>{document.querySelectorAll(".nav-group.open").forEach(e=>{e.classList.remove("open"),e.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}),document.addEventListener("keydown",e=>{e.key==="Escape"&&document.querySelectorAll(".nav-group.open").forEach(t=>{t.classList.remove("open"),t.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}))}document.addEventListener("DOMContentLoaded",d);document.addEventListener("astro:page-load",d);</script>
+
+  <main class="min-h-screen bg-zinc-950">
+    <article class="py-16 sm:py-24">
+      <div class="container mx-auto px-6 sm:px-8 max-w-3xl">
+        <a href="/field-notes/" class="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-300 transition-smooth mb-10">
+          &larr; Field Notes
+        </a>
+
+        <header class="mb-12">
+          <div class="flex flex-wrap items-center gap-3 text-sm text-zinc-500 mb-4">
+            <time datetime="2025-10-20">October 20, 2025</time>
+            
+                <span class="text-zinc-700">&middot;</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      portfolio
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      deployment
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      gcp
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-automation
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      case-study
+                    </span>
+                </div>
+              
+          </div>
+          <h1 class="text-h1 font-bold text-zinc-50 mb-4">Intent Solutions Portfolio 2025: Five Production Platforms and the Architecture Behind 4-Day Deployments</h1>
+          <p class="text-body-lg text-zinc-400">Deep dive into Intent Solutions&#39; five production platforms: DiagnosticPro, Hustle, CostPlusDB, ClaudeCodePlugins, and the technical architecture enabling concept-to-production deployment in days, not months.</p>
+        </header>
+
+        <div class="prose-field-notes">
+          <p>When you see “deploy in days, not months,” it sounds like marketing fluff. This is the technical breakdown of how Intent Solutions actually does it—with five production platforms serving real customers, measurable cost optimization, and architecture patterns you can replicate.</p>
+<h2 id="the-portfolio-five-production-platforms">The Portfolio: Five Production Platforms</h2>
+<h3 id="platform-overview">Platform Overview</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Platform</th><th>Purpose</th><th>Tech Stack</th><th>Status</th><th>Key Metric</th></tr></thead><tbody><tr><td><strong><a href="https://diagnosticpro.io">DiagnosticPro</a></strong></td><td>AI vehicle diagnostics</td><td>React 18, Firebase, Vertex AI</td><td>Production</td><td>96.4% gross margin</td></tr><tr><td><strong><a href="https://hustlestats.io">Hustle</a></strong></td><td>Youth sports recruiting stats</td><td>Next.js 15, PostgreSQL, Cloud Run</td><td>Live beta</td><td>COPPA-compliant auth</td></tr><tr><td><strong><a href="https://costplusdb.dev">CostPlusDB</a></strong></td><td>Transparent database hosting</td><td>PostgreSQL 16, AWS, pgBackRest</td><td>Production</td><td>68% cost savings vs AWS</td></tr><tr><td><strong><a href="https://claudecodeplugins.io">ClaudeCodePlugins</a></strong></td><td>Plugin marketplace</td><td>Next.js 15, Cloud Run</td><td>Live</td><td>236 production plugins</td></tr><tr><td><strong>Intent Solutions</strong></td><td>Company landing</td><td>Astro 5, Tailwind CSS 4</td><td>Production</td><td>4-day concept→deploy</td></tr></tbody></table>
+<p><strong>Combined infrastructure:</strong> Google Cloud Platform (primary), AWS (secondary), Netlify (static sites), Firebase (customer platforms).</p>
+<h2 id="case-study-1-diagnosticpro---499-ai-diagnostics-at-scale">Case Study 1: DiagnosticPro - $4.99 AI Diagnostics at Scale</h2>
+<h3 id="the-business-problem">The Business Problem</h3>
+<p>Traditional automotive diagnostics cost $120-200 per visit. Customers want faster, cheaper answers for common issues.</p>
+<h3 id="technical-solution">Technical Solution</h3>
+<p><strong>Architecture:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>User Upload (Firebase Storage)</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>Firestore Trigger (Cloud Function)</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>Vertex AI Gemini 2.5 Flash Analysis</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>14-Section Diagnostic Report (PDF)</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>Email Delivery + Firestore Record</span></span></code></pre>
+<p><strong>Cost Structure:</strong></p>
+<ul>
+<li>Vertex AI Gemini: $0.15 per diagnostic</li>
+<li>Firebase Hosting: $0.026 per GB</li>
+<li>Cloud Functions: $0.40 per 1M invocations</li>
+<li><strong>Total cost per diagnostic:</strong> ~$0.18</li>
+<li><strong>Price to customer:</strong> $4.99</li>
+<li><strong>Gross margin:</strong> 96.4%</li>
+</ul>
+<p><strong>Why this works:</strong></p>
+<ol>
+<li><strong>Vertex AI cost advantage:</strong> 62.5% cheaper than OpenAI GPT-4 for equivalent quality</li>
+<li><strong>Firebase auto-scaling:</strong> Zero infrastructure management overhead</li>
+<li><strong>Serverless architecture:</strong> Pay-per-use eliminates fixed costs</li>
+<li><strong>PDF generation:</strong> Client-side with jsPDF (zero server cost)</li>
+</ol>
+<h3 id="data-platform-scale">Data Platform Scale</h3>
+<p><strong>Supporting infrastructure:</strong></p>
+<ul>
+<li><strong>226+ RSS feeds:</strong> Curated automotive content sources</li>
+<li><strong>Multiple BigQuery datasets:</strong> Production data analytics</li>
+<li><strong>3 GCP projects:</strong> Clean separation (prod, analytics, creatives)</li>
+</ul>
+<p><strong>Key learning:</strong> Data platform investment pays dividends. RSS feed curation and BigQuery analytics inform diagnostic accuracy improvements.</p>
+<h2 id="case-study-2-hustle---nextjs-15--coppa-compliance">Case Study 2: Hustle - Next.js 15 + COPPA Compliance</h2>
+<h3 id="the-technical-challenge">The Technical Challenge</h3>
+<p>Build youth sports stats platform with:</p>
+<ul>
+<li>COPPA-compliant authentication (age 13+ requirement)</li>
+<li>Parent verification workflow</li>
+<li>College recruiter trust signals</li>
+<li>Performance at scale (1000s of players)</li>
+</ul>
+<h3 id="architecture-decisions">Architecture Decisions</h3>
+<p><strong>Framework:</strong> Next.js 15 with Turbopack</p>
+<ul>
+<li><strong>Why:</strong> React 19 + App Router + Turbopack = fastest development velocity</li>
+<li><strong>Trade-off:</strong> Bleeding edge = occasional breaking changes, but speed wins</li>
+</ul>
+<p><strong>Authentication:</strong> NextAuth v5 with JWT strategy</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#6A737D">// Simplified NextAuth v5 config</span></span>
+<span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> NextAuth </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "next-auth"</span></span>
+<span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> CredentialsProvider </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "next-auth/providers/credentials"</span></span>
+<span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> { PrismaAdapter } </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "@auth/prisma-adapter"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">export</span><span style="color:#F97583"> const</span><span style="color:#E1E4E8"> { </span><span style="color:#79B8FF">handlers</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">auth</span><span style="color:#E1E4E8"> } </span><span style="color:#F97583">=</span><span style="color:#B392F0"> NextAuth</span><span style="color:#E1E4E8">({</span></span>
+<span class="line"><span style="color:#E1E4E8">  adapter: </span><span style="color:#B392F0">PrismaAdapter</span><span style="color:#E1E4E8">(prisma),</span></span>
+<span class="line"><span style="color:#E1E4E8">  session: { strategy: </span><span style="color:#9ECBFF">"jwt"</span><span style="color:#E1E4E8"> },</span></span>
+<span class="line"><span style="color:#E1E4E8">  providers: [</span></span>
+<span class="line"><span style="color:#B392F0">    CredentialsProvider</span><span style="color:#E1E4E8">({</span></span>
+<span class="line"><span style="color:#E1E4E8">      credentials: {</span></span>
+<span class="line"><span style="color:#E1E4E8">        email: { type: </span><span style="color:#9ECBFF">"email"</span><span style="color:#E1E4E8"> },</span></span>
+<span class="line"><span style="color:#E1E4E8">        password: { type: </span><span style="color:#9ECBFF">"password"</span><span style="color:#E1E4E8"> }</span></span>
+<span class="line"><span style="color:#E1E4E8">      },</span></span>
+<span class="line"><span style="color:#B392F0">      authorize</span><span style="color:#E1E4E8">: </span><span style="color:#F97583">async</span><span style="color:#E1E4E8"> (</span><span style="color:#FFAB70">credentials</span><span style="color:#E1E4E8">) </span><span style="color:#F97583">=></span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#6A737D">        // bcrypt validation, COPPA age check</span></span>
+<span class="line"><span style="color:#F97583">        const</span><span style="color:#79B8FF"> user</span><span style="color:#F97583"> =</span><span style="color:#F97583"> await</span><span style="color:#B392F0"> validateUser</span><span style="color:#E1E4E8">(credentials)</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#E1E4E8"> user</span></span>
+<span class="line"><span style="color:#E1E4E8">      }</span></span>
+<span class="line"><span style="color:#E1E4E8">    })</span></span>
+<span class="line"><span style="color:#E1E4E8">  ]</span></span>
+<span class="line"><span style="color:#E1E4E8">})</span></span></code></pre>
+<p><strong>Database:</strong> PostgreSQL 15 with Prisma ORM</p>
+<p>Schema highlights:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="prisma"><code><span class="line"><span style="color:#F97583">model</span><span style="color:#B392F0"> Player</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  id          </span><span style="color:#79B8FF">String</span><span style="color:#B392F0">   @id</span><span style="color:#B392F0"> @default</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">cuid</span><span style="color:#E1E4E8">())</span></span>
+<span class="line"><span style="color:#E1E4E8">  userId      </span><span style="color:#79B8FF">String</span><span style="color:#6A737D">   // Parent relationship</span></span>
+<span class="line"><span style="color:#E1E4E8">  birthday    </span><span style="color:#79B8FF">DateTime</span><span style="color:#6A737D"> // COPPA age validation</span></span>
+<span class="line"><span style="color:#E1E4E8">  firstName   </span><span style="color:#79B8FF">String</span></span>
+<span class="line"><span style="color:#E1E4E8">  lastName    </span><span style="color:#79B8FF">String</span></span>
+<span class="line"><span style="color:#E1E4E8">  position    </span><span style="color:#79B8FF">String</span></span>
+<span class="line"><span style="color:#E1E4E8">  teamName    </span><span style="color:#79B8FF">String</span></span>
+<span class="line"><span style="color:#E1E4E8">  photoUrl    </span><span style="color:#79B8FF">String</span><span style="color:#F97583">?</span></span>
+<span class="line"><span style="color:#E1E4E8">  games       </span><span style="color:#79B8FF">Game</span><span style="color:#F97583">[]</span><span style="color:#6A737D">   // Performance stats</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">model</span><span style="color:#B392F0"> Game</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  id          </span><span style="color:#79B8FF">String</span><span style="color:#B392F0">   @id</span><span style="color:#B392F0"> @default</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">cuid</span><span style="color:#E1E4E8">())</span></span>
+<span class="line"><span style="color:#E1E4E8">  playerId    </span><span style="color:#79B8FF">String</span></span>
+<span class="line"><span style="color:#E1E4E8">  gameDate    </span><span style="color:#79B8FF">DateTime</span></span>
+<span class="line"><span style="color:#E1E4E8">  opponent    </span><span style="color:#79B8FF">String</span></span>
+<span class="line"><span style="color:#E1E4E8">  goals       </span><span style="color:#79B8FF">Int</span><span style="color:#B392F0">      @default</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">0</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">  assists     </span><span style="color:#79B8FF">Int</span><span style="color:#B392F0">      @default</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">0</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">  verified    </span><span style="color:#79B8FF">Boolean</span><span style="color:#B392F0">  @default</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">false</span><span style="color:#E1E4E8">) </span><span style="color:#6A737D">// Trust signal</span></span>
+<span class="line"><span style="color:#6A737D">  // ... additional stats</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><strong>Deployment:</strong> Terraform-managed GCP infrastructure</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#B392F0">resource</span><span style="color:#79B8FF"> "google_cloud_run_v2_service"</span><span style="color:#79B8FF"> "hustle_frontend"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  name</span><span style="color:#F97583">     =</span><span style="color:#9ECBFF"> "hustle-frontend"</span></span>
+<span class="line"><span style="color:#E1E4E8">  location</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">region</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  template</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#B392F0">    containers</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">      image</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "gcr.io/</span><span style="color:#F97583">${</span><span style="color:#E1E4E8">var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">project_id</span><span style="color:#F97583">}</span><span style="color:#9ECBFF">/hustle-frontend:latest"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">      env</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">        name</span><span style="color:#F97583">  =</span><span style="color:#9ECBFF"> "DATABASE_URL"</span></span>
+<span class="line"><span style="color:#B392F0">        value_from</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#B392F0">          secret_key_ref</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">            secret</span><span style="color:#F97583">  =</span><span style="color:#9ECBFF"> "database-url"</span></span>
+<span class="line"><span style="color:#E1E4E8">            version</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "latest"</span></span>
+<span class="line"><span style="color:#E1E4E8">          }</span></span>
+<span class="line"><span style="color:#E1E4E8">        }</span></span>
+<span class="line"><span style="color:#E1E4E8">      }</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">    scaling</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">      min_instance_count</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> 0</span></span>
+<span class="line"><span style="color:#E1E4E8">      max_instance_count</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> 10</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><strong>Key optimization:</strong> min_instance_count = 0 for cost control during beta.</p>
+<h3 id="coppa-compliance-implementation">COPPA Compliance Implementation</h3>
+<p><strong>Critical requirements:</strong></p>
+<ol>
+<li>Age verification at signup (reject &#x3C; 13 years old)</li>
+<li>Parental consent for data collection</li>
+<li>Privacy policy accessible before registration</li>
+<li>No targeted advertising to minors</li>
+<li>Data minimization (collect only necessary fields)</li>
+</ol>
+<p><strong>Implementation:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#6A737D">// Age validation utility</span></span>
+<span class="line"><span style="color:#F97583">export</span><span style="color:#F97583"> function</span><span style="color:#B392F0"> validateCOPPAAge</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">birthday</span><span style="color:#F97583">:</span><span style="color:#B392F0"> Date</span><span style="color:#E1E4E8">)</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> boolean</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> today</span><span style="color:#F97583"> =</span><span style="color:#F97583"> new</span><span style="color:#B392F0"> Date</span><span style="color:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> age</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> today.</span><span style="color:#B392F0">getFullYear</span><span style="color:#E1E4E8">() </span><span style="color:#F97583">-</span><span style="color:#E1E4E8"> birthday.</span><span style="color:#B392F0">getFullYear</span><span style="color:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> monthDiff</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> today.</span><span style="color:#B392F0">getMonth</span><span style="color:#E1E4E8">() </span><span style="color:#F97583">-</span><span style="color:#E1E4E8"> birthday.</span><span style="color:#B392F0">getMonth</span><span style="color:#E1E4E8">()</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">  if</span><span style="color:#E1E4E8"> (monthDiff </span><span style="color:#F97583">&#x3C;</span><span style="color:#79B8FF"> 0</span><span style="color:#F97583"> ||</span><span style="color:#E1E4E8"> (monthDiff </span><span style="color:#F97583">===</span><span style="color:#79B8FF"> 0</span><span style="color:#F97583"> &#x26;&#x26;</span><span style="color:#E1E4E8"> today.</span><span style="color:#B392F0">getDate</span><span style="color:#E1E4E8">() </span><span style="color:#F97583">&#x3C;</span><span style="color:#E1E4E8"> birthday.</span><span style="color:#B392F0">getDate</span><span style="color:#E1E4E8">())) {</span></span>
+<span class="line"><span style="color:#E1E4E8">    age</span><span style="color:#F97583">--</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">  return</span><span style="color:#E1E4E8"> age </span><span style="color:#F97583">>=</span><span style="color:#79B8FF"> 13</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// Registration flow</span></span>
+<span class="line"><span style="color:#F97583">async</span><span style="color:#F97583"> function</span><span style="color:#B392F0"> registerPlayer</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">data</span><span style="color:#F97583">:</span><span style="color:#B392F0"> PlayerInput</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#F97583">  if</span><span style="color:#E1E4E8"> (</span><span style="color:#F97583">!</span><span style="color:#B392F0">validateCOPPAAge</span><span style="color:#E1E4E8">(data.birthday)) {</span></span>
+<span class="line"><span style="color:#F97583">    throw</span><span style="color:#F97583"> new</span><span style="color:#B392F0"> Error</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"Players must be 13+ years old to register"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // Parent email verification required</span></span>
+<span class="line"><span style="color:#F97583">  await</span><span style="color:#B392F0"> sendParentConsentEmail</span><span style="color:#E1E4E8">(data.parentEmail)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">  // Create player record (pending parent approval)</span></span>
+<span class="line"><span style="color:#F97583">  return</span><span style="color:#F97583"> await</span><span style="color:#E1E4E8"> prisma.player.</span><span style="color:#B392F0">create</span><span style="color:#E1E4E8">({</span></span>
+<span class="line"><span style="color:#E1E4E8">    data: { </span><span style="color:#F97583">...</span><span style="color:#E1E4E8">data, verified: </span><span style="color:#79B8FF">false</span><span style="color:#E1E4E8"> }</span></span>
+<span class="line"><span style="color:#E1E4E8">  })</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><strong>Lesson learned:</strong> Legal compliance isn’t a feature you bolt on—it’s architecture from day one.</p>
+<h2 id="case-study-3-costplusdb---radical-pricing-transparency">Case Study 3: CostPlusDB - Radical Pricing Transparency</h2>
+<p><strong>Live at:</strong> <a href="https://costplusdb.dev">costplusdb.dev</a></p>
+<h3 id="the-business-hypothesis">The Business Hypothesis</h3>
+<p>Traditional managed PostgreSQL providers mark up costs 300-400%. What if we show exact costs and charge a fixed 25% margin?</p>
+<h3 id="pricing-model">Pricing Model</h3>
+<p><strong>Traditional AWS RDS pricing (db.t3.medium):</strong></p>
+<ul>
+<li>Instance: $0.068/hour × 730 hours = $49.64</li>
+<li>Storage: 100GB SSD @ $0.115/GB = $11.50</li>
+<li>Backups: 100GB @ $0.095/GB = $9.50</li>
+<li>Data transfer: ~$20/month</li>
+<li><strong>AWS total:</strong> ~$90.64/month</li>
+<li><strong>Typical managed provider:</strong> $250-350/month</li>
+</ul>
+<p><strong>CostPlusDB pricing:</strong></p>
+<ul>
+<li>Infrastructure cost: $70/month (AWS + overhead)</li>
+<li>Markup: $19/month (25% transparent margin)</li>
+<li><strong>Customer price:</strong> $89/month</li>
+<li><strong>Customer savings:</strong> 68% vs typical providers</li>
+</ul>
+<h3 id="technical-architecture">Technical Architecture</h3>
+<p><strong>Deployment:</strong></p>
+<ul>
+<li>PostgreSQL 16 on dedicated AWS EC2</li>
+<li>pgBackRest for automated backups (30-day retention)</li>
+<li>7-day point-in-time recovery</li>
+<li>SSL/TLS encryption mandatory</li>
+<li>24/7 monitoring with uptime tracking</li>
+</ul>
+<p><strong>Key differentiator:</strong> Publish operational runbooks publicly. Customers see exactly how we manage their database.</p>
+<p><strong>Constraint-driven growth:</strong> Max 5 new clients/month maintains quality. Waitlist creates urgency.</p>
+<h2 id="case-study-4-claudecodeplugins---236-plugins-at-scale">Case Study 4: ClaudeCodePlugins - 236 Plugins at Scale</h2>
+<h3 id="the-scale-challenge">The Scale Challenge</h3>
+<p>Managing 236 production plugins requires automation. Manual processes break at 50 plugins.</p>
+<h3 id="two-catalog-architecture">Two-Catalog Architecture</h3>
+<p><strong>marketplace.extended.json</strong> (Source of Truth):</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#79B8FF">  "plugins"</span><span style="color:#E1E4E8">: [</span></span>
+<span class="line"><span style="color:#E1E4E8">    {</span></span>
+<span class="line"><span style="color:#79B8FF">      "id"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"plugin-id"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      "name"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"Plugin Name"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      "description"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"Description"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      "author"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"Author"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      "version"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"1.0.0"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      "category"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"Category"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      "tags"</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">"tag1"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"tag2"</span><span style="color:#E1E4E8">],</span></span>
+<span class="line"><span style="color:#79B8FF">      "install_url"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"https://..."</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      "documentation_url"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"https://..."</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      "pricing"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"free"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#6A737D">      // Website-specific metadata</span></span>
+<span class="line"><span style="color:#79B8FF">      "featured"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">true</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      "downloads"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">1234</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      "rating"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">4.8</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">  ]</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><strong>marketplace.json</strong> (Generated, CLI-compatible):</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#79B8FF">  "plugins"</span><span style="color:#E1E4E8">: [</span></span>
+<span class="line"><span style="color:#E1E4E8">    {</span></span>
+<span class="line"><span style="color:#79B8FF">      "id"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"plugin-id"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      "name"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"Plugin Name"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      "description"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"Description"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#6A737D">      // Only CLI-required fields</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">  ]</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><strong>Generation script:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D">#!/bin/bash</span></span>
+<span class="line"><span style="color:#6A737D"># Strip website metadata for CLI compatibility</span></span>
+<span class="line"><span style="color:#B392F0">jq</span><span style="color:#9ECBFF"> '.plugins | map({</span></span>
+<span class="line"><span style="color:#9ECBFF">  id, name, description, author, version,</span></span>
+<span class="line"><span style="color:#9ECBFF">  category, tags, install_url, documentation_url</span></span>
+<span class="line"><span style="color:#9ECBFF">})'</span><span style="color:#9ECBFF"> marketplace.extended.json</span><span style="color:#F97583"> ></span><span style="color:#9ECBFF"> marketplace.json</span></span></code></pre>
+<h3 id="agent-skills-generation-at-scale">Agent Skills Generation at Scale</h3>
+<p><strong>Challenge:</strong> Create 159 plugin Skills using Vertex AI Gemini without manual work.</p>
+<p><strong>Solution:</strong> Batch processing with comprehensive context</p>
+<p><strong>Vertex AI prompt structure:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>System Context (480 lines):</span></span>
+<span class="line"><span>- What Claude Code is (released 2025)</span></span>
+<span class="line"><span>- What Agent Skills are (v1.1.0 feature)</span></span>
+<span class="line"><span>- Complete skill specification</span></span>
+<span class="line"><span>- 10+ working examples</span></span>
+<span class="line"><span>- Quality requirements</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>User Prompt:</span></span>
+<span class="line"><span>Generate Agent Skill for [plugin_name]</span></span>
+<span class="line"><span>Plugin context: [plugin description, capabilities]</span></span>
+<span class="line"><span>Requirements: Strict markdown, auto-triggered, 2000-4000 chars</span></span></code></pre>
+<p><strong>Results:</strong></p>
+<ul>
+<li><strong>159 plugins processed</strong></li>
+<li><strong>100% success rate</strong> (zero errors)</li>
+<li><strong>$0 cost</strong> (Gemini 2.0 Flash free tier)</li>
+<li><strong>3,210 bytes average SKILL.md</strong> (17x larger than Anthropic examples)</li>
+</ul>
+<p><strong>Key learning:</strong> Comprehensive context engineering + free tier optimization = scalable AI content generation.</p>
+<h2 id="technical-patterns-across-all-platforms">Technical Patterns Across All Platforms</h2>
+<h3 id="pattern-1-serverless-first-architecture">Pattern 1: Serverless-First Architecture</h3>
+<p><strong>Principle:</strong> Minimize fixed infrastructure costs. Pay only for usage.</p>
+<p><strong>Implementation:</strong></p>
+<ul>
+<li>Cloud Run (DiagnosticPro, CCPI, Hustle)</li>
+<li>Firebase Functions (DiagnosticPro)</li>
+<li>Netlify Functions (static sites)</li>
+<li>Lambda@Edge (CostPlusDB monitoring)</li>
+</ul>
+<p><strong>Cost impact:</strong> 60-80% reduction vs. traditional VPS hosting.</p>
+<h3 id="pattern-2-multi-cloud-by-design">Pattern 2: Multi-Cloud by Design</h3>
+<p><strong>Principle:</strong> No vendor lock-in. Use best tool for each job.</p>
+<p><strong>Distribution:</strong></p>
+<ul>
+<li><strong>GCP:</strong> Primary (Vertex AI, BigQuery, Cloud Run, Firestore)</li>
+<li><strong>AWS:</strong> Secondary (RDS, EC2 for specific workloads)</li>
+<li><strong>Netlify:</strong> Static hosting (Hugo blogs, marketing sites)</li>
+<li><strong>Firebase:</strong> Customer-facing apps (real-time, easy auth)</li>
+</ul>
+<p><strong>Trade-off:</strong> Operational complexity vs. vendor negotiating power.</p>
+<h3 id="pattern-3-infrastructure-as-code-everywhere">Pattern 3: Infrastructure as Code Everywhere</h3>
+<p><strong>Tools:</strong></p>
+<ul>
+<li>Terraform (GCP, AWS infrastructure)</li>
+<li>Firebase CLI (deployment automation)</li>
+<li>GitHub Actions (CI/CD pipelines)</li>
+<li>Docker (containerization)</li>
+</ul>
+<p><strong>Example GitHub Actions workflow:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#85E89D">name</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">Deploy to Cloud Run</span></span>
+<span class="line"><span style="color:#79B8FF">on</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  push</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">    branches</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">main</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D">jobs</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  deploy</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">    runs-on</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">ubuntu-latest</span></span>
+<span class="line"><span style="color:#85E89D">    steps</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">      - </span><span style="color:#85E89D">uses</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">actions/checkout@v3</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">      - </span><span style="color:#85E89D">name</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">Authenticate to GCP</span></span>
+<span class="line"><span style="color:#85E89D">        uses</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">google-github-actions/auth@v1</span></span>
+<span class="line"><span style="color:#85E89D">        with</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">          credentials_json</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">${{ secrets.GCP_SA_KEY }}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">      - </span><span style="color:#85E89D">name</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">Build and deploy</span></span>
+<span class="line"><span style="color:#85E89D">        run</span><span style="color:#E1E4E8">: </span><span style="color:#F97583">|</span></span>
+<span class="line"><span style="color:#9ECBFF">          gcloud builds submit --tag gcr.io/$PROJECT_ID/$SERVICE</span></span>
+<span class="line"><span style="color:#9ECBFF">          gcloud run deploy $SERVICE \</span></span>
+<span class="line"><span style="color:#9ECBFF">            --image gcr.io/$PROJECT_ID/$SERVICE \</span></span>
+<span class="line"><span style="color:#9ECBFF">            --region us-central1 \</span></span>
+<span class="line"><span style="color:#9ECBFF">            --allow-unauthenticated</span></span></code></pre>
+<p><strong>Result:</strong> Every platform deploys in &#x3C; 5 minutes from git push.</p>
+<h3 id="pattern-4-comprehensive-documentation-as-code">Pattern 4: Comprehensive Documentation as Code</h3>
+<p><strong>CLAUDE.md in every repository:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#79B8FF;font-weight:bold"># CLAUDE.md</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">## Quick Commands</span></span>
+<span class="line"><span style="color:#E1E4E8">```bash</span></span>
+<span class="line"><span style="color:#B392F0">npm</span><span style="color:#9ECBFF"> run</span><span style="color:#9ECBFF"> dev</span></span>
+<span class="line"><span style="color:#B392F0">npm</span><span style="color:#9ECBFF"> run</span><span style="color:#9ECBFF"> build</span></span>
+<span class="line"><span style="color:#B392F0">npm</span><span style="color:#9ECBFF"> run</span><span style="color:#9ECBFF"> deploy</span></span></code></pre>
+<h2 id="architecture">Architecture</h2>
+<p>[System diagrams, API docs, deployment flow]</p>
+<h2 id="common-tasks">Common Tasks</h2>
+<p>[Step-by-step instructions for frequent operations]</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p>[Known issues, solutions, debugging guides]</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span></span></span>
+<span class="line"><span>**Why this matters:** Future developers (including future you) need context, not tribal knowledge.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>### Pattern 5: Cost Optimization from Day One</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>**Strategies:**</span></span>
+<span class="line"><span>1. **Use free tiers aggressively** (Vertex AI Gemini 2.0 Flash, Netlify, Firebase)</span></span>
+<span class="line"><span>2. **Right-size infrastructure** (Cloud Run min instances = 0)</span></span>
+<span class="line"><span>3. **Optimize data transfer** (regional deployments, CDN usage)</span></span>
+<span class="line"><span>4. **Monitor religiously** (GCP billing alerts, cost dashboards)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>**Example cost breakdown (DiagnosticPro monthly):**</span></span>
+<span class="line"><span>- Vertex AI: ~$50 (333 diagnostics/month)</span></span>
+<span class="line"><span>- Firebase Hosting: $5</span></span>
+<span class="line"><span>- Cloud Functions: $10</span></span>
+<span class="line"><span>- Firestore: $15</span></span>
+<span class="line"><span>- **Total: $80/month**</span></span>
+<span class="line"><span>- **Revenue: $1,665** (333 × $4.99)</span></span>
+<span class="line"><span>- **Gross margin: 95.2%**</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>## Deployment Velocity: The 4-Day Pattern</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>### Day 1: Architecture &#x26; Setup</span></span>
+<span class="line"><span>- Define requirements (2-3 hour session)</span></span>
+<span class="line"><span>- Choose tech stack (optimize for speed + cost)</span></span>
+<span class="line"><span>- Initialize repository with CLAUDE.md</span></span>
+<span class="line"><span>- Set up CI/CD pipeline</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>### Day 2: Core Implementation</span></span>
+<span class="line"><span>- Build MVP features only</span></span>
+<span class="line"><span>- Skip polish, focus on functionality</span></span>
+<span class="line"><span>- Write deployment scripts</span></span>
+<span class="line"><span>- Test local deployment</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>### Day 3: Production Deployment</span></span>
+<span class="line"><span>- Deploy to staging environment</span></span>
+<span class="line"><span>- Test with real data</span></span>
+<span class="line"><span>- Fix critical bugs only</span></span>
+<span class="line"><span>- Deploy to production</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>### Day 4: Launch &#x26; Monitor</span></span>
+<span class="line"><span>- Soft launch to limited audience</span></span>
+<span class="line"><span>- Monitor errors, performance, costs</span></span>
+<span class="line"><span>- Document issues (not fix everything)</span></span>
+<span class="line"><span>- Plan iteration roadmap</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>**Critical principle:** Ship with bugs. Fix in production based on real usage data.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>## What Doesn't Work: Honest Failures</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>### Failed Pattern: Over-Engineering Auth</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>**Mistake:** Built custom JWT auth for three platforms before standardizing on NextAuth.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>**Cost:** 40+ hours wasted on reinventing solved problems.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>**Lesson:** Use battle-tested libraries. Innovation belongs in business logic, not infrastructure.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>### Failed Pattern: Manual Plugin Management</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>**Mistake:** Managed first 50 plugins manually with spreadsheets.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>**Cost:** 10 hours/week on plugin catalog updates.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>**Solution:** Built two-catalog automated system. Now 2 hours/month.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>### Failed Pattern: Ignoring Cost Early</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>**Mistake:** Built first DiagnosticPro prototype on OpenAI GPT-4 without cost analysis.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>**Impact:** $0.40/diagnostic made unit economics impossible at $4.99 price point.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>**Fix:** Migrated to Vertex AI Gemini. Margin jumped from 20% to 96%.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>## Metrics That Matter</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>### Deployment Velocity</span></span>
+<span class="line"><span>- **Average time to production:** 4 days</span></span>
+<span class="line"><span>- **Fastest deployment:** Intent Solutions landing (4 days concept → live)</span></span>
+<span class="line"><span>- **Slowest deployment:** DiagnosticPro (evolved over 8 months with multiple migrations)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>### Cost Optimization</span></span>
+<span class="line"><span>- **Vertex AI vs OpenAI:** 62.5% savings</span></span>
+<span class="line"><span>- **CostPlusDB vs AWS managed:** 68% savings</span></span>
+<span class="line"><span>- **Hybrid AI Stack potential:** 60-80% cost reduction</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>### Scale Metrics</span></span>
+<span class="line"><span>- **Production platforms:** 5 actively maintained</span></span>
+<span class="line"><span>- **Claude Code plugins:** 236 production-ready</span></span>
+<span class="line"><span>- **Agent Skills generated:** 159 via Vertex AI</span></span>
+<span class="line"><span>- **RSS feeds curated:** 226+</span></span>
+<span class="line"><span>- **Repositories:** 30+ across public/private</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>### Quality Metrics</span></span>
+<span class="line"><span>- **Vertex AI batch success rate:** 100% (159/159 plugins)</span></span>
+<span class="line"><span>- **DiagnosticPro uptime:** 99.5%+ (Firebase SLA)</span></span>
+<span class="line"><span>- **CI/CD pipeline success:** >95% (GitHub Actions)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>## Replicable Architecture Patterns</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>### Pattern: Fast Firebase Migration</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>**Problem:** Legacy Supabase setup becoming cost-prohibitive.</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>**Solution:** 4-day Firebase migration</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>**Steps:**</span></span>
+<span class="line"><span>1. **Day 1:** Set up Firebase project, configure Firestore security rules</span></span>
+<span class="line"><span>2. **Day 2:** Migrate React app to Firebase Hosting, convert API routes to Cloud Functions</span></span>
+<span class="line"><span>3. **Day 3:** Data migration from Supabase → Firestore (scripted)</span></span>
+<span class="line"><span>4. **Day 4:** DNS cutover, monitor, fix critical issues</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>**Code example (Firestore security rules):**</span></span>
+<span class="line"><span>```javascript</span></span>
+<span class="line"><span>rules_version = '2';</span></span>
+<span class="line"><span>service cloud.firestore {</span></span>
+<span class="line"><span>  match /databases/{database}/documents {</span></span>
+<span class="line"><span>    match /diagnosticSubmissions/{submissionId} {</span></span>
+<span class="line"><span>      allow read, write: if request.auth != null;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    match /orders/{orderId} {</span></span>
+<span class="line"><span>      allow read: if request.auth.uid == resource.data.userId;</span></span>
+<span class="line"><span>      allow write: if request.auth != null;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>  }</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<h3 id="pattern-terraform-multi-environment-setup">Pattern: Terraform Multi-Environment Setup</h3>
+<p><strong>Structure:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>terraform/</span></span>
+<span class="line"><span>├── environments/</span></span>
+<span class="line"><span>│   ├── prod/</span></span>
+<span class="line"><span>│   │   ├── main.tf</span></span>
+<span class="line"><span>│   │   └── terraform.tfvars</span></span>
+<span class="line"><span>│   ├── staging/</span></span>
+<span class="line"><span>│   │   ├── main.tf</span></span>
+<span class="line"><span>│   │   └── terraform.tfvars</span></span>
+<span class="line"><span>│   └── dev/</span></span>
+<span class="line"><span>│       ├── main.tf</span></span>
+<span class="line"><span>│       └── terraform.tfvars</span></span>
+<span class="line"><span>├── modules/</span></span>
+<span class="line"><span>│   ├── cloud_run/</span></span>
+<span class="line"><span>│   ├── cloud_sql/</span></span>
+<span class="line"><span>│   └── vpc/</span></span>
+<span class="line"><span>└── README.md</span></span></code></pre>
+<p><strong>Key principle:</strong> DRY (Don’t Repeat Yourself) via modules, environment-specific via tfvars.</p>
+<h3 id="pattern-github-actions-multi-stage-deployment">Pattern: GitHub Actions Multi-Stage Deployment</h3>
+<p><strong>Workflow:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#85E89D">name</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">Multi-Stage Deployment</span></span>
+<span class="line"><span style="color:#79B8FF">on</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  push</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">    branches</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">main</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">staging</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">dev</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D">jobs</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  test</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">    runs-on</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">ubuntu-latest</span></span>
+<span class="line"><span style="color:#85E89D">    steps</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">      - </span><span style="color:#85E89D">name</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">Run tests</span></span>
+<span class="line"><span style="color:#85E89D">        run</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">npm test</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D">  deploy-dev</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">    if</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">github.ref == 'refs/heads/dev'</span></span>
+<span class="line"><span style="color:#85E89D">    needs</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">test</span></span>
+<span class="line"><span style="color:#85E89D">    runs-on</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">ubuntu-latest</span></span>
+<span class="line"><span style="color:#85E89D">    steps</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">      - </span><span style="color:#85E89D">name</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">Deploy to dev</span></span>
+<span class="line"><span style="color:#85E89D">        run</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">./deploy.sh dev</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D">  deploy-staging</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">    if</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">github.ref == 'refs/heads/staging'</span></span>
+<span class="line"><span style="color:#85E89D">    needs</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">test</span></span>
+<span class="line"><span style="color:#85E89D">    runs-on</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">ubuntu-latest</span></span>
+<span class="line"><span style="color:#85E89D">    steps</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">      - </span><span style="color:#85E89D">name</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">Deploy to staging</span></span>
+<span class="line"><span style="color:#85E89D">        run</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">./deploy.sh staging</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D">  deploy-prod</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">    if</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">github.ref == 'refs/heads/main'</span></span>
+<span class="line"><span style="color:#85E89D">    needs</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">test</span></span>
+<span class="line"><span style="color:#85E89D">    runs-on</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">ubuntu-latest</span></span>
+<span class="line"><span style="color:#85E89D">    steps</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">      - </span><span style="color:#85E89D">name</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">Deploy to production</span></span>
+<span class="line"><span style="color:#85E89D">        run</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">./deploy.sh prod</span></span></code></pre>
+<p><strong>Result:</strong> Branch-based environments with automatic deployment.</p>
+<h2 id="business-lessons-from-running-five-platforms">Business Lessons from Running Five Platforms</h2>
+<h3 id="lesson-1-margin-comes-from-infrastructure-decisions">Lesson 1: Margin Comes from Infrastructure Decisions</h3>
+<p><strong>DiagnosticPro margin:</strong> 96.4% (Vertex AI choice)
+<strong>CostPlusDB margin:</strong> 21% (transparent pricing choice)
+<strong>Hustle margin:</strong> TBD (freemium model, optimize for scale)</p>
+<p><strong>Insight:</strong> Technology choices directly impact profitability. Cloud provider, AI model, database—each decision affects unit economics.</p>
+<h3 id="lesson-2-documentation-scales-humans-dont">Lesson 2: Documentation Scales, Humans Don’t</h3>
+<p><strong>CLAUDE.md adoption rate:</strong> 100% of projects
+<strong>Onboarding time reduction:</strong> ~70% (for new contributors)
+<strong>Bus factor improvement:</strong> From 1 to “anyone can deploy”</p>
+<p><strong>Insight:</strong> Documentation is infrastructure. Treat it like code: version control, reviews, updates.</p>
+<h3 id="lesson-3-constraints-force-better-decisions">Lesson 3: Constraints Force Better Decisions</h3>
+<p><strong>CostPlusDB constraint:</strong> 5 clients/month max
+<strong>Result:</strong> Higher quality service, deliberate growth, waiting list urgency</p>
+<p><strong>Hustle constraint:</strong> Solo operator, no team
+<strong>Result:</strong> Automation-first design, clean architecture, minimal manual processes</p>
+<p><strong>Insight:</strong> Artificial constraints prevent scope creep and force focus.</p>
+<h2 id="whats-next-q4-2025-roadmap">What’s Next: Q4 2025 Roadmap</h2>
+<h3 id="claudecodeplugins">ClaudeCodePlugins</h3>
+<ul>
+<li><strong>Goal:</strong> Community contribution system</li>
+<li><strong>Milestone:</strong> 10 external contributors by Dec 2025</li>
+<li><strong>Technical:</strong> GitHub-based submission workflow</li>
+</ul>
+<h3 id="hustle">Hustle</h3>
+<ul>
+<li><strong>Goal:</strong> Early access beta</li>
+<li><strong>Milestone:</strong> 10 families testing verification workflow</li>
+<li><strong>Technical:</strong> Parent consent automation</li>
+</ul>
+<h3 id="costplusdb">CostPlusDB</h3>
+<ul>
+<li><strong>Goal:</strong> Public case studies</li>
+<li><strong>Milestone:</strong> 3 customer migration stories</li>
+<li><strong>Technical:</strong> Transparent cost tracking dashboards</li>
+</ul>
+<h3 id="intent-solutions">Intent Solutions</h3>
+<ul>
+<li><strong>Goal:</strong> Consulting engagement process</li>
+<li><strong>Milestone:</strong> 5 client engagements</li>
+<li><strong>Technical:</strong> Standardized project templates</li>
+</ul>
+<h2 id="for-technical-founders-lessons-learned">For Technical Founders: Lessons Learned</h2>
+<h3 id="1-ship-early-ship-often">1. Ship Early, Ship Often</h3>
+<p>Every platform launched with missing features. Every platform improved because of it.</p>
+<p><strong>Corollary:</strong> Users don’t care about your feature list. They care about solving their problem.</p>
+<h3 id="2-cost-optimization-isnt-premature">2. Cost Optimization Isn’t Premature</h3>
+<p>Choosing Vertex AI over OpenAI from day one made DiagnosticPro profitable immediately.</p>
+<p><strong>Corollary:</strong> Margin problems can’t be fixed with scale. Fix unit economics first.</p>
+<h3 id="3-automation-pays-compounding-returns">3. Automation Pays Compounding Returns</h3>
+<p>N8N workflows save 10+ hours/week. GitHub Actions eliminate deployment errors. Terraform prevents configuration drift.</p>
+<p><strong>Corollary:</strong> Time spent on automation is investment, not cost.</p>
+<h3 id="4-multi-cloud-is-realistic-for-solo-operators">4. Multi-Cloud Is Realistic for Solo Operators</h3>
+<p>GCP for AI/analytics, AWS for databases, Netlify for static—each platform excels at something.</p>
+<p><strong>Corollary:</strong> Vendor lock-in is a choice, not a requirement.</p>
+<h3 id="5-documentation-is-a-product">5. Documentation Is a Product</h3>
+<p>CLAUDE.md files get more usage than some features.</p>
+<p><strong>Corollary:</strong> If you can’t explain it, you can’t maintain it.</p>
+<h2 id="conclusion-deploy-in-days-learn-forever">Conclusion: Deploy in Days, Learn Forever</h2>
+<p>The real achievement isn’t five production platforms. It’s the architecture patterns, cost optimization strategies, and deployment velocity that make the next platform faster.</p>
+<p><strong>Current state:</strong> 4-day average deployment (concept → production)
+<strong>Next goal:</strong> 2-day deployment for standardized patterns</p>
+<p><strong>For Intent Solutions customers:</strong> This infrastructure exists to serve your deployments. Every pattern proven in production. Every cost optimized. Every deployment automated.</p>
+<p><strong>Want to see the code?</strong> Most projects are open source:</p>
+<ul>
+<li><a href="https://github.com/jeremylongshore/claude-code-plugins-plus">Claude Code Plugins</a></li>
+<li><a href="https://github.com/jeremylongshore/waygate-mcp">Waygate MCP</a></li>
+<li><a href="https://github.com/jeremylongshore/bobs-brain">Bob’s Brain</a></li>
+<li><a href="https://github.com/jeremylongshore/local-rag-agent-intent-solutions">Local RAG Agent</a></li>
+</ul>
+<p><strong>Ready to deploy?</strong> <a href="mailto:jeremy@intentsolutions.io">jeremy@intentsolutions.io</a></p>
+<p><strong>About Intent Solutions:</strong> AI automation consultancy specializing in rapid deployment, cost optimization, and production-ready systems. Based in Gulf Shores, Alabama. Deployed five production platforms in 2025.</p>
+<p><strong>Last updated:</strong> October 20, 2025</p>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZHlEDc" prefix="r1" component-url="/_astro/Footer.D_bfTucM.js" component-export="default" renderer-url="/_astro/client.B_PwMJWB.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;Footer&quot;,&quot;value&quot;:true}" await-children><footer style="background:rgb(9 9 11);border-top:1px solid rgba(39,39,42,0.6);padding:4.5rem 0 2rem"><div style="max-width:72rem;margin:0 auto;padding:0 2rem"><div class="footer-top" style="display:grid;grid-template-columns:1.4fr 0.8fr 0.9fr 1.4fr;gap:2.5rem;margin-bottom:3.5rem"><div><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem"><span style="width:0.5rem;height:0.5rem;border-radius:50%;background:rgb(251 146 60);box-shadow:0 0 8px rgba(249,115,22,0.55);flex-shrink:0"></span><span style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:0.04em;color:rgb(228 228 231)">Intent <span style="color:#FF7A1A">Solutions</span></span></div><p style="font-size:0.875rem;color:rgb(82 82 91);line-height:1.7;max-width:22rem;margin-bottom:1.5rem">creating industries that don&#x27;t exist</p><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgb(63 63 70);margin:0">gulf shores, alabama</p></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Services</p><a href="/learn" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Learn</a><a href="/colab" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Colab</a><a href="/agents" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Agents</a><a href="/private-ai" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Private AI</a><a href="/automation" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Automation</a><a href="/cloud" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cloud &amp; Data</a><a href="/resellers" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Resellers</a></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Resources</p><a href="/field-notes" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Field Notes</a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Claude Code Plugins</a><a href="https://github.com/jeremylongshore" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">GitHub</a><a href="https://huggingface.co/intent-solutions-io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Hugging Face</a><a href="https://whop.com/claude-code-cowork-accelerator/" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cowork Accelerator</a><div style="margin-top:1.25rem"><a href="mailto:jeremy@intentsolutions.io" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">jeremy@intentsolutions.io</a></div></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">FAQ</p><div style="display:flex;flex-direction:column"><details class="footer-faq"><summary><span>What exactly is a Claude Code setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>We configure Claude Code for your specific tech stack, team size, and workflows — custom CLAUDE.md files, curated plugin packs, slash commands, MCP connections, and hooks, tuned so your team gets value from day one.</p></details><details class="footer-faq"><summary><span>Do I need to know how to code?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Not at all. The Learn track is built for decision-makers and team leads — we show you what Claude Code can do and how it fits your org, no coding required.</p></details><details class="footer-faq"><summary><span>What&#x27;s included in the discovery call?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>A 30-minute conversation where we learn about your team, workflows, and goals. You&#x27;ll get honest recommendations — or an honest &#x27;not a fit.&#x27; No pressure, no pitch deck.</p></details><details class="footer-faq"><summary><span>What happens after the initial setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Every engagement includes a support window. We stay available for questions, plugin tweaks, and workflow adjustments — enterprise clients get ongoing retainers with quarterly workshops.</p></details></div></div></div><div aria-hidden="true" style="height:1px;background:linear-gradient(to right, transparent, rgba(39,39,42,0.8), transparent);margin-bottom:1.75rem"></div><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem"><p style="font-size:0.75rem;color:rgb(63 63 70);margin:0">© 2025 intent solutions io. all rights reserved.</p><div style="display:flex;align-items:center;gap:1.5rem"><a href="/terms" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Terms of Service</a><a href="/privacy" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Privacy Policy</a><a href="/acceptable-use" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Acceptable Use</a></div></div></div></footer><!--astro:end--></astro-island>
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Intent Solutions Portfolio 2025: Five Production Platforms and the Architecture Behind 4-Day Deployments","description":"Deep dive into Intent Solutions' five production platforms: DiagnosticPro, Hustle, CostPlusDB, ClaudeCodePlugins, and the technical architecture enabling concept-to-production deployment in days, not months.","datePublished":"2025-10-20","author":{"@type":"Person","name":"Jeremy Longshore"},"publisher":{"@type":"Organization","name":"intent solutions io","url":"https://intentsolutions.io"},"mainEntityOfPage":"https://startaitools.com/posts/intent-solutions-portfolio-2025-production-deployment-velocity/"}</script>
+
+  </body></html>

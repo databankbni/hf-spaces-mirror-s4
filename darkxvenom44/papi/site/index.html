@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lyra Pron</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="age-gate" id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageGateTitle">
+    <div class="age-panel">
+      <p class="age-kicker">Restricted content</p>
+      <h1 id="ageGateTitle">18+ only</h1>
+      <p>You must be 18 or older to enter this website.</p>
+      <div class="age-actions">
+        <button class="premium-button" id="ageEnterButton" type="button">I am 18+ - Enter</button>
+        <button class="secondary-button" id="ageExitButton" type="button">Leave</button>
+      </div>
+      <p class="age-note" id="ageGateNote">If you do not confirm 18+, the website stays locked.</p>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="masthead">
+      <div class="brand-row">
+        <div class="brand-logo" aria-hidden="true">LP</div>
+        <div class="brand-mark">Lyra <span>Pron</span></div>
+      </div>
+
+      <form id="searchForm" class="search-form">
+        <label class="visually-hidden" for="searchInput">Search videos</label>
+        <input id="searchInput" name="q" type="search" placeholder="Search Lyra Pron" autocomplete="off">
+        <button class="search-button" type="submit" aria-label="Search">Search</button>
+      </form>
+    </div>
+
+  </header>
+
+  <div class="app-shell">
+    <main>
+      <section class="search-panel" aria-label="Search controls">
+        <div class="filter-grid">
+          <label>
+            Sort
+            <select id="sortSelect">
+              <option value="relevance">Relevance</option>
+              <option value="uploaddate">Upload date</option>
+              <option value="rating">Rating</option>
+              <option value="length">Length</option>
+              <option value="views">Views</option>
+              <option value="random">Random</option>
+            </select>
+          </label>
+          <label>
+            Date
+            <select id="dateSelect">
+              <option value="all">All time</option>
+              <option value="today">Today</option>
+              <option value="week">This week</option>
+              <option value="month">This month</option>
+              <option value="3month">3 months</option>
+              <option value="6month">6 months</option>
+            </select>
+          </label>
+          <label>
+            Duration
+            <select id="durationSelect">
+              <option value="allduration">Any duration</option>
+              <option value="1-3min">1-3 min</option>
+              <option value="3-10min">3-10 min</option>
+              <option value="10min_more">10 min more</option>
+              <option value="10-20min">10-20 min</option>
+              <option value="20min_more">20 min more</option>
+            </select>
+          </label>
+          <label>
+            Quality
+            <select id="qualitySelect">
+              <option value="all">Any quality</option>
+              <option value="hd">HD</option>
+              <option value="1080P">1080P</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="status-row" aria-live="polite">
+        <div id="statusText">Loading fresh videos...</div>
+        <div class="pager">
+          <button class="secondary-button compact" id="prevButton" type="button" disabled>Prev</button>
+          <span id="pageText">Page 1</span>
+          <button class="secondary-button compact" id="nextButton" type="button" disabled>Next</button>
+        </div>
+      </section>
+
+      <section class="results-grid" id="resultsGrid" aria-label="Video results"></section>
+      <nav class="page-strip" id="pageStrip" aria-label="Pagination"></nav>
+    </main>
+  </div>
+
+  <dialog id="videoDialog" class="video-dialog">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow" id="dialogMeta">Details</p>
+        <h2 id="dialogTitle">Video</h2>
+      </div>
+      <div class="dialog-actions">
+        <button class="back-home-button" id="backHomeButton" type="button">Back</button>
+        <button class="icon-button" id="closeDialog" type="button" aria-label="Close">X</button>
+      </div>
+    </div>
+
+    <div class="watch-layout">
+      <section class="watch-main">
+        <div class="player-frame">
+          <video id="videoPlayer" playsinline preload="metadata"></video>
+          <img id="posterImage" alt="" hidden>
+          <button class="big-play-button" id="bigPlayButton" type="button" aria-label="Play"></button>
+          <div class="player-controls">
+            <div class="progress-track" id="progressTrack">
+              <span id="progressFill"></span>
+            </div>
+            <div class="control-row">
+              <div class="control-left">
+                <button class="player-icon-button" id="controlPlay" type="button" aria-label="Play">Play</button>
+                <button class="player-icon-button" id="controlMute" type="button" aria-label="Mute">Vol</button>
+                <span id="timeText">0:00 / 0:00</span>
+              </div>
+              <div class="control-right">
+                <button class="player-icon-button" id="controlSnapshot" type="button" aria-label="Snapshot">Shot</button>
+                <button class="player-icon-button" id="controlDownload" type="button" aria-label="Download">Down</button>
+                <button class="player-icon-button" id="controlFullscreen" type="button" aria-label="Fullscreen">Full</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="watch-toolbar">
+          <div class="watch-stat" id="watchViews">0 views</div>
+          <button class="watch-action" id="likeButton" type="button">Like</button>
+          <button class="watch-action" id="dislikeButton" type="button">Dislike</button>
+          <button class="watch-action" id="commentsButton" type="button">Comments</button>
+          <span class="toolbar-spacer"></span>
+          <button class="watch-action" id="downloadButton" type="button">Download</button>
+          <button class="watch-action" id="saveButton" type="button">Save</button>
+          <button class="watch-action" id="shareButton" type="button">Share</button>
+          <button class="watch-action" id="reportButton" type="button">Report</button>
+        </div>
+
+        <div class="quality-row" id="qualityRow"></div>
+        <div class="detail-grid">
+          <div>
+            <h3>Info</h3>
+            <dl id="detailList"></dl>
+          </div>
+          <div>
+            <h3>Models</h3>
+            <div class="chip-list" id="modelsList"></div>
+            <h3>Tags</h3>
+            <div class="chip-list" id="tagsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="live-sidebar" aria-label="Live sidebar">
+        <h3>Chat with <span>Live Girls</span></h3>
+        <div class="live-grid" id="liveGrid"></div>
+        <div class="cam-footer">
+          <button class="secondary-button compact" type="button">Click to see more</button>
+          <button class="premium-button compact" type="button">Cam Girls</button>
+        </div>
+      </aside>
+    </div>
+  </dialog>
+
+  <dialog id="settingsDialog" class="settings-dialog">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">Connection</p>
+        <h2>API settings</h2>
+      </div>
+      <button class="icon-button" id="closeSettings" type="button" aria-label="Close">X</button>
+    </div>
+    <form id="settingsForm" class="settings-form">
+      <label>
+        API base URL
+        <input id="apiBaseInput" type="url" required>
+      </label>
+      <div class="settings-actions">
+        <button class="secondary-button" id="resetApiButton" type="button">Reset</button>
+        <button class="primary-button" type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

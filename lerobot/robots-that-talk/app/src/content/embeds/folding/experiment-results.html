@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+  :root { --bg: transparent; --text: #e8eaf0; --subtext: #8b8fa8; --grid: #2a2d3a; --border: #2a2d3a; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); font-family: system-ui, sans-serif; color: var(--text); }
+
+  .controls {
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
+  }
+  .ctrl-label { font-size: 13px; color: var(--subtext); }
+  .toggle-btn {
+    background: #1a1d27; border: 1.5px solid #2a2d3a; color: #8b8fa8;
+    font-size: 14px; padding: 6px 16px; border-radius: 20px; cursor: pointer;
+    transition: all .15s; user-select: none; font-weight: 500;
+  }
+  .toggle-btn:hover { border-color: #555; color: #e8eaf0; }
+  .toggle-btn.active { background: rgba(167,139,250,0.18); border-color: #a78bfa; color: #a78bfa; }
+  .filter-toggle {
+    font-size: 12px; color: #8b8fa8; cursor: pointer; border: 1px solid #2a2d3a;
+    background: #1a1d27; padding: 4px 12px; border-radius: 14px; transition: all .15s;
+    user-select: none; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .filter-toggle:hover { border-color: #555; color: #e8eaf0; }
+  .filter-toggle.showing-all { background: rgba(248,147,79,0.12); border-color: #f7934f; color: #f7934f; }
+
+  .legend {
+    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;
+    font-size: 13px; color: var(--subtext);
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-swatch { width: 14px; height: 10px; border-radius: 2px; }
+  .legend-balloon { width: 10px; height: 18px; border-radius: 50%; background: rgba(167,139,250,0.22); border: 1px solid #a78bfa; }
+
+  .info-note {
+    background: rgba(255,255,255,0.03); border: 1px solid #2a2d3a;
+    border-radius: 8px; padding: 8px 14px; margin-bottom: 8px;
+    font-size: 12px; color: #8b8fa8; line-height: 1.6;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .info-note-icon { font-size: 13px; flex-shrink: 0; margin-top: 1px; }
+  .info-note strong { color: #c8cad8; }
+
+  .tooltip {
+    position: absolute; background: #1a1d27; border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 14px; font-size: 13px; pointer-events: none;
+    opacity: 0; transition: opacity .15s; z-index: 10; min-width: 250px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.4);
+  }
+  .tooltip strong { display: block; margin-bottom: 6px; font-size: 14px; color: var(--text); }
+  .tooltip-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 3px; font-size: 12px; color: var(--subtext); }
+  .tooltip-row span:last-child { color: var(--text); font-weight: 600; }
+  .tooltip-ci { font-size: 10px; color: #555; margin-left: 4px; }
+  .tooltip-note { margin-top: 7px; padding-top: 7px; border-top: 1px solid #2a2d3a; font-size: 11px; color: #8b8fa8; line-height: 1.5; }
+
+  .axis text { fill: var(--subtext); font-size: 13px; }
+  .axis line, .axis path { stroke: var(--grid); }
+  .grid line { stroke: var(--grid); stroke-dasharray: 2,4; opacity: 0.5; }
+  .bar { cursor: pointer; transition: opacity .12s; }
+  .bar:hover { opacity: 0.85 !important; }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <span class="ctrl-label">Success rate overlay:</span>
+  <button class="toggle-btn active" id="btn-total" onclick="setLevel('total')">Total</button>
+  <button class="toggle-btn" id="btn-l1" onclick="setLevel('l1')">Level 1</button>
+  <button class="toggle-btn" id="btn-l2" onclick="setLevel('l2')">Level 2</button>
+  <span style="width:12px"></span>
+  <button class="filter-toggle" id="btn-filter" onclick="toggleFilter()">Show all 11</button>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-swatch" style="background:#f7934f"></div>Initial training (1.x)</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#4dc98a"></div>Fine-tuned (2.x)</div>
+  <div class="legend-item"><div class="legend-balloon"></div>Success rate posterior</div>
+  <div class="legend-item" style="color:#a78bfa;font-size:12px"><strong>a</strong>,<strong>b</strong>… = CLD group</div>
+</div>
+
+<div class="info-note">
+  <span class="info-note-icon">ℹ</span>
+  <span>
+    Bars = success rate for selected level. Violin overlays = Bayesian posterior.
+    Letters = CLD from <a href="https://arxiv.org/abs/2503.10966" style="color:#818cf8">STEP</a> sequential test (<a href="https://medium.com/toyotaresearch/statistical-thinking-for-robot-policy-evaluation-from-rigorous-a-b-testing-to-effective-0ae886fbd68d" style="color:#818cf8">Toyota Research Institute (TRI) framework</a>, Bonferroni α=0.10/55); shared letter = no significant difference.
+  </span>
+</div>
+
+<div style="position:relative">
+  <svg id="er-chart" style="overflow:visible"></svg>
+  <div class="tooltip" id="er-tooltip"></div>
+</div>
+
+<script>
+function _initExperimentResults() {
+
+const EXPERIMENTS = {
+  "1.1 π0":             { note:"π0 base model fine-tuned on full dataset. Default normalization." },
+  "1.2 π0.5":           { note:"Upgraded to π0.5 with MEAN_STD normalization." },
+  "1.3 Relative":       { note:"Adds relative actions and switches to QUANTILES normalization." },
+  "1.4 RABC low":       { note:"RABC with low κ, not very selective. No relative actions." },
+  "1.5 RABC high":      { note:"RABC with higher κ (mean + ½σ). No relative actions." },
+  "1.7 Rel+RABC":       { note:"Best of initial training. Base checkpoint for 2.5." },
+  "2.1 HQ":             { note:"Fine-tunes 1.3 on curated high-quality data. No RABC." },
+  "2.2 HQ+RABC+Rel":    { note:"Adds RABC on high-quality fine-tune from 1.3." },
+  "2.3 HQ+mirror":      { note:"Augments HQ data with mirrored trajectories." },
+  "2.4 HQ chunk45":     { note:"Larger action chunk size (45 vs default 30)." },
+  "2.5 HQ+RABC+Rel★":   { note:"Top performer. Best overall result." },
+};
+
+const N = { total: 20, l1: 10, l2: 10 };
+
+const raw = [
+  { label:"1.1 π0",            series:"1", score:440,  pct:29.3, total:40, l1:80,  l2:0  },
+  { label:"1.2 π0.5",          series:"1", score:480,  pct:32.0, total:20, l1:40,  l2:0  },
+  { label:"1.3 Relative",      series:"1", score:460,  pct:30.7, total:35, l1:70,  l2:0  },
+  { label:"1.4 RABC low",      series:"1", score:330,  pct:22.0, total:15, l1:30,  l2:0  },
+  { label:"1.5 RABC high",     series:"1", score:170,  pct:11.3, total:0,  l1:0,   l2:0  },
+  { label:"1.7 Rel+RABC",      series:"1", score:600,  pct:40.0, total:40, l1:80,  l2:0  },
+  { label:"2.1 HQ",            series:"2", score:620,  pct:41.3, total:40, l1:70,  l2:10 },
+  { label:"2.2 HQ+RABC+Rel",   series:"2", score:1090, pct:72.7, total:75, l1:100, l2:50 },
+  { label:"2.3 HQ+mirror",     series:"2", score:310,  pct:20.7, total:5,  l1:0,   l2:10 },
+  { label:"2.4 HQ chunk45",    series:"2", score:460,  pct:30.7, total:20, l1:40,  l2:0  },
+  { label:"2.5 HQ+RABC+Rel★",  series:"2", score:1300, pct:86.7, total:90, l1:100, l2:80 },
+];
+
+const CLD = {
+  total: {"2.5 HQ+RABC+Rel★":"a","2.2 HQ+RABC+Rel":"ab","1.1 π0":"bc","1.7 Rel+RABC":"bc","2.1 HQ":"bc","1.3 Relative":"bc","1.2 π0.5":"cd","2.4 HQ chunk45":"cd","1.4 RABC low":"cd","2.3 HQ+mirror":"cd","1.5 RABC high":"d"},
+  l1:    {"2.2 HQ+RABC+Rel":"a","2.5 HQ+RABC+Rel★":"a","1.1 π0":"a","1.7 Rel+RABC":"a","1.3 Relative":"a","2.1 HQ":"a","1.2 π0.5":"ab","2.4 HQ chunk45":"ab","1.4 RABC low":"ab","2.3 HQ+mirror":"b","1.5 RABC high":"b"},
+  l2:    {"2.5 HQ+RABC+Rel★":"a","2.2 HQ+RABC+Rel":"ab","2.1 HQ":"ab","2.3 HQ+mirror":"ab","1.1 π0":"b","1.2 π0.5":"b","1.3 Relative":"b","1.4 RABC low":"b","1.5 RABC high":"b","1.7 Rel+RABC":"b","2.4 HQ chunk45":"b"},
+};
+
+// Clopper-Pearson exact 90% CI
+function lgamma(x) {
+  if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - lgamma(1 - x);
+  x--;
+  let a = 0.99999999999980993;
+  const c = [676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,
+             12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  for (let i = 0; i < 8; i++) a += c[i] / (x + i + 1);
+  const t = x + 8 - 0.5;
+  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+}
+function betaCf(x, a, b) {
+  const qab = a + b, qap = a + 1, qam = a - 1;
+  let c = 1, d = 1 - qab * x / qap;
+  if (Math.abs(d) < 1e-30) d = 1e-30;
+  d = 1 / d; let h = d;
+  for (let m = 1; m <= 200; m++) {
+    const m2 = 2 * m;
+    let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30;
+    c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30;
+    d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+    d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30;
+    c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30;
+    d = 1 / d; const del = d * c; h *= del;
+    if (Math.abs(del - 1) < 3e-12) break;
+  }
+  return h;
+}
+function betaI(x, a, b) {
+  if (x <= 0) return 0; if (x >= 1) return 1;
+  const bt = Math.exp(lgamma(a+b) - lgamma(a) - lgamma(b) + a*Math.log(x) + b*Math.log(1-x));
+  return x < (a+1)/(a+b+2) ? bt * betaCf(x,a,b) / a : 1 - bt * betaCf(1-x,b,a) / b;
+}
+function betaInv(p, a, b) {
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 100; i++) {
+    const mid = (lo + hi) / 2;
+    if (betaI(mid, a, b) < p) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+function clopperPearson(pct, n, alpha = 0.10) {
+  const k = Math.round(pct / 100 * n);
+  const lo = k === 0 ? 0 : betaInv(alpha / 2, k, n - k + 1);
+  const hi = k === n ? 1 : betaInv(1 - alpha / 2, k + 1, n - k);
+  return { lo: lo * 100, hi: hi * 100 };
+}
+
+function betaPdf(x, a, b) {
+  if (x <= 0 || x >= 1) return 0;
+  return Math.exp(lgamma(a+b) - lgamma(a) - lgamma(b) + (a-1)*Math.log(x) + (b-1)*Math.log(1-x));
+}
+
+function betaPosteriorCurve(pct, n, steps) {
+  const k = Math.round(pct / 100 * n);
+  const a = 1 + k, b = 1 + n - k;
+  const ci = clopperPearson(pct, n);
+  const lo = Math.max(0, ci.lo / 100 - 0.03);
+  const hi = Math.min(1, ci.hi / 100 + 0.03);
+  const pts = [];
+  for (let i = 0; i <= steps; i++) {
+    const p = lo + (hi - lo) * i / steps;
+    pts.push({ p: p * 100, density: betaPdf(p, a, b) });
+  }
+  return pts;
+}
+
+// Pre-compute CIs and posteriors
+const allData = raw.map(d => {
+  const out = {...d};
+  ["total","l1","l2"].forEach(k => {
+    out[k + "_ci"] = clopperPearson(d[k], N[k]);
+    out[k + "_post"] = betaPosteriorCurve(d[k], N[k], 80);
+  });
+  return out;
+});
+
+const seriesColor = s => s === "2" ? "#4dc98a" : "#f7934f";
+const srColor = "#a78bfa";
+let activeLevel = "total";
+const HIDDEN_BY_DEFAULT = new Set(["1.4 RABC low","1.5 RABC high","2.3 HQ+mirror","2.4 HQ chunk45"]);
+let showAll = false;
+
+window.setLevel = function(lv) {
+  activeLevel = lv;
+  ["total","l1","l2"].forEach(k => {
+    document.getElementById("btn-" + k).className = "toggle-btn" + (k === lv ? " active" : "");
+  });
+  render();
+};
+
+window.toggleFilter = function() {
+  showAll = !showAll;
+  const btn = document.getElementById("btn-filter");
+  btn.textContent = showAll ? "Key experiments" : "Show all 11";
+  btn.classList.toggle("showing-all", showAll);
+  render();
+};
+
+const margin = { top: 28, right: 20, bottom: 72, left: 44 };
+const svg = d3.select("#er-chart");
+const container = svg.node().parentElement;
+const tooltip = d3.select("#er-tooltip");
+
+function render() {
+  svg.selectAll("*").remove();
+  const lvKey = activeLevel;
+  const data = (showAll ? allData : allData.filter(d => !HIDDEN_BY_DEFAULT.has(d.label)))
+    .slice().sort((a, b) => b[lvKey] - a[lvKey] || b.pct - a.pct);
+  const W = container.clientWidth;
+  const H = Math.max(310, Math.min(420, W * 0.52));
+  const w = W - margin.left - margin.right;
+  const h = H - margin.top - margin.bottom;
+  svg.attr("width", W).attr("height", H);
+  const g = svg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
+
+  const x = d3.scaleBand().domain(data.map(d => d.label)).range([0, w]).padding(0.22);
+  const y = d3.scaleLinear().domain([0, 105]).range([h, 0]);
+
+  // Grid — only 50% and 100%
+  g.append("g").attr("class","grid").selectAll("line").data([50,100]).join("line")
+    .attr("x1",0).attr("x2",w).attr("y1",d=>y(d)).attr("y2",d=>y(d));
+
+  // X axis
+  g.append("g").attr("class","axis").attr("transform",`translate(0,${h})`)
+    .call(d3.axisBottom(x).tickSize(0))
+    .call(gg => {
+      gg.select(".domain").remove();
+      gg.selectAll("text").attr("transform","rotate(-40)")
+        .attr("text-anchor","end").attr("dx","-0.5em").attr("dy","0.3em").attr("font-size",11);
+    });
+
+  // Y axis
+  g.append("g").attr("class","axis")
+    .call(d3.axisLeft(y).tickValues([0,50,100]).tickFormat(d => d+"%").tickSize(0))
+    .call(ax => { ax.select(".domain").remove(); ax.selectAll(".tick line").remove(); });
+
+  // Series color pip under each label
+  data.forEach(d => {
+    g.append("rect")
+      .attr("x", x(d.label)).attr("width", x.bandwidth())
+      .attr("y", h + 52).attr("height", 3).attr("rx", 1.5)
+      .attr("fill", seriesColor(d.series)).attr("opacity", 0.6);
+  });
+
+  const bw = x.bandwidth();
+
+  data.forEach(d => {
+    const bx = x(d.label);
+    const cx = bx + bw / 2;
+    const col = seriesColor(d.series);
+
+    // SR bar for active level
+    const barVal = d[lvKey];
+    g.append("rect").attr("class","bar")
+      .attr("x", bx).attr("width", bw)
+      .attr("y", y(barVal)).attr("height", h - y(barVal))
+      .attr("fill", col).attr("rx", 2).attr("opacity", 0.55)
+      .on("mousemove", function(event) { showTooltip(event, d); })
+      .on("mouseleave", () => tooltip.style("opacity", 0));
+
+    // Bayesian posterior balloon (mini violin) — subtle ghost
+    const sr = d[activeLevel];
+    const post = d[activeLevel + "_post"];
+    const maxDensity = d3.max(post, p => p.density) || 1;
+    const halfW = bw * 0.22;
+
+    const areaGen = d3.area()
+      .y(p => y(p.p))
+      .x0(p => cx - (p.density / maxDensity) * halfW)
+      .x1(p => cx + (p.density / maxDensity) * halfW)
+      .curve(d3.curveBasis);
+
+    g.append("path")
+      .datum(post)
+      .attr("d", areaGen)
+      .attr("fill", srColor).attr("fill-opacity", 0.12)
+      .attr("stroke", srColor).attr("stroke-width", 0.8).attr("stroke-opacity", 0.45)
+      .attr("cursor","pointer")
+      .on("mousemove", function(event) { showTooltip(event, d); })
+      .on("mouseleave", () => tooltip.style("opacity", 0));
+
+    // Median tick
+    g.append("line")
+      .attr("x1", cx - halfW * 0.7).attr("x2", cx + halfW * 0.7)
+      .attr("y1", y(sr)).attr("y2", y(sr))
+      .attr("stroke", srColor).attr("stroke-width", 1.5).attr("stroke-opacity", 0.7);
+
+    // CLD letter above bar
+    const cldLetter = CLD[activeLevel][d.label] || "?";
+    const labelY = Math.min(y(barVal), y(sr)) - 7;
+    g.append("text")
+      .attr("x", cx).attr("y", labelY)
+      .attr("text-anchor","middle").attr("fill", srColor)
+      .attr("font-size", 12).attr("font-weight","700")
+      .text(cldLetter);
+  });
+
+  // Sort annotation
+  const lvLabels = { total:"total SR", l1:"Level 1 SR", l2:"Level 2 SR" };
+  g.append("text").attr("x", w).attr("y", -6).attr("text-anchor","end")
+    .attr("fill","#555").attr("font-size",11)
+    .text("sorted: highest → lowest " + lvLabels[lvKey]);
+}
+
+function showTooltip(event, d) {
+  const lvLabels = { total:"Total", l1:"Level 1", l2:"Level 2" };
+  const cldLetter = CLD[activeLevel][d.label] || "?";
+  const col = seriesColor(d.series);
+
+  tooltip.style("opacity", 1).html(`
+    <strong>Experiment ${d.label} <small style="color:${col}">(Series ${d.series})</small></strong>
+    <div class="tooltip-row"><span>Total Score</span><span>${d.score} / 1500 (${d.pct}%)</span></div>
+    <div class="tooltip-row">
+      <span>Total SR</span>
+      <span style="color:#a78bfa">${d.total}%
+        <span class="tooltip-ci">[${d.total_ci.lo.toFixed(0)}–${d.total_ci.hi.toFixed(0)}%]</span>
+      </span>
+    </div>
+    <div class="tooltip-row">
+      <span>Level 1 SR</span>
+      <span style="color:#4dc98a">${d.l1}%
+        <span class="tooltip-ci">[${d.l1_ci.lo.toFixed(0)}–${d.l1_ci.hi.toFixed(0)}%]</span>
+      </span>
+    </div>
+    <div class="tooltip-row">
+      <span>Level 2 SR</span>
+      <span style="color:#f87171">${d.l2}%
+        <span class="tooltip-ci">[${d.l2_ci.lo.toFixed(0)}–${d.l2_ci.hi.toFixed(0)}%]</span>
+      </span>
+    </div>
+    <div style="margin-top:5px;font-size:10px;color:#555">
+      CLD group (${lvLabels[activeLevel]}): <strong style="color:#a78bfa">${cldLetter}</strong> · shared letter = not significantly different
+    </div>
+    ${(EXPERIMENTS[d.label]||{}).note ? `<div class="tooltip-note">${EXPERIMENTS[d.label].note}</div>` : ""}
+  `);
+
+  const bx = container.getBoundingClientRect();
+  const ex = event.clientX - bx.left, ey = event.clientY - bx.top;
+  tooltip.style("left", Math.min(ex + 14, container.clientWidth - 270) + "px")
+         .style("top", Math.max(ey - 140, 0) + "px");
+}
+
+render();
+window.addEventListener("resize", render);
+
+}
+
+if (typeof d3 !== "undefined") {
+  _initExperimentResults();
+} else {
+  var s = document.createElement("script");
+  s.src = "https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js";
+  s.onload = _initExperimentResults;
+  document.head.appendChild(s);
+}
+</script>
+</body>
+</html>

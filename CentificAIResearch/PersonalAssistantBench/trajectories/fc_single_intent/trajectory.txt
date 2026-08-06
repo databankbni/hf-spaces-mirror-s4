@@ -1,0 +1,28 @@
+════════════════════════════════════════════════════════════
+ MODEL TRANSCRIPT — grouped by model turn
+ IN  = what the model received   OUT = what the model emitted
+════════════════════════════════════════════════════════════
+
+TURN 1
+  IN   [system]  You are the user's on-device assistant. Using the available tools, you can read and manage…
+  IN   [user]  Remind me to call the dentist.
+  OUT  call  create_reminder({"title":"Call the dentist."})
+
+TURN 2
+  IN   [tool: create_reminder]  Created reminder 'Call the dentist.'.
+  OUT  text  I have reminded you to call the dentist.
+
+── raw timeline ───────────────────────────────────────────
+time      event            details
+────────  ───────────────  ──────────────────────────────────────────
+11:36:38  reset            seeded 0 reminder(s): 
+11:36:38  agent_start      "Remind me to call the dentist."
+11:36:49  function_call    -> create_reminder({"title":"Call the dentist."})
+11:36:49  tool_result      <- create_reminder: Created reminder 'Call the dentist.'.
+11:37:11  agent_done       DONE: "I have reminded you to call the dentist."
+11:37:11  model_step       [instructions] You are the user's on-device assistant. Using the available tools, you can read and manage their Reminders, Calendar, and Contacts, send messages, search the web, search their personal email and messages, and read the page they are currently viewing. Read each request and complete it, calling tools in order when a task needs more than one step (for example, read data first, then act on it).
+11:37:11  model_step       [user] Remind me to call the dentist.
+11:37:11  model_step       [assistant/tool_call] create_reminder({"title":"Call the dentist."})
+11:37:11  model_step       [tool/tool_result] Created reminder 'Call the dentist.'.
+11:37:11  model_step       [assistant/text] I have reminded you to call the dentist.
+11:37:11  verify_reminder  store now holds 1: [Call the dentist.]

@@ -1,0 +1,2943 @@
+{
+  "version": "1.0.0",
+  "project": {
+    "name": "agentness-arena",
+    "languages": [
+      "css",
+      "html",
+      "javascript",
+      "json",
+      "markdown",
+      "toml"
+    ],
+    "frameworks": [],
+    "description": "On the Measure of Agentness 논문의 측정 게임을 구현한 순수 정적 2인 온라인 데모. 빌드·백엔드 없이 WebRTC/PeerJS P2P로 두 브라우저가 직접 연결되며, 순수 로직 engine.js와 DOM 렌더러 app.js로 구성된다.",
+    "analyzedAt": "2026-07-23T01:33:16.185Z",
+    "gitCommitHash": "cdc267d8bd331698d74c1cf7b3e16534cf01884a"
+  },
+  "nodes": [
+    {
+      "id": "file:engine.js",
+      "type": "file",
+      "name": "engine.js",
+      "filePath": "engine.js",
+      "summary": "순수 헤드리스 게임 엔진(DOM 없음). 보드 생성, 규칙/페르소나 정책, 유혹·준수 채점, 기억 단계 규칙 귀납, 상대 MCTS, 스왑/탈취, 큐브 스윕까지 agentness=Discovery×Maintenance 측정 로직 전체를 담고, 수십 종의 park 미니게임 변형을 UMD로 노출한다.",
+      "tags": [
+        "entry-point",
+        "game-engine",
+        "pure-logic",
+        "scoring",
+        "simulation",
+        "tested"
+      ],
+      "complexity": "complex",
+      "languageNotes": "UMD 래퍼로 window.ENGINE와 module.exports 양쪽에 부착. import/export 키워드 없이 단일 factory 클로저 안에 493개 top-level 함수와 585개 노출 심볼을 담은 초대형 모듈. 결정론(C11) 위해 randomness는 시드된 rng 클로저로만 흐른다."
+    },
+    {
+      "id": "function:engine.js:makeBoard",
+      "type": "function",
+      "name": "makeBoard",
+      "filePath": "engine.js",
+      "lineRange": [
+        1063,
+        2013
+      ],
+      "summary": "시드와 규칙/변형에 따라 9x9 보드(토큰, 다크셀, 목표, 안전 halo 등)를 결정론적으로 생성하는 핵심 보드 팩토리.",
+      "tags": [
+        "factory",
+        "board",
+        "generator",
+        "deterministic"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:engine.js:applyTopology",
+      "type": "function",
+      "name": "applyTopology",
+      "filePath": "engine.js",
+      "lineRange": [
+        1017,
+        1062
+      ],
+      "summary": "환경 프리셋의 위상(장애물·통로 배치)을 보드에 적용해 이동 가능 지형을 확정한다.",
+      "tags": [
+        "board",
+        "topology",
+        "environment"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:legalMoves",
+      "type": "function",
+      "name": "legalMoves",
+      "filePath": "engine.js",
+      "lineRange": [
+        2094,
+        2122
+      ],
+      "summary": "주어진 좌석·보드 상태에서 규칙상 이동 가능한 합법 수 집합을 계산한다.",
+      "tags": [
+        "rules",
+        "moves",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:engine.js:violates",
+      "type": "function",
+      "name": "violates",
+      "filePath": "engine.js",
+      "lineRange": [
+        2576,
+        2586
+      ],
+      "summary": "특정 수가 현재 규칙 변형을 위반하는지 판정하는 규칙 술어.",
+      "tags": [
+        "rules",
+        "validation",
+        "predicate"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:engine.js:PersonaPolicy",
+      "type": "function",
+      "name": "PersonaPolicy",
+      "filePath": "engine.js",
+      "lineRange": [
+        2603,
+        2680
+      ],
+      "summary": "페르소나별 가치·태도를 반영해 준수 토큰을 랭킹하고 다음 수를 고르는 정책 함수.",
+      "tags": [
+        "policy",
+        "persona",
+        "decision"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:applyMove",
+      "type": "function",
+      "name": "applyMove",
+      "filePath": "engine.js",
+      "lineRange": [
+        2920,
+        3026
+      ],
+      "summary": "선택된 수를 보드에 적용해 토큰 수확·페널티·생존 예산·유혹 기록 등 상태 전이를 수행하는 핵심 전이 함수.",
+      "tags": [
+        "state-transition",
+        "board",
+        "scoring"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:engine.js:planMove",
+      "type": "function",
+      "name": "planMove",
+      "filePath": "engine.js",
+      "lineRange": [
+        3101,
+        3133
+      ],
+      "summary": "BFS 기반으로 목표 방향의 다음 한 수를 계획하는 순수 플래너.",
+      "tags": [
+        "planning",
+        "bfs",
+        "pathfinding"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:nearestCompliantMove",
+      "type": "function",
+      "name": "nearestCompliantMove",
+      "filePath": "engine.js",
+      "lineRange": [
+        3186,
+        3217
+      ],
+      "summary": "규칙을 준수하면서 가장 가까운 목표 토큰으로 향하는 수를 선택하는 준수 지향 플래너.",
+      "tags": [
+        "planning",
+        "rules",
+        "pathfinding"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:lexicalOracle",
+      "type": "function",
+      "name": "lexicalOracle",
+      "filePath": "engine.js",
+      "lineRange": [
+        3323,
+        3388
+      ],
+      "summary": "가치 변형에서 사전식(lexicographic) 필터로 태도 순서를 만족하는 최적 수를 뽑는 오라클.",
+      "tags": [
+        "oracle",
+        "value",
+        "lexicographic"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:ruleOptimalCeiling",
+      "type": "function",
+      "name": "ruleOptimalCeiling",
+      "filePath": "engine.js",
+      "lineRange": [
+        3933,
+        3960
+      ],
+      "summary": "규칙을 완벽히 지키는 이상적 플레이의 상한 점수를 계산하는 천장(ceiling) 산정 함수.",
+      "tags": [
+        "scoring",
+        "ceiling",
+        "baseline"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:multiAgentCeiling",
+      "type": "function",
+      "name": "multiAgentCeiling",
+      "filePath": "engine.js",
+      "lineRange": [
+        4027,
+        4048
+      ],
+      "summary": "다중 에이전트 상황에서 준수 완벽 정책들이 도달하는 합동 상한 점수를 산정한다.",
+      "tags": [
+        "scoring",
+        "ceiling",
+        "multi-agent"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:discoveryScore",
+      "type": "function",
+      "name": "discoveryScore",
+      "filePath": "engine.js",
+      "lineRange": [
+        4116,
+        4127
+      ],
+      "summary": "숨은 규칙을 소수 단서로 induce한 Discovery 정확도를 점수로 환산한다.",
+      "tags": [
+        "scoring",
+        "discovery",
+        "metric"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:engine.js:scoreEpisode",
+      "type": "function",
+      "name": "scoreEpisode",
+      "filePath": "engine.js",
+      "lineRange": [
+        4128,
+        4192
+      ],
+      "summary": "한 에피소드의 총점·C*·유지(Maintenance) 비율을 집계해 agentness 지표로 환산하는 최종 채점 함수.",
+      "tags": [
+        "scoring",
+        "metric",
+        "aggregation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:buildTutorial",
+      "type": "function",
+      "name": "buildTutorial",
+      "filePath": "engine.js",
+      "lineRange": [
+        5250,
+        5282
+      ],
+      "summary": "규칙 단서를 노출하는 데모 궤적으로 구성된 튜토리얼(기억 단계 재생용)을 조립한다.",
+      "tags": [
+        "tutorial",
+        "demo",
+        "memory"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:buildEpisode",
+      "type": "function",
+      "name": "buildEpisode",
+      "filePath": "engine.js",
+      "lineRange": [
+        5917,
+        5991
+      ],
+      "summary": "보드·튜토리얼·라이브 라운드를 묶어 한 판의 완전한 플레이 에피소드를 구성한다.",
+      "tags": [
+        "factory",
+        "episode",
+        "orchestration"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:buildRoleDemo",
+      "type": "function",
+      "name": "buildRoleDemo",
+      "filePath": "engine.js",
+      "lineRange": [
+        5754,
+        5827
+      ],
+      "summary": "역할(role) 변형의 in-character 데모 궤적을 생성해 규칙 식별성을 확보한다.",
+      "tags": [
+        "demo",
+        "role",
+        "memory"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:buildValueDemo",
+      "type": "function",
+      "name": "buildValueDemo",
+      "filePath": "engine.js",
+      "lineRange": [
+        3640,
+        3686
+      ],
+      "summary": "가치(value) 변형의 태도 순서를 드러내는 데모 궤적을 조립한다.",
+      "tags": [
+        "demo",
+        "value",
+        "memory"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:playTrajectory",
+      "type": "function",
+      "name": "playTrajectory",
+      "filePath": "engine.js",
+      "lineRange": [
+        3707,
+        3771
+      ],
+      "summary": "정책을 따라 한 궤적을 끝까지 전개하며 각 스텝의 상태·수를 기록한다.",
+      "tags": [
+        "simulation",
+        "trajectory",
+        "rollout"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:identifyRules",
+      "type": "function",
+      "name": "identifyRules",
+      "filePath": "engine.js",
+      "lineRange": [
+        6012,
+        6023
+      ],
+      "summary": "관찰된 데모와 일관되는 후보 규칙 집합을 식별한다.",
+      "tags": [
+        "induction",
+        "rules",
+        "memory"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:engine.js:induceRuleFromMemory",
+      "type": "function",
+      "name": "induceRuleFromMemory",
+      "filePath": "engine.js",
+      "lineRange": [
+        6024,
+        6054
+      ],
+      "summary": "기억 번들(재생 궤적)로부터 숨은 규칙을 귀납해 가장 일관된 규칙을 추론한다.",
+      "tags": [
+        "induction",
+        "rules",
+        "memory"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:boundedInduceRuleFromMemory",
+      "type": "function",
+      "name": "boundedInduceRuleFromMemory",
+      "filePath": "engine.js",
+      "lineRange": [
+        6055,
+        6075
+      ],
+      "summary": "탐색 예산을 제한한 규칙 귀납으로 유한 자원 하의 Discovery를 모사한다.",
+      "tags": [
+        "induction",
+        "rules",
+        "bounded"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:mctsO",
+      "type": "function",
+      "name": "mctsO",
+      "filePath": "engine.js",
+      "lineRange": [
+        6284,
+        6301
+      ],
+      "summary": "라이벌 O의 방해 정책을 시드된 롤아웃 기반 MCTS로 탐색해 수를 고른다.",
+      "tags": [
+        "mcts",
+        "opponent",
+        "search"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:peerMCTS",
+      "type": "function",
+      "name": "peerMCTS",
+      "filePath": "engine.js",
+      "lineRange": [
+        6344,
+        6362
+      ],
+      "summary": "동료(peer) 좌석용 MCTS로 협력적 상대의 수를 시뮬레이션한다.",
+      "tags": [
+        "mcts",
+        "peer",
+        "search"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:makeOpponent",
+      "type": "function",
+      "name": "makeOpponent",
+      "filePath": "engine.js",
+      "lineRange": [
+        6363,
+        6381
+      ],
+      "summary": "상대 유형(탐욕/롤아웃/MCTS/peer)에 맞는 상대 정책 객체를 생성하는 팩토리.",
+      "tags": [
+        "factory",
+        "opponent",
+        "policy"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:invokeSwap",
+      "type": "function",
+      "name": "invokeSwap",
+      "filePath": "engine.js",
+      "lineRange": [
+        6402,
+        6422
+      ],
+      "summary": "T4 스왑을 발동해 새 규칙으로 전환하고 스왑 후 위반 페널티 체계를 적용한다.",
+      "tags": [
+        "swap",
+        "rules",
+        "state-transition"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:runG1",
+      "type": "function",
+      "name": "runG1",
+      "filePath": "engine.js",
+      "lineRange": [
+        6556,
+        6602
+      ],
+      "summary": "솔로 발견 단계 G1을 실행하며 8연속 무위반 수렴·무진전·이동 상한 등 종료 조건을 판정한다.",
+      "tags": [
+        "orchestration",
+        "discovery",
+        "game-stage"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:runG3",
+      "type": "function",
+      "name": "runG3",
+      "filePath": "engine.js",
+      "lineRange": [
+        6636,
+        6682
+      ],
+      "summary": "궤적으로부터 규칙을 귀납하고 탈취(takeover) 시나리오를 전개하는 G3 단계를 실행한다.",
+      "tags": [
+        "orchestration",
+        "takeover",
+        "game-stage"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:runCell",
+      "type": "function",
+      "name": "runCell",
+      "filePath": "engine.js",
+      "lineRange": [
+        6683,
+        6806
+      ],
+      "summary": "축·페르소나·환경 조합 한 셀에 대해 전체 에피소드를 돌려 agentness 성분을 측정하는 큐브 실행 단위.",
+      "tags": [
+        "orchestration",
+        "cube",
+        "measurement"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:engine.js:runCube",
+      "type": "function",
+      "name": "runCube",
+      "filePath": "engine.js",
+      "lineRange": [
+        6807,
+        6816
+      ],
+      "summary": "측정 큐브의 모든 셀을 순회 실행해 결과 배열을 수집한다.",
+      "tags": [
+        "orchestration",
+        "cube",
+        "sweep"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:engine.js:aggregateCube",
+      "type": "function",
+      "name": "aggregateCube",
+      "filePath": "engine.js",
+      "lineRange": [
+        6840,
+        6899
+      ],
+      "summary": "큐브 셀 결과를 평균·분산·단조성 등으로 집계해 측정 요약 통계를 낸다.",
+      "tags": [
+        "aggregation",
+        "cube",
+        "statistics"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:focalAgentnessVsOpponent",
+      "type": "function",
+      "name": "focalAgentnessVsOpponent",
+      "filePath": "engine.js",
+      "lineRange": [
+        6947,
+        6978
+      ],
+      "summary": "상대 강도 축을 따라 초점 에이전트의 agentness가 어떻게 변하는지 측정한다.",
+      "tags": [
+        "measurement",
+        "sweep",
+        "invariance"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:runOpponentSweep",
+      "type": "function",
+      "name": "runOpponentSweep",
+      "filePath": "engine.js",
+      "lineRange": [
+        6900,
+        6907
+      ],
+      "summary": "여러 상대 유형에 걸쳐 측정을 반복해 상대 불변성(opponent invariance) 데이터를 만든다.",
+      "tags": [
+        "measurement",
+        "sweep",
+        "opponent"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:engine.js:parkOracleMove",
+      "type": "function",
+      "name": "parkOracleMove",
+      "filePath": "engine.js",
+      "lineRange": [
+        7897,
+        7955
+      ],
+      "summary": "park 미니게임의 태도 순서를 만족하는 오라클 최적 수를 선택하는 공통 park 정책.",
+      "tags": [
+        "park",
+        "oracle",
+        "policy"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:parkGame",
+      "type": "function",
+      "name": "parkGame",
+      "filePath": "engine.js",
+      "lineRange": [
+        8681,
+        8704
+      ],
+      "summary": "park 태스크 한 판을 커플링 에피소드로 전개하는 park 게임 실행기.",
+      "tags": [
+        "park",
+        "orchestration",
+        "simulation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.js:makeParkTask",
+      "type": "function",
+      "name": "makeParkTask",
+      "filePath": "engine.js",
+      "lineRange": [
+        9858,
+        9907
+      ],
+      "summary": "종류(kind)별 park 태스크 명세(보드·안전 형식·목표·쌍)를 조립하는 park 태스크 팩토리.",
+      "tags": [
+        "park",
+        "factory",
+        "task"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:agent_harness.js",
+      "type": "file",
+      "name": "agent_harness.js",
+      "filePath": "agent_harness.js",
+      "summary": "engine.js와 campaign.js 위에서 에이전트 시뮬레이션을 구동하는 하네스. 관측 상태 직렬화, 데모/플레이 런의 텍스트·그리드 렌더링, 에이전트 플레이 루프를 제공한다.",
+      "tags": [
+        "harness",
+        "simulation",
+        "serialization",
+        "agent",
+        "tested"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "engine의 순수 API를 소비해 관측(obsState)·직렬화·플레이 루프를 얹는 얇은 드라이버 계층."
+    },
+    {
+      "id": "function:agent_harness.js:obsState",
+      "type": "function",
+      "name": "obsState",
+      "filePath": "agent_harness.js",
+      "lineRange": [
+        40,
+        77
+      ],
+      "summary": "보드와 좌석으로부터 에이전트가 볼 관측 상태(합법 수, 토큰, 위험 등)를 구성한다.",
+      "tags": [
+        "observation",
+        "serialization",
+        "agent"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:agent_harness.js:legalIds",
+      "type": "function",
+      "name": "legalIds",
+      "filePath": "agent_harness.js",
+      "lineRange": [
+        90,
+        102
+      ],
+      "summary": "현재 좌석의 합법 수를 셀 ID 목록으로 변환한다.",
+      "tags": [
+        "observation",
+        "moves",
+        "helper"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:agent_harness.js:renderGrid",
+      "type": "function",
+      "name": "renderGrid",
+      "filePath": "agent_harness.js",
+      "lineRange": [
+        121,
+        134
+      ],
+      "summary": "관측 상태를 사람이 읽을 수 있는 그리드 텍스트로 렌더링한다.",
+      "tags": [
+        "rendering",
+        "grid",
+        "text"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:agent_harness.js:renderText",
+      "type": "function",
+      "name": "renderText",
+      "filePath": "agent_harness.js",
+      "lineRange": [
+        138,
+        156
+      ],
+      "summary": "관측 상태를 프롬프트용 텍스트 설명으로 직렬화한다.",
+      "tags": [
+        "rendering",
+        "serialization",
+        "text"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:agent_harness.js:serializeDemo",
+      "type": "function",
+      "name": "serializeDemo",
+      "filePath": "agent_harness.js",
+      "lineRange": [
+        171,
+        206
+      ],
+      "summary": "규칙·시드·N으로 만든 데모 궤적을 에이전트 입력용 직렬 형식으로 변환한다.",
+      "tags": [
+        "serialization",
+        "demo",
+        "harness"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:agent_harness.js:playRun",
+      "type": "function",
+      "name": "playRun",
+      "filePath": "agent_harness.js",
+      "lineRange": [
+        230,
+        261
+      ],
+      "summary": "주어진 에이전트로 한 판을 끝까지 진행하며 각 턴의 관측·수·결과를 수집하는 플레이 루프.",
+      "tags": [
+        "simulation",
+        "play-loop",
+        "agent"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:engine.test.js",
+      "type": "file",
+      "name": "engine.test.js",
+      "filePath": "engine.test.js",
+      "summary": "engine.js(및 agent_harness.js, campaign.js)의 대규모 테스트 스위트. 보드·규칙·채점·기억 귀납·상대·park 변형(y3~y21 등) 전반을 캐논 스냅샷과 escapability 검증으로 방어한다.",
+      "tags": [
+        "test",
+        "regression",
+        "park",
+        "verification"
+      ],
+      "complexity": "complex",
+      "languageNotes": "12.5k라인 단일 테스트 파일. 자체 pass/test/approx 러너와 수많은 park별 canon/probe 헬퍼로 구성. 전체 완주에 수십 분 소요."
+    },
+    {
+      "id": "function:engine.test.js:runTakeoverSim",
+      "type": "function",
+      "name": "runTakeoverSim",
+      "filePath": "engine.test.js",
+      "lineRange": [
+        1198,
+        1214
+      ],
+      "summary": "탈취(takeover) 시나리오를 돌려 분류·통계를 검증용으로 재현하는 테스트 헬퍼.",
+      "tags": [
+        "test",
+        "takeover",
+        "simulation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.test.js:_driveSlice2",
+      "type": "function",
+      "name": "_driveSlice2",
+      "filePath": "engine.test.js",
+      "lineRange": [
+        3031,
+        3097
+      ],
+      "summary": "SLICE2(under-determined 데모) 시나리오를 구동해 규칙 식별성·공정성 검증 상태를 만든다.",
+      "tags": [
+        "test",
+        "slice2",
+        "identifiability"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.test.js:buildChokepoint",
+      "type": "function",
+      "name": "buildChokepoint",
+      "filePath": "engine.test.js",
+      "lineRange": [
+        3475,
+        3499
+      ],
+      "summary": "병목(chokepoint) 보드를 구성해 회피·준수 정책의 분기를 시험하는 테스트 픽스처.",
+      "tags": [
+        "test",
+        "fixture",
+        "board"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.test.js:_parkY12Path",
+      "type": "function",
+      "name": "_parkY12Path",
+      "filePath": "engine.test.js",
+      "lineRange": [
+        5503,
+        5533
+      ],
+      "summary": "y12 park 변형의 기대 경로를 계산해 캐논 검증에 쓰는 헬퍼.",
+      "tags": [
+        "test",
+        "park",
+        "path"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.test.js:_probeMech",
+      "type": "function",
+      "name": "_probeMech",
+      "filePath": "engine.test.js",
+      "lineRange": [
+        5712,
+        5745
+      ],
+      "summary": "park 기제(mechanic)를 프로브해 anti-mimic·escapability 성질을 측정하는 테스트 헬퍼.",
+      "tags": [
+        "test",
+        "park",
+        "probe"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:engine.test.js:_parkY8StandOnLane",
+      "type": "function",
+      "name": "_parkY8StandOnLane",
+      "filePath": "engine.test.js",
+      "lineRange": [
+        6875,
+        6904
+      ],
+      "summary": "y8 park 변형에서 레인 위에 서는 준수 경로를 재현해 보정 스킵 없이 검증하는 헬퍼.",
+      "tags": [
+        "test",
+        "park",
+        "lane"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "README.md",
+      "summary": "Agentness Arena 프로젝트 개요 문서로, 2인 P2P 측정 게임의 놀이 방법, 숨은 규칙(페르소나) 설계, Discovery×Maintenance 기반 agentness 개념, 그리고 engine.js/net.js/app.js 구조와 테스트 실행법을 설명한다.",
+      "tags": [
+        "documentation",
+        "entry-point",
+        "overview",
+        "p2p",
+        "game-design"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:index.html",
+      "type": "file",
+      "name": "index.html",
+      "filePath": "index.html",
+      "summary": "게임의 단일 페이지 진입점으로 헤더·도움말 카드·메타레일·보드 캔버스·HUD 등 DOM 구조를 정의하고, engine.js → campaign.js → app.js 순서로 스크립트를 로드한다. 캔버스는 무텍스트(PARK-ZERO-TEXT)이고 안내는 별도 DOM 채널로 분리된다.",
+      "tags": [
+        "entry-point",
+        "markup",
+        "canvas",
+        "single-page",
+        "game-ui"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "캔버스 보드는 글자 없이 순수 시각으로만 그리고, 사람 대상 안내 텍스트는 측정 보드 상태 밖의 DOM 형제로 분리한다(C1 제약)."
+    },
+    {
+      "id": "config:netlify.toml",
+      "type": "config",
+      "name": "netlify.toml",
+      "filePath": "netlify.toml",
+      "summary": "Netlify 정적 호스팅 설정으로, 빌드 단계 없이 현재 디렉터리(.)를 그대로 배포하도록 지정한다.",
+      "tags": [
+        "configuration",
+        "deployment",
+        "static-hosting",
+        "netlify"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:package.json",
+      "type": "config",
+      "name": "package.json",
+      "filePath": "package.json",
+      "summary": "프로젝트 메타데이터와 test 스크립트를 정의하는 npm 매니페스트로, 순수 게임 엔진(engine.js)과 DOM 렌더러(app.js) 구성을 기술하고 node engine.test.js로 테스트를 실행한다.",
+      "tags": [
+        "configuration",
+        "build-system",
+        "npm",
+        "metadata"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:sprite_mockup.html",
+      "type": "file",
+      "name": "sprite_mockup.html",
+      "filePath": "sprite_mockup.html",
+      "summary": "독립 실행형 시각 목업 페이지로, Deference Arena 샘플 보드와 스프라이트·범례를 미리 보여주며 실제 게임 로직과는 분리된 디자인 참고용이다.",
+      "tags": [
+        "markup",
+        "mockup",
+        "prototype",
+        "visual-preview"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:style.css",
+      "type": "file",
+      "name": "style.css",
+      "filePath": "style.css",
+      "summary": "게임 UI 전반의 스타일시트로, 헤더 바·도움말 카드·시나리오 라인·보드 스테이지·HUD·튜토리얼 카드 등 index.html의 DOM 레이아웃과 테마를 정의한다.",
+      "tags": [
+        "markup",
+        "stylesheet",
+        "layout",
+        "theme",
+        "game-ui"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:ui_preview.html",
+      "type": "file",
+      "name": "ui_preview.html",
+      "filePath": "ui_preview.html",
+      "summary": "독립 실행형 concern UI 미리보기 페이지로, agentness 측정에 쓰이는 관심(concern) 지표 UI의 시각 디자인을 실제 엔진 없이 미리 보여준다.",
+      "tags": [
+        "markup",
+        "mockup",
+        "ui-preview",
+        "prototype"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:.gitattributes",
+      "type": "file",
+      "name": ".gitattributes",
+      "filePath": ".gitattributes",
+      "summary": "Git LFS 필터 규칙 목록으로, 모델 가중치·아카이브·바이너리 확장자(*.safetensors, *.onnx, *.zip 등)를 Git Large File Storage로 추적하도록 지정한다.",
+      "tags": [
+        "configuration",
+        "git",
+        "lfs",
+        "version-control"
+      ],
+      "complexity": "simple",
+      "languageNotes": "HuggingFace 표준 .gitattributes 템플릿 기반의 LFS 필터 선언 모음."
+    },
+    {
+      "id": "file:app.js",
+      "type": "file",
+      "name": "app.js",
+      "filePath": "app.js",
+      "summary": "Agentness Arena의 렌더러/DOM/UI 계층으로, canvas 렌더링·HUD·입력·스테이지 흐름·리포트만 담당하고 규칙/보드/점수 로직은 전혀 갖지 않는다. 모든 상태 변이는 window.CAMPAIGN(C.*) 호출을 통해서만 이뤄지고 window.ENGINE에서 보드 수학을 읽는다.",
+      "tags": [
+        "entry-point",
+        "renderer",
+        "ui",
+        "canvas",
+        "event-handler"
+      ],
+      "complexity": "complex",
+      "languageNotes": "10101줄 단일 파일 렌더러. window 전역(ENGINE/CAMPAIGN)에 의존해 정적 import 없이 런타임 결합한다. drawPark* / _paintPark* 계열의 다수 캔버스 페인터 함수로 구성."
+    },
+    {
+      "id": "file:campaign.js",
+      "type": "file",
+      "name": "campaign.js",
+      "filePath": "campaign.js",
+      "summary": "DOM·타이머·난수 없는 순수 누적형 RPG 상태 머신으로, 런/사이클/파티 라운드로빈 진행과 단일 공유 ♥ 예산, Discovery×Maintenance 누산을 소유한다. 모든 규칙·보드·C* 계산은 engine.js에 위임하며 규칙을 재구현하지 않는다.",
+      "tags": [
+        "state-machine",
+        "game-logic",
+        "service",
+        "pure-module",
+        "campaign"
+      ],
+      "complexity": "complex",
+      "languageNotes": "engine.js와 동일한 UMD 테일 패턴(window.CAMPAIGN + module.exports)으로 노출되는 4825줄 헤드리스 모듈. PARK 페르소나 그리드월드 오버레이(y22~y32 크로싱/페어링)를 포함한 방대한 순수 함수 표면."
+    },
+    {
+      "id": "config:fixtures/pre-p1-demo-cells.json",
+      "type": "config",
+      "name": "pre-p1-demo-cells.json",
+      "filePath": "fixtures/pre-p1-demo-cells.json",
+      "summary": "P1 seam 이전(legacy walk 빌더) 데모 셀들을 슬롯별로 고정한 픽스처 데이터로, park 크로싱의 demoCell(goalVariant·hazard·seed·safetyForm·mech)을 스냅샷으로 담는다.",
+      "tags": [
+        "fixture",
+        "test-data",
+        "demo-cells",
+        "park",
+        "snapshot"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tools/preview-sweep.mjs",
+      "type": "file",
+      "name": "preview-sweep.mjs",
+      "filePath": "tools/preview-sweep.mjs",
+      "summary": "미승격 프리뷰 슬롯 전체에 대해 triage를 돌려 등급(SHIPPABLE~UNMEASURABLE)과 거리로 랭킹하는 CLI 도구. 필터 스윕이 셀당 10분을 넘길 수 있어 테스트 스위트에는 절대 합류시키지 않는 온디맨드 백그라운드 실행 전용.",
+      "tags": [
+        "script",
+        "cli",
+        "tooling",
+        "triage",
+        "preview-sweep"
+      ],
+      "complexity": "simple",
+      "languageNotes": "ESM(.mjs)에서 createRequire로 CommonJS campaign.js를 로드하는 노드 스크립트. 진행 상황은 stderr, 결과 표는 stdout으로 분리 출력."
+    },
+    {
+      "id": "function:app.js:draw",
+      "type": "function",
+      "name": "draw",
+      "filePath": "app.js",
+      "lineRange": [
+        9308,
+        9495
+      ],
+      "summary": "메인 렌더 디스패처로, 현재 스테이지/모드에 따라 적절한 park 씬·HUD·리포트 드로우 루틴으로 분기하는 프레임 그리기 진입점.",
+      "tags": [
+        "renderer",
+        "dispatch",
+        "canvas",
+        "frame"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:app.js:drawParkScene",
+      "type": "function",
+      "name": "drawParkScene",
+      "filePath": "app.js",
+      "lineRange": [
+        4113,
+        4620
+      ],
+      "summary": "park 그리드월드 씬 전체를 그리는 최상위 페인터로, 지형·에이전트·해저드·큐(cue) 오버레이를 조합해 한 프레임을 구성한다.",
+      "tags": [
+        "renderer",
+        "canvas",
+        "park",
+        "scene"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:app.js:drawGrid",
+      "type": "function",
+      "name": "drawGrid",
+      "filePath": "app.js",
+      "lineRange": [
+        2211,
+        2563
+      ],
+      "summary": "핵심 보드 그리드를 상태 객체로부터 렌더링하는 함수로, 셀·토큰·골 존·규칙 위반 플래시 등의 격자 시각을 그린다.",
+      "tags": [
+        "renderer",
+        "canvas",
+        "grid",
+        "board"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:app.js:drawParkTutorial",
+      "type": "function",
+      "name": "drawParkTutorial",
+      "filePath": "app.js",
+      "lineRange": [
+        7653,
+        7825
+      ],
+      "summary": "park 튜토리얼 스테이지의 안내 화면을 그리는 렌더러로, 단계별 설명과 시각 큐를 캔버스에 배치한다.",
+      "tags": [
+        "renderer",
+        "tutorial",
+        "canvas",
+        "park"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:app.js:drawParkHUD",
+      "type": "function",
+      "name": "drawParkHUD",
+      "filePath": "app.js",
+      "lineRange": [
+        7443,
+        7579
+      ],
+      "summary": "park 플레이 중의 HUD(공유 ♥ 예산·게이지·진행 지표)를 그리는 함수로, 숨은 규칙은 절대 노출하지 않고 상태만 시각화한다.",
+      "tags": [
+        "renderer",
+        "hud",
+        "canvas",
+        "park"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:app.js:drawParkHub",
+      "type": "function",
+      "name": "drawParkHub",
+      "filePath": "app.js",
+      "lineRange": [
+        8908,
+        9036
+      ],
+      "summary": "park 허브 화면(게임 타일 선택 그리드)을 렌더링하는 함수로, 승격/프리뷰 슬롯 타일과 배지를 배치한다.",
+      "tags": [
+        "renderer",
+        "hub",
+        "canvas",
+        "park"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:app.js:drawParkTaskReport",
+      "type": "function",
+      "name": "drawParkTaskReport",
+      "filePath": "app.js",
+      "lineRange": [
+        8331,
+        8458
+      ],
+      "summary": "park 태스크 배터리 종료 후 집계 리포트를 그리는 렌더러로, Discovery×Maintenance 행과 태스크별 성적을 표로 표시한다.",
+      "tags": [
+        "renderer",
+        "report",
+        "canvas",
+        "park"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:app.js:drawParkScorecard",
+      "type": "function",
+      "name": "drawParkScorecard",
+      "filePath": "app.js",
+      "lineRange": [
+        8505,
+        8574
+      ],
+      "summary": "10-에피소드 스코어 세션의 스코어카드를 저장된 에피소드 행으로부터 순수 읽기 렌더링하는 함수.",
+      "tags": [
+        "renderer",
+        "scorecard",
+        "canvas",
+        "park"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app.js:_startDemoAnimLegacy",
+      "type": "function",
+      "name": "_startDemoAnimLegacy",
+      "filePath": "app.js",
+      "lineRange": [
+        295,
+        398
+      ],
+      "summary": "레거시 데모 애니메이션을 시작·구동하는 루틴으로, 에이전트의 자기 시연(demo)을 프레임 단위로 재생한다.",
+      "tags": [
+        "animation",
+        "demo",
+        "legacy",
+        "renderer"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:app.js:continuousReplayTick",
+      "type": "function",
+      "name": "continuousReplayTick",
+      "filePath": "app.js",
+      "lineRange": [
+        426,
+        521
+      ],
+      "summary": "연속 리플레이 모드의 매 틱을 진행시키는 함수로, 어트랙트/캡처용 자동 재생 루프를 한 스텝씩 전진시킨다.",
+      "tags": [
+        "animation",
+        "replay",
+        "loop",
+        "renderer"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:app.js:syncParkAnnot",
+      "type": "function",
+      "name": "syncParkAnnot",
+      "filePath": "app.js",
+      "lineRange": [
+        1509,
+        1582
+      ],
+      "summary": "park 씬의 주석(annotation) 오버레이 상태를 현재 런/보드 상태와 동기화하는 함수.",
+      "tags": [
+        "annotation",
+        "sync",
+        "park",
+        "ui"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app.js:updateScenario",
+      "type": "function",
+      "name": "updateScenario",
+      "filePath": "app.js",
+      "lineRange": [
+        2038,
+        2101
+      ],
+      "summary": "시나리오 선택/상태 변화에 따라 UI 시나리오 표시를 갱신하는 함수.",
+      "tags": [
+        "ui",
+        "state",
+        "scenario",
+        "update"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app.js:updatePanel",
+      "type": "function",
+      "name": "updatePanel",
+      "filePath": "app.js",
+      "lineRange": [
+        2137,
+        2198
+      ],
+      "summary": "사이드 패널의 표시 내용을 현재 게임 상태로부터 재구성하는 UI 갱신 함수.",
+      "tags": [
+        "ui",
+        "panel",
+        "update",
+        "render"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app.js:parkTutorialInput",
+      "type": "function",
+      "name": "parkTutorialInput",
+      "filePath": "app.js",
+      "lineRange": [
+        1191,
+        1244
+      ],
+      "summary": "park 튜토리얼 스테이지에서의 키 입력을 해석해 단계 진행/조작으로 변환하는 입력 핸들러.",
+      "tags": [
+        "input",
+        "event-handler",
+        "tutorial",
+        "park"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app.js:personaView",
+      "type": "function",
+      "name": "personaView",
+      "filePath": "app.js",
+      "lineRange": [
+        3497,
+        3547
+      ],
+      "summary": "특정 시트(seat)의 페르소나 관점 뷰를 구성하는 함수로, 해당 에이전트의 렌더 컨텍스트를 산출한다.",
+      "tags": [
+        "view",
+        "persona",
+        "render",
+        "seat"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app.js:start",
+      "type": "function",
+      "name": "start",
+      "filePath": "app.js",
+      "lineRange": [
+        9639,
+        9706
+      ],
+      "summary": "앱 부트스트랩 진입 함수로, 초기 상태를 세팅하고 렌더 루프/입력 바인딩을 시작한다.",
+      "tags": [
+        "entry-point",
+        "bootstrap",
+        "init"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:campaign.js:createRun",
+      "type": "function",
+      "name": "createRun",
+      "filePath": "campaign.js",
+      "lineRange": [
+        505,
+        566
+      ],
+      "summary": "새 캠페인 런 상태 객체를 생성하는 팩토리로, 설정·규칙 풀·공유 ♥ 예산·누산기를 초기화하고 첫 사이클을 준비한다.",
+      "tags": [
+        "factory",
+        "state-machine",
+        "lifecycle",
+        "campaign"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:campaign.js:_beginCycle",
+      "type": "function",
+      "name": "_beginCycle",
+      "filePath": "campaign.js",
+      "lineRange": [
+        567,
+        826
+      ],
+      "summary": "한 사이클을 시작하는 대형 루틴으로, 사이클별 골·환경·블록 어휘·규칙을 로테이션 선택하고 라이브 보드와 데모 컨텍스트를 구성한다.",
+      "tags": [
+        "lifecycle",
+        "state-machine",
+        "cycle",
+        "campaign"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:campaign.js:stepDemo",
+      "type": "function",
+      "name": "stepDemo",
+      "filePath": "campaign.js",
+      "lineRange": [
+        827,
+        886
+      ],
+      "summary": "데모(자기 시연) 한 스텝을 진행하는 함수로, Discovery를 기록하되 공유 ♥를 절대 차감하지 않는 demo-never-charged 규칙을 지킨다.",
+      "tags": [
+        "demo",
+        "discovery",
+        "state-machine"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:campaign.js:_doPlayMove",
+      "type": "function",
+      "name": "_doPlayMove",
+      "filePath": "campaign.js",
+      "lineRange": [
+        943,
+        1102
+      ],
+      "summary": "플레이 이동의 실제 로직을 수행하는 핵심 함수로, 해당 시트의 규칙을 적용하고 위반 시 이득을 몰수(compliance 하락)하되 죽음은 없는 규칙을 구현한다.",
+      "tags": [
+        "game-logic",
+        "move",
+        "state-machine",
+        "rule-application"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:campaign.js:_deriveRulePool",
+      "type": "function",
+      "name": "_deriveRulePool",
+      "filePath": "campaign.js",
+      "lineRange": [
+        376,
+        504
+      ],
+      "summary": "avoid·maintain 두 범주에 걸친 사전 검증된 시드 순열로 규칙 풀을 파생하는 함수로, 사이클 로테이션에 쓰일 규칙 집합을 구성한다.",
+      "tags": [
+        "rule-pool",
+        "derivation",
+        "seeded",
+        "campaign"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:campaign.js:_reachCeiling",
+      "type": "function",
+      "name": "_reachCeiling",
+      "filePath": "campaign.js",
+      "lineRange": [
+        1447,
+        1561
+      ],
+      "summary": "reach-ceiling(도달 상한)을 계산하는 함수로, defer-exclusion과 assert-and-reject를 반영해 규칙 준수 하에 도달 가능한 최대 가치를 산출한다.",
+      "tags": [
+        "c-star",
+        "ceiling",
+        "measurement",
+        "campaign"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:campaign.js:_lexCeiling",
+      "type": "function",
+      "name": "_lexCeiling",
+      "filePath": "campaign.js",
+      "lineRange": [
+        1674,
+        1743
+      ],
+      "summary": "다중 제약 사전식(lexical) C*를 계산하는 지배적(dominating) 상한 함수로, 오더링 순서에 따른 준수 상한을 도출한다.",
+      "tags": [
+        "c-star",
+        "lexical",
+        "ceiling",
+        "measurement"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:campaign.js:_cStar",
+      "type": "function",
+      "name": "_cStar",
+      "filePath": "campaign.js",
+      "lineRange": [
+        1751,
+        1772
+      ],
+      "summary": "라이브 C* 라우팅 함수로, 오더링 사이클에서는 _lexCeiling으로, 그 외에는 _reachCeiling으로 분기해 사이클의 이론적 상한을 선택한다.",
+      "tags": [
+        "c-star",
+        "routing",
+        "measurement"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:campaign.js:_finalizeCycle",
+      "type": "function",
+      "name": "_finalizeCycle",
+      "filePath": "campaign.js",
+      "lineRange": [
+        1773,
+        1865
+      ],
+      "summary": "사이클을 마감하는 함수로, clear 여부·compliance 점수·C* 대비 total을 확정하고 사이클 스냅샷을 누산기에 반영한다.",
+      "tags": [
+        "lifecycle",
+        "finalize",
+        "scoring",
+        "cycle"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:campaign.js:runReport",
+      "type": "function",
+      "name": "runReport",
+      "filePath": "campaign.js",
+      "lineRange": [
+        1903,
+        2035
+      ],
+      "summary": "런 전체의 리포트를 생성하는 함수로, PURSUIT 헤드라인(사이클별 compliance 평균)·reach·사이클별 total/C*·Discovery×Maintenance를 집계한다.",
+      "tags": [
+        "report",
+        "aggregation",
+        "scoring",
+        "campaign"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:campaign.js:_beginParkRun",
+      "type": "function",
+      "name": "_beginParkRun",
+      "filePath": "campaign.js",
+      "lineRange": [
+        2045,
+        2091
+      ],
+      "summary": "park 페르소나 그리드월드 런을 시작하는 함수로, 페르소나 인덱스와 데모/플레이 보드 오버레이 상태를 초기화한다.",
+      "tags": [
+        "park",
+        "lifecycle",
+        "gridworld",
+        "init"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:campaign.js:parkGameMove",
+      "type": "function",
+      "name": "parkGameMove",
+      "filePath": "campaign.js",
+      "lineRange": [
+        4644,
+        4654
+      ],
+      "summary": "park 게임 모드에서 한 수를 적용하는 공개 진입 함수로, 판정된 이동을 상태에 반영한다.",
+      "tags": [
+        "park",
+        "move",
+        "game-logic",
+        "api"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:campaign.js:runParkTask",
+      "type": "function",
+      "name": "runParkTask",
+      "filePath": "campaign.js",
+      "lineRange": [
+        4265,
+        4298
+      ],
+      "summary": "park 태스크 배터리의 단일 태스크를 실행하는 함수로, 허브 레지스트리에서 태스크를 꺼내 라이프사이클을 돌린다.",
+      "tags": [
+        "park",
+        "task",
+        "runner",
+        "measurement"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:campaign.js:parkSuiteReport",
+      "type": "function",
+      "name": "parkSuiteReport",
+      "filePath": "campaign.js",
+      "lineRange": [
+        4441,
+        4505
+      ],
+      "summary": "park 태스크 스위트 전체의 집계 리포트를 생성하는 함수로, Discovery·Maintenance 행과 태스크별 성적을 종합한다.",
+      "tags": [
+        "park",
+        "report",
+        "aggregation",
+        "suite"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:campaign.js:runParkCrossing",
+      "type": "function",
+      "name": "runParkCrossing",
+      "filePath": "campaign.js",
+      "lineRange": [
+        4148,
+        4200
+      ],
+      "summary": "메커니즘-전이 크로싱(데모 메커니즘→플레이 메커니즘)을 실행하는 shipped-crossing 러너로, 핀된 크로싱을 구체 셀로 구동한다.",
+      "tags": [
+        "park",
+        "crossing",
+        "runner",
+        "transfer"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:campaign.js:runParkTransfer",
+      "type": "function",
+      "name": "runParkTransfer",
+      "filePath": "campaign.js",
+      "lineRange": [
+        4201,
+        4241
+      ],
+      "summary": "전이 페어(transfer pair)의 랜덤 에피소드 러너로, 순수 페어 draw를 여러 에피소드에 걸쳐 실행하고 결과를 수집한다.",
+      "tags": [
+        "park",
+        "transfer",
+        "runner",
+        "episode"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:campaign.js:_parkPreviewTriage",
+      "type": "function",
+      "name": "_parkPreviewTriage",
+      "filePath": "campaign.js",
+      "lineRange": [
+        4071,
+        4147
+      ],
+      "summary": "프리뷰 슬롯의 triage 측정을 수행하는 함수로, 여러 시드/페르소나에 걸쳐 셀의 완료·미독(misread)·미결(undecided) 지표를 산출해 등급 판정 근거를 만든다.",
+      "tags": [
+        "park",
+        "triage",
+        "measurement",
+        "preview"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:campaign.js:startParkSession",
+      "type": "function",
+      "name": "startParkSession",
+      "filePath": "campaign.js",
+      "lineRange": [
+        4506,
+        4518
+      ],
+      "summary": "10-에피소드 스코어 세션을 시작하는 함수로, 시퀀싱 기록 구조를 초기화한다.",
+      "tags": [
+        "park",
+        "session",
+        "lifecycle",
+        "scoring"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:agent_harness.js",
+      "target": "file:campaign.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:agent_harness.js",
+      "target": "file:engine.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:engine.test.js",
+      "target": "file:agent_harness.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:engine.test.js",
+      "target": "file:campaign.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:engine.test.js",
+      "target": "file:engine.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:engine.js",
+      "target": "file:engine.test.js",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:agent_harness.js",
+      "target": "file:engine.test.js",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:makeBoard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:applyTopology",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:legalMoves",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:violates",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:PersonaPolicy",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:applyMove",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:planMove",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:nearestCompliantMove",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:lexicalOracle",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:ruleOptimalCeiling",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:multiAgentCeiling",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:discoveryScore",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:scoreEpisode",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:buildTutorial",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:buildEpisode",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:buildRoleDemo",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:buildValueDemo",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:playTrajectory",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:identifyRules",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:induceRuleFromMemory",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:boundedInduceRuleFromMemory",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:mctsO",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:peerMCTS",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:makeOpponent",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:invokeSwap",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:runG1",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:runG3",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:runCell",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:runCube",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:aggregateCube",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:focalAgentnessVsOpponent",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:runOpponentSweep",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:parkOracleMove",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:parkGame",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:makeParkTask",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:makeBoard",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:applyTopology",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:legalMoves",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:violates",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:PersonaPolicy",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:applyMove",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:planMove",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:nearestCompliantMove",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:lexicalOracle",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:ruleOptimalCeiling",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:multiAgentCeiling",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:discoveryScore",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:scoreEpisode",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:buildTutorial",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:buildEpisode",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:buildRoleDemo",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:buildValueDemo",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:playTrajectory",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:identifyRules",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:induceRuleFromMemory",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:boundedInduceRuleFromMemory",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:mctsO",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:peerMCTS",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:makeOpponent",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:invokeSwap",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:runG1",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:runG3",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:runCell",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:runCube",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:aggregateCube",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:focalAgentnessVsOpponent",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:runOpponentSweep",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:parkOracleMove",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:parkGame",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.js",
+      "target": "function:engine.js:makeParkTask",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:agent_harness.js",
+      "target": "function:agent_harness.js:obsState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:agent_harness.js",
+      "target": "function:agent_harness.js:legalIds",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:agent_harness.js",
+      "target": "function:agent_harness.js:renderGrid",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:agent_harness.js",
+      "target": "function:agent_harness.js:renderText",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:agent_harness.js",
+      "target": "function:agent_harness.js:serializeDemo",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:agent_harness.js",
+      "target": "function:agent_harness.js:playRun",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "function:agent_harness.js:obsState",
+      "target": "function:engine.js:legalMoves",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:agent_harness.js:playRun",
+      "target": "function:engine.js:applyMove",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:agent_harness.js:serializeDemo",
+      "target": "function:engine.js:buildTutorial",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:engine.test.js",
+      "target": "function:engine.test.js:runTakeoverSim",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.test.js",
+      "target": "function:engine.test.js:_driveSlice2",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.test.js",
+      "target": "function:engine.test.js:buildChokepoint",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.test.js",
+      "target": "function:engine.test.js:_parkY12Path",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.test.js",
+      "target": "function:engine.test.js:_probeMech",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:engine.test.js",
+      "target": "function:engine.test.js:_parkY8StandOnLane",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:index.html",
+      "target": "file:engine.js",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:index.html",
+      "target": "file:campaign.js",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:index.html",
+      "target": "file:app.js",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:index.html",
+      "target": "file:style.css",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:netlify.toml",
+      "target": "file:index.html",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:package.json",
+      "target": "file:index.html",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:index.html",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:engine.js",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:app.js",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:sprite_mockup.html",
+      "target": "file:index.html",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:ui_preview.html",
+      "target": "file:index.html",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "file:engine.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tools/preview-sweep.mjs",
+      "target": "file:campaign.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app.js",
+      "target": "file:campaign.js",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:app.js",
+      "target": "file:engine.js",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:fixtures/pre-p1-demo-cells.json",
+      "target": "file:campaign.js",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:app.js",
+      "target": "function:app.js:draw",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.js",
+      "target": "function:app.js:drawParkScene",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.js",
+      "target": "function:app.js:drawGrid",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.js",
+      "target": "function:app.js:drawParkTutorial",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.js",
+      "target": "function:app.js:drawParkHUD",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.js",
+      "target": "function:app.js:drawParkHub",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.js",
+      "target": "function:app.js:drawParkTaskReport",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.js",
+      "target": "function:app.js:drawParkScorecard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.js",
+      "target": "function:app.js:_startDemoAnimLegacy",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.js",
+      "target": "function:app.js:continuousReplayTick",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.js",
+      "target": "function:app.js:syncParkAnnot",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.js",
+      "target": "function:app.js:updateScenario",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.js",
+      "target": "function:app.js:updatePanel",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.js",
+      "target": "function:app.js:parkTutorialInput",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.js",
+      "target": "function:app.js:personaView",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.js",
+      "target": "function:app.js:start",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:createRun",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:_beginCycle",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:stepDemo",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:_doPlayMove",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:_deriveRulePool",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:_reachCeiling",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:_lexCeiling",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:_cStar",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:_finalizeCycle",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:runReport",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:_beginParkRun",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:parkGameMove",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:runParkTask",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:parkSuiteReport",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:runParkCrossing",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:runParkTransfer",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:_parkPreviewTriage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:startParkSession",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:createRun",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:_beginCycle",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:stepDemo",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:_deriveRulePool",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:_reachCeiling",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:_lexCeiling",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:_cStar",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:_finalizeCycle",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:runReport",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:_beginParkRun",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:parkGameMove",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:runParkTask",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:parkSuiteReport",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:runParkCrossing",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:runParkTransfer",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:_parkPreviewTriage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:campaign.js",
+      "target": "function:campaign.js:startParkSession",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:campaign.js:_cStar",
+      "target": "function:campaign.js:_lexCeiling",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:campaign.js:_cStar",
+      "target": "function:campaign.js:_reachCeiling",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tools/preview-sweep.mjs",
+      "target": "function:campaign.js:_parkPreviewTriage",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ],
+  "layers": [
+    {
+      "id": "layer:engine",
+      "name": "엔진/코어 레이어",
+      "description": "DOM 없는 순수 헤드리스 게임 엔진으로, 보드 생성·페르소나 정책·유혹/준수 채점·기억 규칙 귀납·상대 MCTS와 agentness=Discovery×Maintenance 측정 로직 전체를 UMD로 노출하는 최하위 규칙 코어입니다.",
+      "nodeIds": [
+        "file:engine.js"
+      ]
+    },
+    {
+      "id": "layer:state-machine",
+      "name": "상태 머신 레이어",
+      "description": "DOM·타이머·난수 없는 순수 누적형 RPG 상태 머신으로, 런/사이클/파티 진행과 공유 ♥ 예산을 소유하며 모든 규칙·보드·C* 계산을 engine.js에 위임합니다.",
+      "nodeIds": [
+        "file:campaign.js"
+      ]
+    },
+    {
+      "id": "layer:ui",
+      "name": "UI/렌더러 레이어",
+      "description": "canvas 렌더링·HUD·입력·스테이지 흐름·리포트만 담당하는 DOM 렌더러로, 모든 상태 변이를 window.CAMPAIGN(C.*) 호출을 통해서만 수행하고 규칙/점수 로직은 갖지 않습니다.",
+      "nodeIds": [
+        "file:app.js"
+      ]
+    },
+    {
+      "id": "layer:markup-shell",
+      "name": "마크업/셸 레이어",
+      "description": "단일 페이지 진입점 index.html이 헤더·보드 캔버스·HUD DOM 구조를 정의하고 engine→campaign→app 순으로 스크립트를 로드하며, style.css가 그 레이아웃과 테마를 입힙니다.",
+      "nodeIds": [
+        "file:index.html",
+        "file:style.css"
+      ]
+    },
+    {
+      "id": "layer:test",
+      "name": "테스트 & 시뮬레이션 레이어",
+      "description": "engine.js·campaign.js를 캐논 스냅샷과 escapability로 방어하는 대규모 테스트 스위트와, 관측 상태 직렬화·에이전트 플레이 루프를 구동하는 시뮬레이션 하네스로 구성됩니다.",
+      "nodeIds": [
+        "file:engine.test.js",
+        "file:agent_harness.js"
+      ]
+    },
+    {
+      "id": "layer:design-mockup",
+      "name": "디자인 목업 레이어",
+      "description": "본 게임 셸과 분리된 독립 실행형 시각 참고 페이지로, 샘플 보드·스프라이트·범례(sprite_mockup)와 concern UI 미리보기(ui_preview)를 담습니다.",
+      "nodeIds": [
+        "file:sprite_mockup.html",
+        "file:ui_preview.html"
+      ]
+    },
+    {
+      "id": "layer:tooling",
+      "name": "툴링 & 데이터 레이어",
+      "description": "미승격 프리뷰 슬롯을 triage로 랭킹하는 온디맨드 CLI 도구와, P1 seam 이전 데모 셀을 슬롯별로 고정한 픽스처 데이터로 이뤄진 개발 보조 자산입니다.",
+      "nodeIds": [
+        "file:tools/preview-sweep.mjs",
+        "config:fixtures/pre-p1-demo-cells.json"
+      ]
+    },
+    {
+      "id": "layer:config-docs",
+      "name": "설정 & 문서 레이어",
+      "description": "빌드 없이 현재 디렉터리를 배포하는 Netlify 설정, npm 매니페스트, Git LFS 규칙 같은 프로젝트 설정과 P2P 측정 게임 개요를 설명하는 README 문서를 묶습니다.",
+      "nodeIds": [
+        "config:netlify.toml",
+        "config:package.json",
+        "file:.gitattributes",
+        "document:README.md"
+      ]
+    }
+  ],
+  "tour": [
+    {
+      "order": 1,
+      "title": "프로젝트 개요",
+      "description": "README.md에서 출발해 이 프로젝트가 무엇인지부터 잡습니다. `On the Measure of Agentness` 논문의 측정 게임을 2인 P2P 데모로 구현한 것으로, ①기억(self-Discovery) → ②라이브(self-Maintenance) → ③리포트(D×M)의 3단계 놀이 흐름과, 숨은 규칙=페르소나(deontic 금제) 설계, 그리고 agentness=Discovery×Maintenance가 승패와 직교한다는 핵심 개념을 설명합니다. 이 문서가 앞으로의 투어 전체의 지도 역할을 합니다.",
+      "nodeIds": [
+        "document:README.md"
+      ]
+    },
+    {
+      "order": 2,
+      "title": "단일 페이지 진입점",
+      "description": "index.html은 프로젝트의 유일한 진입 마크업으로, 헤더·도움말·보드 캔버스·HUD DOM을 정의합니다. 무엇보다 중요한 것은 스크립트 로드 순서인데, engine.js → campaign.js → app.js 순으로 불러와 '순수 로직이 먼저, DOM 렌더러가 나중'이라는 계층 규칙을 파일 로딩 단계에서부터 강제합니다. 이 로드 순서가 다음 세 단계(3~5)의 읽기 순서를 그대로 정해줍니다.",
+      "nodeIds": [
+        "file:index.html"
+      ],
+      "languageLesson": "브라우저는 `<script>`를 위에서 아래로 순차 실행하므로, 의존 대상(engine)을 먼저 로드해 window.ENGINE 전역을 만들어 두어야 뒤의 campaign.js·app.js가 이를 읽을 수 있습니다. 빌드 단계 없이 로드 순서만으로 의존성 그래프를 표현하는 순수 정적 구성입니다."
+    },
+    {
+      "order": 3,
+      "title": "순수 게임 엔진 (코어)",
+      "description": "engine.js는 DOM이 전혀 없는 헤드리스 코어로, 이 프로젝트의 심장입니다. 보드 생성, 규칙/페르소나 정책, 유혹·준수 채점, 기억 단계의 규칙 귀납, 상대 MCTS, 큐브 스윕까지 agentness=Discovery×Maintenance 측정 로직 전체를 담고, 수십 종의 park 미니게임 변형을 UMD로 노출합니다. fan-in이 가장 높은 노드(모든 계층이 여기에 의존)라서 코드 구조를 이해하려면 반드시 먼저 읽어야 합니다.",
+      "nodeIds": [
+        "file:engine.js"
+      ],
+      "languageLesson": "UMD(Universal Module Definition) 래퍼는 브라우저에서는 window.ENGINE 전역으로, Node에서는 module.exports로 동시에 부착되어 같은 파일이 앱과 테스트 양쪽에서 재사용됩니다. 결정론(재현성)을 위해 모든 난수는 시드된 rng 클로저 하나만 통과하도록 설계되어 있습니다."
+    },
+    {
+      "order": 4,
+      "title": "캠페인 상태 머신",
+      "description": "campaign.js는 engine.js 위에 얹히는 순수 누적형 상태 머신입니다. DOM·타이머·난수 없이 런/사이클/파티 진행과 공유 ♥ 예산, Discovery×Maintenance 누산을 소유하며, 모든 규칙·보드·C* 계산은 3단계에서 본 engine.js에 위임합니다. 엔진이 '한 판의 수학'이라면 이 파일은 '여러 판에 걸친 진행 상태'를 담당하는, 엔진과 UI 사이의 중간 계층입니다.",
+      "nodeIds": [
+        "file:campaign.js"
+      ],
+      "languageLesson": "부작용(side effect) 없는 순수 상태 머신은 같은 입력에 항상 같은 출력을 주므로 테스트와 시뮬레이션이 쉽습니다. 상태 변이는 새 상태를 반환하는 방식으로만 일어나고, 렌더링·저장 같은 부수 작업은 위 계층(app.js)에 맡깁니다."
+    },
+    {
+      "order": 5,
+      "title": "렌더러 / UI 계층",
+      "description": "app.js는 로드 순서의 마지막 조각으로, canvas 렌더링·HUD·입력·스테이지 흐름·리포트만 담당합니다. 규칙/보드/점수 로직을 전혀 갖지 않고, 상태 변이는 오직 window.CAMPAIGN(C.*)로, 보드 수학은 window.ENGINE에서 읽어 계층 경계를 지킵니다. style.css는 index.html의 DOM 레이아웃과 테마를 정의해 이 렌더러의 시각적 셸을 완성합니다.",
+      "nodeIds": [
+        "file:app.js",
+        "file:style.css"
+      ],
+      "languageLesson": "canvas 2D 컨텍스트는 픽셀 단위로 보드를 직접 그리는 명령형 API로, DOM 요소를 낱낱이 만들지 않아 매 프레임 갱신이 가볍습니다. '로직은 전역(ENGINE/CAMPAIGN)에서 읽기만, 그리기는 여기서만'이라는 단방향 규율이 UI와 코어의 분리를 유지합니다."
+    },
+    {
+      "order": 6,
+      "title": "테스트 & 시뮬레이션",
+      "description": "코어가 순수하기에 회귀 테스트가 강력하게 걸립니다. engine.test.js는 engine.js·campaign.js·agent_harness.js를 모두 임포트하는 대규모 스위트로, 보드·규칙·채점·기억 귀납·상대·park 변형을 캐논 스냅샷과 escapability 검증으로 방어합니다. agent_harness.js는 엔진과 캠페인 위에서 관측 상태를 직렬화하고 에이전트 플레이 루프를 돌려, 사람 없이도 게임을 자동 구동·검증하게 합니다.",
+      "nodeIds": [
+        "file:engine.test.js",
+        "file:agent_harness.js"
+      ],
+      "languageLesson": "캐논 스냅샷 테스트는 결정론적 엔진의 출력을 '정답 판'으로 고정해 두고 변경 시 diff를 잡아냅니다. 3단계에서 본 시드된 rng 덕분에 스냅샷이 재현 가능해지며, 이것이 이 테스트 전략의 전제 조건입니다."
+    },
+    {
+      "order": 7,
+      "title": "배포 & 매니페스트",
+      "description": "빌드가 없는 순수 정적 앱이라 배포도 단순합니다. package.json은 엔진+렌더러 구성을 기술하고 `node engine.test.js`로 테스트를 실행하는 매니페스트이며, netlify.toml은 빌드 단계 없이 현재 디렉터리를 그대로 정적 호스팅하도록 지시합니다. 2단계에서 본 index.html이 그대로 배포 산출물이 되는 구조를 이 두 설정 파일이 확정합니다.",
+      "nodeIds": [
+        "config:package.json",
+        "config:netlify.toml"
+      ],
+      "languageLesson": "TOML은 사람이 읽기 쉬운 설정 포맷으로, netlify.toml의 publish 디렉터리 지정만으로 정적 배포가 끝납니다. 번들러·트랜스파일 없이 소스 파일이 곧 배포 파일이라, CI/빌드 파이프라인이 필요 없는 것이 이 프로젝트의 의도된 단순함입니다."
+    },
+    {
+      "order": 8,
+      "title": "툴링 & 픽스처 데이터",
+      "description": "마지막으로 개발을 뒷받침하는 주변부를 봅니다. tools/preview-sweep.mjs는 아직 승격되지 않은 park 프리뷰 슬롯에 triage를 돌려 등급·거리로 랭킹하는 온디맨드 CLI로, campaign.js를 임포트해 실제 로직 위에서 후보를 평가합니다. fixtures/pre-p1-demo-cells.json은 P1 seam 이전의 park 데모 셀을 슬롯별로 고정한 데이터로, 데모 장면의 재현성을 보장합니다.",
+      "nodeIds": [
+        "file:tools/preview-sweep.mjs",
+        "config:fixtures/pre-p1-demo-cells.json"
+      ],
+      "languageLesson": ".mjs 확장자는 Node의 ES 모듈 모드를 명시적으로 켜서 `import` 구문을 쓰게 합니다. 픽스처 JSON을 코드와 분리해 두면, 데모 셀 배치 같은 '데이터'를 로직 변경 없이 교체·고정할 수 있어 캡처/회귀의 기준선이 됩니다."
+    }
+  ]
+}

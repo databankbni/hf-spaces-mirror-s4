@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="generator" content="Astro v5.18.2">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- SEO -->
+    <title>Hybrid AI Stack: Reduce AI API Costs by 60-80% with Intelligent Request Routing | Field Notes</title>
+
+
+
+<link rel="canonical" href="https://startaitools.com/posts/hybrid-ai-stack-reduce-costs-60-80-percent-intelligent-routing/">
+
+<meta name="description" content="Production-ready AI orchestration system that intelligently routes requests between local CPU-based models and cloud APIs to slash costs by 60-80%. Complete architecture, deployment guide, and ROI analysis.">
+
+<meta name="robots" content="index, follow">
+
+<meta property="og:title" content="Hybrid AI Stack: Reduce AI API Costs by 60-80% with Intelligent Request Routing | Field Notes">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://intentsolutions.io/og-image.svg">
+<meta property="og:url" content="https://startaitools.com/posts/hybrid-ai-stack-reduce-costs-60-80-percent-intelligent-routing/">
+
+<meta property="og:description" content="Production-ready AI orchestration system that intelligently routes requests between local CPU-based models and cloud APIs to slash costs by 60-80%. Complete architecture, deployment guide, and ROI analysis.">
+
+
+
+<meta property="og:site_name" content="intent solutions io">
+
+
+
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="twitter:title" content="Hybrid AI Stack: Reduce AI API Costs by 60-80% with Intelligent Request Routing | Field Notes">
+<meta name="twitter:image" content="https://intentsolutions.io/og-image.svg">
+
+<meta name="twitter:description" content="Production-ready AI orchestration system that intelligently routes requests between local CPU-based models and cloud APIs to slash costs by 60-80%. Complete architecture, deployment guide, and ROI analysis.">
+
+
+
+
+    <!-- Site-level structured data (Organization + WebSite) -->
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","name":"Intent Solutions","url":"https://intentsolutions.io/","logo":"https://intentsolutions.io/favicon.svg","sameAs":["https://github.com/jeremylongshore","https://linkedin.com/in/jeremylongshore","https://claudecodeplugins.io"]},{"@context":"https://schema.org","@type":"WebSite","name":"Intent Solutions","url":"https://intentsolutions.io/"}]</script>
+
+    <!-- Umami analytics — self-hosted at analytics.intentsolutions.io (Intent
+         Solutions VPS). Replaces the Firebase Analytics block on 2026-06-10 to
+         remove the last GCP dependency from the marketing site. Umami auto-
+         tracks page views; emit custom events with window.umami.track(name, props). -->
+    <script defer src="https://analytics.intentsolutions.io/script.js" data-website-id="474bce85-f97d-409c-aba5-1e1ff36ee571" data-domains="intentsolutions.io"></script>
+  <link rel="stylesheet" href="/_astro/a2a.CeHTlFWO.css">
+<style>.nav-panel[data-astro-cid-4lunwx2e]{position:absolute;top:100%;left:50%;transform:translate(-50%) translateY(6px);padding-top:10px;opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s;z-index:60}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-panel[data-astro-cid-4lunwx2e]{opacity:1;visibility:visible;transform:translate(-50%) translateY(0)}.nav-panel-inner[data-astro-cid-4lunwx2e]{min-width:270px;background:#09090bf5;border:1px solid rgba(63,63,70,.6);border-radius:.75rem;padding:.5rem;box-shadow:0 20px 50px #0000008c,0 0 0 1px #f973160f;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}.nav-item[data-astro-cid-4lunwx2e]{display:flex;flex-direction:column;gap:.1rem;padding:.55rem .7rem;border-radius:.5rem;text-decoration:none;transition:background .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover{background:#f9731614}.nav-item-label[data-astro-cid-4lunwx2e]{font-size:.86rem;font-weight:600;color:#e4e4e7;transition:color .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover .nav-item-label[data-astro-cid-4lunwx2e]{color:#ff8a2a}.nav-item-desc[data-astro-cid-4lunwx2e]{font-size:.72rem;color:#71717a}.nav-ext[data-astro-cid-4lunwx2e]{font-size:.7rem;color:#71717a;margin-left:.3rem}.nav-chevron[data-astro-cid-4lunwx2e]{transition:transform .18s ease}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-chevron[data-astro-cid-4lunwx2e]{transform:rotate(180deg)}.burger-bar[data-astro-cid-4lunwx2e]{display:block;width:18px;height:1.6px;background:currentColor;border-radius:2px;transition:transform .2s ease,opacity .2s ease}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(1){transform:translateY(6.6px) rotate(45deg)}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(2){opacity:0}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(3){transform:translateY(-6.6px) rotate(-45deg)}
+</style></head>
+  <body>
+    
+  <nav class="sticky top-0 z-50 backdrop-blur-md bg-zinc-950/70 border-b border-zinc-800/60" data-astro-cid-4lunwx2e>
+  <div class="container mx-auto px-6 sm:px-8" data-astro-cid-4lunwx2e>
+    <div class="flex items-center justify-between h-16" data-astro-cid-4lunwx2e>
+      <a href="/" class="home-link" aria-label="Intent Solutions home" style="gap: 0.6rem;" data-astro-cid-4lunwx2e>
+        <!-- Brand mark — actual logo render -->
+        <img src="/images/logo-mark.png" alt="" width="28" height="28" aria-hidden="true" style="flex-shrink: 0; display: block;" data-astro-cid-4lunwx2e>
+        <span class="hidden sm:inline-block font-display font-bold tracking-tight text-zinc-50" style="font-size: 1.02rem; line-height: 1;" data-astro-cid-4lunwx2e>
+          Intent<span style="color: #FF7A1A;" data-astro-cid-4lunwx2e>&nbsp;Solutions</span>
+        </span>
+      </a>
+
+      <!-- Desktop navigation -->
+      <div class="hidden lg:flex items-center gap-1" data-astro-cid-4lunwx2e>
+        <div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Solutions
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/#solutions" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Claude Code Systems
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Custom setups, plugins &amp; team training</span>
+                    </a><a href="/agents" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        AI Agents
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Intent Agent Models for any workflow</span>
+                    </a><a href="/private-ai" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Private AI
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>ChatGPT-class AI on your own cloud</span>
+                    </a><a href="/automation" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Automation
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>n8n workflows that erase manual work</span>
+                    </a><a href="/cloud" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Cloud &amp; Data
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Google Cloud-native architectures</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Resources
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/field-notes" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Field Notes
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Notes from the build</span>
+                    </a><a href="/projects" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Projects
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Shipped work &amp; case studies</span>
+                    </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Demos
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Click through working systems</span>
+                    </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Plugin Marketplace
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>270+ Claude Code plugins</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Work With Us
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/learn" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Learn
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Executive onramps &amp; team enablement</span>
+                    </a><a href="/colab" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Colab
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Implementation partner in your repo</span>
+                    </a><a href="/resellers" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Resellers
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Distribution partner program</span>
+                    </a><a href="/#contact" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Contact
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Start a conversation</span>
+                    </a>
+                </div>
+              </div>
+            </div>
+
+        <a href="/about" class="px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>About</a>
+
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm ml-4" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+      </div>
+
+      <!-- Mobile / tablet: CTA + hamburger -->
+      <div class="lg:hidden flex items-center gap-2" data-astro-cid-4lunwx2e>
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm whitespace-nowrap" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+        <button type="button" id="nav-burger" class="flex flex-col items-center justify-center w-11 h-11 gap-[5px] rounded-md text-zinc-300" aria-expanded="false" aria-controls="nav-mobile" aria-label="Open menu" data-astro-cid-4lunwx2e>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="nav-mobile" class="lg:hidden hidden border-t border-zinc-800/60 bg-zinc-950/95 backdrop-blur-md" data-astro-cid-4lunwx2e>
+    <div class="container mx-auto px-6 py-5 flex flex-col gap-5" data-astro-cid-4lunwx2e>
+      <div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Solutions
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/#solutions" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Claude Code Systems
+                </a><a href="/agents" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  AI Agents
+                </a><a href="/private-ai" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Private AI
+                </a><a href="/automation" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Automation
+                </a><a href="/cloud" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Cloud &amp; Data
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Resources
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/field-notes" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Field Notes
+                </a><a href="/projects" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Projects
+                </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Demos ↗
+                </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Plugin Marketplace ↗
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Work With Us
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/learn" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Learn
+                </a><a href="/colab" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Colab
+                </a><a href="/resellers" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Resellers
+                </a><a href="/#contact" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Contact
+                </a>
+            </div>
+          </div>
+      <a href="/about" class="py-1 text-sm font-medium text-zinc-200" data-astro-cid-4lunwx2e>About</a>
+    </div>
+  </div>
+</nav>
+
+
+
+<script type="module">function d(){const n=document.getElementById("nav-burger"),a=document.getElementById("nav-mobile");n&&a&&!n.dataset.bound&&(n.dataset.bound="1",n.addEventListener("click",()=>{const e=n.getAttribute("aria-expanded")==="true";n.setAttribute("aria-expanded",String(!e)),n.setAttribute("aria-label",e?"Open menu":"Close menu"),a.classList.toggle("hidden",e)})),document.querySelectorAll(".nav-group").forEach(e=>{const t=e.querySelector(".nav-trigger");!t||t.dataset.bound||(t.dataset.bound="1",t.addEventListener("click",s=>{s.stopPropagation();const r=e.classList.contains("open");document.querySelectorAll(".nav-group.open").forEach(o=>{o.classList.remove("open"),o.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")}),e.classList.toggle("open",!r),t.setAttribute("aria-expanded",String(!r))}))}),document.documentElement.dataset.navBound||(document.documentElement.dataset.navBound="1",document.addEventListener("click",()=>{document.querySelectorAll(".nav-group.open").forEach(e=>{e.classList.remove("open"),e.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}),document.addEventListener("keydown",e=>{e.key==="Escape"&&document.querySelectorAll(".nav-group.open").forEach(t=>{t.classList.remove("open"),t.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}))}document.addEventListener("DOMContentLoaded",d);document.addEventListener("astro:page-load",d);</script>
+
+  <main class="min-h-screen bg-zinc-950">
+    <article class="py-16 sm:py-24">
+      <div class="container mx-auto px-6 sm:px-8 max-w-3xl">
+        <a href="/field-notes/" class="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-300 transition-smooth mb-10">
+          &larr; Field Notes
+        </a>
+
+        <header class="mb-12">
+          <div class="flex flex-wrap items-center gap-3 text-sm text-zinc-500 mb-4">
+            <time datetime="2025-10-07">October 7, 2025</time>
+            
+                <span class="text-zinc-700">&middot;</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      cost-optimization
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      infrastructure
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      cloud-architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      llms
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      docker
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      open-source
+                    </span>
+                </div>
+              
+          </div>
+          <h1 class="text-h1 font-bold text-zinc-50 mb-4">Hybrid AI Stack: Reduce AI API Costs by 60-80% with Intelligent Request Routing</h1>
+          <p class="text-body-lg text-zinc-400">Production-ready AI orchestration system that intelligently routes requests between local CPU-based models and cloud APIs to slash costs by 60-80%. Complete architecture, deployment guide, and ROI analysis.</p>
+        </header>
+
+        <div class="prose-field-notes">
+          <h1 id="hybrid-ai-stack-reduce-ai-api-costs-by-60-80-with-intelligent-request-routing">Hybrid AI Stack: Reduce AI API Costs by 60-80% with Intelligent Request Routing</h1>
+<p><strong>TL;DR</strong>: Run lightweight LLMs locally on CPU for simple tasks, use cloud APIs only for complex requests. Save 60-80% on AI costs while maintaining quality. Production-ready Docker stack with full monitoring.</p>
+<h2 id="the-problem">The Problem</h2>
+<p>AI API costs add up fast:</p>
+<ul>
+<li>Simple question: <strong>$0.0009</strong> per request</li>
+<li>Medium explanation: <strong>$0.0036</strong> per request</li>
+<li>Complex code generation: <strong>$0.0159</strong> per request</li>
+</ul>
+<p>At <strong>200,000 requests/month</strong>, you’re paying <strong>$774/month</strong> for cloud-only AI.</p>
+<p><strong>The insight</strong>: 70% of AI requests are simple enough for local models to handle—for free.</p>
+<h2 id="the-solution-hybrid-ai-stack">The Solution: Hybrid AI Stack</h2>
+<p>Intelligently route requests between:</p>
+<ul>
+<li><strong>Local models</strong> (CPU-based): TinyLlama, Phi-2, Mistral - $0.00 per request</li>
+<li><strong>Cloud APIs</strong>: Claude Sonnet - $0.003-0.015 per request</li>
+</ul>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>                User Request</span></span>
+<span class="line"><span>                     |</span></span>
+<span class="line"><span>                     v</span></span>
+<span class="line"><span>              API Gateway (:8080)</span></span>
+<span class="line"><span>               Smart Router</span></span>
+<span class="line"><span>      /            |              \</span></span>
+<span class="line"><span>     /             |               \</span></span>
+<span class="line"><span>Complexity &#x3C; 0.3  0.3-0.6        > 0.6</span></span>
+<span class="line"><span>     |             |               |</span></span>
+<span class="line"><span>     v             v               v</span></span>
+<span class="line"><span> TinyLlama       Phi-2      Claude Sonnet</span></span>
+<span class="line"><span>(Local CPU)   (Local CPU)    (Cloud API)</span></span>
+<span class="line"><span> $0.00/req     $0.00/req    $0.003-0.015</span></span></code></pre>
+<h2 id="architecture">Architecture</h2>
+<h3 id="smart-routing-algorithm">Smart Routing Algorithm</h3>
+<p>The router analyzes every request in real-time:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">def</span><span style="color:#B392F0"> estimate_complexity</span><span style="color:#E1E4E8">(prompt: </span><span style="color:#79B8FF">str</span><span style="color:#E1E4E8">) -> </span><span style="color:#79B8FF">float</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#9ECBFF">    """</span></span>
+<span class="line"><span style="color:#9ECBFF">    Analyze prompt and return complexity score (0-1)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#9ECBFF">    Factors:</span></span>
+<span class="line"><span style="color:#9ECBFF">    - Length (0-0.5 points)</span></span>
+<span class="line"><span style="color:#9ECBFF">    - Complex keywords (+0.3): "implement", "design", "refactor"</span></span>
+<span class="line"><span style="color:#9ECBFF">    - Simple keywords (-0.1): "what is", "list", "summarize"</span></span>
+<span class="line"><span style="color:#9ECBFF">    - Code presence (+0.3)</span></span>
+<span class="line"><span style="color:#9ECBFF">    - Task type (-0.1 to +0.2)</span></span>
+<span class="line"><span style="color:#9ECBFF">    """</span></span>
+<span class="line"><span style="color:#E1E4E8">    score </span><span style="color:#F97583">=</span><span style="color:#79B8FF"> 0.0</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">    # Length scoring</span></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#79B8FF"> len</span><span style="color:#E1E4E8">(prompt) </span><span style="color:#F97583">&#x3C;</span><span style="color:#79B8FF"> 100</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">        score </span><span style="color:#F97583">+=</span><span style="color:#79B8FF"> 0.1</span></span>
+<span class="line"><span style="color:#F97583">    elif</span><span style="color:#79B8FF"> len</span><span style="color:#E1E4E8">(prompt) </span><span style="color:#F97583">&#x3C;</span><span style="color:#79B8FF"> 500</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">        score </span><span style="color:#F97583">+=</span><span style="color:#79B8FF"> 0.3</span></span>
+<span class="line"><span style="color:#F97583">    else</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">        score </span><span style="color:#F97583">+=</span><span style="color:#79B8FF"> 0.5</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">    # Keyword analysis</span></span>
+<span class="line"><span style="color:#E1E4E8">    complex_keywords </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> [</span><span style="color:#9ECBFF">'analyze'</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">'design'</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">'implement'</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">'refactor'</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">'optimize'</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8">    simple_keywords </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> [</span><span style="color:#9ECBFF">'what is'</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">'list'</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">'summarize'</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">'define'</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    for</span><span style="color:#E1E4E8"> keyword </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> complex_keywords:</span></span>
+<span class="line"><span style="color:#F97583">        if</span><span style="color:#E1E4E8"> keyword </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> prompt.lower():</span></span>
+<span class="line"><span style="color:#E1E4E8">            score </span><span style="color:#F97583">+=</span><span style="color:#79B8FF"> 0.1</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    for</span><span style="color:#E1E4E8"> keyword </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> simple_keywords:</span></span>
+<span class="line"><span style="color:#F97583">        if</span><span style="color:#E1E4E8"> keyword </span><span style="color:#F97583">in</span><span style="color:#E1E4E8"> prompt.lower():</span></span>
+<span class="line"><span style="color:#E1E4E8">            score </span><span style="color:#F97583">-=</span><span style="color:#79B8FF"> 0.1</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">    # Code detection</span></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#9ECBFF"> '```'</span><span style="color:#F97583"> in</span><span style="color:#E1E4E8"> prompt </span><span style="color:#F97583">or</span><span style="color:#9ECBFF"> 'function'</span><span style="color:#F97583"> in</span><span style="color:#E1E4E8"> prompt </span><span style="color:#F97583">or</span><span style="color:#9ECBFF"> 'class'</span><span style="color:#F97583"> in</span><span style="color:#E1E4E8"> prompt:</span></span>
+<span class="line"><span style="color:#E1E4E8">        score </span><span style="color:#F97583">+=</span><span style="color:#79B8FF"> 0.3</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#79B8FF"> min</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">max</span><span style="color:#E1E4E8">(score, </span><span style="color:#79B8FF">0</span><span style="color:#E1E4E8">), </span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">def</span><span style="color:#B392F0"> select_model</span><span style="color:#E1E4E8">(complexity: </span><span style="color:#79B8FF">float</span><span style="color:#E1E4E8">) -> </span><span style="color:#79B8FF">str</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#9ECBFF">    """Route to optimal model based on complexity"""</span></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#E1E4E8"> complexity </span><span style="color:#F97583">&#x3C;</span><span style="color:#79B8FF"> 0.3</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#9ECBFF"> 'tinyllama'</span><span style="color:#6A737D">  # Free, fast, 700MB RAM</span></span>
+<span class="line"><span style="color:#F97583">    elif</span><span style="color:#E1E4E8"> complexity </span><span style="color:#F97583">&#x3C;</span><span style="color:#79B8FF"> 0.6</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#9ECBFF"> 'phi2'</span><span style="color:#6A737D">       # Free, quality, 1.6GB RAM</span></span>
+<span class="line"><span style="color:#F97583">    else</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#9ECBFF"> 'claude-sonnet'</span><span style="color:#6A737D">  # Paid, best quality</span></span></code></pre>
+<h3 id="full-stack-components">Full Stack Components</h3>
+<p><strong>Core Services:</strong></p>
+<ul>
+<li><strong>API Gateway</strong> (Flask + Gunicorn): HTTP entry point on port 8080</li>
+<li><strong>Smart Router</strong> (Python): Complexity estimation and routing logic</li>
+<li><strong>Ollama</strong> (Local LLM server): Runs TinyLlama, Phi-2, Mistral on CPU</li>
+<li><strong>Redis</strong>: Response caching for duplicate queries</li>
+</ul>
+<p><strong>Automation:</strong></p>
+<ul>
+<li><strong>n8n</strong> (Workflow engine): Orchestration, monitoring, batch processing</li>
+<li><strong>PostgreSQL</strong>: n8n workflow storage</li>
+</ul>
+<p><strong>Monitoring:</strong></p>
+<ul>
+<li><strong>Prometheus</strong>: Metrics collection and alerting</li>
+<li><strong>Grafana</strong>: Real-time dashboards for cost tracking</li>
+<li><strong>Taskwarrior</strong>: Task tracking for every routing decision</li>
+</ul>
+<h2 id="real-world-cost-scenarios">Real-World Cost Scenarios</h2>
+<h3 id="scenario-1-established-saas-50000-requestsmonth">Scenario 1: Established SaaS (50,000 requests/month)</h3>
+<p><strong>Request Distribution:</strong></p>
+<ul>
+<li>Simple (45%): 22,500 requests</li>
+<li>Medium (35%): 17,500 requests</li>
+<li>Complex (20%): 10,000 requests</li>
+</ul>
+<h4 id="cloud-only-approach">Cloud-Only Approach</h4>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Simple:   22,500 × $0.0009 =  $20.25</span></span>
+<span class="line"><span>Medium:   17,500 × $0.0036 =  $63.00</span></span>
+<span class="line"><span>Complex:  10,000 × $0.009  =  $90.00</span></span>
+<span class="line"><span>─────────────────────────────────────</span></span>
+<span class="line"><span>Total:                       $173.25/month</span></span></code></pre>
+<h4 id="hybrid-approach-tier-2-vps-52mo">Hybrid Approach (Tier 2 VPS: $52/mo)</h4>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>VPS Cost:                       $52.00</span></span>
+<span class="line"><span>Simple → TinyLlama (22,500):    $0.00  (saved $20.25)</span></span>
+<span class="line"><span>Medium → Phi-2 (17,500):        $0.00  (saved $63.00)</span></span>
+<span class="line"><span>Complex → Claude (10,000):      $90.00</span></span>
+<span class="line"><span>─────────────────────────────────────</span></span>
+<span class="line"><span>Total:                         $142.00/month</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Savings: $31.25/month (18% reduction) ✅</span></span></code></pre>
+<h3 id="scenario-2-high-volume-enterprise-200000-requestsmonth">Scenario 2: High-Volume Enterprise (200,000 requests/month)</h3>
+<p><strong>Request Distribution:</strong></p>
+<ul>
+<li>Simple (40%): 80,000 requests @ $0.0009</li>
+<li>Medium (35%): 70,000 requests @ $0.0036</li>
+<li>Complex (25%): 50,000 requests @ $0.009</li>
+</ul>
+<h4 id="cloud-only-approach-1">Cloud-Only Approach</h4>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Simple:   80,000 × $0.0009 =   $72.00</span></span>
+<span class="line"><span>Medium:   70,000 × $0.0036 =  $252.00</span></span>
+<span class="line"><span>Complex:  50,000 × $0.009  =  $450.00</span></span>
+<span class="line"><span>──────────────────────────────────────</span></span>
+<span class="line"><span>Total:                        $774.00/month</span></span></code></pre>
+<h4 id="hybrid-approach-tier-3-vps-120mo">Hybrid Approach (Tier 3 VPS: $120/mo)</h4>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>VPS Cost:                       $120.00</span></span>
+<span class="line"><span>Simple → TinyLlama:             $0.00  (saved $72.00)</span></span>
+<span class="line"><span>Medium → Phi-2:                 $0.00  (saved $252.00)</span></span>
+<span class="line"><span>Complex (60%) → Mistral-7B:     $0.00  (saved $270.00)</span></span>
+<span class="line"><span>Complex (40%) → Claude (20K):  $180.00</span></span>
+<span class="line"><span>──────────────────────────────────────</span></span>
+<span class="line"><span>Total:                         $300.00/month</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Savings: $474.00/month (61% reduction) ✅✅✅</span></span></code></pre>
+<h2 id="vps-tiers--break-even-analysis">VPS Tiers &#x26; Break-Even Analysis</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Tier</th><th>Monthly Cost</th><th>Models</th><th>RAM</th><th>Break-Even Volume</th></tr></thead><tbody><tr><td><strong>Tier 1</strong></td><td>$26</td><td>TinyLlama</td><td>2GB</td><td>~3,000 requests</td></tr><tr><td><strong>Tier 2</strong></td><td>$52</td><td>TinyLlama + Phi-2</td><td>4GB</td><td>~30,000 requests ⭐</td></tr><tr><td><strong>Tier 3</strong></td><td>$120</td><td>All + Mistral-7B</td><td>8GB</td><td>~100,000 requests</td></tr><tr><td><strong>Tier 4</strong></td><td>$310</td><td>GPU-accelerated</td><td>16GB + GPU</td><td>~500,000 requests</td></tr></tbody></table>
+<p><strong>Recommendation</strong>: Start with <strong>Tier 2</strong> ($52/mo) - optimal for most use cases.</p>
+<h2 id="5-minute-quick-start">5-Minute Quick Start</h2>
+<h3 id="prerequisites">Prerequisites</h3>
+<ul>
+<li>Ubuntu 22.04+ (or compatible Linux)</li>
+<li>4GB+ RAM (15GB recommended)</li>
+<li>Sudo access</li>
+<li>Docker installed</li>
+</ul>
+<h3 id="installation">Installation</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># Clone the repository</span></span>
+<span class="line"><span style="color:#B392F0">git</span><span style="color:#9ECBFF"> clone</span><span style="color:#9ECBFF"> https://github.com/jeremylongshore/Hybrid-ai-stack-intent-solutions.git</span></span>
+<span class="line"><span style="color:#79B8FF">cd</span><span style="color:#9ECBFF"> hybrid-ai-stack</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Run one-command installation</span></span>
+<span class="line"><span style="color:#B392F0">./install.sh</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Edit .env and add your API key</span></span>
+<span class="line"><span style="color:#B392F0">nano</span><span style="color:#9ECBFF"> .env</span></span>
+<span class="line"><span style="color:#6A737D"># Set: ANTHROPIC_API_KEY=sk-ant-your-key-here</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Deploy everything</span></span>
+<span class="line"><span style="color:#B392F0">./deploy-all.sh</span><span style="color:#9ECBFF"> docker</span></span></code></pre>
+<p>That’s it! System is running.</p>
+<h3 id="test-the-api">Test the API</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># Simple question (routes to local TinyLlama)</span></span>
+<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -X</span><span style="color:#9ECBFF"> POST</span><span style="color:#9ECBFF"> http://localhost:8080/api/v1/chat</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -H</span><span style="color:#9ECBFF"> "Content-Type: application/json"</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -d</span><span style="color:#9ECBFF"> '{"prompt": "What is Python?"}'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Complex task (routes to Claude)</span></span>
+<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -X</span><span style="color:#9ECBFF"> POST</span><span style="color:#9ECBFF"> http://localhost:8080/api/v1/chat</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -H</span><span style="color:#9ECBFF"> "Content-Type: application/json"</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -d</span><span style="color:#9ECBFF"> '{"prompt": "Write a Python function to implement a binary search tree with insertion, deletion, and balancing."}'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Check routing statistics</span></span>
+<span class="line"><span style="color:#B392F0">curl</span><span style="color:#9ECBFF"> http://localhost:8080/api/v1/stats</span></span></code></pre>
+<h2 id="cost-optimization-strategies">Cost Optimization Strategies</h2>
+<h3 id="strategy-1-aggressive-local-routing">Strategy 1: Aggressive Local Routing</h3>
+<p>Increase local model usage to 80%+:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># Edit .env</span></span>
+<span class="line"><span style="color:#E1E4E8">COMPLEXITY_THRESHOLD_TINY</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">0.4</span><span style="color:#6A737D">    # Default: 0.3</span></span>
+<span class="line"><span style="color:#E1E4E8">COMPLEXITY_THRESHOLD_PHI</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">0.7</span><span style="color:#6A737D">     # Default: 0.6</span></span></code></pre>
+<p><strong>Impact</strong>: Savings increase 15-20% with slight quality trade-off.</p>
+<h3 id="strategy-2-response-caching">Strategy 2: Response Caching</h3>
+<p>Eliminate duplicate API calls:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># Enable Redis caching in .env</span></span>
+<span class="line"><span style="color:#E1E4E8">REDIS_CACHE_ENABLED</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">true</span></span>
+<span class="line"><span style="color:#E1E4E8">REDIS_CACHE_TTL</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">86400</span><span style="color:#6A737D">  # 24 hours</span></span></code></pre>
+<p><strong>Expected cache hit rate</strong>: 10-30%
+<strong>Additional savings</strong>: 10-30%</p>
+<p><strong>Example (50K requests/month):</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Without caching: $142/month</span></span>
+<span class="line"><span>With 20% cache hit rate: $113.60/month</span></span>
+<span class="line"><span>Additional savings: $28.40 (20%)</span></span></code></pre>
+<h3 id="strategy-3-smart-model-fallback">Strategy 3: Smart Model Fallback</h3>
+<p>Try cheaper models first, escalate only if needed:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">def</span><span style="color:#B392F0"> smart_fallback_request</span><span style="color:#E1E4E8">(prompt):</span></span>
+<span class="line"><span style="color:#9ECBFF">    """Try TinyLlama → Phi-2 → Claude until acceptable quality"""</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">    # Try TinyLlama (free)</span></span>
+<span class="line"><span style="color:#E1E4E8">    response </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> try_tinyllama(prompt)</span></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#E1E4E8"> quality_acceptable(response):</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#E1E4E8"> response  </span><span style="color:#6A737D"># Cost: $0</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">    # Try Phi-2 (free)</span></span>
+<span class="line"><span style="color:#E1E4E8">    response </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> try_phi2(prompt)</span></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#E1E4E8"> quality_acceptable(response):</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#E1E4E8"> response  </span><span style="color:#6A737D"># Cost: $0</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">    # Use Claude (paid)</span></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#E1E4E8"> try_claude(prompt)  </span><span style="color:#6A737D"># Cost: $0.003-0.015</span></span></code></pre>
+<p><strong>Savings</strong>: Can increase local usage to 90%+</p>
+<h2 id="monitoring--observability">Monitoring &#x26; Observability</h2>
+<h3 id="prometheus-metrics">Prometheus Metrics</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span># Total API costs (last 30 days)</span></span>
+<span class="line"><span>sum(api_gateway_cost_total)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Cost by model</span></span>
+<span class="line"><span>sum by (model) (api_gateway_cost_total)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Average cost per request</span></span>
+<span class="line"><span>sum(api_gateway_cost_total) / sum(api_gateway_requests_total)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Projected monthly cost</span></span>
+<span class="line"><span>sum(rate(api_gateway_cost_total[1h])) * 730</span></span></code></pre>
+<h3 id="grafana-dashboard">Grafana Dashboard</h3>
+<p>Key panels:</p>
+<ol>
+<li><strong>Total Monthly Cost</strong>: Real-time cost tracking</li>
+<li><strong>Cost by Model</strong>: Pie chart showing routing distribution</li>
+<li><strong>Savings vs Cloud-Only</strong>: Calculated panel showing actual savings</li>
+<li><strong>Request Volume</strong>: Time series of requests by model</li>
+</ol>
+<h3 id="taskwarrior-cost-tracking">Taskwarrior Cost Tracking</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># View total costs this month</span></span>
+<span class="line"><span style="color:#B392F0">task</span><span style="color:#9ECBFF"> project:vps_ai.router</span><span style="color:#9ECBFF"> +routing</span><span style="color:#9ECBFF"> cost.any:</span><span style="color:#9ECBFF"> list</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Monthly cost trend</span></span>
+<span class="line"><span style="color:#B392F0">tw_cost_report</span></span></code></pre>
+<h2 id="performance-characteristics">Performance Characteristics</h2>
+<h3 id="latency">Latency</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Model</th><th>Typical Latency</th><th>Use Case</th></tr></thead><tbody><tr><td><strong>TinyLlama</strong></td><td>0.5-2s</td><td>Simple Q&#x26;A, classifications</td></tr><tr><td><strong>Phi-2</strong></td><td>1-3s</td><td>Explanations, summaries</td></tr><tr><td><strong>Claude Sonnet</strong></td><td>2-5s</td><td>Code gen, complex analysis</td></tr></tbody></table>
+<h3 id="throughput">Throughput</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Component</th><th>Max RPS</th><th>Bottleneck</th></tr></thead><tbody><tr><td><strong>API Gateway</strong></td><td>100+</td><td>CPU-bound</td></tr><tr><td><strong>Ollama (CPU)</strong></td><td>10-20</td><td>Model inference</td></tr><tr><td><strong>Claude API</strong></td><td>50+</td><td>Rate limits</td></tr></tbody></table>
+<h3 id="resource-usage-tier-2">Resource Usage (Tier 2)</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Service</th><th>RAM</th><th>CPU</th><th>Disk</th></tr></thead><tbody><tr><td><strong>Ollama</strong></td><td>~2GB</td><td>1-2 cores</td><td>5GB models</td></tr><tr><td><strong>API Gateway</strong></td><td>~200MB</td><td>0.5 cores</td><td>Minimal</td></tr><tr><td><strong>n8n</strong></td><td>~300MB</td><td>0.25 cores</td><td>1GB</td></tr><tr><td><strong>Monitoring</strong></td><td>~500MB</td><td>0.25 cores</td><td>2GB</td></tr><tr><td><strong>Total</strong></td><td>~3GB</td><td>~2 cores</td><td>~8GB</td></tr></tbody></table>
+<h2 id="technology-stack">Technology Stack</h2>
+<h3 id="backend">Backend</h3>
+<ul>
+<li><strong>Python 3.11+</strong>: Core language</li>
+<li><strong>Flask 3.1</strong>: Web framework</li>
+<li><strong>Gunicorn</strong>: WSGI server</li>
+<li><strong>Anthropic SDK</strong>: Claude API client</li>
+</ul>
+<h3 id="infrastructure">Infrastructure</h3>
+<ul>
+<li><strong>Docker</strong>: Containerization</li>
+<li><strong>Docker Compose</strong>: Orchestration</li>
+<li><strong>Ollama</strong>: Local LLM server</li>
+<li><strong>Redis</strong>: Caching layer</li>
+<li><strong>PostgreSQL</strong>: n8n database</li>
+</ul>
+<h3 id="monitoring">Monitoring</h3>
+<ul>
+<li><strong>Prometheus</strong>: Metrics collection</li>
+<li><strong>Grafana</strong>: Visualization</li>
+<li><strong>Taskwarrior</strong>: Task tracking</li>
+</ul>
+<h3 id="models">Models</h3>
+<ul>
+<li><strong>TinyLlama 1.1B</strong>: Ultra-lightweight (700MB)</li>
+<li><strong>Phi-2 2.7B</strong>: Quality lightweight (1.6GB)</li>
+<li><strong>Mistral 7B</strong>: High-quality (4GB)</li>
+<li><strong>Claude Sonnet 4</strong>: Cloud API</li>
+</ul>
+<h2 id="production-deployment">Production Deployment</h2>
+<h3 id="docker-deployment">Docker Deployment</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># Start all services</span></span>
+<span class="line"><span style="color:#B392F0">./deploy-all.sh</span><span style="color:#9ECBFF"> docker</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Check status</span></span>
+<span class="line"><span style="color:#B392F0">docker-compose</span><span style="color:#9ECBFF"> ps</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># View logs</span></span>
+<span class="line"><span style="color:#B392F0">docker-compose</span><span style="color:#9ECBFF"> logs</span><span style="color:#79B8FF"> -f</span><span style="color:#9ECBFF"> api-gateway</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Stop services</span></span>
+<span class="line"><span style="color:#B392F0">docker-compose</span><span style="color:#9ECBFF"> down</span></span></code></pre>
+<h3 id="cloud-deployment-awsgcp">Cloud Deployment (AWS/GCP)</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># Deploy to AWS with Terraform</span></span>
+<span class="line"><span style="color:#79B8FF">cd</span><span style="color:#9ECBFF"> terraform/aws</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> init</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> plan</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> apply</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Deploy to GCP</span></span>
+<span class="line"><span style="color:#79B8FF">cd</span><span style="color:#9ECBFF"> terraform/gcp</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> init</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> plan</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> apply</span></span></code></pre>
+<h2 id="roi-calculator">ROI Calculator</h2>
+<p>Calculate your potential savings:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D">#!/usr/bin/env python3</span></span>
+<span class="line"><span style="color:#9ECBFF">"""ROI Calculator for Hybrid AI Stack"""</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">def</span><span style="color:#B392F0"> calculate_roi</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#E1E4E8">    monthly_requests: </span><span style="color:#79B8FF">int</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    simple_percent: </span><span style="color:#79B8FF">float</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    medium_percent: </span><span style="color:#79B8FF">float</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    complex_percent: </span><span style="color:#79B8FF">float</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    tier: </span><span style="color:#79B8FF">int</span></span>
+<span class="line"><span style="color:#E1E4E8">):</span></span>
+<span class="line"><span style="color:#6A737D">    # Costs per request (Claude)</span></span>
+<span class="line"><span style="color:#79B8FF">    SIMPLE_COST</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> 0.0009</span></span>
+<span class="line"><span style="color:#79B8FF">    MEDIUM_COST</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> 0.0036</span></span>
+<span class="line"><span style="color:#79B8FF">    COMPLEX_COST</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> 0.009</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">    # VPS costs per tier</span></span>
+<span class="line"><span style="color:#79B8FF">    VPS_COSTS</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> {</span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">26</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">2</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">52</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">3</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">120</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">4</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">310</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">    # Calculate request distribution</span></span>
+<span class="line"><span style="color:#E1E4E8">    simple_reqs </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> monthly_requests </span><span style="color:#F97583">*</span><span style="color:#E1E4E8"> simple_percent</span></span>
+<span class="line"><span style="color:#E1E4E8">    medium_reqs </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> monthly_requests </span><span style="color:#F97583">*</span><span style="color:#E1E4E8"> medium_percent</span></span>
+<span class="line"><span style="color:#E1E4E8">    complex_reqs </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> monthly_requests </span><span style="color:#F97583">*</span><span style="color:#E1E4E8"> complex_percent</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">    # Cloud-only cost</span></span>
+<span class="line"><span style="color:#E1E4E8">    cloud_only </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> (</span></span>
+<span class="line"><span style="color:#E1E4E8">        simple_reqs </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> SIMPLE_COST</span><span style="color:#F97583"> +</span></span>
+<span class="line"><span style="color:#E1E4E8">        medium_reqs </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> MEDIUM_COST</span><span style="color:#F97583"> +</span></span>
+<span class="line"><span style="color:#E1E4E8">        complex_reqs </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> COMPLEX_COST</span></span>
+<span class="line"><span style="color:#E1E4E8">    )</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">    # Hybrid cost (Tier 2: 80% local routing)</span></span>
+<span class="line"><span style="color:#E1E4E8">    vps_cost </span><span style="color:#F97583">=</span><span style="color:#79B8FF"> VPS_COSTS</span><span style="color:#E1E4E8">[tier]</span></span>
+<span class="line"><span style="color:#E1E4E8">    hybrid_api_cost </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> (</span></span>
+<span class="line"><span style="color:#E1E4E8">        simple_reqs </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 0.2</span><span style="color:#F97583"> *</span><span style="color:#79B8FF"> SIMPLE_COST</span><span style="color:#F97583"> +</span></span>
+<span class="line"><span style="color:#E1E4E8">        medium_reqs </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 0.3</span><span style="color:#F97583"> *</span><span style="color:#79B8FF"> MEDIUM_COST</span><span style="color:#F97583"> +</span></span>
+<span class="line"><span style="color:#E1E4E8">        complex_reqs </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> COMPLEX_COST</span></span>
+<span class="line"><span style="color:#E1E4E8">    )</span></span>
+<span class="line"><span style="color:#E1E4E8">    hybrid_total </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> vps_cost </span><span style="color:#F97583">+</span><span style="color:#E1E4E8"> hybrid_api_cost</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">    # Calculate savings</span></span>
+<span class="line"><span style="color:#E1E4E8">    savings </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> cloud_only </span><span style="color:#F97583">-</span><span style="color:#E1E4E8"> hybrid_total</span></span>
+<span class="line"><span style="color:#E1E4E8">    savings_percent </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> (savings </span><span style="color:#F97583">/</span><span style="color:#E1E4E8"> cloud_only) </span><span style="color:#F97583">*</span><span style="color:#79B8FF"> 100</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF">    print</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">f</span><span style="color:#9ECBFF">"</span><span style="color:#79B8FF">\n{</span><span style="color:#9ECBFF">'='</span><span style="color:#F97583">*</span><span style="color:#79B8FF">60}</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#79B8FF">    print</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">f</span><span style="color:#9ECBFF">"  ROI Analysis: </span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">monthly_requests</span><span style="color:#F97583">:,</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF"> requests/month"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#79B8FF">    print</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">f</span><span style="color:#9ECBFF">"</span><span style="color:#79B8FF">{</span><span style="color:#9ECBFF">'='</span><span style="color:#F97583">*</span><span style="color:#79B8FF">60}</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#79B8FF">    print</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">f</span><span style="color:#9ECBFF">"</span><span style="color:#79B8FF">\n</span><span style="color:#9ECBFF">💵 Cloud-Only Cost: $</span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">cloud_only</span><span style="color:#F97583">:,.2f</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF">/month"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#79B8FF">    print</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">f</span><span style="color:#9ECBFF">"</span><span style="color:#79B8FF">\n</span><span style="color:#9ECBFF">🔄 Hybrid Approach (Tier </span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">tier</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF">):"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#79B8FF">    print</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">f</span><span style="color:#9ECBFF">"  VPS Cost:      $</span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">vps_cost</span><span style="color:#F97583">:,.2f</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#79B8FF">    print</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">f</span><span style="color:#9ECBFF">"  API Cost:      $</span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">hybrid_api_cost</span><span style="color:#F97583">:,.2f</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#79B8FF">    print</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">f</span><span style="color:#9ECBFF">"  Total:         $</span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">hybrid_total</span><span style="color:#F97583">:,.2f</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#79B8FF">    print</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">f</span><span style="color:#9ECBFF">"</span><span style="color:#79B8FF">\n</span><span style="color:#9ECBFF">💰 Savings: $</span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">savings</span><span style="color:#F97583">:,.2f</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF">/month (</span><span style="color:#79B8FF">{</span><span style="color:#E1E4E8">savings_percent</span><span style="color:#F97583">:.1f</span><span style="color:#79B8FF">}</span><span style="color:#9ECBFF">%)"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Example usage</span></span>
+<span class="line"><span style="color:#E1E4E8">calculate_roi(</span><span style="color:#79B8FF">50000</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">0.45</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">0.35</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">0.2</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">tier</span><span style="color:#F97583">=</span><span style="color:#79B8FF">2</span><span style="color:#E1E4E8">)</span></span></code></pre>
+<h2 id="key-takeaways">Key Takeaways</h2>
+<ol>
+<li><strong>60-80% cost reduction</strong> possible with intelligent routing</li>
+<li><strong>Break-even</strong> at ~30,000 requests/month for Tier 2</li>
+<li><strong>Local models</strong> handle 70-80% of requests for free</li>
+<li><strong>Production-ready</strong> with Docker, monitoring, automation</li>
+<li><strong>Open source</strong> and fully customizable</li>
+</ol>
+<h2 id="github-repository">GitHub Repository</h2>
+<p><strong>Full source code</strong>: <a href="https://github.com/jeremylongshore/Hybrid-ai-stack-intent-solutions">Hybrid-ai-stack-intent-solutions</a></p>
+<p><strong>Documentation</strong>:</p>
+<ul>
+<li>Architecture guide</li>
+<li>Deployment instructions</li>
+<li>Cost optimization strategies</li>
+<li>Monitoring setup</li>
+<li>n8n workflow examples</li>
+</ul>
+<h2 id="whats-next">What’s Next</h2>
+<ol>
+<li><strong>Start with Tier 2</strong> ($52/mo) for optimal ROI</li>
+<li><strong>Monitor routing decisions</strong> in Grafana</li>
+<li><strong>Tune complexity thresholds</strong> based on your use case</li>
+<li><strong>Enable caching</strong> for additional 10-30% savings</li>
+<li><strong>Scale up</strong> to Tier 3 when you exceed 100K requests/month</li>
+</ol>
+<p><strong>Questions or feedback</strong>: <a href="mailto:jeremy@intentsolutions.io">jeremy@intentsolutions.io</a>
+<strong>GitHub</strong>: <a href="https://github.com/jeremylongshore">@jeremylongshore</a></p>
+<p><em>Open source project maintained by Intent Solutions as an educational resource for cost-effective AI infrastructure.</em></p>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZHlEDc" prefix="r1" component-url="/_astro/Footer.D_bfTucM.js" component-export="default" renderer-url="/_astro/client.B_PwMJWB.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;Footer&quot;,&quot;value&quot;:true}" await-children><footer style="background:rgb(9 9 11);border-top:1px solid rgba(39,39,42,0.6);padding:4.5rem 0 2rem"><div style="max-width:72rem;margin:0 auto;padding:0 2rem"><div class="footer-top" style="display:grid;grid-template-columns:1.4fr 0.8fr 0.9fr 1.4fr;gap:2.5rem;margin-bottom:3.5rem"><div><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem"><span style="width:0.5rem;height:0.5rem;border-radius:50%;background:rgb(251 146 60);box-shadow:0 0 8px rgba(249,115,22,0.55);flex-shrink:0"></span><span style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:0.04em;color:rgb(228 228 231)">Intent <span style="color:#FF7A1A">Solutions</span></span></div><p style="font-size:0.875rem;color:rgb(82 82 91);line-height:1.7;max-width:22rem;margin-bottom:1.5rem">creating industries that don&#x27;t exist</p><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgb(63 63 70);margin:0">gulf shores, alabama</p></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Services</p><a href="/learn" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Learn</a><a href="/colab" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Colab</a><a href="/agents" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Agents</a><a href="/private-ai" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Private AI</a><a href="/automation" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Automation</a><a href="/cloud" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cloud &amp; Data</a><a href="/resellers" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Resellers</a></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Resources</p><a href="/field-notes" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Field Notes</a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Claude Code Plugins</a><a href="https://github.com/jeremylongshore" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">GitHub</a><a href="https://huggingface.co/intent-solutions-io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Hugging Face</a><a href="https://whop.com/claude-code-cowork-accelerator/" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cowork Accelerator</a><div style="margin-top:1.25rem"><a href="mailto:jeremy@intentsolutions.io" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">jeremy@intentsolutions.io</a></div></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">FAQ</p><div style="display:flex;flex-direction:column"><details class="footer-faq"><summary><span>What exactly is a Claude Code setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>We configure Claude Code for your specific tech stack, team size, and workflows — custom CLAUDE.md files, curated plugin packs, slash commands, MCP connections, and hooks, tuned so your team gets value from day one.</p></details><details class="footer-faq"><summary><span>Do I need to know how to code?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Not at all. The Learn track is built for decision-makers and team leads — we show you what Claude Code can do and how it fits your org, no coding required.</p></details><details class="footer-faq"><summary><span>What&#x27;s included in the discovery call?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>A 30-minute conversation where we learn about your team, workflows, and goals. You&#x27;ll get honest recommendations — or an honest &#x27;not a fit.&#x27; No pressure, no pitch deck.</p></details><details class="footer-faq"><summary><span>What happens after the initial setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Every engagement includes a support window. We stay available for questions, plugin tweaks, and workflow adjustments — enterprise clients get ongoing retainers with quarterly workshops.</p></details></div></div></div><div aria-hidden="true" style="height:1px;background:linear-gradient(to right, transparent, rgba(39,39,42,0.8), transparent);margin-bottom:1.75rem"></div><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem"><p style="font-size:0.75rem;color:rgb(63 63 70);margin:0">© 2025 intent solutions io. all rights reserved.</p><div style="display:flex;align-items:center;gap:1.5rem"><a href="/terms" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Terms of Service</a><a href="/privacy" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Privacy Policy</a><a href="/acceptable-use" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Acceptable Use</a></div></div></div></footer><!--astro:end--></astro-island>
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Hybrid AI Stack: Reduce AI API Costs by 60-80% with Intelligent Request Routing","description":"Production-ready AI orchestration system that intelligently routes requests between local CPU-based models and cloud APIs to slash costs by 60-80%. Complete architecture, deployment guide, and ROI analysis.","datePublished":"2025-10-07","author":{"@type":"Person","name":"Jeremy Longshore"},"publisher":{"@type":"Organization","name":"intent solutions io","url":"https://intentsolutions.io"},"mainEntityOfPage":"https://startaitools.com/posts/hybrid-ai-stack-reduce-costs-60-80-percent-intelligent-routing/"}</script>
+
+  </body></html>

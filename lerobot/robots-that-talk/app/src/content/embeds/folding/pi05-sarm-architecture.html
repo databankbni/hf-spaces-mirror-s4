@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: transparent; font-family: system-ui, -apple-system, sans-serif; }
+  #arch-container { position: relative; width: 100%; }
+  #arch-svg { display: block; width: 100%; }
+  .tooltip-arch {
+    position: absolute; background: #13152a; border: 1px solid #333; border-radius: 10px;
+    padding: 14px 18px; pointer-events: none; opacity: 0; transition: opacity .2s;
+    z-index: 20; max-width: 320px; box-shadow: 0 8px 32px rgba(0,0,0,.6); font-size: 14px; line-height: 1.5;
+  }
+  .tooltip-arch strong { display: block; margin-bottom: 6px; font-size: 15px; color: #e8eaf0; }
+  .tooltip-arch .tt-detail { color: #8b8fa8; font-size: 13px; }
+  .tooltip-arch code { background: #252540; padding: 1px 5px; border-radius: 3px; font-size: 12px; color: #a78bfa; }
+  .tab-bar { display: flex; gap: 0; justify-content: center; margin-bottom: 0; }
+  .tab-btn {
+    padding: 9px 22px; font-size: 15px; font-weight: 600; cursor: pointer; border: none;
+    background: #1a1d2e; color: #8b8fa8; transition: all .2s; border-bottom: 2px solid transparent;
+    font-family: system-ui, sans-serif;
+  }
+  .tab-btn:first-child { border-radius: 8px 0 0 0; }
+  .tab-btn:last-child { border-radius: 0 8px 0 0; }
+  .tab-btn.active { background: #252540; color: #e8eaf0; border-bottom-color: #6366f1; }
+  .tab-btn:hover:not(.active) { background: #1f2238; color: #bbb; }
+</style>
+</head>
+<body>
+<div class="tab-bar">
+  <button class="tab-btn active" data-tab="system">Full System</button>
+  <button class="tab-btn" data-tab="pi05">π0.5 Detail</button>
+  <button class="tab-btn" data-tab="sarm">SARM Detail</button>
+</div>
+<div class="arch-container">
+  <svg class="arch-svg"></svg>
+  <div class="tooltip-arch"></div>
+</div>
+<script>
+function _initArchViz() {
+var root = document.querySelector(".arch-container:not([data-init])");
+if (!root) return;
+root.setAttribute("data-init", "1");
+var tabBar = root.previousElementSibling;
+if (!tabBar || !tabBar.classList.contains("tab-bar")) tabBar = null;
+
+const svg = d3.select(root.querySelector(".arch-svg"));
+const container = root;
+const tt = d3.select(root.querySelector(".tooltip-arch"));
+const configEl = container.closest("[data-config]");
+const chartConfig = configEl ? JSON.parse(configEl.dataset.config || "{}") : {};
+let currentTab = chartConfig.initialTab || "system";
+if (chartConfig.hideTabBar && tabBar) {
+  tabBar.style.display = "none";
+}
+if (tabBar) {
+  tabBar.querySelectorAll(".tab-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.tab === currentTab);
+  });
+}
+
+function isLight() {
+  try {
+    var el = document.querySelector("[data-theme]");
+    if (!el) el = document.documentElement;
+    return el.getAttribute("data-theme") === "light";
+  } catch(e) { return false; }
+}
+
+const DARK = {
+  text: "#e8eaf0", subtext: "#8b8fa8", arrow: "#555",
+  obsBox: "#1a2744", obsBorder: "#3b82f6", obsLabel: "#60a5fa",
+  obsInner: "#0f1a2e", obsInnerBorder: "#2a4a6a", obsInnerText: "#8bb8e8",
+  piBox: "#1a1a30", piBorder: "#6366f1", piLabel: "#a5b4fc",
+  sigBox: "#1e1e44", sigBorder: "#818cf8", sigLabel: "#c4b5fd", sigSub: "#6366f1",
+  gemBox: "#1e1e44", gemBorder: "#818cf8", gemLabel: "#c4b5fd", gemSub: "#6366f1",
+  subBox: "#2d1f44", subBorder: "#a78bfa", subLabel: "#d4bfff", subSub: "#7c3aed",
+  aeBox: "#2a2010", aeBorder: "#f59e0b", aeLabel: "#fcd34d",
+  noiseBox: "#3b1e1e", noiseBorder: "#ef5350", noiseLabel: "#fca5a5",
+  flowBox: "#2a2010", flowBorder: "#d97706", flowLabel: "#fbbf24", flowSub: "#b45309",
+  actionBox: "#0f2e1e", actionBorder: "#10b981", actionLabel: "#6ee7b7",
+  rtcBox: "#1a2e2a", rtcBorder: "#14b8a6", rtcLabel: "#5eead4",
+  sarmBox: "#1a2020", sarmBorder: "#14b8a6", sarmLabel: "#5eead4", sarmSub: "#0d9488",
+  rwBox: "#1a2e10", rwBorder: "#65a30d", rwLabel: "#a3e635", rwSub: "#65a30d",
+  wsBox: "#2e1a30", wsBorder: "#d946ef", wsLabel: "#f0abfc", wsSub: "#a855f7",
+  outBox: "#0f2e1e", outBorder: "#10b981", outLabel: "#6ee7b7", outSub: "#10b981",
+  stageInner: "#0a2020", stageBorder: "#0d9488", stageText: "#5eead4",
+  tfBox: "#2a2010", tfBorder: "#f59e0b", tfLabel: "#fbbf24", tfSub: "#b45309",
+  scoreBox: "#1a1a2e", scoreText: "#e8eaf0",
+  ttBg: "#13152a", ttBorder: "#333", ttText: "#e8eaf0", ttSub: "#8b8fa8", ttCode: "#252540", ttCodeText: "#a78bfa",
+  tabBg: "#1a1d2e", tabText: "#8b8fa8", tabActiveBg: "#252540", tabActiveText: "#e8eaf0",
+  bg: "#0f1117",
+};
+
+const LIGHT = {
+  text: "#1a1a2e", subtext: "#6b7280", arrow: "#9ca3af",
+  obsBox: "#eff6ff", obsBorder: "#3b82f6", obsLabel: "#2563eb",
+  obsInner: "#dbeafe", obsInnerBorder: "#93c5fd", obsInnerText: "#1e40af",
+  piBox: "#eef2ff", piBorder: "#6366f1", piLabel: "#4338ca",
+  sigBox: "#e0e7ff", sigBorder: "#818cf8", sigLabel: "#4338ca", sigSub: "#6366f1",
+  gemBox: "#e0e7ff", gemBorder: "#818cf8", gemLabel: "#4338ca", gemSub: "#6366f1",
+  subBox: "#f5f3ff", subBorder: "#a78bfa", subLabel: "#5b21b6", subSub: "#7c3aed",
+  aeBox: "#fffbeb", aeBorder: "#f59e0b", aeLabel: "#92400e",
+  noiseBox: "#fef2f2", noiseBorder: "#ef5350", noiseLabel: "#991b1b",
+  flowBox: "#fffbeb", flowBorder: "#d97706", flowLabel: "#92400e", flowSub: "#b45309",
+  actionBox: "#ecfdf5", actionBorder: "#10b981", actionLabel: "#065f46",
+  rtcBox: "#f0fdfa", rtcBorder: "#14b8a6", rtcLabel: "#0f766e",
+  sarmBox: "#f0fdfa", sarmBorder: "#14b8a6", sarmLabel: "#0f766e", sarmSub: "#0d9488",
+  rwBox: "#f7fee7", rwBorder: "#65a30d", rwLabel: "#365314", rwSub: "#65a30d",
+  wsBox: "#fdf4ff", wsBorder: "#d946ef", wsLabel: "#86198f", wsSub: "#a855f7",
+  outBox: "#ecfdf5", outBorder: "#10b981", outLabel: "#065f46", outSub: "#10b981",
+  stageInner: "#f0fdfa", stageBorder: "#0d9488", stageText: "#0f766e",
+  tfBox: "#fffbeb", tfBorder: "#f59e0b", tfLabel: "#92400e", tfSub: "#b45309",
+  scoreBox: "#f9fafb", scoreText: "#1a1a2e",
+  ttBg: "#fff", ttBorder: "#e2e4e9", ttText: "#1a1a2e", ttSub: "#6b7280", ttCode: "#f3f4f6", ttCodeText: "#6d28d9",
+  tabBg: "#f3f4f6", tabText: "#6b7280", tabActiveBg: "#fff", tabActiveText: "#1a1a2e",
+  bg: "#ffffff",
+};
+
+function T() { return isLight() ? LIGHT : DARK; }
+
+function applyTabTheme() {
+  var t = T();
+  if (tabBar) tabBar.querySelectorAll(".tab-btn").forEach(function(btn) {
+    if (btn.classList.contains("active")) {
+      btn.style.background = t.tabActiveBg;
+      btn.style.color = t.tabActiveText;
+    } else {
+      btn.style.background = t.tabBg;
+      btn.style.color = t.tabText;
+    }
+  });
+  var tip = root.querySelector(".tooltip-arch");
+  if (tip) {
+    tip.style.background = t.ttBg;
+    tip.style.borderColor = t.ttBorder;
+    tip.style.color = t.ttText;
+    tip.style.boxShadow = isLight() ? "0 4px 16px rgba(0,0,0,.10)" : "0 8px 32px rgba(0,0,0,.6)";
+  }
+}
+
+const tooltips = {
+  obs: { title: "Observation", detail: "3 camera images (base + 2 wrist), 16D state (7 joints + 1 gripper per arm), and a language prompt describing the task." },
+  siglip: { title: "SigLIP Vision Encoder (400M)", detail: "Converts camera images to patch embeddings. Frozen during fine-tuning for stability. Outputs visual tokens for the VLM backbone." },
+  gemma_vlm: { title: "Gemma VLM Backbone (2B)", detail: "Pre-trained language model that processes visual tokens, language tokens, and proprioceptive state. Shares attention across all modalities." },
+  subtask: { title: "Subtask Prediction", detail: "Auto-regressive text decoding produces a high-level subtask like <code>\"pick up left sleeve\"</code>. Acts as chain-of-thought for the action expert." },
+  action_expert: { title: "Action Expert (300M)", detail: "Smaller Gemma model dedicated to flow matching. Denoises Gaussian noise into continuous 16D actions (30 steps) over <code>10 denoising steps</code>. Conditioned on VLM backbone output." },
+  flow: { title: "Flow Matching", detail: "Generative approach that denoises Gaussian noise into continuous actions. Enables multi-modal action distributions for complex manipulation." },
+  actions: { title: "Continuous Actions", detail: "30-step action chunk: target joint angles + gripper commands for 2 arms (16D). Re-planned every <code>execution_horizon</code> steps via RTC." },
+  rtc: { title: "Real-Time Chunking (RTC)", detail: "Generates the next chunk while executing the current one. Freezes actions guaranteed to execute and inpaints the rest for smooth asynchronous execution." },
+  stage_tfm: { title: "Stage Transformer", detail: "Classifies the current frame into a stage/subtask. Uses causal attention over <code>[visual, language, state]</code> tokens. Outputs stage logits for sparse or dense schemes." },
+  subtask_tfm: { title: "Subtask Transformer", detail: "Predicts within-stage progress τ ∈ [0,1] conditioned on the stage prior (one-hot). Teacher forcing: 75% ground-truth, 25% predicted stage." },
+  sarm_reward: { title: "Normalized Reward", detail: "Final reward = <code>normalize(stage + τ)</code> using temporal proportions. Maps to [0,1] where 0 = episode start, 1 = task complete." },
+  rabc: { title: "RABC (Reward-Advantage-Based Conditioning)", detail: "Used only at training time. Weights training samples by SARM reward advantage for weighted sampling. High-reward trajectories contribute more. Controlled by <code>κ</code> parameter." },
+  sarm_box: { title: "SARM Reward Model (training-time only)", detail: "Stage-Aware Reward Modeling. Used during training for weighted sampling, not at inference. Two transformers: one classifies the stage, the other predicts within-stage progress." },
+  attention: { title: "Cross-Attention Pattern", detail: "VLM tokens use bidirectional attention. Action expert tokens attend to VLM prefix but not vice versa. FAST tokens and flow tokens don't attend to each other." },
+  noise: { title: "Gaussian Noise", detail: "Sampled from <code>N(0, I)</code>. Input to the flow matching denoising process." },
+  embed_video: { title: "Image Sequence", detail: "8 images sampled at 1-second intervals from the episode. Encoded via SigLIP into (B, 8, 512) features, passed into both Stage and Subtask transformers." },
+  embed_text: { title: "Text Embeddings", detail: "Language instruction encoded to (B, 512). Provides task context for both stage classification and progress regression." },
+  embed_state: { title: "State Features", detail: "Joint positions padded to max_state_dim. Provides proprioceptive context for distinguishing manipulation stages." },
+  data_scoring: { title: "Episode Scoring", detail: "SARM annotates every episode with a per-timestep quality score. Used for RABC advantage conditioning (weighted sampling during training)." },
+};
+
+function showTT(event, key) {
+  const d = tooltips[key]; if (!d) return;
+  var t = T();
+  tt.style("opacity", 1)
+    .style("background", t.ttBg).style("border-color", t.ttBorder).style("color", t.ttText)
+    .style("box-shadow", isLight() ? "0 4px 16px rgba(0,0,0,.10)" : "0 8px 32px rgba(0,0,0,.6)")
+    .html(`<strong style="color:${t.ttText}">${d.title}</strong><div class="tt-detail" style="color:${t.ttSub}">${d.detail}</div>`);
+  tt.selectAll("code").style("background", t.ttCode).style("color", t.ttCodeText);
+  const bx = container.getBoundingClientRect();
+  const ex = event.clientX - bx.left, ey = event.clientY - bx.top;
+  const ttW = 320;
+  tt.style("left", Math.min(ex + 14, bx.width - ttW - 10) + "px").style("top", Math.max(ey - 80, 8) + "px");
+}
+function hideTT() { tt.style("opacity", 0); }
+var _pi05AnimId = null;
+
+function box(g, x, y, w, h, fill, stroke, rx) {
+  return g.append("rect").attr("x",x).attr("y",y).attr("width",w).attr("height",h)
+    .attr("rx", rx||8).attr("fill",fill).attr("stroke",stroke).attr("stroke-width",1.5);
+}
+
+function label(g, x, y, text, size, color, anchor, weight) {
+  return g.append("text").attr("x",x).attr("y",y).attr("text-anchor",anchor||"middle")
+    .attr("font-size",size).attr("fill",color||T().text).attr("font-weight",weight||400)
+    .attr("font-family","system-ui, sans-serif").text(text);
+}
+
+function arrow(g, x1, y1, x2, y2, color, dashed, width) {
+  var c = color||T().arrow;
+  const id = "ah_"+Math.random().toString(36).slice(2,8);
+  g.append("defs").append("marker").attr("id",id).attr("viewBox","0 0 10 7")
+    .attr("refX",10).attr("refY",3.5).attr("markerWidth",7).attr("markerHeight",5)
+    .attr("orient","auto").append("polygon").attr("points","0 0,10 3.5,0 7").attr("fill",c);
+  const l = g.append("line").attr("x1",x1).attr("y1",y1).attr("x2",x2).attr("y2",y2)
+    .attr("stroke",c).attr("stroke-width",width||1.5).attr("marker-end",`url(#${id})`);
+  if (dashed) l.attr("stroke-dasharray","5,3");
+  return l;
+}
+
+function curvedArrow(g, x1, y1, cx, cy, x2, y2, color, dashed) {
+  var c = color||T().arrow;
+  const id = "ah_"+Math.random().toString(36).slice(2,8);
+  g.append("defs").append("marker").attr("id",id).attr("viewBox","0 0 10 7")
+    .attr("refX",10).attr("refY",3.5).attr("markerWidth",7).attr("markerHeight",5)
+    .attr("orient","auto").append("polygon").attr("points","0 0,10 3.5,0 7").attr("fill",c);
+  const p = g.append("path").attr("d",`M${x1},${y1} Q${cx},${cy} ${x2},${y2}`)
+    .attr("fill","none").attr("stroke",c).attr("stroke-width",1.5).attr("marker-end",`url(#${id})`);
+  if (dashed) p.attr("stroke-dasharray","5,3");
+  return p;
+}
+
+function hoverBox(g, x, y, w, h, key) {
+  g.append("rect").attr("x",x).attr("y",y).attr("width",w).attr("height",h)
+    .attr("fill","transparent").attr("cursor","pointer")
+    .on("mousemove", e => showTT(e, key)).on("mouseleave", hideTT);
+}
+
+function arrowLabel(g, x, y, text, size, color, anchor) {
+  return g.append("text").attr("x",x).attr("y",y).attr("text-anchor",anchor||"middle")
+    .attr("font-size",size).attr("fill",color||T().subtext)
+    .attr("font-weight",400).attr("font-family","system-ui, sans-serif")
+    .attr("paint-order","stroke fill")
+    .attr("stroke", T().bg).attr("stroke-width", 4).attr("stroke-linejoin","round")
+    .text(text);
+}
+
+function renderSystem() {
+  var t = T();
+  const W = container.clientWidth || 800;
+  const g = svg.append("g");
+  const s = Math.min(1.15, W / 720);
+  const pad = 16;
+
+  const obsY = 14;
+  const obsH = 62*s;
+  box(g, pad, obsY, W-pad*2, obsH, t.obsBox, t.obsBorder);
+  label(g, W/2, obsY+16, "OBSERVATION", 13*s, t.obsLabel, "middle", 700);
+  const items = ["📷 Base Cam","📷 L-Wrist","📷 R-Wrist","🦾 Joints (16D)","💬 Language"];
+  const iw = (W-pad*2-20) / items.length;
+  items.forEach((txt,i) => {
+    const ix = pad+10+i*iw;
+    box(g, ix, obsY+26, iw-6, 26*s, t.obsInner, t.obsInnerBorder, 5);
+    label(g, ix+(iw-6)/2, obsY+26+16*s, txt, 11*s, t.obsInnerText);
+  });
+  hoverBox(g, pad, obsY, W-pad*2, obsH, "obs");
+
+  const piY = obsY+obsH+18;
+  const piH = 240*s;
+  const piW = W*0.58;
+  const piX = pad;
+  box(g, piX, piY, piW, piH, t.piBox, t.piBorder);
+  label(g, piX+piW/2, piY+18, "π0.5  VISION-LANGUAGE-ACTION MODEL", 14*s, t.piLabel, "middle", 700);
+
+  const sigY = piY+32;
+  const sigH = 36*s;
+  box(g, piX+12, sigY, piW*0.35, sigH, t.sigBox, t.sigBorder, 6);
+  label(g, piX+12+piW*0.175, sigY+14*s, "SigLIP (400M)", 12*s, t.sigLabel, "middle", 600);
+  label(g, piX+12+piW*0.175, sigY+26*s, "Vision Encoder", 10*s, t.sigSub);
+  hoverBox(g, piX+12, sigY, piW*0.35, sigH, "siglip");
+
+  const gemY = sigY;
+  const gemX = piX+12+piW*0.38;
+  const gemW = piW*0.58;
+  box(g, gemX, gemY, gemW, sigH, t.gemBox, t.gemBorder, 6);
+  label(g, gemX+gemW/2, gemY+14*s, "Gemma VLM (2B)", 12*s, t.gemLabel, "middle", 600);
+  label(g, gemX+gemW/2, gemY+26*s, "Language + Vision Backbone", 10*s, t.gemSub);
+  hoverBox(g, gemX, gemY, gemW, sigH, "gemma_vlm");
+  arrow(g, piX+12+piW*0.35, sigY+sigH/2, gemX, sigY+sigH/2, t.sigBorder);
+
+  const subY = sigY+sigH+14*s;
+  const subH = 30*s;
+  box(g, piX+12, subY, piW*0.42, subH, t.subBox, t.subBorder, 6);
+  label(g, piX+12+piW*0.21, subY+12*s, "⬆ Subtask: \"pick up left sleeve\"", 11*s, t.subLabel, "middle", 600);
+  label(g, piX+12+piW*0.21, subY+24*s, "Auto-regressive text decoding", 9.5*s, t.subSub);
+  hoverBox(g, piX+12, subY, piW*0.42, subH, "subtask");
+  arrow(g, gemX+gemW/2, gemY+sigH, piX+12+piW*0.21, subY, t.sigBorder, true);
+
+  const aeY = subY+subH+12*s;
+  const aeH = 44*s;
+  box(g, piX+12, aeY, piW-24, aeH, t.aeBox, t.aeBorder, 6);
+  label(g, piX+piW/2, aeY+14*s, "ACTION EXPERT (300M): Flow Matching", 12.5*s, t.aeLabel, "middle", 700);
+
+  const nX = piX+24;
+  const nW = 56*s;
+  const nY2 = aeY+24*s;
+  const nH2 = 16*s;
+  box(g, nX, nY2, nW, nH2, t.noiseBox, t.noiseBorder, 4);
+  label(g, nX+nW/2, nY2+11*s, "Noise", 9.5*s, t.noiseLabel);
+  hoverBox(g, nX, nY2, nW, nH2, "noise");
+
+  const wvX = nX+nW+10;
+  for (let i=0;i<3;i++) {
+    const wy = nY2+4+i*5*s;
+    g.append("path").attr("d",`M${wvX},${wy} q${10*s},${-4*s} ${20*s},0 t${20*s},0`)
+      .attr("fill","none").attr("stroke",t.aeBorder).attr("stroke-width",1.2).attr("opacity",0.5);
+  }
+  arrow(g, wvX+44*s, nY2+nH2/2, piX+piW-24-68*s-6, nY2+nH2/2, t.aeBorder);
+
+  const oaX = piX+piW-24-68*s;
+  box(g, oaX, nY2, 62*s, nH2, t.actionBox, t.actionBorder, 4);
+  label(g, oaX+31*s, nY2+11*s, "30 × 16D", 9.5*s, t.actionLabel);
+  hoverBox(g, piX+12, aeY, piW-24, aeH, "action_expert");
+
+  arrow(g, gemX+gemW*0.3, gemY+sigH, gemX+gemW*0.3, aeY, t.sigBorder, false);
+  label(g, gemX+gemW*0.3+4, (gemY+sigH+aeY)/2, "VLM prefix", 9*s, t.sigBorder, "start");
+
+  arrow(g, piX+12+piW*0.42, subY+subH/2, piX+piW-12, subY+subH/2, t.subBorder, true);
+  curvedArrow(g, piX+piW-12, subY+subH/2, piX+piW-8, aeY-4, piX+piW-24, aeY, t.subBorder, true);
+
+  const rtcX = piX+piW-80*s;
+  const rtcY2 = aeY+aeH+8*s;
+  box(g, rtcX, rtcY2, 70*s, 22*s, t.rtcBox, t.rtcBorder, 5);
+  label(g, rtcX+35*s, rtcY2+14*s, "🔄 RTC re-plan", 10*s, t.rtcLabel);
+  hoverBox(g, rtcX, rtcY2, 70*s, 22*s, "rtc");
+
+  const sX = piX+piW+16;
+  const sW = W-sX-pad;
+  const sH = piH;
+  box(g, sX, piY, sW, sH, t.sarmBox, t.sarmBorder);
+  label(g, sX+sW/2, piY+18, "SARM REWARD MODEL", 13*s, t.sarmLabel, "middle", 700);
+  label(g, sX+sW/2, piY+34, "(training only)", 10.5*s, t.sarmSub, "middle", 600);
+
+  const descY = piY+54;
+  label(g, sX+sW/2, descY, "Scores every episode with a", 11*s, t.subtext);
+  label(g, sX+sW/2, descY+16*s, "per-timestep quality signal [0, 1]", 11*s, t.subtext);
+
+  const rwY = descY+32*s;
+  const rwH = 34*s;
+  box(g, sX+10, rwY, sW-20, rwH, t.rwBox, t.rwBorder, 6);
+  label(g, sX+sW/2, rwY+14*s, "Per-timestep Reward", 12*s, t.rwLabel, "middle", 700);
+  label(g, sX+sW/2, rwY+27*s, "0 = start · · · 1 = task complete", 9.5*s, t.rwSub);
+  hoverBox(g, sX+10, rwY, sW-20, rwH, "sarm_reward");
+
+  const wsY = rwY+rwH+14*s;
+  const wsH = 34*s;
+  box(g, sX+10, wsY, sW-20, wsH, t.wsBox, t.wsBorder, 6);
+  label(g, sX+sW/2, wsY+14*s, "Weighted Sampling", 12*s, t.wsLabel, "middle", 700);
+  label(g, sX+sW/2, wsY+27*s, "High-reward episodes contribute more", 9.5*s, t.wsSub);
+  hoverBox(g, sX+10, wsY, sW-20, wsH, "rabc");
+  arrow(g, sX+sW/2, rwY+rwH, sX+sW/2, wsY, t.rwBorder);
+
+  curvedArrow(g, sX+10, wsY+wsH/2, sX-8, wsY+wsH/2+30*s, piX+piW/2, piY+piH+8, t.wsBorder, true);
+  label(g, (sX+piX+piW/2)/2, piY+piH+22*s, "weighted sampling (training only)", 9.5*s, t.wsBorder);
+  hoverBox(g, sX, piY, sW, sH, "sarm_box");
+
+  arrow(g, W*0.3, obsY+obsH, piX+piW/2, piY, t.obsBorder);
+  arrow(g, W*0.7, obsY+obsH, sX+sW/2, piY, t.obsBorder);
+
+  const outY = piY+piH+16;
+  const outH = 42*s;
+  box(g, pad, outY, piW, outH, t.outBox, t.outBorder);
+  label(g, piX+piW/2, outY+14*s, "ROBOT ACTIONS", 13*s, t.outLabel, "middle", 700);
+  label(g, piX+piW/2, outY+30*s, "16D joint targets", 10*s, t.outSub);
+  arrow(g, piX+piW/2, piY+piH, piX+piW/2, outY, t.outBorder);
+  hoverBox(g, pad, outY, piW, outH, "actions");
+
+  const H = outY + outH + 10;
+  svg.attr("width",W).attr("height",H).attr("viewBox",`0 0 ${W} ${H}`);
+}
+
+function renderPi05() {
+  var t = T();
+  const W = container.clientWidth || 800;
+  const g = svg.append("g");
+  const s = Math.min(1.1, W / 740);
+  const pad = 16;
+  const rowH = 44*s;
+  const gap = 18*s;
+  const colInputW = W*0.155;
+  const colEncW = W*0.105;
+  const colVlmW = W*0.185;
+  const colAeW = W*0.22;
+  const colOutW = W*0.11;
+  const arrowGap = 14*s;
+  const fs = 12*s;
+  const fsSmall = 10*s;
+  const fsBold = 13*s;
+
+  const x0 = pad;
+  const x1 = x0+colInputW+arrowGap*2;
+  const x2 = x1+colEncW+arrowGap*2;
+  const x3 = x2+colVlmW+arrowGap*2;
+  const x4 = x3+colAeW+arrowGap*2;
+
+  const camBoxH = rowH*1.8;
+  const imgY = pad;
+  const stateY = imgY+camBoxH+gap;
+  const langY = stateY+rowH+gap;
+
+  // Camera images with real thumbnails
+  box(g, x0, imgY, colInputW, camBoxH, t.obsBox, t.obsBorder, 6);
+  label(g, x0+colInputW/2, imgY+11*s, "Camera Images", fsBold, t.obsLabel, "middle", 600);
+  var thumbGap = 3*s;
+  var thumbW = (colInputW - 14*s - thumbGap*2) / 3;
+  var thumbH = thumbW * 0.7;
+  var thumbY = imgY+20*s;
+  var cams = [{f:"cam_base.jpg",l:"base"},{f:"cam_left_wrist.jpg",l:"L wrist"},{f:"cam_right_wrist.jpg",l:"R wrist"}];
+  cams.forEach(function(cam,i) {
+    var tx = x0+7*s + i*(thumbW+thumbGap);
+    var cid = "tc_"+Math.random().toString(36).slice(2,8);
+    g.append("defs").append("clipPath").attr("id",cid)
+      .append("rect").attr("x",tx).attr("y",thumbY).attr("width",thumbW).attr("height",thumbH).attr("rx",3);
+    g.append("image").attr("href","/images/folding/"+cam.f)
+      .attr("x",tx).attr("y",thumbY).attr("width",thumbW).attr("height",thumbH)
+      .attr("preserveAspectRatio","xMidYMid slice").attr("clip-path","url(#"+cid+")");
+    g.append("rect").attr("x",tx).attr("y",thumbY).attr("width",thumbW).attr("height",thumbH)
+      .attr("rx",3).attr("fill","none").attr("stroke",t.obsInnerBorder).attr("stroke-width",1);
+    label(g, tx+thumbW/2, thumbY+thumbH+8*s, cam.l, 8*s, t.obsInnerText);
+  });
+  hoverBox(g, x0, imgY, colInputW, camBoxH, "obs");
+
+  box(g, x0, stateY, colInputW, rowH, t.obsBox, t.obsBorder, 6);
+  label(g, x0+colInputW/2, stateY+13*s, "Joint Angles", fsBold, t.obsLabel, "middle", 600);
+  label(g, x0+colInputW/2, stateY+25*s, "16D (7 joints+grip ×2)", fsSmall, t.obsInnerText);
+  hoverBox(g, x0, stateY, colInputW, rowH, "obs");
+
+  box(g, x0, langY, colInputW, rowH, t.obsBox, t.obsBorder, 6);
+  label(g, x0+colInputW/2, langY+13*s, "Language Prompt", fsBold, t.obsLabel, "middle", 600);
+  label(g, x0+colInputW/2, langY+25*s, "\"fold the t-shirt\"", fsSmall, t.obsInnerText);
+  hoverBox(g, x0, langY, colInputW, rowH, "obs");
+
+  // SigLIP encoder (aligned with camera box)
+  box(g, x1, imgY, colEncW, camBoxH, t.sigBox, t.sigBorder, 6);
+  label(g, x1+colEncW/2, imgY+camBoxH/2-5*s, "SigLIP", fsBold, t.sigLabel, "middle", 600);
+  label(g, x1+colEncW/2, imgY+camBoxH/2+7*s, "400M · frozen", fsSmall, t.sigSub);
+  hoverBox(g, x1, imgY, colEncW, camBoxH, "siglip");
+
+  arrow(g, x0+colInputW, imgY+camBoxH/2, x1, imgY+camBoxH/2, t.obsBorder);
+  arrowLabel(g, (x0+colInputW+x1)/2, imgY+camBoxH/2-8*s, "pixels", fsSmall, t.subtext);
+
+  // VLM backbone
+  const vlmH = langY+rowH-imgY;
+  box(g, x2, imgY, colVlmW, vlmH, t.gemBox, t.gemBorder, 6);
+  label(g, x2+colVlmW/2, imgY+14*s, "Gemma VLM", fsBold, t.gemLabel, "middle", 700);
+  label(g, x2+colVlmW/2, imgY+26*s, "2B params", fsSmall, t.gemSub);
+  label(g, x2+colVlmW/2, imgY+vlmH/2+2*s, "Cross-attention over", fsSmall, t.subtext);
+  label(g, x2+colVlmW/2, imgY+vlmH/2+14*s, "all three modalities", fsSmall, t.subtext);
+  hoverBox(g, x2, imgY, colVlmW, vlmH, "gemma_vlm");
+
+  arrow(g, x1+colEncW, imgY+camBoxH/2, x2, imgY+camBoxH/2, t.sigBorder);
+  arrowLabel(g, (x1+colEncW+x2)/2, imgY+camBoxH/2-8*s, "visual tokens", fsSmall, t.subtext);
+
+  arrow(g, x0+colInputW, stateY+rowH/2, x2, stateY+rowH/2, t.obsBorder);
+  arrowLabel(g, (x0+colInputW+x2)/2, stateY+rowH/2-8*s, "state vector", fsSmall, t.subtext);
+
+  arrow(g, x0+colInputW, langY+rowH/2, x2, langY+rowH/2, t.obsBorder);
+  arrowLabel(g, (x0+colInputW+x2)/2, langY+rowH/2-8*s, "text tokens", fsSmall, t.subtext);
+
+  // Action Expert with flow matching animation
+  const aeH2 = vlmH;
+  box(g, x3, imgY, colAeW, aeH2, t.aeBox, t.aeBorder, 6);
+  label(g, x3+colAeW/2, imgY+14*s, "Action Expert", fsBold, t.aeLabel, "middle", 700);
+  label(g, x3+colAeW/2, imgY+26*s, "300M · flow matching", fsSmall, t.flowSub);
+
+  arrow(g, x2+colVlmW, imgY+vlmH/2, x3, imgY+aeH2/2, t.gemBorder);
+  arrowLabel(g, (x2+colVlmW+x3)/2, imgY+vlmH/2-8*s, "VLM features", fsSmall, t.subtext);
+
+  // Flow matching animation area
+  var aP = 6*s;
+  var aTop = imgY+36*s, aBot = imgY+aeH2-aP-12*s;
+  var aLeft = x3+aP, aRight = x3+colAeW-aP;
+  var aW = aRight-aLeft, aH = aBot-aTop, aCY = aTop+aH/2;
+
+  g.append("rect").attr("x",aLeft).attr("y",aTop).attr("width",aW).attr("height",aH)
+    .attr("rx",4).attr("fill",isLight()?"rgba(0,0,0,0.03)":"rgba(255,255,255,0.03)");
+
+  label(g, aLeft+8*s, aBot+10*s, "N(0, I)", 8*s, t.noiseLabel, "start");
+  label(g, aRight-8*s, aBot+10*s, "actions", 8*s, t.actionLabel, "end");
+  var stepText = g.append("text").attr("x",aLeft+aW/2).attr("y",aBot+10*s)
+    .attr("text-anchor","middle").attr("font-size",8*s)
+    .attr("fill",t.subtext).attr("font-family","system-ui, sans-serif").text("step 0/10");
+
+  // Seeded random for deterministic noise positions
+  var _seed = 42;
+  function sRand() { _seed=(_seed*16807)%2147483647; return(_seed-1)/2147483646; }
+  function gRand(m,sd) { var u1=sRand(),u2=sRand(); return m+sd*Math.sqrt(-2*Math.log(Math.max(u1,.001)))*Math.cos(6.2832*u2); }
+
+  var NP = 24;
+  var pts = [];
+  for (var i=0;i<NP;i++) {
+    var frac = i/(NP-1);
+    var tgtX = aLeft+8*s + frac*(aW-16*s);
+    var tgtY = aCY + Math.sin(frac*Math.PI*2.5+0.5)*aH*0.3 * (0.7+0.3*Math.cos(frac*Math.PI));
+    var nX = gRand(aLeft+aW*0.35, aW*0.18);
+    var nY = gRand(aCY, aH*0.25);
+    nX = Math.max(aLeft+3, Math.min(aRight-3, nX));
+    nY = Math.max(aTop+3, Math.min(aBot-3, nY));
+    tgtY = Math.max(aTop+3, Math.min(aBot-3, tgtY));
+    pts.push({nX:nX, nY:nY, tX:tgtX, tY:tgtY});
+  }
+
+  var dots = g.selectAll(".fdot").data(pts).enter()
+    .append("circle").attr("r",2.5*s).attr("class","fdot");
+
+  // Trajectory line (appears as dots organize)
+  var trajPath = g.append("path").attr("fill","none")
+    .attr("stroke",t.actionBorder).attr("stroke-width",1.2*s).attr("opacity",0);
+  var trajData = pts.map(function(p){return[p.tX,p.tY]});
+  var lineGen = d3.line().curve(d3.curveCatmullRom.alpha(0.5));
+  trajPath.attr("d", lineGen(trajData));
+
+  var noiseC = t.noiseBorder, actionC = t.actionBorder;
+  var numSteps = 10;
+  var stepDur = 280, pauseEnd = 1000, pauseStart = 600;
+  var cycle = pauseStart + numSteps*stepDur + pauseEnd;
+  var t0 = null;
+
+  function animLoop(ts) {
+    if(!t0) t0=ts;
+    var el = (ts-t0)%cycle;
+    var step, tau;
+    if (el < pauseStart) { step = 0; tau = 0; }
+    else if (el < pauseStart + numSteps*stepDur) {
+      step = Math.min(numSteps, Math.floor((el-pauseStart)/stepDur) + 1);
+      tau = step / numSteps;
+    } else { step = numSteps; tau = 1; }
+
+    dots.attr("cx",function(d){return d.nX+(d.tX-d.nX)*tau})
+      .attr("cy",function(d){return d.nY+(d.tY-d.nY)*tau})
+      .attr("fill", d3.interpolateRgb(noiseC, actionC)(tau))
+      .attr("opacity", 0.85);
+    trajPath.attr("opacity", tau*0.45);
+    stepText.text("step "+step+"/10");
+
+    _pi05AnimId = requestAnimationFrame(animLoop);
+  }
+  _pi05AnimId = requestAnimationFrame(animLoop);
+
+  hoverBox(g, x3, imgY, colAeW, aeH2, "action_expert");
+
+  // Output
+  box(g, x4, imgY, colOutW, aeH2, t.actionBox, t.actionBorder, 6);
+  label(g, x4+colOutW/2, imgY+aeH2/2-12*s, "30 Actions", fsBold, t.actionLabel, "middle", 700);
+  label(g, x4+colOutW/2, imgY+aeH2/2, "16D", fsSmall, t.actionBorder);
+  label(g, x4+colOutW/2, imgY+aeH2/2+14*s, "joint angles +", fsSmall, t.subtext);
+  label(g, x4+colOutW/2, imgY+aeH2/2+26*s, "gripper cmds", fsSmall, t.subtext);
+  hoverBox(g, x4, imgY, colOutW, aeH2, "actions");
+
+  arrow(g, x3+colAeW, imgY+aeH2/2, x4, imgY+aeH2/2, t.actionBorder);
+  arrowLabel(g, (x3+colAeW+x4)/2, imgY+aeH2/2-8*s, "actions", fsSmall, t.subtext);
+
+  const H = langY + rowH + pad;
+  svg.attr("width",W).attr("height",H).attr("viewBox",`0 0 ${W} ${H}`);
+}
+
+function renderSARM() {
+  var t = T();
+  const W = container.clientWidth || 800;
+  const g = svg.append("g");
+  const s = Math.min(1.1, W / 740);
+  const pad = 16;
+  const rowH = 42*s;
+  const gap = 16*s;
+  const arrowGap = 14*s;
+  const fs = 12*s;
+  const fsSmall = 10*s;
+  const fsBold = 13*s;
+
+  const colInW = W*0.14;
+  const colEncW = W*0.11;
+  const colStageW = W*0.175;
+  const colSubW = W*0.175;
+  const colOutW = W*0.14;
+
+  const x0 = pad;
+  const x1 = x0+colInW+arrowGap*2;
+  const x2 = x1+colEncW+arrowGap*2;
+  const x3 = x2+colStageW+arrowGap*2;
+  const x4 = x3+colSubW+arrowGap*2;
+
+  const row1Y = pad;
+  const row2Y = row1Y+rowH+gap;
+  const row3Y = row2Y+rowH+gap;
+
+  // inputs
+  box(g, x0, row1Y, colInW, rowH, t.obsBox, t.obsBorder, 6);
+  label(g, x0+colInW/2, row1Y+12*s, "8 RGB Frames", fsBold, t.obsLabel, "middle", 600);
+  label(g, x0+colInW/2, row1Y+24*s, "sampled 1s apart", fsSmall, t.obsInnerText);
+  hoverBox(g, x0, row1Y, colInW, rowH, "embed_video");
+
+  box(g, x0, row2Y, colInW, rowH, t.obsBox, t.obsBorder, 6);
+  label(g, x0+colInW/2, row2Y+12*s, "Task Description", fsBold, t.obsLabel, "middle", 600);
+  label(g, x0+colInW/2, row2Y+24*s, "\"fold the t-shirt\"", fsSmall, t.obsInnerText);
+  hoverBox(g, x0, row2Y, colInW, rowH, "embed_text");
+
+  box(g, x0, row3Y, colInW, rowH, t.obsBox, t.obsBorder, 6);
+  label(g, x0+colInW/2, row3Y+12*s, "Joint State", fsBold, t.obsLabel, "middle", 600);
+  label(g, x0+colInW/2, row3Y+24*s, "16D positions", fsSmall, t.obsInnerText);
+  hoverBox(g, x0, row3Y, colInW, rowH, "embed_state");
+
+  // CLIP encoder
+  const clipH = row2Y+rowH-row1Y;
+  box(g, x1, row1Y, colEncW, clipH, t.sigBox, t.sigBorder, 6);
+  label(g, x1+colEncW/2, row1Y+clipH/2-5*s, "CLIP", fsBold, t.sigLabel, "middle", 700);
+  label(g, x1+colEncW/2, row1Y+clipH/2+7*s, "frozen", fsSmall, t.sigSub);
+  hoverBox(g, x1, row1Y, colEncW, clipH, "clip");
+
+  arrow(g, x0+colInW, row1Y+rowH/2, x1, row1Y+rowH/2, t.obsBorder);
+  arrowLabel(g, (x0+colInW+x1)/2, row1Y+rowH/2-8*s, "pixels", fsSmall, t.subtext);
+
+  arrow(g, x0+colInW, row2Y+rowH/2, x1, row2Y+rowH/2, t.obsBorder);
+  arrowLabel(g, (x0+colInW+x1)/2, row2Y+rowH/2-8*s, "text", fsSmall, t.subtext);
+
+  // Stage Transformer
+  const stH2 = row3Y+rowH-row1Y;
+  box(g, x2, row1Y, colStageW, stH2, t.sarmBox, t.stageBorder, 6);
+  label(g, x2+colStageW/2, row1Y+14*s, "Stage", fsBold, t.stageText, "middle", 700);
+  label(g, x2+colStageW/2, row1Y+26*s, "Transformer", fsBold, t.stageText, "middle", 700);
+  label(g, x2+colStageW/2, row1Y+stH2/2+6*s, "Classifies which", fsSmall, t.subtext);
+  label(g, x2+colStageW/2, row1Y+stH2/2+18*s, "subtask the robot", fsSmall, t.subtext);
+  label(g, x2+colStageW/2, row1Y+stH2/2+30*s, "is currently in", fsSmall, t.subtext);
+  hoverBox(g, x2, row1Y, colStageW, stH2, "stage_tfm");
+
+  arrow(g, x1+colEncW, row1Y+clipH/2, x2, row1Y+clipH/2, t.sigBorder);
+  arrowLabel(g, (x1+colEncW+x2)/2, row1Y+clipH/2-8*s, "embeddings", fsSmall, t.subtext);
+
+  arrow(g, x0+colInW, row3Y+rowH/2, x2, row3Y+rowH/2, t.obsBorder);
+  arrowLabel(g, (x0+colInW+x2)/2, row3Y+rowH/2-8*s, "state vector", fsSmall, t.subtext);
+
+  // Subtask Transformer
+  box(g, x3, row1Y, colSubW, stH2, t.sarmBox, t.stageBorder, 6);
+  label(g, x3+colSubW/2, row1Y+14*s, "Subtask", fsBold, t.stageText, "middle", 700);
+  label(g, x3+colSubW/2, row1Y+26*s, "Transformer", fsBold, t.stageText, "middle", 700);
+  label(g, x3+colSubW/2, row1Y+stH2/2+6*s, "Predicts progress", fsSmall, t.subtext);
+  label(g, x3+colSubW/2, row1Y+stH2/2+18*s, "within the stage", fsSmall, t.subtext);
+  label(g, x3+colSubW/2, row1Y+stH2/2+30*s, "τ ∈ [0, 1]", fsSmall, t.subtext);
+  hoverBox(g, x3, row1Y, colSubW, stH2, "subtask_tfm");
+
+  arrow(g, x2+colStageW, row1Y+stH2*0.3, x3, row1Y+stH2*0.3, t.stageBorder);
+  arrowLabel(g, (x2+colStageW+x3)/2, row1Y+stH2*0.3-8*s, "stage (one-hot)", fsSmall, t.subtext);
+
+  // feed inputs into subtask too
+  curvedArrow(g, x1+colEncW/2, row1Y+clipH, x1+colEncW/2, row3Y+rowH+16*s, x3+colSubW*0.3, row1Y+stH2, t.obsBorder, true);
+  arrowLabel(g, x1+colEncW/2-2*s, row3Y+rowH+10*s, "same inputs", fsSmall, t.subtext, "end");
+
+  // output
+  box(g, x4, row1Y, colOutW, stH2, t.rwBox, t.rwBorder, 6);
+  label(g, x4+colOutW/2, row1Y+stH2/2-20*s, "Progress", fsBold, t.rwLabel, "middle", 700);
+  label(g, x4+colOutW/2, row1Y+stH2/2-6*s, "Score", fsBold, t.rwLabel, "middle", 700);
+  label(g, x4+colOutW/2, row1Y+stH2/2+10*s, "stage + τ", fs, t.rwSub);
+  label(g, x4+colOutW/2, row1Y+stH2/2+24*s, "normalized", fs, t.rwSub);
+  label(g, x4+colOutW/2, row1Y+stH2/2+36*s, "to [0, 1]", fs, t.rwSub);
+  hoverBox(g, x4, row1Y, colOutW, stH2, "sarm_reward");
+
+  arrow(g, x3+colSubW, row1Y+stH2*0.5, x4, row1Y+stH2*0.5, t.stageBorder);
+  arrowLabel(g, (x3+colSubW+x4)/2, row1Y+stH2*0.5-8*s, "τ value", fsSmall, t.subtext);
+
+  // uses row below
+  const usesY = row3Y+rowH+gap+8*s;
+  const useW = Math.min((W-pad*2)*0.5, 240*s);
+  const ux = W/2-useW/2;
+  box(g, ux, usesY, useW, 34*s, t.scoreBox, t.wsBorder, 6);
+  label(g, ux+useW/2, usesY+13*s, "RABC Training Weights", fsBold, t.scoreText, "middle", 600);
+  label(g, ux+useW/2, usesY+26*s, "Weight actions by progress delta", fsSmall, t.wsBorder);
+  hoverBox(g, ux, usesY, useW, 34*s, "rabc");
+  arrow(g, x4+colOutW/2, row1Y+stH2, ux+useW/2, usesY, t.rwBorder);
+  arrowLabel(g, (x4+colOutW/2+ux+useW/2)/2+12*s, row1Y+stH2+10*s, "used for ↓", fsSmall, t.subtext);
+
+  const H = usesY + 34*s + pad;
+  svg.attr("width",W).attr("height",H).attr("viewBox",`0 0 ${W} ${H}`);
+}
+
+function render() {
+  if (_pi05AnimId) { cancelAnimationFrame(_pi05AnimId); _pi05AnimId = null; }
+  svg.selectAll("*").remove();
+  applyTabTheme();
+  if (currentTab === "system") renderSystem();
+  else if (currentTab === "pi05") renderPi05();
+  else if (currentTab === "sarm") renderSARM();
+}
+
+if (tabBar) {
+  tabBar.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      tabBar.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentTab = btn.dataset.tab;
+      render();
+    });
+  });
+}
+
+render();
+window.addEventListener("resize", render);
+
+var obs = new MutationObserver(function() { render(); });
+var themeEl = document.querySelector("[data-theme]") || document.documentElement;
+obs.observe(themeEl, { attributes: true, attributeFilter: ["data-theme"] });
+
+}
+
+if (typeof d3 !== "undefined") {
+  _initArchViz();
+} else {
+  var _s = document.createElement("script");
+  _s.src = "https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js";
+  _s.onload = _initArchViz;
+  document.head.appendChild(_s);
+}
+</script>
+</body>
+</html>

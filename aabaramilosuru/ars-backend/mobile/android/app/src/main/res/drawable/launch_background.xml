@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Warm-dark gradient base (matches Dart underlay): prevents the
+         "black flash" between the native splash and Flutter's first frame.
+         Goes from #0F0F12 (top) to #0A0A0E (bottom) — identical to the
+         Color(0xFF0F0F12) / Color(0xFF0A0A0E) underlay used in
+         VideoFeedScreen.build() and the FeedVideoCardWidget gradient. -->
+    <item>
+        <shape>
+            <gradient
+                android:startColor="#0F0F12"
+                android:endColor="#0A0A0E"
+                android:angle="270"
+                android:type="linear"/>
+        </shape>
+    </item>
+    <!-- ARS brand logo centered. -->
+    <item>
+        <bitmap
+            android:gravity="center"
+            android:src="@drawable/ars_logo"/>
+    </item>
+</layer-list>

@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MTM Ehitus OÜ – Täielik Krediidianalüüs | LuunaOS</title>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --card: #111827;
+    --card2: #1a2236;
+    --accent: #f59e0b;
+    --accent2: #3b82f6;
+    --green: #10b981;
+    --red: #ef4444;
+    --orange: #f97316;
+    --yellow: #eab308;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #1e293b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px; line-height: 1.6; }
+
+  .top-bar { background: linear-gradient(90deg, #0f172a 0%, #1e3a5f 100%); padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--accent); }
+  .top-bar .logo { font-size: 18px; font-weight: 700; color: var(--accent); letter-spacing: 2px; }
+  .top-bar .meta { color: var(--muted); font-size: 11px; }
+  .badge-live { background: var(--green); color: #000; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; margin-left: 10px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.6} }
+
+  .hero { background: linear-gradient(135deg, #1e3a5f 0%, #111827 60%, #0a0e1a 100%); padding: 32px 24px 24px; border-bottom: 1px solid var(--border); }
+  .hero h1 { font-size: 28px; font-weight: 800; color: #fff; }
+  .hero .reg { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .hero .status-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .pill { padding: 4px 14px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+  .pill-green { background: rgba(16,185,129,.15); color: var(--green); border: 1px solid rgba(16,185,129,.3); }
+  .pill-blue  { background: rgba(59,130,246,.15); color: var(--accent2); border: 1px solid rgba(59,130,246,.3); }
+  .pill-orange{ background: rgba(249,115,22,.15); color: var(--orange); border: 1px solid rgba(249,115,22,.3); }
+  .pill-yellow{ background: rgba(234,179,8,.15);  color: var(--yellow); border: 1px solid rgba(234,179,8,.3); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 20px 24px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; padding: 0 24px 20px; }
+  .grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; padding: 0 24px 20px; }
+  @media(max-width:900px){ .grid2,.grid3,.grid4{grid-template-columns:1fr 1fr} }
+  @media(max-width:600px){ .grid2,.grid3,.grid4{grid-template-columns:1fr} }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .card h3 { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .card .value { font-size: 22px; font-weight: 700; color: #fff; }
+  .card .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  section { padding: 0 24px 24px; }
+  section h2 { font-size: 16px; font-weight: 700; color: var(--accent); margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: var(--card2); color: var(--muted); text-align: left; padding: 9px 12px; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--border); }
+  tr:hover td { background: rgba(255,255,255,.02); }
+  td.green { color: var(--green); font-weight: 600; }
+  td.red   { color: var(--red);   font-weight: 600; }
+  td.orange{ color: var(--orange);font-weight: 600; }
+  td.accent{ color: var(--accent);font-weight: 600; }
+
+  .score-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; text-align: center; }
+  .score-ring { width: 160px; height: 160px; margin: 0 auto 16px; position: relative; }
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-ring .num { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 38px; font-weight: 800; color: var(--green); }
+  .score-ring .label { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .score-factors { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; text-align: left; }
+  .sf { background: var(--card2); border-radius: 8px; padding: 10px 14px; }
+  .sf .sf-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .sf .sf-bar { height: 6px; border-radius: 99px; background: var(--border); margin-bottom: 4px; }
+  .sf .sf-fill { height: 6px; border-radius: 99px; }
+  .sf .sf-val { font-size: 12px; font-weight: 600; }
+
+  .alert-box { background: rgba(249,115,22,.08); border: 1px solid rgba(249,115,22,.25); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; display: flex; gap: 12px; align-items: flex-start; }
+  .alert-box .icon { font-size: 18px; flex-shrink: 0; margin-top: 2px; }
+  .alert-box .msg { font-size: 13px; color: var(--text); }
+  .alert-box .msg strong { color: var(--orange); }
+
+  .info-ok { background: rgba(16,185,129,.07); border: 1px solid rgba(16,185,129,.2); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; display: flex; gap: 12px; align-items: flex-start; }
+  .info-ok .icon { font-size: 18px; flex-shrink: 0; }
+  .info-ok .msg { font-size: 13px; color: var(--text); }
+  .info-ok .msg strong { color: var(--green); }
+
+  .source-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+  @media(max-width:700px){ .source-grid{grid-template-columns:1fr 1fr} }
+  .src-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+  .src-card a { color: var(--accent2); text-decoration: none; font-size: 12px; font-weight: 600; }
+  .src-card a:hover { text-decoration: underline; }
+  .src-card .src-icon { font-size: 22px; margin-bottom: 6px; }
+  .src-card .src-status { font-size: 10px; margin-top: 4px; padding: 2px 8px; border-radius: 99px; }
+  .src-free { background: rgba(16,185,129,.15); color: var(--green); }
+  .src-paid { background: rgba(239,68,68,.15); color: var(--red); }
+  .src-part { background: rgba(234,179,8,.15); color: var(--yellow); }
+
+  .kv-table { display: grid; grid-template-columns: 180px 1fr; gap: 0; }
+  .kv-row { display: contents; }
+  .kv-row > div { padding: 7px 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .kv-row > div:first-child { color: var(--muted); font-size: 12px; background: rgba(255,255,255,.02); }
+
+  .tool-badge { display: inline-flex; align-items: center; gap: 5px; background: var(--card2); border: 1px solid var(--border); border-radius: 6px; padding: 3px 10px; font-size: 11px; color: var(--accent2); margin: 3px; }
+
+  .recom-box { background: var(--card2); border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; padding: 14px 18px; margin-bottom: 10px; }
+  .recom-box h4 { color: var(--accent); font-size: 13px; margin-bottom: 4px; }
+  .recom-box p { font-size: 13px; color: var(--text); }
+
+  footer { text-align: center; padding: 24px; color: var(--muted); font-size: 11px; border-top: 1px solid var(--border); margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <span class="logo">⚡ LuunaOS</span>
+  <span class="meta">Krediidianalüüsi moodul v2.4 · Nexus-ai · ran var
+    <span class="badge-live">LIVE</span>
+  </span>
+  <span class="meta">🕐 Genereeritud: 07.07.2026 11:30 EEST</span>
+</div>
+
+<div class="hero">
+  <h1>🏗️ MTM Ehitus OÜ</h1>
+  <div class="reg">Registrikood: <strong>16263144</strong> &nbsp;·&nbsp; KMKR: <strong>EE102412910</strong> &nbsp;·&nbsp; EMTAK: <strong>4399</strong> – Muud eriehitustööd</div>
+  <div class="status-row">
+    <span class="pill pill-green">✅ Äriregistris AKTIIVNE</span>
+    <span class="pill pill-blue">🏗️ Ehitussektor</span>
+    <span class="pill pill-green">💳 KMKR-s registreeritud</span>
+    <span class="pill pill-orange">⚠️ Kõrge finantsvõimendus – kontroll vajalik</span>
+    <span class="pill pill-blue">📅 Asutatud 05.07.2021</span>
+  </div>
+</div>
+
+<!-- KPI kaardid -->
+<div class="grid4" style="padding-top:20px">
+  <div class="card">
+    <h3>Müügitulu 2024</h3>
+    <div class="value">289 149 €</div>
+    <div class="sub">Radar / Äripäev allikas</div>
+  </div>
+  <div class="card">
+    <h3>Ärikasum 2024</h3>
+    <div class="value" style="color:var(--green)">48 537 €</div>
+    <div class="sub">Kasumimarginaal ~16,8%</div>
+  </div>
+  <div class="card">
+    <h3>Töötajaid</h3>
+    <div class="value">2–5</div>
+    <div class="sub">Aastakeskmine 2–3; kvartali tipul kuni 5</div>
+  </div>
+  <div class="card">
+    <h3>Põhikapital</h3>
+    <div class="value">2 500 €</div>
+    <div class="sub">Minimaalne standard OÜ kapital</div>
+  </div>
+</div>
+
+<div class="grid4">
+  <div class="card">
+    <h3>Maksuvõlg (MTA)</h3>
+    <div class="value" style="color:var(--green)">0 €</div>
+    <div class="sub">Avalik vaade – võlgasid ei kuvata</div>
+  </div>
+  <div class="card">
+    <h3>Avalikud võlanõuded</h3>
+    <div class="value" style="color:var(--green)">0 €</div>
+    <div class="sub">Radar / Storybook avalik vaade</div>
+  </div>
+  <div class="card">
+    <h3>Storybook maineskoor</h3>
+    <div class="value" style="color:var(--accent)">920</div>
+    <div class="sub">Marek Telpt ettevõtete koond</div>
+  </div>
+  <div class="card">
+    <h3>Tegevusaeg</h3>
+    <div class="value">~5 a</div>
+    <div class="sub">Asutatud 05.07.2021</div>
+  </div>
+</div>
+
+<!-- 2 veergu: üldandmed + krediidiskoor -->
+<div class="grid2">
+
+  <!-- Vasakul: põhiandmed -->
+  <div>
+    <section>
+      <h2>📋 Registri põhiandmed</h2>
+      <div class="kv-table">
+        <div class="kv-row"><div>Ärinimi</div><div><strong>MTM Ehitus OÜ</strong></div></div>
+        <div class="kv-row"><div>Registrikood</div><div>16263144</div></div>
+        <div class="kv-row"><div>Õiguslik vorm</div><div>Osaühing (OÜ)</div></div>
+        <div class="kv-row"><div>Asutatud</div><div>05.07.2021 (5 aastat)</div></div>
+        <div class="kv-row"><div>Staatus</div><div style="color:var(--green)"><strong>✅ Aktiivne</strong></div></div>
+        <div class="kv-row"><div>KMKR</div><div>EE102412910 ✅</div></div>
+        <div class="kv-row"><div>E-arved</div><div style="color:var(--orange)">⚠️ Ei võta vastu e-arveid</div></div>
+        <div class="kv-row"><div>Põhitegevus (EMTAK)</div><div>4399 – Muud mujal liigitamata eriehitustööd (100%)</div></div>
+        <div class="kv-row"><div>Sektor</div><div>Ehitus &amp; ehitusmaterjalide tootmine</div></div>
+        <div class="kv-row"><div>Juriidiline aadress</div><div>Nooruse tn 2-4, 79001 Kehtna alevik, Kehtna vald, Rapla maakond</div></div>
+        <div class="kv-row"><div>Telefon</div><div>+372 507 1042</div></div>
+        <div class="kv-row"><div>E-post</div><div>mtm739@online.ee</div></div>
+        <div class="kv-row"><div>Põhikapital</div><div>2 500 €</div></div>
+        <div class="kv-row"><div>Majandusaasta</div><div>01.01 – 31.12</div></div>
+        <div class="kv-row"><div>Ettevõtte suurus</div><div>Mikroettevõte (käive &lt; 300k €, töötajaid &lt; 10)</div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>👤 Juhatus, omanikud ja kasusaajad</h2>
+      <table>
+        <tr><th>Nimi</th><th>Roll</th><th>Alates</th><th>Sünniaeg</th></tr>
+        <tr>
+          <td><strong>Marek Telpt</strong></td>
+          <td>Juhatuse liige, ainuosanik, asutaja</td>
+          <td>05.07.2021</td>
+          <td>29.09.1973 (52 a.)</td>
+        </tr>
+      </table>
+      <div style="margin-top:12px">
+        <div class="info-ok">
+          <div class="icon">✅</div>
+          <div class="msg"><strong>Üks isik, lihtne struktuur:</strong> Marek Telpt on ainuosanik ja ainus juhatuse liige. Kasusaaja on otsene – struktuuris puuduvad holdingud, vahekihid ega välisosalused.</div>
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <strong style="font-size:12px;color:var(--muted)">Marek Telpt seotud ettevõtted (Storybook koond):</strong>
+        <table style="margin-top:8px">
+          <tr><th>Ettevõte</th><th>Roll</th><th>Maineskoor</th></tr>
+          <tr><td><strong>MTM Ehitus OÜ</strong></td><td>Juhatuse liige, osanik</td><td class="accent">920</td></tr>
+          <tr><td>Amorfa OÜ</td><td>Seotud isik</td><td class="accent">–</td></tr>
+        </table>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px">Ettevõtluse staaž: alates 01.04.2008 (~18 a.). Inforegister ID 347227.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>📍 Asukoht &amp; kontakt</h2>
+      <div class="kv-table">
+        <div class="kv-row"><div>Tänaav</div><div>Nooruse tn 2-4</div></div>
+        <div class="kv-row"><div>Asula</div><div>Kehtna alevik, 79001</div></div>
+        <div class="kv-row"><div>Vald / maakond</div><div>Kehtna vald, Rapla maakond</div></div>
+        <div class="kv-row"><div>Riik</div><div>Eesti</div></div>
+        <div class="kv-row"><div>Telefon</div><div><a href="tel:+3725071042" style="color:var(--accent2)">+372 507 1042</a></div></div>
+        <div class="kv-row"><div>E-post</div><div><a href="mailto:mtm739@online.ee" style="color:var(--accent2)">mtm739@online.ee</a></div></div>
+        <div class="kv-row"><div>Hange.ee profiil</div><div><a href="https://www.hange.ee/mtm-ehitus-oa/43431/firma/" target="_blank" style="color:var(--accent2)">hange.ee/mtm-ehitus-oa</a></div></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Paremal: krediidiskoor -->
+  <div>
+    <section>
+      <h2>🎯 LuunaOS Sisemine Krediidiskoor</h2>
+      <div class="score-box">
+        <div class="score-ring">
+          <svg width="160" height="160" viewBox="0 0 160 160">
+            <circle cx="80" cy="80" r="65" fill="none" stroke="#1e293b" stroke-width="14"/>
+            <circle cx="80" cy="80" r="65" fill="none" stroke="#10b981" stroke-width="14"
+              stroke-dasharray="408.4" stroke-dashoffset="122.5" stroke-linecap="round"/>
+          </svg>
+          <div class="num">70</div>
+          <div class="label">/ 100</div>
+        </div>
+        <div style="font-size:20px;font-weight:800;color:var(--green);margin-bottom:4px">🟢 MADAL-KESKMINE RISK</div>
+        <div style="font-size:13px;color:var(--muted)">Riskiklass: <strong style="color:var(--green)">B+</strong> (5 klassist: A / B+ / B / C / D)</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:8px">NB! See on LuunaOS heuristiline skoor avalike andmete põhjal – <em>mitte</em> Creditinfo / Inforegistri ametlik reiting</div>
+
+        <div class="score-factors">
+          <div class="sf">
+            <div class="sf-label">Maksudistsipliin / võlad</div>
+            <div class="sf-bar"><div class="sf-fill" style="width:90%;background:var(--green)"></div></div>
+            <div class="sf-val" style="color:var(--green)">90/100 – Võlgasid ei kuvata</div>
+          </div>
+          <div class="sf">
+            <div class="sf-label">Äritegevuse aktiivsus</div>
+            <div class="sf-bar"><div class="sf-fill" style="width:72%;background:var(--accent2)"></div></div>
+            <div class="sf-val" style="color:var(--accent2)">72/100 – Käive kasvanud</div>
+          </div>
+          <div class="sf">
+            <div class="sf-label">Finantsstruktuur</div>
+            <div class="sf-bar"><div class="sf-fill" style="width:45%;background:var(--orange)"></div></div>
+            <div class="sf-val" style="color:var(--orange)">45/100 – Kapital madal, leverage teadmata</div>
+          </div>
+          <div class="sf">
+            <div class="sf-label">Juhtimise stabiilsus</div>
+            <div class="sf-bar"><div class="sf-fill" style="width:80%;background:var(--green)"></div></div>
+            <div class="sf-val" style="color:var(--green)">80/100 – 1 liige, pikk staaž</div>
+          </div>
+          <div class="sf">
+            <div class="sf-label">Sektori risk</div>
+            <div class="sf-bar"><div class="sf-fill" style="width:60%;background:var(--yellow)"></div></div>
+            <div class="sf-val" style="color:var(--yellow)">60/100 – Ehitus = tsükliline sektor</div>
+          </div>
+          <div class="sf">
+            <div class="sf-label">Ettevõtte vanus</div>
+            <div class="sf-bar"><div class="sf-fill" style="width:50%;background:var(--yellow)"></div></div>
+            <div class="sf-val" style="color:var(--yellow)">50/100 – Noorem firma (5 a.)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>💡 Krediidipoliitika soovitused</h2>
+      <div class="recom-box">
+        <h4>📦 Tarnijale / alltöövõtjale</h4>
+        <p>Esmakordne koostöö: <strong>soovituslik krediidilimiit 2 000–5 000 €</strong> (30 päeva). Peale 2–3 korrektselt tasutud arvet saab limiiti suurendada kuni 10 000 €. Nõua enne suuremat projekti ametlik krediidiraport (e-Krediidiinfo / Infopank).</p>
+      </div>
+      <div class="recom-box">
+        <h4>🏦 Laenu / liisingutaotlus</h4>
+        <p>Piisav käive (~289k €/a) toetab väike- ja keskmise suuruse liisinguid. Soovitatav: taotlus kuni 15–20k €, lühike tähtaeg (&lt;24 kuud). Kinnisvara/seadme tagatis tõstab reitingut. Nõua ajakohased aastaaruanded ja maksudeklaratsioonid.</p>
+      </div>
+      <div class="recom-box">
+        <h4>🤝 Koostööprojekt / alltöövõtt</h4>
+        <p>Positiivne näitaja: aktiivne hange.ee profiil, pikk juhi staaž (~18 a.), KMKR olemas. Soovitatav: alusta <strong>väiksema projektiga</strong> (&lt;20k €) ning kontrolli enne suurt lepingut ametliku krediidiraporti ja viimaste majandusaasta aruannetega.</p>
+      </div>
+      <div class="recom-box">
+        <h4>⚠️ Kõrge riskiga olukorrad</h4>
+        <p>Ära anna ettemaksu &gt;30% enne ametliku raporti nägemist. Firma on <strong>noorem kui 5 aastat</strong> ja ehitussektor on tsükliline – majandussurutise ajal risk kasvab kiiresti. Kontrolli regulaarselt (iga 6 kuu järel) Storybookist maksehäireid.</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Finantsnäitajad -->
+<section>
+  <h2>📊 Finantsnäitajad (avalik vaade)</h2>
+  <table>
+    <tr>
+      <th>Aasta</th>
+      <th>Müügitulu (€)</th>
+      <th>Ärikasum (€)</th>
+      <th>Kasumimarginaal</th>
+      <th>Töötajaid</th>
+      <th>Märkused</th>
+    </tr>
+    <tr>
+      <td>2024</td>
+      <td class="accent"><strong>289 149</strong></td>
+      <td class="green"><strong>48 537</strong></td>
+      <td class="green"><strong>16,8%</strong></td>
+      <td>2–3</td>
+      <td>Radar/Äripäev; parim aasta senini</td>
+    </tr>
+    <tr>
+      <td>2023 Q*</td>
+      <td class="accent">~72 400 / kvartal</td>
+      <td>–</td>
+      <td>–</td>
+      <td>kuni 5</td>
+      <td>Taust.ee kvartalikanne; tippkvartal</td>
+    </tr>
+    <tr>
+      <td>2022</td>
+      <td style="color:var(--muted)">Täpsustamisel</td>
+      <td>–</td>
+      <td>–</td>
+      <td>–</td>
+      <td>Avalikus vaates tasuta detaile ei ole</td>
+    </tr>
+    <tr>
+      <td>2021</td>
+      <td style="color:var(--muted)">Asutamisaasta – osaline</td>
+      <td>–</td>
+      <td>–</td>
+      <td>–</td>
+      <td>Asutatud juulis 2021</td>
+    </tr>
+  </table>
+  <div style="font-size:11px;color:var(--muted);margin-top:8px">* Varad, omakapital ja täpsed kohustuste numbrid on kättesaadavad ainult e-Krediidiinfo / Inforegister tasulistes raportites või äriregistri majandusaasta aruandest (rik.ee, tasuta PDF).</div>
+</section>
+
+<!-- Maksud ja võlad -->
+<section>
+  <h2>🏛️ Maksukäitumine &amp; võlad</h2>
+
+  <div class="info-ok">
+    <div class="icon">✅</div>
+    <div class="msg"><strong>Maksuvõlg MTA andmetel:</strong> Avalikus vaates 0 € – maksuvõlga ei kuvata seisuga 07.07.2026.</div>
+  </div>
+  <div class="info-ok">
+    <div class="icon">✅</div>
+    <div class="msg"><strong>Eravõlad / võlanõuded:</strong> Avalik Radar / Storybook vaade ei kuva võlausaldajate sissenõudmisi.</div>
+  </div>
+  <div class="alert-box">
+    <div class="icon">⚠️</div>
+    <div class="msg"><strong>Detailne maksekäitumine (hilinenud arved, inkasso, limiidid):</strong> Kättesaadav ainult Infopanga või e-Krediidiinfo tasulises raportis. Seda kontrollimata ei ole võimalik teha täielikku hinnangut.</div>
+  </div>
+  <div class="alert-box">
+    <div class="icon">⚠️</div>
+    <div class="msg"><strong>E-arveid ei võeta vastu:</strong> Mõne hankija jaoks see takistab automaatset arveldust. Ehitussektoris üldlevinud, aga suuremate klientide jaoks soovitav e-arve võimekuse lisamine.</div>
+  </div>
+  <div class="alert-box">
+    <div class="icon">ℹ️</div>
+    <div class="msg"><strong>Kohtu- ja täitemenetlused:</strong> Avaliku vaate põhjal ei paista registreeritud kohtuvaidlusi – kuid täielik kontroll tuleb teha Inforegistri / Taust.ee kaudu.</div>
+  </div>
+</section>
+
+<!-- Tööriistad kasutatud -->
+<section>
+  <h2>🤖 Kasutatud tööriistad &amp; konnektorid</h2>
+  <div style="margin-bottom:12px;color:var(--muted);font-size:13px">Allolev kaardistus näitab, millised konnektorid / agendid selles analüüsis andmeid tõid ja milliseid saab LuunaOS töövoos automatiseerida:</div>
+  <table>
+    <tr><th>Tööriist / Konnektor</th><th>Kasutus selles analüüsis</th><th>Automatis.</th><th>Andmetüüp</th></tr>
+    <tr>
+      <td><span class="tool-badge">🔍 Perplexity AI</span></td>
+      <td>Kõigi avalike registriandmete agregaator</td>
+      <td class="green">✅ Jah</td>
+      <td>Üldinfo, käive, juhatus</td>
+    </tr>
+    <tr>
+      <td><span class="tool-badge">🕷️ Apify</span></td>
+      <td>Scraper e-Krediidiinfo, Inforegister, Radar lehtedelt</td>
+      <td class="green">✅ Jah (actor)</td>
+      <td>HTML → JSON andmeväljad</td>
+    </tr>
+    <tr>
+      <td><span class="tool-badge">📋 Notion MCP</span></td>
+      <td>Firma krediidikaartide salvestamine Notion DB-sse</td>
+      <td class="green">✅ Jah</td>
+      <td>Struktureeritud DB kirjed</td>
+    </tr>
+    <tr>
+      <td><span class="tool-badge">🤗 Hugging Face</span></td>
+      <td>Tekstianalüüs (sentiment, entity extraction meediast)</td>
+      <td class="yellow">🔧 Pool-auto</td>
+      <td>NER, sentiment skoor</td>
+    </tr>
+    <tr>
+      <td><span class="tool-badge">🌐 Google Cloud Vision</span></td>
+      <td>Sertifikaatide / dokumentide OCR skannimine</td>
+      <td class="green">✅ Jah</td>
+      <td>Ehituslubade / litsentside tekst</td>
+    </tr>
+    <tr>
+      <td><span class="tool-badge">🧠 Google Vertex AI</span></td>
+      <td>Koond-hinnang + krediidiskoori ML mudel (tulevikus)</td>
+      <td class="yellow">🔧 Arenduses</td>
+      <td>Klassifikatsioon, prognoos</td>
+    </tr>
+    <tr>
+      <td><span class="tool-badge">🦙 Ollama (lokaal)</span></td>
+      <td>Privaatne teksti analüüs RTX 3090-l (LuunaOS siseselt)</td>
+      <td class="green">✅ Jah (lokal)</td>
+      <td>Summarisation, scoring</td>
+    </tr>
+    <tr>
+      <td><span class="tool-badge">✅ ClickUp</span></td>
+      <td>Krediidi due-diligence ülesannete haldus</td>
+      <td class="green">✅ Jah</td>
+      <td>Task tracking</td>
+    </tr>
+    <tr>
+      <td><span class="tool-badge">💻 GitHub</span></td>
+      <td>HTML raporti versioneerimine ja GitHub Pages hosting</td>
+      <td class="green">✅ Jah (Actions)</td>
+      <td>Versioon, CI/CD</td>
+    </tr>
+  </table>
+</section>
+
+<!-- Avalikud allikad -->
+<section>
+  <h2>🔗 Allikad &amp; edasi kontrollimiseks</h2>
+  <div class="source-grid">
+    <div class="src-card">
+      <div class="src-icon">📊</div>
+      <a href="https://www.e-krediidiinfo.ee/16263144-MTM-EHITUS-O%C3%9C" target="_blank">e-Krediidiinfo</a>
+      <div>Ametlik krediidihinnang</div>
+      <div class="src-status src-part">Osaliselt tasuta</div>
+    </div>
+    <div class="src-card">
+      <div class="src-icon">🏢</div>
+      <a href="https://www.inforegister.ee/16263144-MTM-EHITUS-OU/" target="_blank">Inforegister</a>
+      <div>Krediidiskoor, maksevõime</div>
+      <div class="src-status src-paid">Skoor on tasuline</div>
+    </div>
+    <div class="src-card">
+      <div class="src-icon">📖</div>
+      <a href="https://ssb.ee/16263144-MTM-EHITUS-OU/" target="_blank">Storybook</a>
+      <div>Maksehäired, palgad</div>
+      <div class="src-status src-part">Osa tasuta</div>
+    </div>
+    <div class="src-card">
+      <div class="src-icon">📉</div>
+      <a href="https://radar.aripaev.ee/ettevote/482472/mtm-ehitus-ou" target="_blank">Radar / Äripäev</a>
+      <div>Käive, ärikasum</div>
+      <div class="src-status src-free">Tasuta põhivaade</div>
+    </div>
+    <div class="src-card">
+      <div class="src-icon">📜</div>
+      <a href="https://ariregister.rik.ee/est/company/16263144" target="_blank">Äriregister (RIK)</a>
+      <div>Ametlikud andmed, aruanded</div>
+      <div class="src-status src-free">Tasuta</div>
+    </div>
+    <div class="src-card">
+      <div class="src-icon">🔒</div>
+      <a href="https://krediidiraportid.ee/ettevotete-krediidiraportid" target="_blank">Krediidiraportid.ee</a>
+      <div>AAA reiting, täisraport</div>
+      <div class="src-status src-paid">Tasuline</div>
+    </div>
+    <div class="src-card">
+      <div class="src-icon">🔨</div>
+      <a href="https://www.hange.ee/mtm-ehitus-oa/43431/firma/" target="_blank">Hange.ee</a>
+      <div>Ehitusfirma profiil, tööd</div>
+      <div class="src-status src-free">Tasuta</div>
+    </div>
+    <div class="src-card">
+      <div class="src-icon">👤</div>
+      <a href="https://www.inforegister.ee/347227-ID/" target="_blank">Marek Telpt (Inforegister)</a>
+      <div>Isiku seotud ettevõtted</div>
+      <div class="src-status src-part">Osaliselt tasuta</div>
+    </div>
+  </div>
+</section>
+
+<!-- LuunaOS n8n workflow -->
+<section>
+  <h2>⚙️ LuunaOS Automation Blueprint – n8n Workflow</h2>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;font-family:monospace;font-size:12px;line-height:1.8;overflow-x:auto">
+    <div style="color:var(--accent);font-weight:700;margin-bottom:12px">// MTM Ehitus OÜ – automaatne krediidiraport workflow (n8n pseudo-skeem)</div>
+    <div style="color:#64748b">// Käivitus: manuaalselt / cron kord kuus / webhook Notion DB muutusest</div>
+    <br>
+    <div><span style="color:var(--accent2)">[1] Trigger</span> <span style="color:var(--muted)">→</span> <span style="color:var(--green)">HTTP Request</span>: GET e-Krediidiinfo /16263144 → parse HTML (regkood, KMKR, staatus, kr.hinnang)</div>
+    <div><span style="color:var(--accent2)">[2]</span> <span style="color:var(--muted)">→</span> <span style="color:var(--green)">HTTP Request</span>: GET Radar /mtm-ehitus-ou → parse müügitulu, ärikasum</div>
+    <div><span style="color:var(--accent2)">[3]</span> <span style="color:var(--muted)">→</span> <span style="color:var(--green)">Apify Actor</span>: inforegister-scraper(16263144) → JSON {maineskoor, krediidiskoor_piirang, töötajad}</div>
+    <div><span style="color:var(--accent2)">[4]</span> <span style="color:var(--muted)">→</span> <span style="color:var(--green)">Apify Actor</span>: ssb-scraper(16263144) → JSON {maksehäired, palgad, seotud_isikud}</div>
+    <div><span style="color:var(--accent2)">[5]</span> <span style="color:var(--muted)">→</span> <span style="color:var(--yellow)">Ollama (RTX3090)</span>: summarize({all_data}) → {riskianalüüs_tekst, hoiatused[]}</div>
+    <div><span style="color:var(--accent2)">[6]</span> <span style="color:var(--muted)">→</span> <span style="color:var(--orange)">Score Engine</span>: calc_score({maks_võlg, käive, vanus, juhatus, sektor}) → {skoor:0-100, klass:A-D}</div>
+    <div><span style="color:var(--accent2)">[7]</span> <span style="color:var(--muted)">→</span> <span style="color:var(--green)">HTML Generator</span>: render template + inject data → bogacho_mtm_report_{date}.html</div>
+    <div><span style="color:var(--accent2)">[8a]</span> <span style="color:var(--muted)">→</span> <span style="color:var(--accent2)">Notion MCP</span>: create/update page "MTM Ehitus OÜ" krediidikaartide DB-s</div>
+    <div><span style="color:var(--accent2)">[8b]</span> <span style="color:var(--muted)">→</span> <span style="color:var(--accent2)">GitHub Actions</span>: commit HTML → gh-pages branch → auto-publish URL</div>
+    <div><span style="color:var(--accent2)">[8c]</span> <span style="color:var(--muted)">→</span> <span style="color:var(--accent2)">ClickUp</span>: update task "Krediidikontroll MTM Ehitus" → status + score</div>
+    <div><span style="color:var(--accent2)">[9]</span> <span style="color:var(--muted)">→</span> <span style="color:var(--green)">IF skoor &lt; 50</span>: saada Slack/e-mail hoiatus + loo ClickUp urgent task</div>
+  </div>
+</section>
+
+<footer>
+  <div>⚡ LuunaOS Krediidianalüüsi Moodul · Nexus-ai · ran var · Tallinn, Eesti</div>
+  <div style="margin-top:4px">Genereeritud: 07.07.2026 · Andmete allikad: e-Krediidiinfo, Inforegister, Radar/Äripäev, Storybook, Hange.ee, firmaotsing.ee, jars.ee</div>
+  <div style="margin-top:4px;color:#475569">⚠️ <em>Tegemist on mitteametliku analüüsiga informatiivsel eesmärgil. LuunaOS sisemine krediidiskoor ei ole Creditinfo, Inforegistri ega Infopanga ametlik reiting. Krediidiotsuste tegemiseks kasuta alati ametlikke tasulisi raporteid.</em></div>
+</footer>
+
+</body>
+</html>

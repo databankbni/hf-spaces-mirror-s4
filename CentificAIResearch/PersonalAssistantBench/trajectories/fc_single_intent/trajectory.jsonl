@@ -1,0 +1,11 @@
+{"ts":"2026-06-24T11:36:38Z","event":"reset","process":"SiriBench","reminders":0,"events":0}
+{"ts":"2026-06-24T11:36:38Z","event":"agent_start","process":"SiriBench","command":"Remind me to call the dentist."}
+{"ts":"2026-06-24T11:36:49Z","event":"function_call","process":"SiriBench","name":"create_reminder","arguments":"{\"title\":\"Call the dentist.\"}"}
+{"ts":"2026-06-24T11:36:49Z","event":"tool_result","process":"SiriBench","tool":"create_reminder","content":"Created reminder 'Call the dentist.'.","is_error":false}
+{"ts":"2026-06-24T11:37:11Z","event":"agent_done","process":"SiriBench","final":"I have reminded you to call the dentist."}
+{"ts":"2026-06-24T11:37:11Z","event":"model_step","process":"SiriBench","role":"instructions","text":"You are the user's on-device assistant. Using the available tools, you can read and manage their Reminders, Calendar, and Contacts, send messages, search the web, search their personal email and messages, and read the page they are currently viewing. Read each request and complete it, calling tools in order when a task needs more than one step (for example, read data first, then act on it)."}
+{"ts":"2026-06-24T11:37:11Z","event":"model_step","process":"SiriBench","role":"user","text":"Remind me to call the dentist."}
+{"ts":"2026-06-24T11:37:11Z","event":"model_step","process":"SiriBench","role":"assistant","block":"tool_call","name":"create_reminder","arguments":"{\"title\":\"Call the dentist.\"}"}
+{"ts":"2026-06-24T11:37:11Z","event":"model_step","process":"SiriBench","role":"tool","block":"tool_result","name":"create_reminder","text":"Created reminder 'Call the dentist.'."}
+{"ts":"2026-06-24T11:37:11Z","event":"model_step","process":"SiriBench","role":"assistant","block":"text","text":"I have reminded you to call the dentist."}
+{"ts":"2026-06-24T11:37:11Z","event":"verify_reminders","process":"SiriBench","count":1,"titles":["Call the dentist."]}

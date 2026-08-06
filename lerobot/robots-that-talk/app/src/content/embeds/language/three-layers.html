@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+  .l3f { font-family: system-ui, sans-serif; color: #e8eaf0; max-width: 980px; margin: 0 auto; }
+  .l3f * { box-sizing: border-box; }
+  .l3f .steps { display: flex; justify-content: center; gap: 7px; margin-bottom: 12px; flex-wrap: wrap; }
+  .l3f .step { border: 1px solid #2a2d3a; background: rgba(255,255,255,.02); color: #b8bccb; border-radius: 999px; padding: 5px 11px; font-size: 11.5px; cursor: pointer; }
+  .l3f .step.on { border-color: #8b5cf6; color: #ddd6fe; background: rgba(139,92,246,.12); }
+  .l3f .flow { display: grid; grid-template-columns: minmax(0,1fr) 42px minmax(0,1fr) 42px minmax(0,1fr); align-items: stretch; }
+  .l3f .layer { border: 1.5px solid #2a2d3a; border-radius: 12px; padding: 12px; background: rgba(255,255,255,.015); min-width: 0; transition: border-color .2s, background .2s; }
+  .l3f .layer.active { border-color: var(--layer); background: color-mix(in srgb, var(--layer) 8%, transparent); }
+  .l3f .eyebrow { color: #8b8fa8; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
+  .l3f h4 { margin: 3px 0 5px !important; font-size: 15px; color: #e8eaf0; text-transform: none !important; }
+  .l3f .summary { color: #9ca3b7; font-size: 11px; line-height: 1.4; min-height: 31px; margin-bottom: 9px; }
+  .l3f .block { border: 1px solid #2a2d3a; border-radius: 7px; padding: 7px 8px; margin-top: 6px; color: #b8bccb; background: rgba(255,255,255,.02); font-size: 10.5px; line-height: 1.45; transition: border-color .2s, box-shadow .2s, background .2s, opacity .2s; }
+  .l3f .block code, .l3f .mono { font-family: ui-monospace, monospace; }
+  .l3f .block.dim { opacity: .52; }
+  .l3f .block.lit { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 11%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 12%, transparent); color: #e8eaf0; }
+  .l3f .label { color: #8b8fa8; font-size: 9px; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 3px; }
+  .l3f .value { color: #e8eaf0; }
+  .l3f .binding { color: #c4b5fd; }
+  .l3f .target { color: #6ee7b7; }
+  .l3f .arrow { position: relative; display: grid; place-items: center; color: #6b7280; font-size: 20px; overflow: hidden; }
+  .l3f .arrow::after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #8b5cf6; opacity: 0; left: 1px; }
+  .l3f[data-step="2"] .arrow.a1::after, .l3f[data-step="3"] .arrow.a2::after { opacity: 1; animation: l3-travel .8s ease-in-out infinite; }
+  .l3f .result { margin-top: 12px; text-align: center; color: #8b8fa8; font-size: 11.5px; }
+  .l3f .result strong { color: #e8eaf0; }
+  @keyframes l3-travel { from { transform: translateX(0); } to { transform: translateX(32px); } }
+  @media (prefers-reduced-motion: reduce) { .l3f .arrow::after { animation: none !important; left: 17px; } }
+  @media (max-width: 720px) {
+    .l3f .flow { grid-template-columns: 1fr; }
+    .l3f .arrow { height: 34px; transform: rotate(90deg); }
+    .l3f .summary { min-height: 0; }
+  }
+  [data-theme="light"] .l3f { color: #1f2937; }
+  [data-theme="light"] .l3f .step { border-color: #e2e4e9; background: #fff; color: #4b5563; }
+  [data-theme="light"] .l3f .step.on { border-color: #8b5cf6; color: #6d28d9; background: #f5f3ff; }
+  [data-theme="light"] .l3f .layer, [data-theme="light"] .l3f .block { border-color: #e2e4e9; background: #fff; }
+  [data-theme="light"] .l3f h4, [data-theme="light"] .l3f .value, [data-theme="light"] .l3f .result strong { color: #111827; }
+  [data-theme="light"] .l3f .summary, [data-theme="light"] .l3f .block { color: #4b5563; }
+  [data-theme="light"] .l3f .block.lit { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, white); color: #111827; }
+  [data-theme="light"] .l3f .binding { color: #6d28d9; }
+  [data-theme="light"] .l3f .target { color: #047857; }
+</style>
+</head>
+<body>
+<div class="l3f" data-step="1">
+  <div class="steps" aria-label="Data flow steps">
+    <button class="step on" data-go="1">1 · Select a row</button>
+    <button class="step" data-go="2">2 · Resolve the binding</button>
+    <button class="step" data-go="3">3 · Render the target</button>
+  </div>
+
+  <div class="flow">
+    <div class="layer active" data-layer="1" style="--layer:#8b5cf6">
+      <div class="eyebrow">Layer 1</div>
+      <h4>Annotated data</h4>
+      <div class="summary">Values and timestamps stored beside the frame in parquet.</div>
+      <div class="block dim" style="--accent:#8b5cf6">
+        <div class="label">language_persistent</div>
+        <code>memory</code> · I picked up the kettle.
+      </div>
+      <div class="block lit" data-flow-block="1" style="--accent:#8b5cf6">
+        <div class="label">active at t = 15s</div>
+        <code>subtask</code> · <span class="value">place kettle on burner</span>
+      </div>
+      <div class="block dim" style="--accent:#ec4899">
+        <div class="label">language_events</div>
+        <code>interjection</code> · empty on this frame
+      </div>
+    </div>
+
+    <div class="arrow a1" aria-hidden="true">&rarr;</div>
+
+    <div class="layer" data-layer="2" style="--layer:#6366f1">
+      <div class="eyebrow">Layer 2</div>
+      <h4>Recipe</h4>
+      <div class="summary">Config selects values and places them into policy-agnostic messages.</div>
+      <div class="block" data-flow-block="2" style="--accent:#6366f1">
+        <div class="label">binding</div>
+        <span class="mono">active_subtask:</span><br/>
+        <span class="binding">active_at(t, style=subtask)</span>
+      </div>
+      <div class="block" data-flow-block="3" style="--accent:#6366f1">
+        <div class="label">message template</div>
+        <span class="mono">role: assistant</span><br/>
+        content: <span class="binding">"${active_subtask}"</span><br/>
+        <span class="target">target: true</span>
+      </div>
+    </div>
+
+    <div class="arrow a2" aria-hidden="true">&rarr;</div>
+
+    <div class="layer" data-layer="3" style="--layer:#10b981">
+      <div class="eyebrow">Layer 3</div>
+      <h4>Training example</h4>
+      <div class="summary">Resolved messages plus sidecars; the policy chooses tokenization.</div>
+      <div class="block" data-flow-block="4" style="--accent:#10b981">
+        <div class="label">sample["messages"][1]</div>
+        <span class="mono">{ role: assistant,</span><br/>
+        &nbsp;content: <span class="value">"place kettle on burner"</span> }
+      </div>
+      <div class="block" data-flow-block="5" style="--accent:#10b981">
+        <div class="label">supervision sidecars</div>
+        <span class="mono">stream:</span> low_level<br/>
+        <span class="mono">target_message_indices:</span> [1]
+      </div>
+    </div>
+  </div>
+
+  <div class="result"><strong>One annotated frame</strong> becomes one training example without baking policy-specific tokens into the dataset.</div>
+</div>
+<script>
+(function(){
+  var root = document.querySelector('.l3f:not([data-init])') || document.querySelector('.l3f');
+  if(!root || root.dataset.init) return; root.dataset.init = '1';
+  var buttons = root.querySelectorAll('[data-go]');
+  var layers = root.querySelectorAll('[data-layer]');
+  var blocks = root.querySelectorAll('[data-flow-block]');
+  var step = 1, timer = null;
+
+  function show(next){
+    step = next;
+    root.dataset.step = String(step);
+    buttons.forEach(function(button){
+      button.classList.toggle('on', Number(button.dataset.go) === step);
+    });
+    layers.forEach(function(layer){
+      layer.classList.toggle('active', Number(layer.dataset.layer) === step);
+    });
+    blocks.forEach(function(block){
+      var index = Number(block.dataset.flowBlock);
+      var lit = step === 1 ? index === 1 : step === 2 ? index === 2 || index === 3 : index === 4 || index === 5;
+      block.classList.toggle('lit', lit);
+    });
+  }
+
+  function start(){
+    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    timer = window.setInterval(function(){ show(step === 3 ? 1 : step + 1); }, 2200);
+  }
+
+  buttons.forEach(function(button){
+    button.addEventListener('click', function(){
+      if(timer) window.clearInterval(timer);
+      show(Number(button.dataset.go));
+    });
+  });
+  show(1);
+  start();
+})();
+</script>
+</body>
+</html>

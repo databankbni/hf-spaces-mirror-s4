@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="generator" content="Astro v5.18.2">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- SEO -->
+    <title>The 35x FLOPs Error That Peer Review Predicted | Field Notes</title>
+
+
+
+<link rel="canonical" href="https://startaitools.com/posts/flops-correction-unchecked-derivation-peer-review/">
+
+<meta name="description" content="A 35x FLOPs correction in pre-filing patent artifacts validated the reviewers' unchecked-derivation warning. The day's other shipments show what systematizing against named failure classes looks like.">
+
+<meta name="robots" content="index, follow">
+
+<meta property="og:title" content="The 35x FLOPs Error That Peer Review Predicted | Field Notes">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://intentsolutions.io/og-image.svg">
+<meta property="og:url" content="https://startaitools.com/posts/flops-correction-unchecked-derivation-peer-review/">
+
+<meta property="og:description" content="A 35x FLOPs correction in pre-filing patent artifacts validated the reviewers' unchecked-derivation warning. The day's other shipments show what systematizing against named failure classes looks like.">
+
+
+
+<meta property="og:site_name" content="intent solutions io">
+
+
+
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="twitter:title" content="The 35x FLOPs Error That Peer Review Predicted | Field Notes">
+<meta name="twitter:image" content="https://intentsolutions.io/og-image.svg">
+
+<meta name="twitter:description" content="A 35x FLOPs correction in pre-filing patent artifacts validated the reviewers' unchecked-derivation warning. The day's other shipments show what systematizing against named failure classes looks like.">
+
+
+
+
+    <!-- Site-level structured data (Organization + WebSite) -->
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","name":"Intent Solutions","url":"https://intentsolutions.io/","logo":"https://intentsolutions.io/favicon.svg","sameAs":["https://github.com/jeremylongshore","https://linkedin.com/in/jeremylongshore","https://claudecodeplugins.io"]},{"@context":"https://schema.org","@type":"WebSite","name":"Intent Solutions","url":"https://intentsolutions.io/"}]</script>
+
+    <!-- Umami analytics — self-hosted at analytics.intentsolutions.io (Intent
+         Solutions VPS). Replaces the Firebase Analytics block on 2026-06-10 to
+         remove the last GCP dependency from the marketing site. Umami auto-
+         tracks page views; emit custom events with window.umami.track(name, props). -->
+    <script defer src="https://analytics.intentsolutions.io/script.js" data-website-id="474bce85-f97d-409c-aba5-1e1ff36ee571" data-domains="intentsolutions.io"></script>
+  <link rel="stylesheet" href="/_astro/a2a.CeHTlFWO.css">
+<style>.nav-panel[data-astro-cid-4lunwx2e]{position:absolute;top:100%;left:50%;transform:translate(-50%) translateY(6px);padding-top:10px;opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s;z-index:60}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-panel[data-astro-cid-4lunwx2e]{opacity:1;visibility:visible;transform:translate(-50%) translateY(0)}.nav-panel-inner[data-astro-cid-4lunwx2e]{min-width:270px;background:#09090bf5;border:1px solid rgba(63,63,70,.6);border-radius:.75rem;padding:.5rem;box-shadow:0 20px 50px #0000008c,0 0 0 1px #f973160f;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}.nav-item[data-astro-cid-4lunwx2e]{display:flex;flex-direction:column;gap:.1rem;padding:.55rem .7rem;border-radius:.5rem;text-decoration:none;transition:background .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover{background:#f9731614}.nav-item-label[data-astro-cid-4lunwx2e]{font-size:.86rem;font-weight:600;color:#e4e4e7;transition:color .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover .nav-item-label[data-astro-cid-4lunwx2e]{color:#ff8a2a}.nav-item-desc[data-astro-cid-4lunwx2e]{font-size:.72rem;color:#71717a}.nav-ext[data-astro-cid-4lunwx2e]{font-size:.7rem;color:#71717a;margin-left:.3rem}.nav-chevron[data-astro-cid-4lunwx2e]{transition:transform .18s ease}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-chevron[data-astro-cid-4lunwx2e]{transform:rotate(180deg)}.burger-bar[data-astro-cid-4lunwx2e]{display:block;width:18px;height:1.6px;background:currentColor;border-radius:2px;transition:transform .2s ease,opacity .2s ease}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(1){transform:translateY(6.6px) rotate(45deg)}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(2){opacity:0}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(3){transform:translateY(-6.6px) rotate(-45deg)}
+</style></head>
+  <body>
+    
+  <nav class="sticky top-0 z-50 backdrop-blur-md bg-zinc-950/70 border-b border-zinc-800/60" data-astro-cid-4lunwx2e>
+  <div class="container mx-auto px-6 sm:px-8" data-astro-cid-4lunwx2e>
+    <div class="flex items-center justify-between h-16" data-astro-cid-4lunwx2e>
+      <a href="/" class="home-link" aria-label="Intent Solutions home" style="gap: 0.6rem;" data-astro-cid-4lunwx2e>
+        <!-- Brand mark — actual logo render -->
+        <img src="/images/logo-mark.png" alt="" width="28" height="28" aria-hidden="true" style="flex-shrink: 0; display: block;" data-astro-cid-4lunwx2e>
+        <span class="hidden sm:inline-block font-display font-bold tracking-tight text-zinc-50" style="font-size: 1.02rem; line-height: 1;" data-astro-cid-4lunwx2e>
+          Intent<span style="color: #FF7A1A;" data-astro-cid-4lunwx2e>&nbsp;Solutions</span>
+        </span>
+      </a>
+
+      <!-- Desktop navigation -->
+      <div class="hidden lg:flex items-center gap-1" data-astro-cid-4lunwx2e>
+        <div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Solutions
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/#solutions" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Claude Code Systems
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Custom setups, plugins &amp; team training</span>
+                    </a><a href="/agents" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        AI Agents
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Intent Agent Models for any workflow</span>
+                    </a><a href="/private-ai" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Private AI
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>ChatGPT-class AI on your own cloud</span>
+                    </a><a href="/automation" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Automation
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>n8n workflows that erase manual work</span>
+                    </a><a href="/cloud" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Cloud &amp; Data
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Google Cloud-native architectures</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Resources
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/field-notes" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Field Notes
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Notes from the build</span>
+                    </a><a href="/projects" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Projects
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Shipped work &amp; case studies</span>
+                    </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Demos
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Click through working systems</span>
+                    </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Plugin Marketplace
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>270+ Claude Code plugins</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Work With Us
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/learn" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Learn
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Executive onramps &amp; team enablement</span>
+                    </a><a href="/colab" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Colab
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Implementation partner in your repo</span>
+                    </a><a href="/resellers" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Resellers
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Distribution partner program</span>
+                    </a><a href="/#contact" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Contact
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Start a conversation</span>
+                    </a>
+                </div>
+              </div>
+            </div>
+
+        <a href="/about" class="px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>About</a>
+
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm ml-4" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+      </div>
+
+      <!-- Mobile / tablet: CTA + hamburger -->
+      <div class="lg:hidden flex items-center gap-2" data-astro-cid-4lunwx2e>
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm whitespace-nowrap" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+        <button type="button" id="nav-burger" class="flex flex-col items-center justify-center w-11 h-11 gap-[5px] rounded-md text-zinc-300" aria-expanded="false" aria-controls="nav-mobile" aria-label="Open menu" data-astro-cid-4lunwx2e>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="nav-mobile" class="lg:hidden hidden border-t border-zinc-800/60 bg-zinc-950/95 backdrop-blur-md" data-astro-cid-4lunwx2e>
+    <div class="container mx-auto px-6 py-5 flex flex-col gap-5" data-astro-cid-4lunwx2e>
+      <div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Solutions
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/#solutions" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Claude Code Systems
+                </a><a href="/agents" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  AI Agents
+                </a><a href="/private-ai" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Private AI
+                </a><a href="/automation" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Automation
+                </a><a href="/cloud" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Cloud &amp; Data
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Resources
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/field-notes" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Field Notes
+                </a><a href="/projects" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Projects
+                </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Demos ↗
+                </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Plugin Marketplace ↗
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Work With Us
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/learn" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Learn
+                </a><a href="/colab" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Colab
+                </a><a href="/resellers" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Resellers
+                </a><a href="/#contact" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Contact
+                </a>
+            </div>
+          </div>
+      <a href="/about" class="py-1 text-sm font-medium text-zinc-200" data-astro-cid-4lunwx2e>About</a>
+    </div>
+  </div>
+</nav>
+
+
+
+<script type="module">function d(){const n=document.getElementById("nav-burger"),a=document.getElementById("nav-mobile");n&&a&&!n.dataset.bound&&(n.dataset.bound="1",n.addEventListener("click",()=>{const e=n.getAttribute("aria-expanded")==="true";n.setAttribute("aria-expanded",String(!e)),n.setAttribute("aria-label",e?"Open menu":"Close menu"),a.classList.toggle("hidden",e)})),document.querySelectorAll(".nav-group").forEach(e=>{const t=e.querySelector(".nav-trigger");!t||t.dataset.bound||(t.dataset.bound="1",t.addEventListener("click",s=>{s.stopPropagation();const r=e.classList.contains("open");document.querySelectorAll(".nav-group.open").forEach(o=>{o.classList.remove("open"),o.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")}),e.classList.toggle("open",!r),t.setAttribute("aria-expanded",String(!r))}))}),document.documentElement.dataset.navBound||(document.documentElement.dataset.navBound="1",document.addEventListener("click",()=>{document.querySelectorAll(".nav-group.open").forEach(e=>{e.classList.remove("open"),e.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}),document.addEventListener("keydown",e=>{e.key==="Escape"&&document.querySelectorAll(".nav-group.open").forEach(t=>{t.classList.remove("open"),t.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}))}document.addEventListener("DOMContentLoaded",d);document.addEventListener("astro:page-load",d);</script>
+
+  <main class="min-h-screen bg-zinc-950">
+    <article class="py-16 sm:py-24">
+      <div class="container mx-auto px-6 sm:px-8 max-w-3xl">
+        <a href="/field-notes/" class="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-300 transition-smooth mb-10">
+          &larr; Field Notes
+        </a>
+
+        <header class="mb-12">
+          <div class="flex flex-wrap items-center gap-3 text-sm text-zinc-500 mb-4">
+            <time datetime="2026-04-15">April 15, 2026</time>
+            
+                <span class="text-zinc-700">&middot;</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      release-engineering
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      code-quality
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      claude-code
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      automation
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      supply-chain-security
+                    </span>
+                </div>
+              
+          </div>
+          <h1 class="text-h1 font-bold text-zinc-50 mb-4">The 35x FLOPs Error That Peer Review Predicted</h1>
+          <p class="text-body-lg text-zinc-400">A 35x FLOPs correction in pre-filing patent artifacts validated the reviewers&#39; unchecked-derivation warning. The day&#39;s other shipments show what systematizing against named failure classes looks like.</p>
+        </header>
+
+        <div class="prose-field-notes">
+          <p>Peer review is not paperwork. When a reviewer tells you “unchecked derivations are your highest-risk failure class,” they are handing you the exact failure that will bite you if you skip the checklist.</p>
+<p>On April 15 a FLOPs figure in pre-filing patent artifacts for QCSS quietly moved from 19M to 679M — a 35x underestimate — exactly the class the reviewers flagged. Elsewhere in the portfolio that same day, cosign and SLSA provenance shipped for a daemon image, an 11-dimension code-cleanup plugin landed, a 5-agent research chain got recoverable failure states, and a marketplace shed 24,884 lines of obsolete scripts. Different projects, same pattern: systematize against the failure classes you can name.</p>
+<p>This post is about that pattern.</p>
+<h2 id="the-unchecked-derivation">The unchecked derivation</h2>
+<p>Commit <code>6c07680</code> on semantic-flux reads:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>fix: correct Architecture C FLOPs figure (19M → 679M) across paper, patent, design</span></span></code></pre>
+<p>Architecture C is the production profile of Query-Compiled Semantic Scan (QCSS) — a retrieval architecture that compiles a natural-language query into a lightweight scoring operator, then scans raw, never-embedded text with that operator. The operator is applied many times per query. That “many times” is the entire story.</p>
+<p>The FLOPs figure in §4.1 of the paper had been computed for a single operator application. It was never multiplied by the number of applications per query. The error was not subtle; it was a missing loop.</p>
+<p>Five files changed in the same commit:</p>
+<ul>
+<li><code>paper/QCSS-paper-draft.md</code> §4.1 — replaces 19M with 679M and spells out the throughput implication</li>
+<li><code>attorney-package/04-formal-specification.md</code> — claims a range of 33K to 679M FLOPs rather than a point value, giving the patent a stronger posture against reduction-to-practice attacks</li>
+<li><code>paper/README.md</code> — marks gap G2 closed with a reference to <code>DESIGN.md</code> §7.2</li>
+<li><code>DESIGN.md</code> — 82 lines changed, including the derivation that should have been there in the first place</li>
+<li><code>DECISIONS.md</code> — 18 new lines, a permanent record of what went wrong and what it costs us</li>
+</ul>
+<p>The commit body is the interesting part:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Downstream impact: throughput gate (50K passages/sec) is now on</span></span>
+<span class="line"><span>the edge, not comfortably above. Phase 1 must preregister a d=96</span></span>
+<span class="line"><span>fallback. This is exactly the unchecked-derivation failure mode</span></span>
+<span class="line"><span>peer review warned about — better found now than in examiner review.</span></span></code></pre>
+<p>A 35x FLOPs increase does not leave the throughput budget alone. The headline claim — 50,000 passages per second on the reference hardware — used to have comfortable headroom. Now it sits on the edge. The mitigation is <a href="https://www.cos.io/initiatives/prereg">preregistration</a>: Phase 1 of the experiment commits, in advance, to a d=96 embedding-dimension fallback if the d=128 configuration misses the throughput gate. Preregistering the fallback before running the experiment is how you avoid the “we moved the goalposts after seeing the data” failure mode that kills empirical claims in patent review.</p>
+<p>The Phase 0 conditional-go review two days earlier (April 13) had named three failure classes: unchecked derivations, untested claims, unpegged hardware. FLOPs was in bucket one. The reviewers did not tell us the FLOPs figure was wrong — they did not do the arithmetic. They told us the <em>class</em> of error we were most likely to make. Then we made it.</p>
+<h2 id="believing-the-reviewer">Believing the reviewer</h2>
+<p>There is a version of peer review where the reviewer finds specific bugs and you fix them. That version is less useful than it sounds. Specific findings are a sample. The reviewer read some of your document carefully and some of it quickly. The bugs they found correlate with where they looked, not with where the worst bugs are.</p>
+<p>The more valuable output of a careful review is a named failure class. “Your highest risk is unchecked derivations.” That is a statement about the whole document, not about a paragraph. It tells you where to look with a checklist, not where the reviewer already looked.</p>
+<p>The April 13 Phase 0 conditional-go review delivered three such classes. By April 15, one of them had paid out at 35x. The question is not “did the reviewer catch it” — they did not, and they were not supposed to. The question is “did we run the checklist.” We did, and we found it, and we documented it before filing.</p>
+<p>Patent provisional deadline is June 12. Finding a 35x error in examiner review after filing is a different kind of day than finding it now.</p>
+<h2 id="meanwhile-in-another-repo-supply-chain-provenance">Meanwhile in another repo: supply-chain provenance</h2>
+<p>The same morning, qmd-team-intent-kb cut v0.4.0. The headline PR is #82: cosign keyless signing and SLSA provenance for the edge-daemon Docker image.</p>
+<p>The release workflow gains a tag-gated <code>build-and-push-image</code> job:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#85E89D">build-and-push-image</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  runs-on</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">ubuntu-latest</span></span>
+<span class="line"><span style="color:#85E89D">  if</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">startsWith(github.ref, 'refs/tags/v')</span></span>
+<span class="line"><span style="color:#85E89D">  permissions</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">    contents</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">read</span></span>
+<span class="line"><span style="color:#85E89D">    packages</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">write</span></span>
+<span class="line"><span style="color:#85E89D">    id-token</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">write</span></span>
+<span class="line"><span style="color:#85E89D">  steps</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">    - </span><span style="color:#85E89D">uses</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">docker/build-push-action@v6</span></span>
+<span class="line"><span style="color:#85E89D">      id</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">build</span></span>
+<span class="line"><span style="color:#85E89D">      with</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">        push</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">true</span></span>
+<span class="line"><span style="color:#85E89D">        tags</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">ghcr.io/jeremylongshore/qmd-team-intent-kb-edge-daemon:${{ github.ref_name }}</span></span>
+<span class="line"><span style="color:#E1E4E8">    - </span><span style="color:#85E89D">uses</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">sigstore/cosign-installer@v4</span></span>
+<span class="line"><span style="color:#E1E4E8">    - </span><span style="color:#85E89D">run</span><span style="color:#E1E4E8">: </span><span style="color:#F97583">|</span></span>
+<span class="line"><span style="color:#9ECBFF">        cosign sign --yes \</span></span>
+<span class="line"><span style="color:#9ECBFF">          ghcr.io/jeremylongshore/qmd-team-intent-kb-edge-daemon@${{ steps.build.outputs.digest }}</span></span></code></pre>
+<p>Then a <code>provenance</code> job chains to <a href="https://github.com/slsa-framework/slsa-github-generator"><code>slsa-framework/slsa-github-generator</code></a> to produce a <a href="https://slsa.dev/spec/v1.0/levels">SLSA Build Level 3</a> provenance attestation bound to the same digest.</p>
+<p>Consumers verify the image before they run it:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">cosign</span><span style="color:#9ECBFF"> verify</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#9ECBFF">  ghcr.io/jeremylongshore/qmd-team-intent-kb-edge-daemon:v0.4.0</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  --certificate-identity-regexp</span><span style="color:#9ECBFF"> "https://github.com/jeremylongshore/qmd-team-intent-kb"</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  --certificate-oidc-issuer</span><span style="color:#9ECBFF"> "https://token.actions.githubusercontent.com"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">cosign</span><span style="color:#9ECBFF"> verify-attestation</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#9ECBFF">  ghcr.io/jeremylongshore/qmd-team-intent-kb-edge-daemon:v0.4.0</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  --type</span><span style="color:#9ECBFF"> slsaprovenance</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  --certificate-identity-regexp</span><span style="color:#9ECBFF"> "https://github.com/jeremylongshore/qmd-team-intent-kb"</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  --certificate-oidc-issuer</span><span style="color:#9ECBFF"> "https://token.actions.githubusercontent.com"</span></span></code></pre>
+<p>Keyless is the substantive change. The old pattern is a signing key stored in a secrets manager, rotated on a schedule, revoked when someone guesses wrong about who had access. The new pattern: the GitHub Actions runner mints a short-lived OIDC token, exchanges it with <a href="https://docs.sigstore.dev/certificate_authority/overview/">Fulcio</a> (Sigstore’s certificate authority) for an ephemeral certificate bound to the identity, uses the certificate to sign the digest once, and writes the certificate plus signature to the <a href="https://docs.sigstore.dev/logging/overview/">Rekor transparency log</a>. There is no long-lived signing key to rotate or leak — trust is shifted to the Sigstore CA and transparency log infrastructure.</p>
+<p>The failure class being systematized here is “supply chain compromise.” The name is not new. What is new, for this repo, is that the verify command gives a consumer a cryptographic answer to “did this image come from the CI job in the repo I think it came from.” That is what PR #82 buys.</p>
+<p>PR #84 shipped the same week and targets a different failure class: “contract drift between code and docs.” Wiring <code>@fastify/swagger</code> plus Swagger UI at <code>GET /docs</code> makes the control plane publish its own OpenAPI contract at <code>GET /openapi.json</code>, generated from the route metadata itself. Every route declares minimal schema — tags, summary, description — without any handler logic changing. Route registration got wrapped in an inner <code>app.register()</code> so the swagger <code>onRoute</code> hook fires at registration time. The contract is generated from the routes, not maintained next to them, so the class of error “docs said one thing, the API did another” stops being a class.</p>
+<p>PR #83 targets the class “internal packages copy-pasted as folders instead of published as libraries.” Adding <code>publishConfig</code> so internal packages can publish to a private registry means libraries become libraries, with versioning and consumers and a changelog, instead of snapshots in a sibling directory.</p>
+<p>Then a 20-PR quality sweep in the same day. A sample:</p>
+<ul>
+<li><strong>#58</strong> — DRY sweep on fixture factories and the spool JSONL writer</li>
+<li><strong>#54</strong> — Removed AI slop: <code>// Check if the item is valid before processing</code> above <code>if (!isValid(item)) return</code></li>
+<li><strong>#53</strong> — Deleted <code>ConsoleDaemonLogger</code>, <code>NullLogger</code>, and vestigial public re-exports (pino was standardized weeks earlier)</li>
+<li><strong>#56</strong> — Removed unused code flagged by knip</li>
+<li><strong>#57</strong> — Replaced <code>Record&#x3C;string, unknown></code> with a typed interface and <code>any</code> with proper types</li>
+<li><strong>#73</strong> — Replaced repository type casts with Zod-on-read validation</li>
+<li><strong>#78</strong> — Replaced the <code>as Record&#x3C;string, unknown></code> delete pattern with rest-destructure in schema tests</li>
+<li><strong>#55</strong> — Broke a peer-level <code>mcp-server</code> → <code>edge-daemon</code> import through a shared interface package</li>
+<li><strong>#51</strong> — Consolidated <code>SensitivityLevel</code> into the schema <code>Sensitivity</code> type</li>
+<li><strong>#52</strong> — Deleted defensive <code>try/catch</code> hiding fast-glob errors in <code>importFiles</code>; error propagates, caller decides</li>
+<li><strong>#48</strong> — Fixture-based test suite covering 9 repo-resolver edge cases</li>
+<li><strong>#49</strong> — HTTP <code>/healthz</code> and <code>/last-cycle</code> endpoints</li>
+<li><strong>#45</strong> — Replaced <code>ConsoleDaemonLogger</code> with structured pino logging</li>
+<li><strong>#47</strong> — Exponential-backoff-with-jitter retry for transient failures</li>
+<li><strong>#46</strong> — Deployment artifacts (systemd, launchd, docker) plus an ops runbook</li>
+</ul>
+<p>Compare #52 specifically. Before:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="ts"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#F97583"> async</span><span style="color:#F97583"> function</span><span style="color:#B392F0"> importFiles</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">pattern</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> string</span><span style="color:#E1E4E8">)</span><span style="color:#F97583">:</span><span style="color:#B392F0"> Promise</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#79B8FF">string</span><span style="color:#E1E4E8">[]> {</span></span>
+<span class="line"><span style="color:#F97583">  try</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">    const</span><span style="color:#79B8FF"> results</span><span style="color:#F97583"> =</span><span style="color:#F97583"> await</span><span style="color:#B392F0"> fg</span><span style="color:#E1E4E8">(pattern);</span></span>
+<span class="line"><span style="color:#F97583">    if</span><span style="color:#E1E4E8"> (</span><span style="color:#F97583">!</span><span style="color:#E1E4E8">results </span><span style="color:#F97583">||</span><span style="color:#E1E4E8"> results.</span><span style="color:#79B8FF">length</span><span style="color:#F97583"> ===</span><span style="color:#79B8FF"> 0</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#F97583">      return</span><span style="color:#E1E4E8"> [];</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#E1E4E8"> results;</span></span>
+<span class="line"><span style="color:#E1E4E8">  } </span><span style="color:#F97583">catch</span><span style="color:#E1E4E8"> (err) {</span></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#E1E4E8"> [];</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>After:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="ts"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#F97583"> async</span><span style="color:#F97583"> function</span><span style="color:#B392F0"> importFiles</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">pattern</span><span style="color:#F97583">:</span><span style="color:#79B8FF"> string</span><span style="color:#E1E4E8">)</span><span style="color:#F97583">:</span><span style="color:#B392F0"> Promise</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#79B8FF">string</span><span style="color:#E1E4E8">[]> {</span></span>
+<span class="line"><span style="color:#F97583">  return</span><span style="color:#B392F0"> fg</span><span style="color:#E1E4E8">(pattern);</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>The ten-line version swallowed errors and returned an empty array. The three-line version propagates the error and lets the caller decide. The caller now has the information to make that decision. That is a failure class — “defensive code that hides failures” — being removed from the codebase one call site at a time.</p>
+<h2 id="meanwhile-in-another-repo-11-failure-classes-11-agents">Meanwhile in another repo: 11 failure classes, 11 agents</h2>
+<p>Commit <code>2ca7720e0</code> on claude-code-plugins reads:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>feat: add Ultimate Code Cleanup plugin — 11 dimensions, 11 agents, 98/100 A+</span></span></code></pre>
+<p>Twenty-five new files. Four thousand eighty-one lines added. One skill (<code>cleanup-code</code>) orchestrates the work. Eleven agents, one per failure class, ordered by the plugin’s risk model:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>#</th><th>Agent</th><th>Risk</th><th>Default</th></tr></thead><tbody><tr><td>1</td><td>dead-code-hunter</td><td>LOW</td><td>auto-apply</td></tr><tr><td>2</td><td>slop-remover</td><td>LOW</td><td>auto-apply, comments only</td></tr><tr><td>3</td><td>weak-type-eliminator</td><td>MED</td><td>auto-apply</td></tr><tr><td>4</td><td>security-scanner</td><td>MED</td><td>flag only</td></tr><tr><td>5</td><td>legacy-code-remover</td><td>MED</td><td>confirm</td></tr><tr><td>6</td><td>type-consolidator</td><td>MED</td><td>auto-apply</td></tr><tr><td>7</td><td>defensive-code-cleaner</td><td>MED</td><td>auto-apply</td></tr><tr><td>8</td><td>performance-optimizer</td><td>MED</td><td>auto-apply</td></tr><tr><td>9</td><td>dry-deduplicator</td><td>HIGH</td><td>flag only, ≥10 lines</td></tr><tr><td>10</td><td>async-pattern-fixer</td><td>HIGH</td><td>flag only</td></tr><tr><td>11</td><td>circular-dep-untangler</td><td>HIGH</td><td>flag only</td></tr></tbody></table>
+<p>The ordering is load-bearing. Dead code goes first because deletion is the safest transformation: if a function has zero callers, removing it cannot break anything. Type consolidation comes before dead code only if you are doing full-repo refactoring — otherwise you waste cycles consolidating a type you are about to delete. DRY deduplication is last and flag-only because “this looks duplicated” is frequently wrong at the semantic level.</p>
+<p>Build verification runs between dimensions. If dimension 4 breaks the build, dimensions 5 through 11 do not execute. Confidence scoring rides along — the agent reports how sure it is about each change, and anything below the threshold gets flagged instead of applied.</p>
+<p>Four reference docs ship with the plugin: dimensions, tools, patterns, safety protocol. Enterprise validator scores it 98/100 (A+). Invocations look like:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>/cleanup-code</span></span>
+<span class="line"><span>/cleanup-code --dimensions dead,types,security</span></span>
+<span class="line"><span>/cleanup-code src/api/ --changed</span></span></code></pre>
+<p>The plugin is a systematization of the quality sweep you just read about in qmd. Instead of a human spotting a <code>ConsoleDaemonLogger</code> that pino replaced weeks ago, the dead-code-hunter finds it. Instead of a human deleting the <code>// Check if valid</code> comment above <code>if (!isValid)</code>, the slop-remover does. The qmd quality sweep <em>is</em> this plugin, executed by hand.</p>
+<p>Meanwhile in the same claude-code-plugins repo: commit <code>f61853026</code> — “refactor: comprehensive codebase cleanup — 8 parallel agents” — changed 126 files at 423 insertions and 25,307 deletions. The deletions were scripts that had been used once and never cleaned up: <code>overnight-skill-fix.py</code> at 978 lines, <code>skills-generate-vertex-safe.py</code> at 740, <code>skill-gap-report.py</code> at 577, <code>skills-enhancer-batch.py</code> at 651, <code>validate-plugin.js</code> at 807. Eight parallel agents did the work. A human confirmed the deletions. A 24,884-line net reduction in a single commit is the kind of thing that happens when you have named the failure class — “one-shot scripts that accreted” — and pointed a system at it.</p>
+<p>Four more cleanup commits landed the same week, each one a named failure class caught by tooling rather than by hand:</p>
+<ul>
+<li><code>4e07649fe</code> — resolved 27 validation errors across 3,874 files (schema drift between skill definitions and the validator)</li>
+<li><code>11f7b5b94</code> — split 13 SKILL.md files that exceeded the 500-line limit (notion-pack 4, supabase-pack 8, sentry-pack 1)</li>
+<li><code>b2debbdf8</code> — removed XML tags from 4 skill descriptions</li>
+<li><code>fa1977410</code> — fixed an unused <code>tableHeaderDone</code> variable flagged by CodeQL</li>
+</ul>
+<h2 id="meanwhile-in-another-repo-failure-state-has-a-home-now">Meanwhile in another repo: failure state has a home now</h2>
+<p>Intentional Cognition OS shipped v0.9.1, v0.9.2, and v0.9.3 back to back. The headline is v0.9.1, commit <code>87794f4</code>:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>feat(compiler): research orchestrator with recoverable failure states (E9-B06)</span></span></code></pre>
+<p>E9-B06 caps Epic 9’s 5-agent episodic research chain:</p>
+<ul>
+<li><strong>B02</strong> collector — pulls raw sources</li>
+<li><strong>B03</strong> summarizer — compresses per source</li>
+<li><strong>B04</strong> skeptic — red-teams each summary</li>
+<li><strong>B05</strong> integrator — merges into a research artifact</li>
+<li><strong>B06</strong> orchestrator — shipped April 15</li>
+</ul>
+<p>Without the orchestrator, a failure at any stage killed the whole cycle. A malformed JSON response from the LLM at the summarizer step meant the skeptic never ran, the integrator never ran, and the cycle burned its budget on nothing. Rate limits, schema drift, and transient network errors all had the same failure mode: the pipeline died, mid-flight, with partial results and no way to resume.</p>
+<p>With B06, failures get classified. Transient failures — network timeouts, rate limits, malformed JSON from a model that usually returns valid JSON — go into bounded retry with exponential backoff. Permanent failures — schema mismatches after a model upgrade, auth errors that will not resolve by retrying — fail fast. The orchestrator owns retry policy, the circuit breaker, and the dead-letter path. The agents own their output. The split matters: an agent that tries to own its own retry policy turns into a retry-policy library with a model call in the middle, and then every agent has its own subtly different version of the same policy.</p>
+<p>That split is the pattern. A named failure class — “transient LLM errors kill multi-stage pipelines” — gets handled in one place by one component. The components above and below get simpler because they no longer have to reason about it.</p>
+<h2 id="the-permanent-correction-record">The permanent correction record</h2>
+<p>Back to semantic-flux. The 18-line addition to <code>DECISIONS.md</code> is worth reading carefully because the pattern is portable:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#79B8FF;font-weight:bold">## 2026-04-15 — Architecture C FLOPs Correction</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8;font-weight:bold">**Correction**</span><span style="color:#E1E4E8">: §4.1 FLOPs figure revised from 19M to 679M.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8;font-weight:bold">**Root cause**</span><span style="color:#E1E4E8">: Prior derivation computed FLOPs for a single</span></span>
+<span class="line"><span style="color:#E1E4E8">operator application without multiplying by application count</span></span>
+<span class="line"><span style="color:#E1E4E8">per query. 35x underestimate.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8;font-weight:bold">**Downstream impact**</span><span style="color:#E1E4E8">: Throughput gate (50K passages/sec on</span></span>
+<span class="line"><span style="color:#E1E4E8">reference hardware) moves from comfortable headroom to edge-of-</span></span>
+<span class="line"><span style="color:#E1E4E8">budget. d=128 configuration is no longer robustly above gate.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8;font-weight:bold">**Mitigation**</span><span style="color:#E1E4E8">: Phase 1 experiment plan preregisters d=96</span></span>
+<span class="line"><span style="color:#E1E4E8">fallback configuration. Preregistration is filed before Phase 1</span></span>
+<span class="line"><span style="color:#E1E4E8">execution begins.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8;font-weight:bold">**Forward check**</span><span style="color:#E1E4E8">: Checklist item C-4 added to pre-filing review:</span></span>
+<span class="line"><span style="color:#E1E4E8">"For every FLOPs, throughput, and latency figure, confirm the</span></span>
+<span class="line"><span style="color:#E1E4E8">derivation includes the loop bound."</span></span></code></pre>
+<p>Four sections: correction, root cause, downstream impact, mitigation. Plus a forward check — a new line on the pre-filing checklist that will catch this specific shape of error next time. The checklist grows. The review gets longer. That is the point.</p>
+<p>The alternative — fix the bug, move on, don’t write it down — is how you ship the same bug again six months later under a different disguise. <code>DECISIONS.md</code> is a write-ahead log for judgment. If the patent examiner asks “when did you know” and “what did you do about it,” the answer has a timestamp.</p>
+<h2 id="tradeoffs">Tradeoffs</h2>
+<p>Every systematization on this list costs something.</p>
+<p><strong>Cosign and SLSA cost Sigstore trust.</strong> Keyless signing means you are trusting the Sigstore transparency log and the GitHub OIDC issuer. Those are not infinitely trustworthy. They are more trustworthy than a secret in a CI variable, and they avoid the key-rotation failure mode, but they move the trust, they do not eliminate it. The cost is a dependency on an external service run by other humans.</p>
+<p><strong>The 11-dimension cleanup plugin costs auto-apply risk.</strong> Three of the dimensions default to auto-apply. The plugin gates on confidence scores and build verification between dimensions, but a weak-type-elimination change that compiles and passes tests can still be wrong semantically. The cost is that a regression introduced by the plugin looks exactly like a regression introduced by the author, and <code>git blame</code> will point at the commit that ran the skill. The mitigation is that flag-only is an option and commit boundaries are per-dimension.</p>
+<p><strong>The orchestrator costs a failure taxonomy upfront.</strong> B06 works because “transient” and “permanent” are defined in advance. A failure the taxonomy does not cover goes down the default path, which is almost always wrong. Every new kind of failure — a new model’s new error surface, a new provider’s new rate-limit semantics — is a taxonomy migration. The cost is ongoing curation.</p>
+<p><strong>The DECISIONS.md pattern costs discipline.</strong> The entry only exists if someone writes it. A correction that ships without the 18-line record is a correction that will get re-made next year by someone who never heard about this one. The cost is that the process depends on the author not being in a hurry, which is a fragile assumption.</p>
+<p><strong>Preregistration costs optionality.</strong> The d=96 fallback ties our hands. If Phase 1 misses the throughput gate at d=128, we fall back to d=96 even if post-hoc analysis would suggest d=112 is better. The cost is that “post-hoc analysis would suggest” is exactly the optionality that makes empirical claims unfalsifiable. We bought rigor by paying optionality.</p>
+<h2 id="where-this-fits">Where this fits</h2>
+<p>AI-assisted development produces more code, faster, than human review alone catches. That is not a complaint — it is an observation about throughput. A single reviewer can read a 200-line diff carefully. A single reviewer cannot read the twenty 200-line diffs that land on a productive day with an AI pair. The math does not work.</p>
+<p>Systematization is how you scale review past what any one reviewer can hold in their head. It has three moves:</p>
+<ol>
+<li><strong>Name the failure class.</strong> “Unchecked derivations.” “Supply chain compromise.” “Defensive code that hides failures.” “Transient LLM errors that kill pipelines.” “One-shot scripts that accreted.” Names are cheap; the discipline is making them specific enough to be actionable.</li>
+<li><strong>Point a system at the class.</strong> A checklist item. A verify command. An agent. An orchestrator. A <code>DECISIONS.md</code> entry. The system does not have to be sophisticated — it has to run every time.</li>
+<li><strong>Log when it fires.</strong> The system that catches failures silently is a system you will stop trusting. The system that catches failures loudly and writes them to a permanent record is a system that earns its keep.</li>
+</ol>
+<p>The FLOPs correction fired the checklist that a careful reviewer handed us two days earlier. The cosign workflow fires every time a tag gets pushed. The cleanup plugin fires when a human runs <code>/cleanup-code</code>. The research orchestrator fires on every cycle. The <code>DECISIONS.md</code> pattern fires whenever someone writes the four-section entry.</p>
+<p>None of this replaces careful human judgment. It makes careful human judgment scale to a throughput that would otherwise drown it. That is the whole game now.</p>
+<h2 id="related-posts">Related Posts</h2>
+<ul>
+<li><a href="https://startaitools.com/posts/qcss-research-corpus-twenty-one-documents/">QCSS Research Corpus: Twenty-One Documents and a Weak Reject</a></li>
+<li><a href="https://startaitools.com/posts/twelve-prs-security-sprint-pregame-overhaul/">Twelve PRs, a Security Sprint, and a Pregame Overhaul</a></li>
+<li><a href="https://startaitools.com/posts/wild-deep-dive-4-tech-lead/">Wild Deep Dive #4: Tech Lead</a></li>
+</ul>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "The 35x FLOPs Error That Peer Review Predicted",
+  "description": "A 35x FLOPs correction in pre-filing patent artifacts validated the reviewers' unchecked-derivation warning. The day's other shipments show what systematizing against named failure classes looks like.",
+  "datePublished": "2026-04-15T10:00:00-05:00",
+  "dateModified": "2026-04-15T10:00:00-05:00",
+  "author": {"@type": "Person", "name": "Jeremy Longshore", "url": "https://startaitools.com/about/"},
+  "publisher": {"@type": "Organization", "name": "Intent Solutions", "url": "https://startaitools.com"},
+  "mainEntityOfPage": {"@type": "WebPage", "@id": "https://startaitools.com/posts/flops-correction-unchecked-derivation-peer-review/"},
+  "keywords": "peer review, failure class, cosign SLSA, unchecked derivation, code cleanup, supply-chain-security"
+}
+</script>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZHlEDc" prefix="r1" component-url="/_astro/Footer.D_bfTucM.js" component-export="default" renderer-url="/_astro/client.B_PwMJWB.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;Footer&quot;,&quot;value&quot;:true}" await-children><footer style="background:rgb(9 9 11);border-top:1px solid rgba(39,39,42,0.6);padding:4.5rem 0 2rem"><div style="max-width:72rem;margin:0 auto;padding:0 2rem"><div class="footer-top" style="display:grid;grid-template-columns:1.4fr 0.8fr 0.9fr 1.4fr;gap:2.5rem;margin-bottom:3.5rem"><div><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem"><span style="width:0.5rem;height:0.5rem;border-radius:50%;background:rgb(251 146 60);box-shadow:0 0 8px rgba(249,115,22,0.55);flex-shrink:0"></span><span style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:0.04em;color:rgb(228 228 231)">Intent <span style="color:#FF7A1A">Solutions</span></span></div><p style="font-size:0.875rem;color:rgb(82 82 91);line-height:1.7;max-width:22rem;margin-bottom:1.5rem">creating industries that don&#x27;t exist</p><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgb(63 63 70);margin:0">gulf shores, alabama</p></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Services</p><a href="/learn" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Learn</a><a href="/colab" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Colab</a><a href="/agents" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Agents</a><a href="/private-ai" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Private AI</a><a href="/automation" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Automation</a><a href="/cloud" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cloud &amp; Data</a><a href="/resellers" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Resellers</a></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Resources</p><a href="/field-notes" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Field Notes</a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Claude Code Plugins</a><a href="https://github.com/jeremylongshore" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">GitHub</a><a href="https://huggingface.co/intent-solutions-io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Hugging Face</a><a href="https://whop.com/claude-code-cowork-accelerator/" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cowork Accelerator</a><div style="margin-top:1.25rem"><a href="mailto:jeremy@intentsolutions.io" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">jeremy@intentsolutions.io</a></div></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">FAQ</p><div style="display:flex;flex-direction:column"><details class="footer-faq"><summary><span>What exactly is a Claude Code setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>We configure Claude Code for your specific tech stack, team size, and workflows — custom CLAUDE.md files, curated plugin packs, slash commands, MCP connections, and hooks, tuned so your team gets value from day one.</p></details><details class="footer-faq"><summary><span>Do I need to know how to code?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Not at all. The Learn track is built for decision-makers and team leads — we show you what Claude Code can do and how it fits your org, no coding required.</p></details><details class="footer-faq"><summary><span>What&#x27;s included in the discovery call?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>A 30-minute conversation where we learn about your team, workflows, and goals. You&#x27;ll get honest recommendations — or an honest &#x27;not a fit.&#x27; No pressure, no pitch deck.</p></details><details class="footer-faq"><summary><span>What happens after the initial setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Every engagement includes a support window. We stay available for questions, plugin tweaks, and workflow adjustments — enterprise clients get ongoing retainers with quarterly workshops.</p></details></div></div></div><div aria-hidden="true" style="height:1px;background:linear-gradient(to right, transparent, rgba(39,39,42,0.8), transparent);margin-bottom:1.75rem"></div><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem"><p style="font-size:0.75rem;color:rgb(63 63 70);margin:0">© 2025 intent solutions io. all rights reserved.</p><div style="display:flex;align-items:center;gap:1.5rem"><a href="/terms" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Terms of Service</a><a href="/privacy" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Privacy Policy</a><a href="/acceptable-use" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Acceptable Use</a></div></div></div></footer><!--astro:end--></astro-island>
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"The 35x FLOPs Error That Peer Review Predicted","description":"A 35x FLOPs correction in pre-filing patent artifacts validated the reviewers' unchecked-derivation warning. The day's other shipments show what systematizing against named failure classes looks like.","datePublished":"2026-04-15","author":{"@type":"Person","name":"Jeremy Longshore"},"publisher":{"@type":"Organization","name":"intent solutions io","url":"https://intentsolutions.io"},"mainEntityOfPage":"https://startaitools.com/posts/flops-correction-unchecked-derivation-peer-review/"}</script>
+
+  </body></html>

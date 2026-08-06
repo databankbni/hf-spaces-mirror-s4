@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Aaba Ramilo Suru Admin</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    
+    <!-- Shared Styles -->
+    <link rel="stylesheet" href="../../shared/styles/variables.css">
+    <link rel="stylesheet" href="../../shared/styles/reset.css">
+    <link rel="stylesheet" href="../../shared/styles/main.css">
+    <link rel="stylesheet" href="../../shared/styles/animations.css">
+    <link rel="stylesheet" href="../../shared/styles/components.css">
+    <link rel="stylesheet" href="../../shared/styles/tables.css">
+    <link rel="stylesheet" href="../../shared/styles/forms.css">
+    
+    <!-- Shared Component Styles -->
+    <link rel="stylesheet" href="../../shared/components/sidebar/sidebar.css">
+    <link rel="stylesheet" href="../../shared/components/topbar/topbar.css">
+    <link rel="stylesheet" href="../../shared/components/modals/modals.css">
+    
+    <!-- Page Styles -->
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body class="dashboard-page">
+    <div class="page-wrapper">
+        <!-- Sidebar Container -->
+        <div class="sidebar-container" id="sidebarContainer"></div>
+        
+        <!-- Main Container -->
+        <div class="main-container">
+            <!-- Topbar Container -->
+            <div class="topbar-container" id="topbarContainer"></div>
+            
+            <!-- Page Content -->
+            <main class="page-content">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <div class="page-title-section">
+                        <h1 class="page-title-gradient">Dashboard <span class="wave-emoji">👋</span></h1>
+                        <p class="page-subtitle">Welcome back! Here's what's happening with your platform.</p>
+                    </div>
+                    <div class="page-actions">
+                        <div class="period-selector" data-active="daily">
+                            <button class="period-btn active" data-period="daily">Daily</button>
+                            <button class="period-btn" data-period="weekly">Weekly</button>
+                            <button class="period-btn" data-period="monthly">Monthly</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Stats Grid -->
+                <div class="stats-grid" id="statsGrid">
+                    <!-- Stats Cards will be loaded here -->
+                </div>
+                
+                <!-- Charts Grid -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">User Growth</h3>
+                            <div class="chart-actions">
+                                <button class="btn btn-ghost btn-sm">Export</button>
+                                <button class="btn btn-ghost btn-sm">Filter</button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="userGrowthChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">Video Uploads</h3>
+                            <div class="chart-actions">
+                                <button class="btn btn-ghost btn-sm">Export</button>
+                                <button class="btn btn-ghost btn-sm">Filter</button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="videoUploadsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tables Section -->
+                <div class="tables-section">
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h3 class="table-title">Recent Users</h3>
+                            <a href="../users/users.html" class="table-link">View All <span class="arrow">→</span></a>
+                        </div>
+                        <table class="mini-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Joined</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentUsersTable"></tbody>
+                        </table>
+                    </div>
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h3 class="table-title">Top Videos</h3>
+                            <a href="../videos/videos.html" class="table-link">View All <span class="arrow">→</span></a>
+                        </div>
+                        <table class="mini-table">
+                            <thead>
+                                <tr>
+                                    <th>Video</th>
+                                    <th>Views</th>
+                                    <th>Likes</th>
+                                </tr>
+                            </thead>
+                            <tbody id="topVideosTable"></tbody>
+                        </table>
+                    </div>
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h3 class="table-title">Pending Reports</h3>
+                            <a href="../moderation/moderation.html" class="table-link">View All <span class="arrow">→</span></a>
+                        </div>
+                        <table class="mini-table">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Reason</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pendingReportsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <!-- Modals Container -->
+    <div id="modalsContainer"></div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- Axios -->
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.2/dist/axios.min.js"></script>
+    
+    <!-- Shared Core -->
+    <script src="../../shared/core/config.js"></script>
+    <script src="../../shared/core/auth.js"></script>
+    <script src="../../shared/core/common.js"></script>
+    <script src="../../shared/core/api.js"></script>
+    
+    <!-- Shared Utils -->
+    <script src="../../shared/utils/toast.js"></script>
+    <script src="../../shared/utils/table.js"></script>
+    <script src="../../shared/utils/chart.js"></script>
+    <script src="../../shared/utils/form.js"></script>
+    
+    <!-- Shared Components -->
+    <script src="../../shared/components/sidebar/sidebar.js"></script>
+    <script src="../../shared/components/topbar/topbar.js"></script>
+    <script src="../../shared/components/modals/modals.js"></script>
+    
+    <!-- Page Script -->
+    <script src="dashboard.js"></script>
+</body>
+</html>

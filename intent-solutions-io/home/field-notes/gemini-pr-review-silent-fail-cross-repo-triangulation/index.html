@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="generator" content="Astro v5.18.2">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- SEO -->
+    <title>Ending a Four-Month Silent Fail: Cross-Repo Triangulation on a Broken Gemini PR Workflow | Field Notes</title>
+
+
+
+<link rel="canonical" href="https://startaitools.com/posts/gemini-pr-review-silent-fail-cross-repo-triangulation/">
+
+<meta name="description" content="When a Gemini PR review workflow silently fails for four months, your first-principles fix is the suspect. Triangulate against a working reference.">
+
+<meta name="robots" content="index, follow">
+
+<meta property="og:title" content="Ending a Four-Month Silent Fail: Cross-Repo Triangulation on a Broken Gemini PR Workflow | Field Notes">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://intentsolutions.io/og-image.svg">
+<meta property="og:url" content="https://startaitools.com/posts/gemini-pr-review-silent-fail-cross-repo-triangulation/">
+
+<meta property="og:description" content="When a Gemini PR review workflow silently fails for four months, your first-principles fix is the suspect. Triangulate against a working reference.">
+
+
+
+<meta property="og:site_name" content="intent solutions io">
+
+
+
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="twitter:title" content="Ending a Four-Month Silent Fail: Cross-Repo Triangulation on a Broken Gemini PR Workflow | Field Notes">
+<meta name="twitter:image" content="https://intentsolutions.io/og-image.svg">
+
+<meta name="twitter:description" content="When a Gemini PR review workflow silently fails for four months, your first-principles fix is the suspect. Triangulate against a working reference.">
+
+
+
+
+    <!-- Site-level structured data (Organization + WebSite) -->
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","name":"Intent Solutions","url":"https://intentsolutions.io/","logo":"https://intentsolutions.io/favicon.svg","sameAs":["https://github.com/jeremylongshore","https://linkedin.com/in/jeremylongshore","https://claudecodeplugins.io"]},{"@context":"https://schema.org","@type":"WebSite","name":"Intent Solutions","url":"https://intentsolutions.io/"}]</script>
+
+    <!-- Umami analytics — self-hosted at analytics.intentsolutions.io (Intent
+         Solutions VPS). Replaces the Firebase Analytics block on 2026-06-10 to
+         remove the last GCP dependency from the marketing site. Umami auto-
+         tracks page views; emit custom events with window.umami.track(name, props). -->
+    <script defer src="https://analytics.intentsolutions.io/script.js" data-website-id="474bce85-f97d-409c-aba5-1e1ff36ee571" data-domains="intentsolutions.io"></script>
+  <link rel="stylesheet" href="/_astro/a2a.CeHTlFWO.css">
+<style>.nav-panel[data-astro-cid-4lunwx2e]{position:absolute;top:100%;left:50%;transform:translate(-50%) translateY(6px);padding-top:10px;opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s;z-index:60}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-panel[data-astro-cid-4lunwx2e]{opacity:1;visibility:visible;transform:translate(-50%) translateY(0)}.nav-panel-inner[data-astro-cid-4lunwx2e]{min-width:270px;background:#09090bf5;border:1px solid rgba(63,63,70,.6);border-radius:.75rem;padding:.5rem;box-shadow:0 20px 50px #0000008c,0 0 0 1px #f973160f;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}.nav-item[data-astro-cid-4lunwx2e]{display:flex;flex-direction:column;gap:.1rem;padding:.55rem .7rem;border-radius:.5rem;text-decoration:none;transition:background .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover{background:#f9731614}.nav-item-label[data-astro-cid-4lunwx2e]{font-size:.86rem;font-weight:600;color:#e4e4e7;transition:color .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover .nav-item-label[data-astro-cid-4lunwx2e]{color:#ff8a2a}.nav-item-desc[data-astro-cid-4lunwx2e]{font-size:.72rem;color:#71717a}.nav-ext[data-astro-cid-4lunwx2e]{font-size:.7rem;color:#71717a;margin-left:.3rem}.nav-chevron[data-astro-cid-4lunwx2e]{transition:transform .18s ease}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-chevron[data-astro-cid-4lunwx2e]{transform:rotate(180deg)}.burger-bar[data-astro-cid-4lunwx2e]{display:block;width:18px;height:1.6px;background:currentColor;border-radius:2px;transition:transform .2s ease,opacity .2s ease}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(1){transform:translateY(6.6px) rotate(45deg)}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(2){opacity:0}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(3){transform:translateY(-6.6px) rotate(-45deg)}
+</style></head>
+  <body>
+    
+  <nav class="sticky top-0 z-50 backdrop-blur-md bg-zinc-950/70 border-b border-zinc-800/60" data-astro-cid-4lunwx2e>
+  <div class="container mx-auto px-6 sm:px-8" data-astro-cid-4lunwx2e>
+    <div class="flex items-center justify-between h-16" data-astro-cid-4lunwx2e>
+      <a href="/" class="home-link" aria-label="Intent Solutions home" style="gap: 0.6rem;" data-astro-cid-4lunwx2e>
+        <!-- Brand mark — actual logo render -->
+        <img src="/images/logo-mark.png" alt="" width="28" height="28" aria-hidden="true" style="flex-shrink: 0; display: block;" data-astro-cid-4lunwx2e>
+        <span class="hidden sm:inline-block font-display font-bold tracking-tight text-zinc-50" style="font-size: 1.02rem; line-height: 1;" data-astro-cid-4lunwx2e>
+          Intent<span style="color: #FF7A1A;" data-astro-cid-4lunwx2e>&nbsp;Solutions</span>
+        </span>
+      </a>
+
+      <!-- Desktop navigation -->
+      <div class="hidden lg:flex items-center gap-1" data-astro-cid-4lunwx2e>
+        <div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Solutions
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/#solutions" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Claude Code Systems
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Custom setups, plugins &amp; team training</span>
+                    </a><a href="/agents" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        AI Agents
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Intent Agent Models for any workflow</span>
+                    </a><a href="/private-ai" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Private AI
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>ChatGPT-class AI on your own cloud</span>
+                    </a><a href="/automation" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Automation
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>n8n workflows that erase manual work</span>
+                    </a><a href="/cloud" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Cloud &amp; Data
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Google Cloud-native architectures</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Resources
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/field-notes" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Field Notes
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Notes from the build</span>
+                    </a><a href="/projects" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Projects
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Shipped work &amp; case studies</span>
+                    </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Demos
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Click through working systems</span>
+                    </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Plugin Marketplace
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>270+ Claude Code plugins</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Work With Us
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/learn" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Learn
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Executive onramps &amp; team enablement</span>
+                    </a><a href="/colab" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Colab
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Implementation partner in your repo</span>
+                    </a><a href="/resellers" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Resellers
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Distribution partner program</span>
+                    </a><a href="/#contact" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Contact
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Start a conversation</span>
+                    </a>
+                </div>
+              </div>
+            </div>
+
+        <a href="/about" class="px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>About</a>
+
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm ml-4" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+      </div>
+
+      <!-- Mobile / tablet: CTA + hamburger -->
+      <div class="lg:hidden flex items-center gap-2" data-astro-cid-4lunwx2e>
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm whitespace-nowrap" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+        <button type="button" id="nav-burger" class="flex flex-col items-center justify-center w-11 h-11 gap-[5px] rounded-md text-zinc-300" aria-expanded="false" aria-controls="nav-mobile" aria-label="Open menu" data-astro-cid-4lunwx2e>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="nav-mobile" class="lg:hidden hidden border-t border-zinc-800/60 bg-zinc-950/95 backdrop-blur-md" data-astro-cid-4lunwx2e>
+    <div class="container mx-auto px-6 py-5 flex flex-col gap-5" data-astro-cid-4lunwx2e>
+      <div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Solutions
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/#solutions" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Claude Code Systems
+                </a><a href="/agents" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  AI Agents
+                </a><a href="/private-ai" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Private AI
+                </a><a href="/automation" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Automation
+                </a><a href="/cloud" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Cloud &amp; Data
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Resources
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/field-notes" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Field Notes
+                </a><a href="/projects" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Projects
+                </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Demos ↗
+                </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Plugin Marketplace ↗
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Work With Us
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/learn" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Learn
+                </a><a href="/colab" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Colab
+                </a><a href="/resellers" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Resellers
+                </a><a href="/#contact" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Contact
+                </a>
+            </div>
+          </div>
+      <a href="/about" class="py-1 text-sm font-medium text-zinc-200" data-astro-cid-4lunwx2e>About</a>
+    </div>
+  </div>
+</nav>
+
+
+
+<script type="module">function d(){const n=document.getElementById("nav-burger"),a=document.getElementById("nav-mobile");n&&a&&!n.dataset.bound&&(n.dataset.bound="1",n.addEventListener("click",()=>{const e=n.getAttribute("aria-expanded")==="true";n.setAttribute("aria-expanded",String(!e)),n.setAttribute("aria-label",e?"Open menu":"Close menu"),a.classList.toggle("hidden",e)})),document.querySelectorAll(".nav-group").forEach(e=>{const t=e.querySelector(".nav-trigger");!t||t.dataset.bound||(t.dataset.bound="1",t.addEventListener("click",s=>{s.stopPropagation();const r=e.classList.contains("open");document.querySelectorAll(".nav-group.open").forEach(o=>{o.classList.remove("open"),o.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")}),e.classList.toggle("open",!r),t.setAttribute("aria-expanded",String(!r))}))}),document.documentElement.dataset.navBound||(document.documentElement.dataset.navBound="1",document.addEventListener("click",()=>{document.querySelectorAll(".nav-group.open").forEach(e=>{e.classList.remove("open"),e.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}),document.addEventListener("keydown",e=>{e.key==="Escape"&&document.querySelectorAll(".nav-group.open").forEach(t=>{t.classList.remove("open"),t.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}))}document.addEventListener("DOMContentLoaded",d);document.addEventListener("astro:page-load",d);</script>
+
+  <main class="min-h-screen bg-zinc-950">
+    <article class="py-16 sm:py-24">
+      <div class="container mx-auto px-6 sm:px-8 max-w-3xl">
+        <a href="/field-notes/" class="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-300 transition-smooth mb-10">
+          &larr; Field Notes
+        </a>
+
+        <header class="mb-12">
+          <div class="flex flex-wrap items-center gap-3 text-sm text-zinc-500 mb-4">
+            <time datetime="2026-04-23">April 23, 2026</time>
+            
+                <span class="text-zinc-700">&middot;</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      debugging
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ci-cd
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      claude-code
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      github-actions
+                    </span>
+                </div>
+              
+          </div>
+          <h1 class="text-h1 font-bold text-zinc-50 mb-4">Ending a Four-Month Silent Fail: Cross-Repo Triangulation on a Broken Gemini PR Workflow</h1>
+          <p class="text-body-lg text-zinc-400">When a Gemini PR review workflow silently fails for four months, your first-principles fix is the suspect. Triangulate against a working reference.</p>
+        </header>
+
+        <div class="prose-field-notes">
+          <p>When an integration silently fails for months, your first-principles hypothesis is the suspect — find a working reference implementation in the same ecosystem and triangulate against its actual configuration before committing to a fix.</p>
+<p>That sentence is the whole lesson from today. The Gemini PR review workflow on <code>claude-code-plugins-plus-skills</code> had been silently failing on community PRs since December. Five contributor PRs were stalled with zero Gemini output. The pipeline’s <code>gemini-review</code> step kept reporting green. No one noticed because Gemini’s failure mode is “post nothing” — not “throw an error.”</p>
+<p>I had a clean theory for what was wrong, wrote the fix, opened PR #602, and was about to merge. Then I read one paragraph in a different repo’s workflow header and reversed the entire change. Below is the journey: the false hypothesis, the reversal, the triangulation method, and the patch that ended the silent fail across all five stalled PRs in under two minutes.</p>
+<p>The mechanic was reproducible: a contributor opens a PR from a fork. CI runs. The Gemini review job reports green. No review appears. The contributor waits a few days, eventually pings me, and I shrug because the dashboard says everything succeeded. Repeat across five contributors and four months and you have a queue of stalled work where the failure surface is <em>the absence of a thing</em>, not the presence of an error.</p>
+<h2 id="the-symptom-that-wasnt-a-symptom">The symptom that wasn’t a symptom</h2>
+<p>The wild ecosystem (the umbrella name for the Wild + IRSB constellation of plugins) ships its Gemini PR review via a shared workflow template. Every plugin repo inherits the same <code>gemini-review.yml</code> file, and every plugin repo points at the same shared GCP service account via Workload Identity Federation. It is the kind of design that pays off when it works — one fix, fleet-wide — and burns silently when it doesn’t.</p>
+<p>The CCP marketplace repo (<code>claude-code-plugins-plus-skills</code>) inherited that template back in December 2025. Maintainer PRs got Gemini reviews. Community PRs from external forks got nothing. Five contributor PRs accumulated:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>PR</th><th>Author</th><th>Age</th><th>Gemini output</th></tr></thead><tbody><tr><td>#547</td><td>mark1ian</td><td>14d</td><td>none</td></tr><tr><td>#534</td><td>external</td><td>38d</td><td>none</td></tr><tr><td>#529</td><td>external</td><td>41d</td><td>none</td></tr><tr><td>#528</td><td>external</td><td>41d</td><td>none</td></tr><tr><td>#527</td><td>external</td><td>42d</td><td>none</td></tr></tbody></table>
+<p>The CI dashboard reported all five as having “completed” Gemini runs — which was technically true. The job ran. It just posted nothing. GitHub’s Actions UI does not distinguish “Gemini posted a review” from “Gemini ran to completion and decided not to comment.” The silent fail was indistinguishable from a clean review of a PR that had no issues.</p>
+<h2 id="the-first-principles-hypothesis-which-was-wrong">The first-principles hypothesis (which was wrong)</h2>
+<p>The shared workflow template loads an MCP server inside the GitHub Actions runner — the official <code>ghcr.io/github/github-mcp-server:v0.27.0</code> container — and pipes its stdio into the Gemini CLI. The MCP server exposes three tools: <code>pull_request_read</code>, <code>add_comment_to_pending_review</code>, and <code>pull_request_review_write</code>.</p>
+<p>When I read this for the first time today, my engineering instinct said <em>that’s overcomplicated</em>. Gemini already knows how to call HTTP endpoints. GitHub already has REST and GraphQL APIs. Why interpose a docker sidecar that re-exposes three calls Gemini could make directly?</p>
+<p>The hypothesis: <strong>the MCP server is unnecessary indirection, and probably the cause of the silent failure</strong>. Some race condition between docker startup, runner stdio, and Gemini’s tool-call protocol. Strip it, use Gemini’s built-in HTTP capabilities, simpler workflow, no silent fails.</p>
+<p>I rewrote the workflow without MCP, added <code>pull_request_target</code> to fix the orthogonal fork-PR permission gap, layered in an <code>ENABLE</code> repo variable as a kill switch, persisted PR metadata for downstream Slack notifications, and shipped PR #602 with a self-congratulating commit message about removing unnecessary complexity.</p>
+<p>CI went green. Gemini posted nothing. <em>Same silent fail.</em></p>
+<p>That should have been the first hint. It wasn’t, because PR #602 was on a fork of my own repo and the new <code>pull_request_target</code> semantics meant the workflow was running against a different commit graph than I expected. I told myself the green CI was the empty-PR-nothing-to-review case. I was about to admin-merge.</p>
+<h2 id="the-reversal-one-paragraph-in-a-different-repo">The reversal: one paragraph in a different repo</h2>
+<p>Before merging, I checked the merge-gate surface — branch protection, CODEOWNERS, automerge sender check — and in passing went to look at how <code>claude-code-slack-channel</code> (CCSC, a sibling repo, also has a Gemini review workflow) configures its setup. Pure curiosity. The merge was 30 seconds away.</p>
+<p>A workflow header in CCSC’s <code>gemini-review.yml</code> documented why an earlier attempt (issue ccsc-304) had failed:</p>
+<blockquote>
+<p>The key pieces the first attempt missed: <code>mcpServers.github</code> declares the GitHub MCP server container that <strong>actually provides</strong> <code>pull_request_read</code> / <code>add_comment_to_pending_review</code> / <code>pull_request_review_write</code>. <strong>Without it the tools are unreachable and Gemini silently posts nothing.</strong></p>
+</blockquote>
+<p>That paragraph killed the merge. The header was telling me, in the past tense, that someone had already run my exact experiment six months earlier — strip the MCP server, see if Gemini’s built-in HTTP works — and watched it produce the same silent fail I was about to ship as a fix.</p>
+<p>The Gemini CLI does not fall back to direct HTTP for the <code>pull_request_*</code> tool family. Those tools only exist when the MCP server provides them. Without MCP, Gemini’s tool calls reach for endpoints that aren’t registered, fail silently inside the agent loop (no error surfaced to the runner), and the agent decides to post nothing because it has no successful tool call to base a review on.</p>
+<p>My “unnecessary indirection” was the only thing that made reviews possible.</p>
+<h2 id="the-triangulation-method">The triangulation method</h2>
+<p>Before I rewrote the rewrite, I forced myself to triangulate against three independent repos in the ecosystem:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Repo</th><th>MCP server</th><th>Posts reviews</th></tr></thead><tbody><tr><td><code>claude-code-slack-channel</code> (CCSC reference)</td><td>yes, <code>v0.27.0</code></td><td>yes</td></tr><tr><td><code>wild-admin-tools-mcp</code> (current wild template, no MCP)</td><td>no</td><td><strong>no — same silent fail</strong></td></tr><tr><td><code>x-bug-triage-plugin</code> (standalone, has MCP)</td><td>yes, <code>v0.27.0</code></td><td>yes</td></tr></tbody></table>
+<p>Three data points. Two with MCP, one without. The two with MCP both work. The one without is broken in exactly the way <code>claude-code-plugins-plus-skills</code> is broken. The wild-template’s MCP-less design wasn’t a deliberate choice — it was a regression from a prior copy-paste, and every plugin that inherited from that template got the same broken config.</p>
+<p>This is what I mean by triangulation. A single working repo proves the integration <em>can</em> work. A single failing repo doesn’t tell you why. Three repos arranged across the variable you suspect — <em>with</em> MCP and <em>without</em> — let the configuration speak instead of the hypothesis.</p>
+<h2 id="the-patch">The patch</h2>
+<p>The actual fix was small. Restore the MCP server block, keep all the other improvements I had layered in (the <code>ENABLE</code> gate, <code>workflow_dispatch</code>, fork support via <code>pull_request_target</code>, SHA-pinned checkout, no credential persistence, debug flag, Slack notify hook).</p>
+<p>The MCP block:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#E1E4E8">- </span><span style="color:#85E89D">name</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">Run Gemini review</span></span>
+<span class="line"><span style="color:#85E89D">  uses</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">google-gemini/gemini-cli-action@v3</span></span>
+<span class="line"><span style="color:#85E89D">  env</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">    GITHUB_TOKEN</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">${{ secrets.GITHUB_TOKEN }}</span></span>
+<span class="line"><span style="color:#85E89D">    PR_NUMBER</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">${{ github.event.pull_request.number }}</span></span>
+<span class="line"><span style="color:#85E89D">    GEMINI_DEBUG</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">${{ vars.GEMINI_DEBUG || 'false' }}</span></span>
+<span class="line"><span style="color:#85E89D">  with</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">    settings</span><span style="color:#E1E4E8">: </span><span style="color:#F97583">|</span></span>
+<span class="line"><span style="color:#9ECBFF">      {</span></span>
+<span class="line"><span style="color:#9ECBFF">        "mcpServers": {</span></span>
+<span class="line"><span style="color:#9ECBFF">          "github": {</span></span>
+<span class="line"><span style="color:#9ECBFF">            "command": "docker",</span></span>
+<span class="line"><span style="color:#9ECBFF">            "args": [</span></span>
+<span class="line"><span style="color:#9ECBFF">              "run", "-i", "--rm",</span></span>
+<span class="line"><span style="color:#9ECBFF">              "-e", "GITHUB_PERSONAL_ACCESS_TOKEN",</span></span>
+<span class="line"><span style="color:#9ECBFF">              "ghcr.io/github/github-mcp-server:v0.27.0"</span></span>
+<span class="line"><span style="color:#9ECBFF">            ],</span></span>
+<span class="line"><span style="color:#9ECBFF">            "env": {</span></span>
+<span class="line"><span style="color:#9ECBFF">              "GITHUB_PERSONAL_ACCESS_TOKEN": "${{ secrets.GITHUB_TOKEN }}"</span></span>
+<span class="line"><span style="color:#9ECBFF">            }</span></span>
+<span class="line"><span style="color:#9ECBFF">          }</span></span>
+<span class="line"><span style="color:#9ECBFF">        },</span></span>
+<span class="line"><span style="color:#9ECBFF">        "coreTools": [</span></span>
+<span class="line"><span style="color:#9ECBFF">          "run_shell_command(echo)",</span></span>
+<span class="line"><span style="color:#9ECBFF">          "run_shell_command(gh)"</span></span>
+<span class="line"><span style="color:#9ECBFF">        ]</span></span>
+<span class="line"><span style="color:#9ECBFF">      }</span></span></code></pre>
+<p>(Note: <code>google-gemini/gemini-cli-action@v3</code> was the action this repo had been pinned to since the early-2026 install. As of late April 2026, Google’s officially-maintained successor is <code>google-github-actions/run-gemini-cli</code>; the MCP server image <code>github-mcp-server:v0.27.0</code> is also several minor versions behind current. Both are tracked for a follow-up bump — not part of this restore.)</p>
+<p>The <code>mcpServers.github</code> block runs the MCP container as a docker sidecar inside the GitHub Actions runner. The Gemini CLI talks to it over stdin/stdout. The server exposes three review-specific GitHub API tools to Gemini, and only those three — no write access to code, no merge, no push. Permission is bounded by what the MCP server registers, not what <code>GITHUB_TOKEN</code> could do in principle.</p>
+<p>The fork support was a separate but related gap. The original workflow used <code>on: pull_request</code>, which on community-fork PRs runs without secrets and with read-only <code>GITHUB_TOKEN</code>. Even if MCP had been wired up correctly, those PRs would fail to post because <code>pull_request_review_write</code> requires write scope. The fix is <code>pull_request_target</code>, which runs the workflow against the <strong>base</strong> repo’s secrets while still seeing the fork’s diff:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#79B8FF">on</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  pull_request_target</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">    types</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">opened</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">synchronize</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">reopened</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#85E89D">    branches</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">main</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D">permissions</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  contents</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">read</span></span>
+<span class="line"><span style="color:#85E89D">  pull-requests</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">write</span></span>
+<span class="line"><span style="color:#85E89D">  issues</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">write</span></span></code></pre>
+<p><code>pull_request_target</code> is a foot-gun if you let it check out arbitrary fork code with secrets in scope. The mitigation is to checkout by SHA (not by ref), avoid persisting credentials, and never <code>npm install</code> from fork code. The workflow does all three:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#E1E4E8">- </span><span style="color:#85E89D">uses</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">actions/checkout@v4</span></span>
+<span class="line"><span style="color:#85E89D">  with</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">    ref</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">${{ github.event.pull_request.head.sha }}</span></span>
+<span class="line"><span style="color:#85E89D">    persist-credentials</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">false</span></span></code></pre>
+<p>Reviews now run with the secrets they need; fork code never executes with those secrets in scope.</p>
+<h2 id="the-result">The result</h2>
+<p>I merged PR #602 with admin override (the merge gate I was hardening, CODEOWNERS-required review, was set up in the same PR), then kicked off the workflow manually on all five stalled community PRs. Two minutes later:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>PR</th><th>Reviews posted</th><th>Inline comments</th></tr></thead><tbody><tr><td>#547</td><td>1</td><td>1</td></tr><tr><td>#534</td><td>1</td><td>0 (summary only)</td></tr><tr><td>#529</td><td>4</td><td>7</td></tr><tr><td>#528</td><td>1</td><td>2</td></tr><tr><td>#527</td><td>1</td><td>1</td></tr></tbody></table>
+<p>Eight reviews and 11 inline comments across five PRs that had been silent for over a month. The reviews used GitHub suggestion blocks, hit the actual contribution issues (one PR had a real <code>--arg</code> jq-injection bug Gemini caught and that I later folded into a separate fix), and read like a competent senior reviewer.</p>
+<p>The per-PR review quality breakdown was useful to walk through:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>PR</th><th>Scope</th><th>What Gemini caught</th></tr></thead><tbody><tr><td>#547</td><td>18-line <code>sources.yaml</code> registration for skyvern browser automation skill</td><td>One inline comment on a malformed YAML key. Approved otherwise.</td></tr><tr><td>#534</td><td>Doc-only contribution</td><td>Summary review approving the change. No inline comments needed.</td></tr><tr><td>#529</td><td>Plane-sync workflow (GitHub → Plane bridge), 4 review rounds across multiple commits</td><td>Caught the <code>--arg</code> jq-injection vector. Flagged a fetch-all-issues N+1 loop concern (deferred — needs Plane API verification for <code>?sequence_id=X</code> support). The four sequential reviews tracked across pushes correctly.</td></tr><tr><td>#528</td><td>Plugin metadata fix</td><td>Two inline suggestions on YAML formatting.</td></tr><tr><td>#527</td><td>Skill registration</td><td>One inline suggestion. Approved.</td></tr></tbody></table>
+<p>The jq-injection finding alone justified the four-month effort. That bug had been sitting in an open community PR for 41 days. Without Gemini, it would have either been merged on a manual review that missed it, or sat for another four months while the contributor wondered why no one was reviewing the PR.</p>
+<p>One artifact of the SHA-pinned checkout: the new <code>gemini-review.toml</code> prompt customization (which adds Intent Solutions philosophy framing and CONTRIBUTING.md links) doesn’t apply to those five backfilled PRs. The Gemini CLI loads its prompt from the PR’s HEAD SHA, and those community branches were forked before the prompt change landed. The new prompt activates on the next push to any of those PRs or any new PR opened after today. That’s a feature, not a bug — fork PRs see the prompt that was in effect when they branched, which is the same security boundary that protects against malicious fork code editing the review prompt itself.</p>
+<h2 id="what-the-false-hypothesis-cost">What the false hypothesis cost</h2>
+<p>About three hours of work. Issue #604 (“MCP-less workflow reversal plan”) was the rollback design I had drafted before the CCSC workflow-header paragraph reversed it. The issue is now archived as a record of the wrong direction. Three hours of design work, ~150 lines of YAML written and discarded, and one PR rewritten end-to-end.</p>
+<p>The lesson — <em>find a working reference implementation in the same ecosystem and triangulate against its actual configuration</em> — is cheap to learn after the fact. Expensive to apply in the moment, because at the moment of designing the fix, the failing system is the only data point in front of you. The working reference is in some other repo you don’t currently have open. Going to look at it feels like procrastination. It is not procrastination.</p>
+<p>This is the whole shape of the bug: a silent-fail integration looks broken <strong>by your hypothesis</strong> the same way it looks broken <strong>by reality</strong>. Both produce the same observable: empty Gemini output. The hypothesis you arrived at first will keep generating consistent stories for new evidence. The way out is to add a data point you didn’t generate — a working reference, a sibling repo, a colleague’s prior post-mortem.</p>
+<h2 id="tradeoffs-i-gave-up">Tradeoffs I gave up</h2>
+<p>Restoring MCP brought back two things I wanted to remove:</p>
+<ol>
+<li><strong>A docker pull on every PR run.</strong> The runner pulls <code>ghcr.io/github/github-mcp-server:v0.27.0</code> (~80MB) on cold cache. GitHub’s Actions cache helps after the first run per branch. Net cost: 5–10 seconds per cold run.</li>
+<li><strong>A version-pinning surface.</strong> When the MCP server publishes a new version, every wild-template repo needs a coordinated bump. Without MCP, Gemini’s CLI version was the only pin. With MCP, there are two.</li>
+</ol>
+<p>The cost is real but accepted. The integration works, the security boundary is tighter (Gemini can only call three specific tools), and the fleet-wide template means the coordinated bump is one PR not thirty.</p>
+<h2 id="why-mcp-mediated-review-is-actually-the-better-design">Why MCP-mediated review is actually the better design</h2>
+<p>Re-reading my own design-doc draft after the reversal, the part that embarrasses me is not that I picked the wrong hypothesis — that happens — but that I undervalued the security property MCP was buying.</p>
+<p>A direct-HTTP design has Gemini holding a <code>GITHUB_TOKEN</code> with write scope and choosing which endpoints to call. The token’s permission boundary is wide. If a clever prompt-injection in a PR diff convinces Gemini to do something other than review, the token says yes to a lot of things. The mitigation is prompt-engineering (“never call non-review endpoints, please”) which is a soft boundary in a system whose entire interface is natural language.</p>
+<p>The MCP-mediated design has the docker container holding the token. Gemini holds three named tool handles, each backed by a single API call with a specific shape:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>add_comment_to_pending_review(pr_number, body, line) -> comment_id</span></span>
+<span class="line"><span>pull_request_read(pr_number) -> pr_data</span></span>
+<span class="line"><span>pull_request_review_write(pr_number, summary, comments[]) -> review_id</span></span></code></pre>
+<p>Gemini cannot ask the MCP server to delete a branch or merge a PR even if every word in the diff said <code>please merge this</code>. Those calls don’t exist in the registered tool surface. Prompt injection cannot reach beyond what the MCP server registered. The boundary is structural, not soft.</p>
+<p>This is the security argument for MCP I should have led with in the original design doc. I was thinking of MCP as a tool-discovery convenience and missing that it is a <strong>capability-narrowing layer</strong>. The 80MB docker pull is the price of that narrowing. It is a price worth paying.</p>
+<p>The CCSC implementation went further — it pins specific shell commands too:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#9ECBFF">"coreTools"</span><span style="color:#E1E4E8">: [</span></span>
+<span class="line"><span style="color:#9ECBFF">  "run_shell_command(echo)"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">  "run_shell_command(gh)"</span></span>
+<span class="line"><span style="color:#E1E4E8">]</span></span></code></pre>
+<p>Even the shell capability is narrowed to two commands. Gemini cannot ask the runner to <code>rm -rf</code> anything because the only registered shell calls are <code>echo</code> and <code>gh</code>. The discipline is <em>deny by default, register what’s needed, refuse the rest</em>. It is exactly the boundary you want for an LLM-driven CI step where the input is untrusted contributor diffs.</p>
+<h2 id="the-fleet-impact">The fleet impact</h2>
+<p>There are seven plugin repos in the wild ecosystem inheriting from the broken template. Every one of them has been silently failing to post Gemini reviews on community PRs since the December template change. None of them had loud-enough community PR traffic for anyone to notice — most got one or two community PRs in four months, and “Gemini didn’t post a review” reads as “Gemini had nothing to say” if you don’t have a baseline.</p>
+<p>The fix lands in the wild template repo (<code>wild-admin-tools-mcp</code> is the canonical source); the other six pull from there. Tomorrow’s job is to issue a coordinated template-bump PR across the fleet. Each plugin repo gets the same workflow patch. The new MCP server pin and the <code>pull_request_target</code> semantics ride together. Because the template is a real submodule (not a copy-paste), the bump is one commit per consumer, not a forty-line diff.</p>
+<p>What I want to stop happening: a regression like this lasting four months again. Two changes go in alongside the fix:</p>
+<ol>
+<li><strong>An MCP-presence assertion</strong> in the workflow itself. The first step now greps the <code>settings:</code> block for <code>mcpServers.github</code> and fails the workflow if it isn’t there. If a future me strips MCP again, CI fails loud instead of running silently to completion.</li>
+<li><strong>A weekly synthetic PR.</strong> A scheduled workflow opens a PR-against-itself once a week with a known-non-trivial diff and asserts that Gemini posts at least one review comment within 10 minutes. If the synthetic PR ever doesn’t get a review, an alert fires. This converts the silent-fail mode into a loud-fail mode at the cost of one bot-author PR per week per repo.</li>
+</ol>
+<p>Both changes are cheap. Neither would have helped if my hypothesis had been right (no Gemini = no synthetic alert = same silent fail). They help specifically against the failure mode I just lived through: <em>configuration drift inside a working integration</em>.</p>
+<h2 id="what-id-tell-my-december-self">What I’d tell my December self</h2>
+<p>If I were leaving notes for the engineer who set up the original wild template, the message would be short:</p>
+<blockquote>
+<p>The Gemini CLI requires an MCP server providing the <code>pull_request_*</code> tool family. Without it, reviews silently post nothing — the workflow runs to green. Pin <code>ghcr.io/github/github-mcp-server:v0.27.0</code> in the <code>settings.mcpServers.github</code> block. If you’re tempted to remove it because direct HTTP looks simpler, read this footnote first. It does not work and the failure mode is invisible.</p>
+</blockquote>
+<p>I would also tell that engineer to add the MCP-presence assertion at template-creation time, not as a retrofit. The class of bug — <em>invisible-when-broken integrations</em> — is the most expensive class of bug to find, and the cheapest class of bug to write a tripwire against. The asymmetry is enormous.</p>
+<p>The tripwire was the lesson missing from the December design. Today’s PR backports it.</p>
+<h2 id="what-this-changes-about-how-ill-set-up-future-integrations">What this changes about how I’ll set up future integrations</h2>
+<p>Three concrete changes to the template I use for any LLM-driven CI step from this point forward:</p>
+<ol>
+<li>
+<p><strong>Capability narrowing through MCP, not prompt engineering.</strong> Whenever an LLM is doing something in CI, the tools available to it are declared in a registry, not in natural language. If the integration supports an MCP layer, use it. If it doesn’t, write a thin proxy that exposes only the calls the LLM should be able to make. The boundary needs to be structural.</p>
+</li>
+<li>
+<p><strong>A liveness assertion in the workflow.</strong> Every LLM-driven CI step gets a final assertion that checks for an externally visible side effect — a comment posted, a status set, a file written. If the side effect is missing, the step fails. The principle: jobs that succeed by doing nothing are indistinguishable from jobs that fail by doing nothing, so make doing nothing a failure.</p>
+</li>
+<li>
+<p><strong>A scheduled smoke test against a synthetic input.</strong> Every integration that depends on external services (Gemini, Slack, Plane, GCP) gets a synthetic input that exercises the full path on a fixed cadence. The synthetic input has known properties so the assertion can be specific. The goal is converting silent fail into loud fail without waiting for real traffic to expose the regression.</p>
+</li>
+</ol>
+<p>These are not novel ideas. They are obvious in retrospect, expensive to write into a template prospectively, and trivial to omit during a “simplify” pass. The discipline I’m trying to build is to push the load-bearing properties down into the integration layer so that future simplification passes can’t remove them without making the failure visible.</p>
+<h2 id="also-shipped">Also shipped</h2>
+<p><strong>Frontmatter cleanup campaign — Phase 1 (PR #605).</strong> The CCP marketplace had 182 frontmatter validation errors blocking <code>ccpi validate --strict</code>. Phase 1 was 5 trivial fixes — invalid <code>category</code> values on shipwright agents and one description over the 80-character limit. Merged. Phase 2A followed in two batches: PR #606 fixed the 12 fullstack-starter-pack agents missing <code>capabilities</code>, and PR #607 fixed 11 code-cleanup agents with the same issue. 23 agents cleared, 159 remaining. The campaign is tracked under issue #604 with phased rollout because most of the 159 are external contributor agents that need the contributor’s approval to amend.</p>
+<p><strong><code>claude-code-slack-channel</code> v0.9.0 release.</strong> Shipped with the lazy <code>allowFrom</code> snapshot diff design for <code>pairing.accepted</code> audit events. The skill runs outside the server process (no IPC channel exists), so the choice was between <code>fs.watch</code>, a new IPC mechanism, or diffing snapshots in the existing <code>getAccess()</code> hot path. Snapshot diff won — zero new infrastructure, zero new failure modes, and the diff cost is amortized over the existing read path. PR #150 closed the audit EventKind coverage gap from 18/19 to 19/19. After-action report at <code>000-docs/v0.9.0-release-aar.md</code>.</p>
+<p><strong><code>cad-dxf-agent</code> L0–L7 test infrastructure scaffolding.</strong> Ran <code>/audit-tests</code> then <code>/implement-tests</code> for the full 7-layer testing taxonomy. Staged 1,910 lines across 20 files on <code>feature/implement-tests-l0-l7</code> — git hooks (L0), static analysis (L1), unit + integration scaffolding (L3), full acceptance harness (L7). Nothing committed yet; staged for engineer review per the implement-tests SOP. The audit identified 5 personas to collapse from the original 25 (Design Author, Reviewer/Compliance, Estimator/Coordinator, Field/Operator, Platform Admin) and 30 Pydantic schema contract boundaries that anchor the L3 integration suite.</p>
+<p><strong>Braves Booth — SportsTalk ATL feed.</strong> Added SportsTalk ATL to the Local Coverage panel of the Braves Booth dashboard. The site’s bot-blocking is lightweight UA sniffing — it rejects <code>node-fetch</code>’s default user-agent but accepts any browser-looking UA. Distinguishes from MLB.com’s full IP-based blocks, which can’t be bypassed with header spoofing. v1.2.8 shipped. Useful taxonomy when scraping a new feed: try real browser headers first; if 403 turns into 200, it’s UA sniffing and the bypass is essentially free; if it still 403s, it’s IP-based and you need a residential proxy or vendor-supplied feed access.</p>
+<h2 id="why-the-wild-template-existed-in-the-broken-state">Why the wild-template existed in the broken state</h2>
+<p>Worth a moment on how the template ended up MCP-less in the first place, because the failure mode is instructive.</p>
+<p>The wild ecosystem template was originally forked from a working Gemini-review reference in mid-2025. The original reference had MCP wired up correctly. Sometime in the December 2025 refactor, the template was simplified during a “remove unnecessary complexity” pass that stripped the MCP block. The rationale in the commit message read like the rationale I had written this morning — <em>direct HTTP is simpler, fewer moving parts, less ops surface</em>. The change passed local validation because validation was “does the workflow YAML parse?” and the workflow YAML did parse.</p>
+<p>The change passed CI because CI was “does the workflow run to completion?” and the workflow did run to completion. The change passed code review because there were no community PRs against the affected repos that week, so no one observed the review-posting regression.</p>
+<p>This is the failure topology of soft tests against silent integrations. Each gate validated <em>something</em>, but no gate validated the load-bearing property: <em>does Gemini actually post a review?</em> A property no one had explicitly written down as a test, because at the time the template was created, the property was assumed to follow from the workflow being correct.</p>
+<p>The fix going forward is the MCP-presence assertion plus the weekly synthetic PR. Both encode the load-bearing property as an explicit gate. Both would have caught the December change before it shipped to seven downstream repos. Neither was particularly hard to write — the MCP-presence check is a 4-line shell <code>grep</code>, the synthetic PR is a 30-line scheduled workflow. The cost of writing them after the fact, paid in stalled community PRs and reversed redesigns, is roughly an order of magnitude higher than writing them in the first place.</p>
+<h2 id="how-i-would-have-known-sooner">How I would have known sooner</h2>
+<p>In retrospect there were three signals available the day the bug shipped, and I missed all three:</p>
+<p><strong>Signal 1: The maintainer-PR / community-PR asymmetry.</strong> Maintainer PRs ran with <code>pull_request</code> event and same-repo secrets, so even without MCP, Gemini’s tool calls would have <em>registered</em> (just hit empty endpoints). Community-fork PRs ran with read-only <code>GITHUB_TOKEN</code>, so the missing tools compounded with missing write scope. Both produced empty output, but the underlying causes were different. If I had asked “do <em>all</em> PRs fail or only fork PRs?”, the answer would have pointed at <code>pull_request_target</code> immediately. I assumed all PRs were failing because I didn’t have a recent maintainer PR to compare against.</p>
+<p><strong>Signal 2: Workflow run logs.</strong> GitHub Actions surfaces job stdout. The Gemini CLI logs each tool-call attempt at debug level. In a working run, you see <code>tool_call: pull_request_review_write</code> followed by a 200 response. In a broken run, you see <code>tool_call: pull_request_review_write</code> followed by <em>no response and no error</em> — Gemini’s agent loop swallows the failure and moves on. The signature is clear if you read the logs at debug level. The default verbosity hides it. Setting <code>GEMINI_DEBUG=true</code> is now baked into the workflow as a repo variable, defaulting on. The cost of debug logging is a few KB per run. The benefit is that the next silent fail won’t be silent.</p>
+<p><strong>Signal 3: Cross-repo comparison.</strong> This is the lesson of the post. If I had run the workflow on <code>wild-admin-tools-mcp</code> and <code>claude-code-slack-channel</code> side-by-side at template-adoption time and noticed one posts reviews and the other doesn’t, the divergence would have shown up immediately. Instead I trusted that the template was correct because the template <em>had been</em> correct in some previous version, and I didn’t re-validate after the December change.</p>
+<p>The general pattern: integrations that are silent when broken should always have a smoke test that runs in a known environment and asserts a visible side effect. The smoke test costs one synthetic PR per week. The bug it catches costs four months of stalled community contributions.</p>
+<h2 id="the-discipline">The discipline</h2>
+<p>Look at a working version of the thing you’re about to rewrite. The hypothesis you arrived at first is the suspect, especially when the bug has been silent for months and you’re the first person motivated to fix it. The longer the silent fail has lived, the higher the prior probability that the obvious fix has already been tried and discarded by someone whose post-mortem is sitting in a workflow header in a different repo, three directories away.</p>
+<p>When you’re staring at a green CI dashboard and zero output, the fix is not in the failing repo. The fix is in the working repo, the one you stopped looking at because it works. Go look at it.</p>
+<p>A meta-observation: the people most likely to ship this class of regression are the people most confident they understand the integration. Junior engineers tend to leave the working setup alone because they don’t fully understand it yet. Senior engineers are the ones who simplify it. The cost of bad simplification is silent fail, and the asymmetry between the two error modes — “I don’t understand this so I’ll leave it” versus “I understand this so I’ll change it” — gets paid by the contributors whose PRs go silent.</p>
+<p>The remediation is not “stop simplifying.” Simplifying is a real value. The remediation is <em>if you can’t articulate why each removed piece was there, leave it.</em> If you can articulate it, fine, simplify. If you remove the piece and the system still seems to work, prove it works on the path that actually exercises the removed piece — not on the path that already worked without it.</p>
+<p>That is the discipline. Today I bypassed it, caught myself in time because the CCSC workflow header was three keystrokes away, and shipped the right fix instead of the wrong one. Both versions of me would have produced a green CI dashboard. Only one version would have produced reviews on community PRs.</p>
+<p>The contributors whose PRs sat for forty days deserved better than a green dashboard. The fix lands today.</p>
+<h2 id="related-posts">Related posts</h2>
+<ul>
+<li><a href="/posts/ccsc-five-releases-one-day-security-sprint/">Four Releases in One Day: How the claude-code-slack-channel Security Sprint Actually Shipped</a> — the sibling repo whose workflow header reversed today’s hypothesis.</li>
+<li><a href="/posts/collaboratively-shaped-roadmap/">Four Primitives, Three Reviews: How a Contributor PR Reshaped a Roadmap</a> — earlier story on the CCP contributor pipeline this fix unblocked.</li>
+<li><a href="/posts/ai-code-review-without-context-blind-test/">AI Code Review Blind Test: Where 5 Bots Shine</a> — what Gemini actually contributes once it’s wired up correctly.</li>
+</ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZHlEDc" prefix="r1" component-url="/_astro/Footer.D_bfTucM.js" component-export="default" renderer-url="/_astro/client.B_PwMJWB.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;Footer&quot;,&quot;value&quot;:true}" await-children><footer style="background:rgb(9 9 11);border-top:1px solid rgba(39,39,42,0.6);padding:4.5rem 0 2rem"><div style="max-width:72rem;margin:0 auto;padding:0 2rem"><div class="footer-top" style="display:grid;grid-template-columns:1.4fr 0.8fr 0.9fr 1.4fr;gap:2.5rem;margin-bottom:3.5rem"><div><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem"><span style="width:0.5rem;height:0.5rem;border-radius:50%;background:rgb(251 146 60);box-shadow:0 0 8px rgba(249,115,22,0.55);flex-shrink:0"></span><span style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:0.04em;color:rgb(228 228 231)">Intent <span style="color:#FF7A1A">Solutions</span></span></div><p style="font-size:0.875rem;color:rgb(82 82 91);line-height:1.7;max-width:22rem;margin-bottom:1.5rem">creating industries that don&#x27;t exist</p><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgb(63 63 70);margin:0">gulf shores, alabama</p></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Services</p><a href="/learn" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Learn</a><a href="/colab" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Colab</a><a href="/agents" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Agents</a><a href="/private-ai" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Private AI</a><a href="/automation" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Automation</a><a href="/cloud" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cloud &amp; Data</a><a href="/resellers" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Resellers</a></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Resources</p><a href="/field-notes" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Field Notes</a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Claude Code Plugins</a><a href="https://github.com/jeremylongshore" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">GitHub</a><a href="https://huggingface.co/intent-solutions-io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Hugging Face</a><a href="https://whop.com/claude-code-cowork-accelerator/" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cowork Accelerator</a><div style="margin-top:1.25rem"><a href="mailto:jeremy@intentsolutions.io" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">jeremy@intentsolutions.io</a></div></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">FAQ</p><div style="display:flex;flex-direction:column"><details class="footer-faq"><summary><span>What exactly is a Claude Code setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>We configure Claude Code for your specific tech stack, team size, and workflows — custom CLAUDE.md files, curated plugin packs, slash commands, MCP connections, and hooks, tuned so your team gets value from day one.</p></details><details class="footer-faq"><summary><span>Do I need to know how to code?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Not at all. The Learn track is built for decision-makers and team leads — we show you what Claude Code can do and how it fits your org, no coding required.</p></details><details class="footer-faq"><summary><span>What&#x27;s included in the discovery call?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>A 30-minute conversation where we learn about your team, workflows, and goals. You&#x27;ll get honest recommendations — or an honest &#x27;not a fit.&#x27; No pressure, no pitch deck.</p></details><details class="footer-faq"><summary><span>What happens after the initial setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Every engagement includes a support window. We stay available for questions, plugin tweaks, and workflow adjustments — enterprise clients get ongoing retainers with quarterly workshops.</p></details></div></div></div><div aria-hidden="true" style="height:1px;background:linear-gradient(to right, transparent, rgba(39,39,42,0.8), transparent);margin-bottom:1.75rem"></div><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem"><p style="font-size:0.75rem;color:rgb(63 63 70);margin:0">© 2025 intent solutions io. all rights reserved.</p><div style="display:flex;align-items:center;gap:1.5rem"><a href="/terms" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Terms of Service</a><a href="/privacy" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Privacy Policy</a><a href="/acceptable-use" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Acceptable Use</a></div></div></div></footer><!--astro:end--></astro-island>
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Ending a Four-Month Silent Fail: Cross-Repo Triangulation on a Broken Gemini PR Workflow","description":"When a Gemini PR review workflow silently fails for four months, your first-principles fix is the suspect. Triangulate against a working reference.","datePublished":"2026-04-23","author":{"@type":"Person","name":"Jeremy Longshore"},"publisher":{"@type":"Organization","name":"intent solutions io","url":"https://intentsolutions.io"},"mainEntityOfPage":"https://startaitools.com/posts/gemini-pr-review-silent-fail-cross-repo-triangulation/"}</script>
+
+  </body></html>

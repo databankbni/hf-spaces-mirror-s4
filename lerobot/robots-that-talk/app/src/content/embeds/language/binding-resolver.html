@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+  .brs { font-family: system-ui, sans-serif; color: #e8eaf0; max-width: 900px; margin: 0 auto; }
+  .brs * { box-sizing: border-box; }
+  .brs svg text { font-family: system-ui, sans-serif; }
+  .brs svg .track { fill: rgba(255,255,255,.04); fill: color-mix(in srgb, var(--text-color) 4%, transparent); }
+  .brs svg .segment-label { fill: var(--text-color); }
+  .brs svg .playhead { stroke: var(--text-color); }
+  .brs .prompt { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 2px 10px; color: #b8bccb; font-size: 12.5px; }
+  .brs .prompt strong { color: #e8eaf0; }
+  .brs button { border: 1px solid #2a2d3a; background: rgba(255,255,255,.04); color: #e8eaf0; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 12px; white-space: nowrap; }
+  .brs button:hover { border-color: #8b5cf6; }
+  .brs .controls { display: flex; align-items: center; gap: 12px; margin: 8px 2px 4px; }
+  .brs input[type=range] { flex: 1; accent-color: #8b5cf6; }
+  .brs .tnow { font-variant-numeric: tabular-nums; font-size: 12px; color: #8b8fa8; min-width: 52px; text-align: right; }
+  .brs .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .brs .bc { border: 1px solid #2a2d3a; border-left: 3px solid #8b8fa8; border-radius: 8px; padding: 9px 12px; background: rgba(255,255,255,.015); }
+  .brs .bc .q { font-family: ui-monospace, monospace; font-size: 11.5px; color: #b8bccb; padding-right: 72px; }
+  .brs .bc .r { font-size: 13px; margin-top: 6px; color: #e8eaf0; min-height: 19px; }
+  .brs .bc .r em { color: var(--muted-color); font-style: normal; }
+  .brs .bc .kind { font-size: 9.5px; text-transform: uppercase; letter-spacing: .04em; color: #8b8fa8; float: right; }
+  .brs:not(.revealed) .bc .r { color: #8b8fa8; font-size: 0; }
+  .brs:not(.revealed) .bc .r::before { content: "Your guess…"; font-size: 13px; }
+  @media (max-width: 620px) {
+    .brs .cards { grid-template-columns: 1fr; }
+    .brs .prompt { align-items: flex-start; }
+  }
+  [data-theme="light"] .brs { color: #1f2937; }
+  [data-theme="light"] .brs svg .track { fill: rgba(0,0,0,.04); fill: color-mix(in srgb, var(--text-color) 4%, transparent); }
+  [data-theme="light"] .brs button { border-color: #e2e4e9; background: #fafbfc; color: #1f2937; }
+  [data-theme="light"] .brs .prompt, [data-theme="light"] .brs .tnow, [data-theme="light"] .brs .bc .kind { color: #6b7280; }
+  [data-theme="light"] .brs .prompt strong, [data-theme="light"] .brs .bc .r { color: #111827; }
+  [data-theme="light"] .brs .bc { border-color: #e2e4e9; background: #fafbfc; }
+  [data-theme="light"] .brs .bc .q { color: #4b5563; }
+</style>
+</head>
+<body>
+<div class="brs">
+  <div class="prompt">
+    <span><strong>Pause and predict.</strong> At the selected frame, what should each resolver return?</span>
+    <button data-reveal>Reveal answers</button>
+  </div>
+  <svg data-svg style="width:100%;display:block"></svg>
+  <div class="controls">
+    <button data-play>&#9654; Play</button>
+    <input type="range" data-scrub min="0" max="1000" value="500"/>
+    <span class="tnow" data-tnow>15.0s</span>
+  </div>
+  <div class="cards">
+    <div class="bc" data-card="active" style="border-left-color:#8b5cf6">
+      <span class="kind">current state</span>
+      <div class="q">active_at(t, style=subtask)</div>
+      <div class="r" data-answer="active"></div>
+    </div>
+    <div class="bc" data-card="prev" style="border-left-color:#6366f1">
+      <span class="kind">previous transition</span>
+      <div class="q">nth_prev(style=subtask, offset=1)</div>
+      <div class="r" data-answer="prev"></div>
+    </div>
+    <div class="bc" data-card="memory" style="border-left-color:#f59e0b">
+      <span class="kind">previous transition</span>
+      <div class="q">nth_prev(style=memory, offset=1)</div>
+      <div class="r" data-answer="memory"></div>
+    </div>
+    <div class="bc" data-card="event" style="border-left-color:#ec4899">
+      <span class="kind">exact frame only</span>
+      <div class="q">emitted_at(t, style=interjection)</div>
+      <div class="r" data-answer="event"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var root = document.querySelector('.brs:not([data-init])') || document.querySelector('.brs');
+  if(!root || root.dataset.init) return; root.dataset.init = '1';
+  var ns = 'http://www.w3.org/2000/svg';
+  var T = 30;
+  var colors = {subtask:'#8b5cf6', prev:'#6366f1', memory:'#f59e0b', event:'#ec4899'};
+  var subtasks = [
+    {t0:0, t1:6, v:'go to the counter'},
+    {t0:6, t1:13, v:'pick up the kettle'},
+    {t0:13, t1:21, v:'place kettle on burner'},
+    {t0:21, t1:27, v:'turn the burner on'},
+    {t0:27, t1:30, v:'task complete'}
+  ];
+  var memories = [
+    {t:0, v:'(empty)'},
+    {t:6, v:'I went to the counter.'},
+    {t:13, v:'I picked up the kettle.'},
+    {t:21, v:'I placed the kettle on the burner.'}
+  ];
+  var events = [
+    {t:12, v:'User: actually, use the front burner.'}
+  ];
+  var svg = root.querySelector('[data-svg]');
+  var scrub = root.querySelector('[data-scrub]');
+  var timeLabel = root.querySelector('[data-tnow]');
+  var playButton = root.querySelector('[data-play]');
+  var revealButton = root.querySelector('[data-reveal]');
+  var answers = {};
+  root.querySelectorAll('[data-answer]').forEach(function(el){ answers[el.dataset.answer] = el; });
+  var margin = {l:74, r:14, t:8, b:24}, laneH = 28, laneGap = 10;
+  var width, innerWidth, height, x, overlay, playhead;
+
+  function element(name, attrs){
+    var node = document.createElementNS(ns, name);
+    for(var key in attrs) node.setAttribute(key, attrs[key]);
+    return node;
+  }
+  function activeIndex(items, t, key){
+    var index = 0;
+    for(var i=0;i<items.length;i++) if(items[i][key] <= t) index = i;
+    return index;
+  }
+  function addLane(name, y, color, segments){
+    var label = element('text',{x:margin.l-10,y:y+laneH/2+4,'text-anchor':'end',fill:color,'font-size':11.5,'font-weight':600});
+    label.textContent = name; svg.appendChild(label);
+    svg.appendChild(element('rect',{x:margin.l,y:y,width:innerWidth,height:laneH,rx:5,class:'track'}));
+    segments.forEach(function(segment){
+      var start = x(segment.t0), segmentWidth = x(segment.t1)-start-2;
+      svg.appendChild(element('rect',{x:start+1,y:y+3,width:Math.max(2,segmentWidth),height:laneH-6,rx:4,fill:color,'fill-opacity':.2,stroke:color,'stroke-opacity':.45}));
+      if(segmentWidth > 46){
+        var max = Math.max(3, Math.floor((segmentWidth-12)/6.2));
+        var text = segment.v.length > max ? segment.v.slice(0,max-1).trimEnd()+'\u2026' : segment.v;
+        var value = element('text',{x:start+7,y:y+laneH/2+4,class:'segment-label','font-size':10.5});
+        value.textContent = text; svg.appendChild(value);
+      }
+    });
+  }
+  function memorySegments(){
+    return memories.map(function(memory, index){
+      return {t0:memory.t, t1:index+1 < memories.length ? memories[index+1].t : T, v:memory.v};
+    });
+  }
+  function build(){
+    width = Math.max(320, svg.parentElement.clientWidth || 700);
+    innerWidth = width-margin.l-margin.r;
+    x = function(t){ return margin.l+(t/T)*innerWidth; };
+    var eventY = margin.t+2*(laneH+laneGap);
+    height = eventY+laneH+margin.b+6;
+    svg.setAttribute('width',width); svg.setAttribute('height',height); svg.setAttribute('viewBox','0 0 '+width+' '+height);
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    for(var second=0;second<=T;second+=5){
+      svg.appendChild(element('line',{x1:x(second),x2:x(second),y1:margin.t,y2:eventY+laneH,stroke:'var(--grid-color)','stroke-width':1}));
+      var tick = element('text',{x:x(second),y:height-8,'text-anchor':'middle',fill:'var(--muted-color)','font-size':10.5});
+      tick.textContent=second+'s'; svg.appendChild(tick);
+    }
+    addLane('subtask', margin.t, colors.subtask, subtasks);
+    addLane('memory', margin.t+laneH+laneGap, colors.memory, memorySegments());
+    var eventLabel = element('text',{x:margin.l-10,y:eventY+laneH/2+4,'text-anchor':'end',fill:colors.event,'font-size':11.5,'font-weight':600});
+    eventLabel.textContent='events'; svg.appendChild(eventLabel);
+    svg.appendChild(element('rect',{x:margin.l,y:eventY,width:innerWidth,height:laneH,rx:5,class:'track'}));
+    events.forEach(function(event){
+      var eventX=x(event.t);
+      svg.appendChild(element('line',{x1:eventX,x2:eventX,y1:eventY+3,y2:eventY+laneH-3,stroke:colors.event,'stroke-width':2}));
+      svg.appendChild(element('circle',{cx:eventX,cy:eventY+laneH/2,r:5,fill:colors.event}));
+      var eventText=element('text',{x:eventX+7,y:eventY+laneH/2+4,fill:colors.event,'font-size':10.5,'font-weight':600});
+      eventText.textContent='interjection'; svg.appendChild(eventText);
+    });
+    overlay=element('g',{}); svg.appendChild(overlay);
+    playhead=element('line',{x1:0,x2:0,y1:margin.t-2,y2:eventY+laneH+4,class:'playhead','stroke-width':1.5});
+    svg.appendChild(playhead);
+    render();
+  }
+  function outline(y, start, end, color){
+    overlay.appendChild(element('rect',{x:x(start)+1,y:y+3,width:Math.max(2,x(end)-x(start)-2),height:laneH-6,rx:4,fill:color,'fill-opacity':.12,stroke:color,'stroke-width':2.5}));
+  }
+  function render(){
+    var t=(+scrub.value/1000)*T;
+    timeLabel.textContent=t.toFixed(1)+'s';
+    playhead.setAttribute('x1',x(t)); playhead.setAttribute('x2',x(t));
+    while(overlay.firstChild) overlay.removeChild(overlay.firstChild);
+    var subtaskIndex=activeIndex(subtasks,t,'t0');
+    var memoryIndex=activeIndex(memories,t,'t');
+    outline(margin.t,subtasks[subtaskIndex].t0,subtasks[subtaskIndex].t1,colors.subtask);
+    if(subtaskIndex>0) outline(margin.t,subtasks[subtaskIndex-1].t0,subtasks[subtaskIndex-1].t1,colors.prev);
+    if(memoryIndex>0){
+      var previousMemory=memories[memoryIndex-1];
+      var previousMemoryEnd=memories[memoryIndex].t;
+      outline(margin.t+laneH+laneGap,previousMemory.t,previousMemoryEnd,colors.memory);
+    }
+    var event=events.find(function(item){ return Math.abs(item.t-t)<.5; });
+    answers.active.textContent=subtasks[subtaskIndex].v;
+    answers.prev.innerHTML=subtaskIndex>0 ? subtasks[subtaskIndex-1].v : '<em>None · no earlier subtask</em>';
+    answers.memory.innerHTML=memoryIndex>0 ? memories[memoryIndex-1].v : '<em>None · no earlier memory</em>';
+    answers.event.innerHTML=event ? event.v : '<em>None · no event on this exact frame</em>';
+    root.classList.remove('revealed');
+    revealButton.textContent='Reveal answers';
+  }
+  function toggleAnswers(){
+    var revealed=root.classList.toggle('revealed');
+    revealButton.textContent=revealed ? 'Hide answers' : 'Reveal answers';
+  }
+
+  scrub.addEventListener('input',render);
+  revealButton.addEventListener('click',toggleAnswers);
+  var playing=false, frame=null, last=null;
+  function tick(now){
+    if(!playing) return;
+    if(last===null) last=now;
+    var value=+scrub.value+((now-last)/1000)*(1000/T);
+    last=now;
+    if(value>=1000) value=0;
+    scrub.value=value; render(); frame=requestAnimationFrame(tick);
+  }
+  playButton.addEventListener('click',function(){
+    playing=!playing; last=null;
+    playButton.innerHTML=playing?'&#10074;&#10074; Pause':'&#9654; Play';
+    if(playing) frame=requestAnimationFrame(tick); else if(frame) cancelAnimationFrame(frame);
+  });
+  build();
+  var resizeTimer;
+  window.addEventListener('resize',function(){ clearTimeout(resizeTimer); resizeTimer=setTimeout(build,150); });
+})();
+</script>
+</body>
+</html>

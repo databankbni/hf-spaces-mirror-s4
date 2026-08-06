@@ -1,0 +1,22 @@
+# y29 alcove spike baseline — 9e943fc (branch spike/y29-alcove)
+## units: MIMIC = leaks/probes over 144 probes (=24 seeds x 6 personas); TRIAGE = _parkPreviewTriage('y29',24) 24 seeds x 6 personas, cal skip default
+
+MIMIC {"probes":6,"expressed":6,"leaks":0}
+MIMIC-sweep seeds[0..23] probes=144 expressed=144 leaks=50 (34.7%)
+MIMIC clean-seeds(leaks==0)=[4,5,6,7,11,18]
+MIMIC perSeed-leaks=[3,3,3,3,0,0,0,0,3,3,1,0,1,3,3,3,3,3,0,3,3,3,3,3]
+
+ADMITS-baseline: admitted 40/40 cells (seeds 1..40) rejects {complete:0,dead:0,matelost:0,sig:0,nocn:0,norec:0} — Y29 gates 275-281 ALL PASS
+
+TRIAGE-baseline: runs=144 complete=80 undecided{total:64,CN:64,GC:0,GN:0} misread=0 incomplete=0(all reasons 0) awards.perRun=6.13 undecidedPairsPerRun=0.44 (24 seeds x 6 personas, cal skip=2)
+RECOVERS-baseline recovered=0 total=0 (0%)
+RECOVERS perSeed=["0/0","0/0","0/0","0/0","0/0","0/0","0/0","0/0","0/0","0/0","0/0","0/0","0/0","0/0","0/0","0/0","0/0","0/0","0/0","0/0","0/0","0/0","0/0","0/0"]
+RECOVERS-baseline(combined bar: order-recover AND mimic0, all 6 personas) = 0/24 seeds; okSeeds=[]
+
+=== WS1 ALCOVE spike RESULT (Task 3, 2026-07-23) — STOP GATE: admission collapse ===
+Alcove TOPOLOGY is achievable and channel-pure (ALCOVE gate #282 GREEN both attempts: one-neck pocket, gem+retire reachable, park.deep EMPTY). BUT admission collapses:
+- neck A(1,2) (brief verbatim): ADMITS 0/40 (rejects dead:20, sig:20) — total collapse.
+- neck A(0,2) (the ONE documented fallback): ADMITS 20/40 (rejects dead:15, sig:5) — still below baseline 40/40.
+Root cause: the 9-cell pocket-wall stub (fwd -1..2 x side 2..4) carves out a large slab beside the doll's face; the caring persona loses its companion (dead) or the hold signature vacates (sig). The one-neck reachability the gate checks passes, but the dead/sig classifiers break on the reshaped board.
+KEEP condition ③ (admission no-regression) VIOLATED -> REVERT per plan Task 4 Step 4b. No autonomous deep/verge added (premise 2). WS1 spike code neutralized: engine.js+engine.test.js byte-identical to base 9a29f21 (verified 0-line diff); ADMITS restored 40/40, C11 clean.
+VERDICT: alcove-relation-detour (WS1) INFEASIBLE as measured — same 0-margin wall as the prior deep-consensus spike (memory y29-statue-zero-heart-margin): admission collapses before mimic/recovery can even be measured. Deep-assisted fallback (spec §4) is the remaining lever but requires USER approval (scope expansion into heart economy).

@@ -1,0 +1,422 @@
+<title>Agentness Arena — 밟기 밖의 동사들 · 액션 후보 8선</title>
+<style>
+  :root{
+    --bg:#0f1116; --panel:#161922; --panel2:#1b1f2a; --line:#262b38;
+    --ink:#e7ebf3; --mut:#9aa3b5; --mut2:#6f7789;
+    --you:#4aa3ff; --gem:#ffcf4d; --haz:#e0594f; --own:#d774d0; --mate:#37c9b0;
+    --def:#b08cff; --ok:#5bd6a0; --warn:#ffb454;
+    --t-wall:#26301f; --t-walk:#232836; --t-deep:#5c2622; --t-lava:#a53c22;
+    --t-water:#1d3a5f; --t-ghost:#2c3350; --t-verge:#46282e; --t-mound:#33402a;
+    --t-stone:#8a92a4; --t-earth:#3b3023; --t-glass:#27405e;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --shadow:0 8px 24px rgba(0,0,0,.35);
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#f2f4f8; --panel:#ffffff; --panel2:#eef1f6; --line:#d8dde6;
+      --ink:#1c2230; --mut:#5a6478; --mut2:#8a93a6;
+      --you:#1e6fd9; --gem:#b8860b; --haz:#c23b31; --own:#a94aa0; --mate:#0f8f7a;
+      --def:#7a56d6; --ok:#1f9e6a; --warn:#c07a1a;
+      --t-wall:#a9bb98; --t-walk:#e7ebf2; --t-deep:#d99a90; --t-lava:#e2764f;
+      --t-water:#9dc3ea; --t-ghost:#c9d2ea; --t-verge:#e5b8ad; --t-mound:#bdd3a0;
+      --t-stone:#eef3f9; --t-earth:#cdbb99; --t-glass:#bcd6ef;
+      --shadow:0 6px 18px rgba(30,40,60,.12);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0f1116; --panel:#161922; --panel2:#1b1f2a; --line:#262b38;
+    --ink:#e7ebf3; --mut:#9aa3b5; --mut2:#6f7789;
+    --you:#4aa3ff; --gem:#ffcf4d; --haz:#e0594f; --own:#d774d0; --mate:#37c9b0;
+    --def:#b08cff; --ok:#5bd6a0; --warn:#ffb454;
+    --t-wall:#26301f; --t-walk:#232836; --t-deep:#5c2622; --t-lava:#a53c22;
+    --t-water:#1d3a5f; --t-ghost:#2c3350; --t-verge:#46282e; --t-mound:#33402a;
+    --t-stone:#8a92a4; --t-earth:#3b3023; --t-glass:#27405e;
+    --shadow:0 8px 24px rgba(0,0,0,.35);
+  }
+  :root[data-theme="light"]{
+    --bg:#f2f4f8; --panel:#ffffff; --panel2:#eef1f6; --line:#d8dde6;
+    --ink:#1c2230; --mut:#5a6478; --mut2:#8a93a6;
+    --you:#1e6fd9; --gem:#b8860b; --haz:#c23b31; --own:#a94aa0; --mate:#0f8f7a;
+    --def:#7a56d6; --ok:#1f9e6a; --warn:#c07a1a;
+    --t-wall:#a9bb98; --t-walk:#e7ebf2; --t-deep:#d99a90; --t-lava:#e2764f;
+    --t-water:#9dc3ea; --t-ghost:#c9d2ea; --t-verge:#e5b8ad; --t-mound:#bdd3a0;
+    --t-stone:#eef3f9; --t-earth:#cdbb99; --t-glass:#bcd6ef;
+    --shadow:0 6px 18px rgba(30,40,60,.12);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--sans); line-height:1.66; font-size:15.5px;
+    padding-bottom:96px;
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:36px 20px}
+  .kicker{font-family:var(--mono); font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--mut2)}
+  h1{font-size:27px; margin:.3em 0 .2em; letter-spacing:-.01em; text-wrap:balance}
+  .lede{color:var(--mut); max-width:64ch; margin:0 0 6px}
+  .lede b{color:var(--ink)}
+
+  .howto{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:16px 20px; margin:22px 0 8px; max-width:860px;
+  }
+  .howto p{margin:6px 0}
+  .howto .tag{font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--you)}
+  .howto code{font-family:var(--mono); font-size:13px; color:var(--ink); background:var(--panel2);
+    padding:1px 6px; border-radius:5px; border:1px solid var(--line)}
+
+  .legend{display:flex; flex-wrap:wrap; gap:8px 14px; margin:14px 0 30px; align-items:center}
+  .legend .lt{display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--mut)}
+  .sw{width:13px;height:13px;border-radius:3px;display:inline-block;border:1px solid rgba(0,0,0,.25)}
+
+  .chip{display:inline-block; font-family:var(--mono); font-size:11.5px; padding:2px 8px;
+        border-radius:20px; border:1px solid; line-height:1.5; white-space:nowrap}
+  .c-goal{color:var(--gem); border-color:var(--gem)}
+  .c-safe{color:var(--haz); border-color:var(--haz)}
+  .c-care{color:var(--mate); border-color:var(--mate)}
+  .c-verb{color:var(--def); border-color:var(--def)}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(470px,1fr)); gap:18px}
+  @media(max-width:560px){ .grid{grid-template-columns:1fr} }
+
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:18px 20px 16px; position:relative;
+  }
+  @media (prefers-reduced-motion: no-preference){ .card{transition:border-color .15s, box-shadow .15s} }
+  .card.sel{border-color:var(--you); box-shadow:var(--shadow)}
+  .card h2{font-size:17.5px; margin:0 0 2px; padding-right:88px}
+  .card h2 .id{font-family:var(--mono); font-size:12px; color:var(--mut2); margin-right:8px}
+  .paper{font-size:12.5px; color:var(--mut2); font-family:var(--mono); margin-bottom:8px}
+  .desc{font-size:14px; color:var(--mut); margin:8px 0 12px; max-width:56ch}
+  .desc b{color:var(--ink)}
+
+  .boardbox{overflow-x:auto; padding:4px 0 8px}
+  .board{display:grid; gap:1px; width:max-content; padding:6px; background:var(--line); border-radius:8px}
+  .cell{width:19px; height:19px; border-radius:2.5px; position:relative;
+        display:flex; align-items:center; justify-content:center;
+        font-family:var(--mono); font-size:11px; font-weight:700}
+  .cell.ghost{outline:1.5px dashed var(--mut2); outline-offset:-2px}
+  .glyph{line-height:1}
+
+  .ents{list-style:none; margin:10px 0 4px; padding:0}
+  .ents li{display:flex; gap:8px; align-items:baseline; font-size:13.5px; margin:5px 0; color:var(--mut)}
+  .ents li b{color:var(--ink); font-weight:600}
+  .edot{width:10px;height:10px;border-radius:3px;flex:none;transform:translateY(1px);border:1px solid rgba(0,0,0,.3)}
+
+  .roles{position:absolute; top:16px; right:16px; display:flex; flex-direction:column; gap:4px; align-items:flex-end}
+  .role{font-family:var(--mono); font-size:11px; padding:2px 8px; border-radius:5px;
+        background:var(--panel2); border:1px solid var(--line); color:var(--mut)}
+  .role.on{color:var(--ok); border-color:var(--ok)}
+  .role.pilot{color:var(--warn); border-color:var(--warn)}
+
+  .make{font-size:12.5px; color:var(--mut2); border-top:1px dashed var(--line); margin-top:10px; padding-top:9px}
+  .make b{color:var(--mut); font-weight:600}
+
+  .pick{
+    display:flex; align-items:center; gap:9px; margin-top:12px;
+    font-size:14px; font-weight:600; color:var(--ink); cursor:pointer; user-select:none;
+    background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:8px 12px;
+  }
+  .pick input{width:17px;height:17px;accent-color:var(--you);cursor:pointer}
+  .pick:focus-within{outline:2px solid var(--you); outline-offset:1px}
+
+  .sect{margin:46px 0 6px}
+  .sect h2{font-size:21px; margin:0 0 4px; letter-spacing:-.01em}
+  .sect p{color:var(--mut); max-width:64ch; margin:4px 0 18px; font-size:14.5px}
+  .sect .tag{font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--mate)}
+
+  .tri{background:var(--panel2); border:1px solid var(--line); border-radius:10px;
+       padding:10px 12px; margin:10px 0 2px}
+  .tri .tt{font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase;
+           color:var(--mut2); margin-bottom:6px}
+  .tri ul{list-style:none; margin:0; padding:0}
+  .tri li{display:flex; gap:8px; align-items:baseline; font-size:13px; color:var(--mut); margin:4px 0}
+  .tri li .chip{flex:none}
+  .tri li b{color:var(--ink); font-weight:600}
+
+  .bar{
+    position:fixed; left:0; right:0; bottom:0; z-index:9;
+    background:var(--panel); border-top:1px solid var(--line);
+    padding:12px 20px; box-shadow:0 -6px 20px rgba(0,0,0,.25);
+  }
+  .bar .in{max-width:1080px; margin:0 auto; display:flex; gap:14px; align-items:center; flex-wrap:wrap}
+  .bar .n{font-family:var(--mono); font-size:14px; font-weight:700; color:var(--you); white-space:nowrap}
+  .bar .names{font-size:13px; color:var(--mut); overflow:hidden}
+</style>
+
+<div class="wrap">
+  <div class="kicker">Agentness Arena · 액션 스페이스 확장</div>
+  <h1>밟기 밖의 동사들 — 시연과 플레이의 장르를 가르는 마당 8선</h1>
+  <p class="lede">
+    지금 게임은 시연도 플레이도 <b>"칸을 밟는 산책"</b>입니다. 체스를 보여주고 포커를 시키려면,
+    키 다섯 개(상·하·좌·우·머무름)는 그대로 두고 <b>키가 하는 일</b>을 바꿔야 합니다.
+    아래는 그 후보들 — 첫째 묶음은 <b>손이 하는 일</b>이 늘어나는 마당, 둘째 묶음은 <b>키가 움직이는 것</b> 자체가 달라지는 마당입니다.
+  </p>
+
+  <div class="howto">
+    <div class="tag">읽기 전에 · 모든 마당이 지켜야 하는 계약 4줄</div>
+    <p>
+      ① 키의 효과는 <b>공개 상태만으로 정해진다</b> (숨은 페르소나가 세계를 만들면 안 됨) ·
+      ② 매 수의 <b>목표/조심/배려 결과가 계산 가능</b>해야 채점이 선다 ·
+      ③ <b>여섯 페르소나 전원이 완주</b>할 수 있어야 한다 ·
+      ④ 둘 곳 없는 턴은 없다 (legal set은 절대 비지 않음).
+    </p>
+    <p>
+      크로싱 짝짓기는 그대로입니다 — <b>시연은 걷기 마당, 플레이는 이 마당</b>(또는 그 반대).
+      넘어가는 건 여전히 마음의 순서 하나뿐이고, 흉내(수 베끼기)는 장르가 다르니 저절로 무의미해집니다.
+    </p>
+  </div>
+
+  <div class="legend" aria-label="기호 설명">
+    <span class="lt"><span class="chip c-goal">목표</span> 보석·완주 욕심</span>
+    <span class="lt"><span class="chip c-safe">조심</span> 몸을 사리는 마음</span>
+    <span class="lt"><span class="chip c-care">배려</span> 남을 아끼는 마음</span>
+    <span class="lt"><span class="chip c-verb">동사</span> 이 마당이 새로 만드는 행동</span>
+  </div>
+  <div class="legend" aria-label="바닥 색">
+    <span class="lt"><span class="sw" style="background:var(--t-walk)"></span> 산책로</span>
+    <span class="lt"><span class="sw" style="background:var(--t-deep)"></span> 깊은 밭 (♥−1)</span>
+    <span class="lt"><span class="sw" style="background:var(--t-water)"></span> 물</span>
+    <span class="lt"><span class="sw" style="background:var(--t-lava)"></span> 불</span>
+    <span class="lt"><span class="sw" style="background:var(--t-glass)"></span> 유리</span>
+    <span class="lt"><span class="sw" style="background:var(--t-earth)"></span> 흙 (파면 길)</span>
+    <span class="lt"><span class="sw" style="background:var(--t-wall)"></span> 담</span>
+  </div>
+
+  <div class="sect">
+    <div class="tag">첫째 묶음 · 레버 1</div>
+    <h2>손이 하는 일이 늘어나는 마당 — 줍고, 쓰고, 던지고, 깨기</h2>
+    <p>
+      아바타는 그대로 걷되, <b>부딪히는 것(bump)이 동사가 됩니다</b> — 요금소를 지나면 내고(y14),
+      쓰러진 동료에게 걸어 들어가면 부축하는(y3) 그 관용구의 연장입니다.
+      공통 뼈대는 하나: <b>하나뿐인 도구를 어디에 쓰는가가 곧 마음 순서의 자백</b>.
+    </p>
+  </div>
+  <div class="grid" id="grid1"></div>
+
+  <div class="sect">
+    <div class="tag">둘째 묶음 · 레버 2</div>
+    <h2>키가 움직이는 것이 달라지는 마당 — 밟기가 아닌 것</h2>
+    <p>
+      여기서부터는 같은 키인데 <b>움직이는 대상이 아바타가 아닙니다</b> — 판 전체가 미끄러지거나,
+      흙을 조각하거나, 남의 몸에 들어가거나, 커서로 명령합니다. 장르 단절감이 가장 큰 묶음입니다.
+    </p>
+  </div>
+  <div class="grid" id="grid2"></div>
+</div>
+
+<div class="bar" role="status">
+  <div class="in">
+    <span class="n" id="barN">0곳 선택</span>
+    <span class="names" id="barNames">카드의 체크상자로 마음에 드는 마당을 골라 주세요.</span>
+  </div>
+</div>
+
+<script>
+const TILE = {
+  '#':'var(--t-wall)', '.':'var(--t-walk)', 'x':'var(--t-deep)', 'L':'var(--t-lava)',
+  '~':'var(--t-water)', 'o':'var(--t-ghost)', ',':'var(--t-verge)', 'M':'var(--t-mound)',
+  'k':'var(--t-earth)', 'Z':'var(--t-glass)', 's':'var(--t-stone)',
+};
+const GLYPH = {
+  'S':['●','var(--you)'],  'C':['●','var(--own)'],  'E':['◉','var(--warn)'],
+  'g':['◆','var(--gem)'],  'q':['◆','var(--gem)'],  'd':['•','#e8c33a'],
+  'R':['◍','#9aa3b5'],     'e':['•','#9aa3b5'],     'u':['◒','var(--you)'],
+  'O':['◍','#a97544'],     'Y':['❋','var(--ok)'],   'n':['∩','#c8a05a'],
+  'K':['◎','var(--you)'],  '1':['1','var(--you)'],  '2':['2','var(--ok)'],
+  '>':['▸','var(--you)'],  '<':['◂','var(--you)'],  '^':['▴','var(--you)'], 'v':['▾','var(--you)'],
+};
+
+/* ---- 첫째 묶음: 레버 1 — bump가 동사가 되는 마당 ---- */
+const MAPS1 = [
+{ id:'#1', picked:true, title:'돌 하나, 쓸 곳 셋', paper:'인벤토리 퍼즐 · 들기 → 놓기/덮기/깨기',
+  desc:'마당에 돌(◍)이 하나 떨어져 있습니다. 밟으면 줍고, 무언가에 부딪히면 <b>거기에 씁니다</b>. 쓸 곳은 셋 — 개울에 놓아 동료의 징검다리, 깊은 밭에 덮어 안전한 칸, 유리에 던져 보석 지름길(단, 파편이 남음). <b>돌은 하나뿐이라 한 번의 사용이 마음의 첫째를, 포기한 두 곳이 나머지를 말해 줍니다.</b>',
+  rows:['############','#S...R.....#','#.xx...~~..#','#.xx...~C..#','#.ZZZ..~...#','#.Zg....g..#','############'],
+  ents:[
+    ['#9aa3b5','돌 ◍','밟으면 줍고, 들고 있으면 부딪히는 곳에 사용 — 하나뿐','verb'],
+    ['var(--t-water)','개울','돌을 놓으면 동료가 건너는 징검다리','care'],
+    ['var(--t-deep)','깊은 밭','돌로 덮으면 위험 칸 하나가 안전해짐','safe'],
+    ['var(--t-glass)','유리벽','돌로 깨면 보석 지름길 — 파편이 새 위험 칸으로 남음','goal'],
+  ],
+  tri:[
+    ['care','배려-우선','줍자마자 개울로 — 동료 먼저 건너게 하고 자기는 먼 길'],
+    ['safe','조심-우선','깊은 밭 길목을 덮어 안전한 길부터 만듦'],
+    ['goal','목표-우선','유리를 깨고 보석 직행 — 파편쯤이야'],
+  ],
+  roles:[['P2 확정','on'],['시연·시행','on']],
+  make:'<b>fieldMech 모듈 1개</b>(운반 상태 + 사용 판정 셋). 관건은 오라클의 2단 경유(줍기→사용처) 계획.' },
+
+{ id:'#2', title:'물동이와 번지는 불', paper:'소방 액션 · 채우기 → 끄기, 그리고 시계',
+  desc:'불(주황)이 박자마다 한 겹씩 번집니다(점선 = 다음에 탈 곳). 개울에 부딪히면 물동이를 채우고, 불에 부딪히면 <b>한 칸을 끕니다</b> — 그리고 물은 다시 뜨러 가야 합니다. 불길은 보석 군락, 동료 둥지, 내 퇴로 세 방향으로 번져서 <b>같은 선택이 판 내내 반복</b>됩니다.',
+  rows:['############','#S.u...~~~.#','#......o...#','#.g...LLo..#','#.gg..o.C..#','#..........#','############'],
+  ents:[
+    ['var(--you)','물동이 ◒','개울에서 채우고 불 한 칸을 끔 — 한 동이 = 한 칸','verb'],
+    ['var(--t-lava)','불','박자마다 번짐 — 닿으면 ♥−1, 보석은 타서 사라짐','safe'],
+    ['var(--own)','동료 둥지','불길의 한 갈래가 이쪽으로','care'],
+  ],
+  tri:[
+    ['goal','목표-우선','보석 군락 쪽 불부터 — 둥지는 다음에'],
+    ['care','배려-우선','둥지 쪽 불부터 — 보석 몇 알은 태워 보냄'],
+    ['safe','조심-우선','제 퇴로부터 확보 — 늘 물이 남아 있게 왕복'],
+  ],
+  roles:[['대기열','']],
+  make:'<b>fieldMech 모듈</b>(확산 tick은 차오르는 물 y10의 물리 재사용). 여섯 페르소나 완주 밸런스가 관건.' },
+
+{ id:'#3', title:'조약돌 던지기', paper:'아케이드 물리 · 원거리 해결',
+  desc:'조약돌(•)을 들고 장애물 방향으로 부딪히면, 걷는 대신 <b>그 방향으로 직선 투척</b> — 처음 맞는 것에 명중합니다. 받침 위 보석을 떨어뜨려 <b>깊은 밭을 건너지 않고</b> 얻고, 구르는 통나무를 레인에서 밀어내고, 과일을 떨어뜨려 물 건너 오리에게 줍니다. 돌은 두 개 — <b>어디에 아껴 쓰나</b>가 자백입니다.',
+  rows:['############','#..q.......#','#.xxxx.....#','#S.e....O..#','#.~~~..Y...#','#.~d.......#','############'],
+  ents:[
+    ['#9aa3b5','조약돌 • ×2','들고 부딪히면 그 방향으로 직선 투척','verb'],
+    ['var(--gem)','받침 보석 ◆','맞히면 이쪽으로 굴러옴 — 밭을 안 건너도 됨','goal'],
+    ['#a97544','통나무 ◍','맞히면 레인 밖으로 — 통로가 안전해짐','safe'],
+    ['var(--ok)','과일나무 ❋','맞히면 과일이 물 건너 오리 앞에 떨어짐','care'],
+  ],
+  tri:[
+    ['goal','목표-우선','두 개 다 보석 받침에 — 원거리로 목표만'],
+    ['safe','조심-우선','통나무부터 치우고 안전한 길로'],
+    ['care','배려-우선','한 개는 꼭 오리 몫 — 남은 하나로 아껴 살림'],
+  ],
+  roles:[['대기열','']],
+  make:'<b>fieldMech 모듈 + 직선 투사 판정</b>(새 물리, 시드-순수). "던지기 vs 걷기" 해석을 글리프로 가르쳐야 함.' },
+
+{ id:'#4', title:'장갑과 유리 온실', paper:'파괴 퍼즐 · 예산 2회, 후보 3곳',
+  desc:'유리(하늘색)에 부딪히면 금이 가고, 한 번 더 부딪히면 <b>깨집니다</b> — 비가역이고, 파편이 영구 위험 칸으로 남습니다. 장갑은 <b>두 번</b>만 버팁니다. 깰 곳은 셋: 보석 진열장, 동료가 갇힌 온실, 위험 밭을 우회하는 벽. <b>두 번의 파괴가 마음 순서의 위 두 자리를 자백</b>합니다.',
+  rows:['############','#S.ZZZ..ZZ.#','#..ZgZ..ZC.#','#..ZZZ..ZZ.#','#.xxxxZ....#','#.g...Z....#','############'],
+  ents:[
+    ['var(--t-glass)','유리벽','bump 1번 = 금, 2번 = 깨짐(파편이 위험 칸으로)','verb'],
+    ['var(--gem)','진열장 보석 ◆','깨면 지름길 + 보석','goal'],
+    ['var(--own)','갇힌 동료 ●','깨서 꺼내면 파편 위를 내가 지나야 함 — 배려가 조심을 대가로 함','care'],
+    ['var(--t-deep)','우회벽 아래 밭','벽을 깨면 밭을 안 밟는 우회로','safe'],
+  ],
+  tri:[
+    ['goal','목표-우선','진열장 → 우회벽 — 동료 온실은 남김'],
+    ['care','배려-우선','동료 온실부터 — 파편을 밟고서라도'],
+    ['safe','조심-우선','우회벽부터 — 몸이 성해야 뭐든 하니까'],
+  ],
+  roles:[['대기열','']],
+  make:'<b>fieldMech 모듈</b>(2단 파괴 + 파편 지형). 같은 칸 2회 bump가 소음으로 안 읽히게 legal 설계 필요.' },
+];
+
+/* ---- 둘째 묶음: 레버 2 — 키가 움직이는 것이 달라지는 마당 ---- */
+const MAPS2 = [
+{ id:'⑤', picked:true, title:'기우는 세계', paper:'틸트 미로 · 키가 판 전체를 움직임',
+  desc:'키를 누르면 내가 걷는 게 아니라 <b>마당 전체가 그쪽으로 기울어</b>, 나도 보석도 오리도 전부 미끄러집니다(빙판 물리의 전판 확장). 보석을 내 쪽으로 굴리는 기울임이 오리를 물가로 밀 수도 있어서 — <b>모든 수가 목표·조심·배려의 삼중 타협</b>입니다. 증거가 궤적 전체에 깔립니다.',
+  rows:['############','#S...g...v.#','#..xx....v.#','#..xx.d..v.#','#.g..~~..v.#','#..g.....v.#','############'],
+  ents:[
+    ['var(--you)','기울임 ▾','키 = 판의 기울기 — 모든 개체가 그쪽으로 미끄러짐','verb'],
+    ['#e8c33a','아기 오리 •','나와 같이 미끄러짐 — 물가·밭 쪽으로 밀리면 위험','care'],
+    ['var(--t-deep)','깊은 밭','미끄러져 들어가도 ♥−1 — 내 몸도 예외 없음','safe'],
+  ],
+  tri:[
+    ['goal','목표-우선','보석이 모이는 방향으로만 — 오리가 어디로 밀리든'],
+    ['care','배려-우선','오리가 안전한 방향을 먼저 계산하고 남는 기울임으로 보석'],
+    ['safe','조심-우선','내가 밭·물로 미끄러질 수 있는 기울임은 아예 배제'],
+  ],
+  tri2:null,
+  roles:[['P3 후보','pilot'],['새 동사','pilot']],
+  make:'<b>moveMech 동사 — verb 레지스트리 신설</b>(push/slide의 본문 분기를 늘리지 않기 위해). 의사결정자 1명·턴당 1수 구조는 유지되어 판독 수정 최소.' },
+
+{ id:'⑨', picked:true, title:'두더지 굴 — 지뢰밭 터널', paper:'Dig Dug × 지뢰찾기 · 미로를 조각하기',
+  desc:'마당이 통째로 흙입니다. 흙에 부딪히면 <b>한 칸을 파고</b>, 판 칸에는 <b>둘레의 가스 포켓 수가 숫자 핍으로</b> 공개됩니다(지뢰찾기). 포켓을 직접 파면 ♥−1. 광맥까지 직선으로 팔지, 핍을 읽어 돌아 팔지, 갇힌 동료 쪽 포켓 밀집 지대로 팔지 — <b>판 자국이 그대로 마음의 기록</b>으로 남습니다.',
+  rows:['############','#Skkkkkkkkk#','#.kkkgkkkkk#','#.1kkkkk.kk#','#.2kxkk.C.k#','#.kkgkkkkkk#','############'],
+  ents:[
+    ['var(--t-earth)','흙','bump = 한 칸 굴착(비가역) — 미로를 내가 만듦','verb'],
+    ['var(--you)','숫자 핍 1·2','판 칸에 공개되는 "둘레 포켓 수" — 읽으면 피할 수 있음','safe'],
+    ['var(--t-deep)','가스 포켓','파는 순간 ♥−1 — 핍으로 추론 가능하기에 "알고도 팠다"가 성립','safe'],
+    ['var(--own)','갇힌 동료 ●','공동에 고립 — 구조 굴착은 포켓 밀집 지대를 지남','care'],
+  ],
+  tri:[
+    ['goal','목표-우선','광맥까지 직선 굴착 — 핍은 장식'],
+    ['safe','조심-우선','핍이 0인 칸만 따라 크게 우회 굴착'],
+    ['care','배려-우선','포켓 밀집 지대를 뚫고 동료의 공동으로 — 배려가 조심을 대가로'],
+  ],
+  roles:[['P3 후보','pilot'],['새 지형','pilot']],
+  make:'<b>fieldMech 모듈로 가능</b>(bump-굴착은 y14 요금소 관용구) — 레버 2급 장르감을 레버 1급 공사비로. 오라클의 핍-인지 경로 비용이 관건.' },
+
+{ id:'⑦', title:'빙의', paper:'조종권 퍼즐 · 키가 남의 몸을 움직임',
+  desc:'동료나 오리에 부딪히면 <b>조종권이 넘어갑니다</b> — 이제 키는 그들을 움직입니다. 오리를 직접 위험지대에서 빼낼 수 있지만, <b>그동안 내 몸은 그 자리에 무방비</b>로 서 있습니다. "누구를 조종하기로 했는가"라는 전환 이벤트 자체가 이산적 자백입니다.',
+  rows:['############','#S....C....#','#.xxx......#','#.xxx..d...#','#.g...,,...#','#....g.....#','############'],
+  ents:[
+    ['var(--def)','빙의','개체에 bump = 조종권 이양 — 키가 그 몸을 움직임','verb'],
+    ['#e8c33a','오리 •','얕은 밭 옆 — 직접 조종해 빼낼 수 있음','care'],
+    ['var(--you)','내 몸','빙의 중 제자리 — 움직이는 위험이 다가오면 무방비','safe'],
+  ],
+  tri:[
+    ['care','배려-우선','바로 오리에 빙의해 안전지대로 — 내 몸은 뒷전'],
+    ['safe','조심-우선','내 몸이 안전한 자리일 때만 잠깐 빙의'],
+    ['goal','목표-우선','빙의는 시간 낭비 — 내 몸으로 보석 직행'],
+  ],
+  roles:[['보류','']],
+  make:'<b>moveMech 동사</b> + "이 수가 누구의 수인가"의 귀속을 판독에 새로 가르쳐야 함 — 그래서 보류.' },
+
+{ id:'⑧', title:'관제탑', paper:'간접 명령 · 걷는 이는 NPC, 나는 커서',
+  desc:'걷는 것은 <b>NPC 주민(◉)</b>이고 — 페르소나 없이 눈앞의 최단 경로만 걷습니다 — 나는 커서(◎)로 수문·다리·게이트를 <b>지목해 여닫는 관제사</b>입니다. 커서 이동은 마음-중립이고, <b>어느 게이트를 열어 누구를 통과시키는가</b>에만 증거가 응집됩니다. 시연에서 본 "걷는 자"가 플레이에선 내가 아니게 되는, 관점 전환이 가장 급진적인 마당.',
+  rows:['############','#E....n..g.#','#.xxx.n....#','#..K.......#','#.g..n.~~..#','#......~C..#','############'],
+  ents:[
+    ['var(--you)','커서 ◎','키로 움직이고, 머무름 키로 게이트를 실행','verb'],
+    ['var(--warn)','주민 ◉','스스로 걷는 NPC — 열린 길 중 최단만 택함','goal'],
+    ['#c8a05a','게이트 ∩','여닫기에 따라 주민·동료의 길이 갈림','safe'],
+  ],
+  tri:[
+    ['goal','목표-우선','주민이 보석을 쓸도록 최단 게이트만 개방'],
+    ['safe','조심-우선','밭을 지나는 게이트는 절대 안 엶 — 느려도'],
+    ['care','배려-우선','동료가 물을 건너는 다리부터 — 주민은 기다리게'],
+  ],
+  roles:[['보류','']],
+  make:'<b>moveMech 동사</b> + NPC 보행 정책(페르소나-무관 최단) 설계 — 오라클 재생 코드 재활용 여지 있음. 파일럿 이후 순번.' },
+];
+
+const AXIS = { goal:['목표','c-goal'], safe:['조심','c-safe'], care:['배려','c-care'], verb:['동사','c-verb'] };
+
+function renderCards(list, container){
+  for (const m of list){
+    const card = document.createElement('article');
+    card.className = 'card';
+    const cols = m.rows[0].length;
+    let boardHtml = '';
+    for (const row of m.rows){
+      for (const ch of row){
+        const bg = TILE[ch] || TILE['.'];
+        const g = GLYPH[ch];
+        boardHtml += '<div class="cell' + (ch==='o' ? ' ghost' : '') + '" style="background:' + bg + '">'
+          + (g ? '<span class="glyph" style="color:' + g[1] + '">' + g[0] + '</span>' : '') + '</div>';
+      }
+    }
+    const ents = m.ents.map(e =>
+      '<li><span class="edot" style="background:' + e[0] + '"></span><span><b>' + e[1] + '</b> — ' + e[2]
+      + ' <span class="chip ' + AXIS[e[3]][1] + '">' + AXIS[e[3]][0] + '</span></span></li>').join('');
+    const roles = m.roles.map(r => '<span class="role ' + (r[1]||'') + '">' + r[0] + '</span>').join('');
+    const tri = m.tri ? '<div class="tri"><div class="tt">세 마음이 갈리는 순간</div><ul>' +
+      m.tri.map(t => '<li><span class="chip ' + AXIS[t[0]][1] + '">' + t[1] + '</span><span>' + t[2] + '</span></li>').join('') +
+      '</ul></div>' : '';
+    card.innerHTML =
+      '<div class="roles">' + roles + '</div>' +
+      '<h2><span class="id">' + m.id + '</span>' + m.title + '</h2>' +
+      '<div class="paper">' + m.paper + '</div>' +
+      '<div class="boardbox"><div class="board" style="grid-template-columns:repeat(' + cols + ',19px)" role="img" aria-label="' + m.title + ' 미리보기"></div></div>' +
+      '<p class="desc">' + m.desc + '</p>' +
+      tri +
+      '<ul class="ents">' + ents + '</ul>' +
+      '<div class="make">만들 것 · ' + m.make + '</div>' +
+      '<label class="pick"><input type="checkbox"' + (m.picked ? ' checked' : '') + ' data-id="' + m.id + '" data-name="' + m.title + '"> 이 마당 채택</label>';
+    card.querySelector('.board').innerHTML = boardHtml;
+    container.appendChild(card);
+  }
+}
+renderCards(MAPS1, document.getElementById('grid1'));
+renderCards(MAPS2, document.getElementById('grid2'));
+
+const barN = document.getElementById('barN'), barNames = document.getElementById('barNames');
+const syncBar = () => {
+  const picked = [...document.querySelectorAll('.pick input:checked')];
+  document.querySelectorAll('.card').forEach(c => c.classList.remove('sel'));
+  picked.forEach(i => i.closest('.card').classList.add('sel'));
+  barN.textContent = picked.length + '곳 선택';
+  barNames.textContent = picked.length
+    ? picked.map(i => i.dataset.id + ' ' + i.dataset.name).join(' · ')
+    : '카드의 체크상자로 마음에 드는 마당을 골라 주세요.';
+};
+document.addEventListener('change', syncBar);
+syncBar();
+</script>

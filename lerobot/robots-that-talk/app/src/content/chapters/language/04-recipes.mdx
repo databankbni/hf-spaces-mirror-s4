@@ -1,0 +1,178 @@
+import Sidenote from "../../../components/Sidenote.astro";
+import Wide from "../../../components/Wide.astro";
+import HtmlEmbed from "../../../components/HtmlEmbed.astro";
+
+## Recipes: from rows to training samples
+
+Across robot learning, task labels, step annotations, memory targets, and high-level reasoning are often represented differently for each dataset and policy. This format is our best effort to consolidate those patterns into one path from annotation to language training. We do not expect every decision here to be optimal for every future policy. We prioritize a stable, flexible boundary: the dataset records *what happened and when*, a recipe defines *what to learn from it*, and each policy decides *how to serialize and train on the resulting messages*.
+
+That separation keeps data annotation, System 1 training, and System 2 training from becoming one fixed pipeline. You can revise an annotation module without redesigning the policy, change a training objective without rewriting the dataset, or reuse the same rendered messages with a different model processor.
+
+Storing language is therefore only half the problem. At training time, we must decide *which* rows a sample sees and *how* they become a conversation. A memory-update objective needs the previous memory and completed subtask; VQA needs a question, image, and answer; low-level control needs the task and active subtask. Same dataset, different samples. A **recipe** expresses that choice as YAML config, and the renderer emits policy-agnostic messages rather than applying a tokenizer template.
+
+<Wide>
+<HtmlEmbed
+  id="three-layers"
+  src="language/three-layers.html"
+  title="Three layers: data → recipe → training format"
+  desc="Follow one value through all three layers: a row selected from parquet, a temporal binding inserted into a message template, and the rendered target a policy processor serializes."
+  frameless
+/>
+</Wide>
+
+### Anatomy of a recipe
+
+Recipes are built from a few small primitives:
+
+1. An **annotation row** stores a value such as a subtask, memory, or VQA event.
+2. A **resolver** selects a row relative to the sampled frame `t`.
+3. A **binding** gives that selected value a local name.
+4. A **message** inserts bound values into a user or assistant turn.
+5. `target: true` marks a turn for supervised generation by the policy.
+6. `stream` labels a turn as `high_level` or `low_level` metadata; the policy processor decides what that label means.
+
+The stream label does not select a separate model or loss by itself. PI052 interprets a target as language-generation supervision and any `low_level` turn as enabling action-flow supervision, so one sample can train language, actions, or both through the same shared VLM. Here is a joint text-and-action objective:
+
+```yaml
+bindings:
+  active_subtask: "active_at(t, style=subtask)"
+messages:
+  - { role: user, content: "${task}", stream: high_level }
+  - { role: assistant, content: "${active_subtask}", stream: low_level, target: true }
+```
+
+For one sampled frame, the renderer runs `active_at(...)`, stores the result as `active_subtask`, substitutes it into the assistant message, and records that message as a target. PI052 uses the target for language loss and the `low_level` label for action-flow loss. A recipe containing only targeted `high_level` turns trains language generation without action flow. `${task}` is a built-in binding: it uses a deterministic `task_aug` rephrasing when available and otherwise falls back to the canonical task string.
+
+### Bindings and temporal resolvers
+
+Resolvers describe *which value to select*, not how that value is tokenized:
+
+- `active_at(t, style=subtask)`: the persistent `subtask` row in effect at time `t`.
+- `nth_prev(style=memory, offset=1)`: the previous emitted memory, not the previous frame.
+- `nth_next(style=subtask, offset=1)`: the next subtask transition after the active one.
+- `emitted_at(t, style=interjection)`: an event row on exactly this frame.
+
+<Wide>
+<HtmlEmbed
+  id="binding-resolver"
+  src="language/binding-resolver.html"
+  title="What each binding resolves to"
+  desc="Scrub to a frame, predict each result, then reveal the answers. active_at reads current persistent state, nth_prev walks between earlier transitions, and emitted_at only matches an event on the exact frame."
+  frameless
+/>
+</Wide>
+
+### Blends: one dataset, many objectives
+
+A recipe can branch into a weighted **blend** of sub-recipes. On ordinary frames, the sample index deterministically selects one branch according to those weights, so the same index always gets the same objective. Frames carrying sparse VQA annotations are the exception: a matching `ask_vqa*` branch takes priority over the weighted draw so the label is not wasted.
+
+<Wide>
+<HtmlEmbed
+  id="recipe-playground"
+  src="language/recipe-playground.html"
+  title="Recipe to messages"
+  frameless
+/>
+</Wide>
+
+### View-dependent resolution for VQA
+
+With multiple cameras, a `(vqa, user)`/`(vqa, assistant)` pair can fire per camera at the same timestamp. A `camera=` filter (parallel to `role=`) disambiguates, with one sub-recipe and image block per camera:
+
+```yaml
+ask_vqa_top:
+  bindings:
+    vqa_query: "emitted_at(t, style=vqa, role=user, camera=observation.images.top)"
+    vqa: "emitted_at(t, style=vqa, role=assistant, camera=observation.images.top)"
+  messages:
+    - role: user
+      stream: high_level
+      if_present: vqa_query
+      content:
+        - { type: image, feature: observation.images.top }
+        - { type: text, text: "${vqa_query}" }
+    - { role: assistant, content: "${vqa}", stream: high_level, target: true, if_present: vqa }
+```
+
+### Tools: when the robot calls a function
+
+Sometimes the right action is not a motor command but to *say* something, capture an extra observation, or log an event. LeRobot models this the way LLMs do: with **tool calls**. An assistant turn emits a structured invocation like `say(text="On it.")`; the dataset stores it and the policy is trained to generate it. Actually dispatching a generated call to a real implementation at inference is a separate layer we return to below.
+
+Tools split into two layers: the **catalog** (what *can* be called) and the **invocations** (an actual call, with arguments, on a specific frame).
+
+#### The catalog
+
+The catalog is a list of OpenAI-style function schemas, stored at `meta/info.json["tools"]`:
+
+<Sidenote>
+  A <strong>function schema</strong> is a JSON description of a callable (name, parameters, types). A policy processor decides how messages and tools become tokens. PI052, whose PaliGemma tokenizer has no chat template, flattens <code>say</code> calls to <code>&lt;say&gt;...&lt;/say&gt;</code> markers.
+</Sidenote>
+
+```json
+{
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "say",
+        "description": "Speak a short utterance to the user via the TTS executor.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": { "type": "string", "description": "The verbatim text to speak." }
+          },
+          "required": ["text"]
+        }
+      }
+    }
+  ]
+}
+```
+
+You read it through the metadata accessor, which falls back to `DEFAULT_TOOLS` (currently the single canonical `say` schema) when a dataset declares none, so chat-template consumers keep working with no configuration:
+
+```python
+from lerobot.datasets.dataset_metadata import LeRobotDatasetMetadata
+
+meta = LeRobotDatasetMetadata(repo_id="pepijn/super_poulain_final_annotations")
+tools = meta.tools     # list[dict] of OpenAI tool schemas, DEFAULT_TOOLS if none declared
+
+prompt_str = tokenizer.apply_chat_template(sample["messages"], tools=meta.tools, tokenize=False)
+print(prompt_str)
+```
+
+The final line shows the exact serialized prompt the tokenizer receives.
+
+#### The invocation, stored per row
+
+The actual call is stored per frame, on assistant atoms in `language_events`:
+
+```python
+{
+  "role": "assistant",
+  "content": null,
+  "style": null,
+  "camera": null,
+  "tool_calls": [
+    { "type": "function",
+      "function": { "name": "say", "arguments": { "text": "On it." } } }
+  ]
+}
+```
+
+Recipes splice these into a rendered turn with `tool_calls_from`. The shipped speech recipe creates a tool-call-only assistant target:
+
+```yaml
+user_interjection_response:
+  bindings:
+    interjection: "emitted_at(t, style=interjection)"
+    speech: "emitted_at(t, role=assistant, tool_name=say)"
+  messages:
+    - { role: user, content: "${task}", stream: high_level }
+    - { role: user, content: "${interjection}", stream: high_level, if_present: interjection }
+    - { role: assistant, stream: high_level, target: true, if_present: speech, tool_calls_from: speech }
+```
+
+The renderer attaches the structured call to the message. PI052's processor serializes it as a `<say>...</say>` text target, and its runtime can parse that marker back out.
+
+Runtime execution is not shipped yet: LeRobot does not yet include a tool registry or TTS dispatcher, so parsed `say` text is not spoken. For now, declare a schema to train generation; implementing and dispatching the call is an open extension described in the [tool-calling docs](https://huggingface.co/docs/lerobot/main/en/tools).

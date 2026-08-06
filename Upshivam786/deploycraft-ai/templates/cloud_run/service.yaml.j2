@@ -1,0 +1,47 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: {{ namespace }}-app
+  labels:
+    app.kubernetes.io/name: {{ namespace }}
+    app.kubernetes.io/managed-by: ai-mlops-architecture-designer
+  annotations:
+    run.googleapis.com/ingress: all
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "{{ min_scale }}"
+        autoscaling.knative.dev/maxScale: "{{ max_scale }}"
+{% if cloudsql_instance %}
+        run.googleapis.com/cloudsql-instances: "{{ cloudsql_instance }}"
+{% endif %}
+    spec:
+      containers:
+        - image: {{ image }}
+          ports:
+            - containerPort: {{ port }}
+{% if plain_env or secret_env %}
+          env:
+{% for key, value in plain_env.items() %}
+            - name: {{ key }}
+              value: "{{ value }}"
+{% endfor %}
+{% for key, value in secret_env.items() %}
+            - name: {{ key }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ namespace }}-{{ key | lower | replace("_", "-") }}
+                  key: "latest"
+{% endfor %}
+{% endif %}
+          resources:
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+{% if secret_env %}
+# NOTE: the secretKeyRef entries above expect Secret Manager secrets named
+# like "{{ namespace }}-<var-name-lowercased>" to already exist and be
+# granted access (e.g. via `gcloud run services add-iam-policy-binding`)
+# before deploying this service.
+{% endif %}

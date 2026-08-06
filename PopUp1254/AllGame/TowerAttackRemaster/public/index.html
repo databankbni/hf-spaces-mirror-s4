@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Battle War: Remaster</title>
+
+  <!-- Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;600;700&display=swap" rel="stylesheet">
+
+  <!-- Service Worker (cache sprites, background cleanup) -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').then(reg => {
+        if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        reg.addEventListener('updatefound', () => {
+          const sw = reg.installing;
+          if (sw) sw.addEventListener('statechange', () => {
+            if (sw.state === 'installed' && navigator.serviceWorker.controller)
+              sw.postMessage({ type: 'SKIP_WAITING' });
+          });
+        });
+      }).catch(e => console.warn('[SW]', e));
+    }
+  </script>
+
+  <!-- PixiJS 7.4.2 — WebGL/Canvas renderer (must load before ES modules) -->
+  <script src="https://cdn.jsdelivr.net/npm/pixi.js@7.4.2/dist/pixi.min.js"></script>
+
+  <!-- Socket.io -->
+  <script src="socket.io/socket.io.js"></script>
+
+  <!-- Base styles + a static boot screen. Keep this outside the JS bundle so a
+       broken module can never leave the Space as an unexplained black page. -->
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body { width: 100vw; height: 100vh; overflow: hidden; background: #0d1117; font-family: 'Kanit', system-ui, sans-serif; color: #fff; }
+    
+.screen { display: none; position: fixed; inset: 0; z-index: 100; }
+.screen.active { display: flex; }
+
+#loadScreen {
+  background: linear-gradient(-45deg, #0d0d1a, #1a1040, #0d1f3c, #1a0d2e);
+  background-size: 400% 400%; animation: bgAnim 18s ease infinite;
+  flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+}
+@keyframes bgAnim {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+#loadScreen .load-title {
+  font-size: 2rem; font-weight: 700; letter-spacing: 3px;
+  background: linear-gradient(135deg, #fff 0%, #ffd700 50%, #fff 100%);
+  background-clip: text; -webkit-background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 12px rgba(255,215,0,.5));
+}
+#loadScreen .load-sub { font-size: .78rem; color: rgba(255,215,0,.6); letter-spacing: 4px; text-transform: uppercase; font-weight: 700; }
+
+.load-bar-wrap { width: 260px; height: 5px; background: rgba(255,255,255,.1); border-radius: 99px; overflow: hidden; }
+.load-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #4facfe, #ffd700); border-radius: 99px; transition: width .15s ease; }
+
+#bootRetry { display: none; padding: 9px 18px; border: 1px solid #ffffff38; border-radius: 9px; color: #fff; background: #ffffff12; cursor: pointer; font: inherit; }
+  </style>
+</head>
+<body>
+  <div id="loadScreen" class="screen active" role="status" aria-live="polite">
+    <div class="load-title">⚔️ BATTLE WAR</div>
+    <div class="load-sub">REMASTER</div>
+    <div class="load-bar-wrap"><div id="loadBar" class="load-bar"></div></div>
+    <div id="loadPct" style="font-size:.75rem;color:rgba(255,255,255,.4)">0%</div>
+    <div id="loadAsset" style="font-size:.7rem;color:rgba(255,255,255,.3);min-height:1em">กำลังโหลดระบบ...</div>
+    <button id="bootRetry" type="button" onclick="location.reload()">ลองโหลดใหม่</button>
+  </div>
+
+  <script>
+    (() => {
+      const showBootError = (detail) => {
+        const shell = document.getElementById('loadScreen');
+        if (!shell) return;
+        const status = document.getElementById('loadAsset');
+        const retry = document.getElementById('bootRetry');
+        const track = shell.querySelector('.load-bar-wrap');
+        const pct = document.getElementById('loadPct');
+        if (track) track.style.display = 'none';
+        if (pct) pct.style.display = 'none';
+        if (status) status.textContent = 'Failed to load game. Please try refreshing.' + (detail ? ` (${detail})` : '');
+        if (retry) retry.style.display = 'block';
+      };
+      window.__showTowerBootError = showBootError;
+      window.addEventListener('error', event => showBootError(event.message || 'startup error'));
+      window.addEventListener('unhandledrejection', event => {
+        const reason = event.reason && (event.reason.message || String(event.reason));
+        showBootError(reason || 'startup error');
+      });
+      setTimeout(() => showBootError('timeout'), 30000);
+    })();
+  </script>
+
+  <!-- Entry point (ES Module) -->
+  <script type="module" src="src/main.js?v=20260722-1"></script>
+</body>
+</html>

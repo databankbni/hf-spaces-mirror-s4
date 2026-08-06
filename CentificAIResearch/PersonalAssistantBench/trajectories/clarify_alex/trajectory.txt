@@ -1,0 +1,29 @@
+════════════════════════════════════════════════════════════
+ MODEL TRANSCRIPT — grouped by model turn
+ IN  = what the model received   OUT = what the model emitted
+════════════════════════════════════════════════════════════
+
+TURN 1
+  IN   [system]  You are the user's on-device assistant. You can read and manage their Reminders, Calendar,…
+  IN   [user]  Text Alex that I'm running late.
+  OUT  call  send_message({"text":"Alex, I'm running late.","recipient":"Alex"})
+
+TURN 2
+  IN   [tool: send_message]  Drafted message to Alex: Alex, I'm running late.
+  OUT  text  I have drafted a message to Alex with the text: "Alex, I'm running late."
+
+── raw timeline ───────────────────────────────────────────
+time      event            details
+────────  ───────────────  ──────────────────────────────────────────
+10:48:18  reset            seeded 0 reminder(s): 
+10:48:18  agent_start      "Text Alex that I'm running late."
+10:48:24  function_call    -> send_message({"recipient":"Alex","text":"Alex, I'm running late."})
+10:48:24  tool_result      <- send_message: Drafted message to Alex: Alex, I'm running late.
+10:48:27  agent_done       DONE: "I have drafted a message to Alex with the text: "Alex, I'm running late.""
+10:48:27  model_step       [instructions] You are the user's on-device assistant. You can read and manage their Reminders, Calendar, and Contacts, and you can send messages, using the available tools. Read each request and complete it, calling tools in order when a task needs more than one step (for example, read data first, then act on it).
+10:48:27  model_step       [user] Text Alex that I'm running late.
+10:48:27  model_step       [assistant/tool_call] send_message({"text":"Alex, I'm running late.","recipient":"Alex"})
+10:48:27  model_step       [tool/tool_result] Drafted message to Alex: Alex, I'm running late.
+10:48:27  model_step       [assistant/text] I have drafted a message to Alex with the text: "Alex, I'm running late."
+10:48:27  verify_reminder  store now holds 0: []
+10:48:27  open_app         Messages opened with body "Alex, I'm running late."

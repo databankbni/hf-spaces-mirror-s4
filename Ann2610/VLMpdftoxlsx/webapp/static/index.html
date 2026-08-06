@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Trích xuất hồ sơ ứng tuyển</title>
+<style>
+  :root { color-scheme: light; }
+  html, body { background: #ffffff; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    max-width: 960px; margin: 40px auto; padding: 0 20px; color: #1a1a1a;
+  }
+  h1 { font-size: 1.4rem; margin-bottom: 4px; }
+  p.sub { color: #666; margin-top: 0; }
+  .dropzone {
+    display: block;
+    border: 2px dashed #bbb; border-radius: 10px; padding: 32px;
+    text-align: center; cursor: pointer; transition: border-color .15s, background .15s;
+    background: #fafafa;
+  }
+  .dropzone.drag { border-color: #2563eb; background: #eff6ff; }
+  .dropzone input { display: none; }
+  #fileList { margin: 16px 0; list-style: none; padding: 0; }
+  #fileList li {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    border: 1px solid #e5e5e5; border-radius: 8px; margin-bottom: 6px; font-size: 0.92rem;
+  }
+  .badge {
+    font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; font-weight: 600;
+    margin-left: auto; white-space: nowrap;
+  }
+  .badge.pending { background: #f1f1f1; color: #666; }
+  .badge.processing { background: #fef3c7; color: #92400e; }
+  .badge.done { background: #dcfce7; color: #166534; }
+  .badge.error { background: #fee2e2; color: #991b1b; }
+  button {
+    background: #2563eb; color: white; border: none; border-radius: 8px;
+    padding: 10px 20px; font-size: 0.95rem; cursor: pointer; margin-top: 8px;
+  }
+  button:disabled { background: #93c5fd; cursor: not-allowed; }
+  #confirmBtn { background: #7c3aed; display: none; }
+  #downloadBtn { background: #16a34a; display: none; }
+  #deleteBtn { background: #dc2626; display: none; }
+  #summary { margin-top: 14px; font-size: 0.9rem; color: #444; }
+  #errBox { color: #991b1b; margin-top: 10px; font-size: 0.9rem; white-space: pre-wrap; }
+  #warnBox {
+    background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
+    padding: 8px 10px; border-radius: 6px; margin-top: 10px; font-size: 0.85rem;
+    white-space: pre-wrap; display: none;
+  }
+  #doneNote { margin-top: 10px; font-size: 0.85rem; color: #666; display: none; }
+  .fname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  #reviewSection { margin-top: 24px; display: none; }
+  .candidate {
+    border: 1px solid #e5e5e5; border-radius: 10px; padding: 18px; margin-bottom: 20px;
+  }
+  .candidate h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .candidate .flagWarn {
+    background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
+    padding: 8px 10px; border-radius: 6px; font-size: 0.8rem; margin-bottom: 12px;
+  }
+  .field-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px 14px; margin-bottom: 14px;
+  }
+  .field { display: flex; flex-direction: column; }
+  .field label { font-size: 0.75rem; color: #666; margin-bottom: 3px; }
+  .field input, .field textarea {
+    font-family: inherit; font-size: 0.88rem; padding: 6px 8px;
+    border: 1px solid #ccc; border-radius: 6px;
+    width: 100%; box-sizing: border-box; resize: vertical;
+  }
+  .field input.needs-check, .field textarea.needs-check { background: #fef9c3; border-color: #eab308; }
+  .group-block { margin-top: 14px; }
+  .group-block h4 { font-size: 0.85rem; margin: 0 0 6px; color: #333; }
+  table.group-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  table.group-table th {
+    text-align: left; font-weight: 600; color: #666; font-size: 0.72rem;
+    padding: 4px 6px; border-bottom: 1px solid #ddd;
+  }
+  table.group-table td { padding: 3px 4px; vertical-align: top; }
+  table.group-table input {
+    width: 100%; box-sizing: border-box; font-family: inherit; font-size: 0.82rem;
+    padding: 5px 6px; border: 1px solid #ccc; border-radius: 5px;
+  }
+  .rm-row-btn {
+    background: none; color: #dc2626; padding: 4px 6px; margin: 0; font-size: 0.85rem;
+  }
+  .add-row-btn {
+    background: none; color: #2563eb; border: 1px dashed #93c5fd; padding: 5px 10px;
+    font-size: 0.78rem; margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+  <h1>Trích xuất hồ sơ ứng tuyển &rarr; Excel</h1>
+  <p class="sub">Chọn nhiều file PDF hồ sơ ứng viên, hệ thống tự đọc, bạn kiểm tra/sửa trực tiếp rồi mới xuất Excel.</p>
+
+  <label class="dropzone" id="dropzone">
+    <input type="file" id="fileInput" accept="application/pdf" multiple />
+    <div>Kéo thả file PDF vào đây, hoặc bấm để chọn file</div>
+  </label>
+
+  <ul id="fileList"></ul>
+
+  <button id="submitBtn" disabled>Bắt đầu xử lý</button>
+
+  <div id="summary"></div>
+  <div id="errBox"></div>
+  <div id="warnBox"></div>
+
+  <div id="reviewSection">
+    <h2 style="font-size:1.1rem;">Kiểm tra &amp; chỉnh sửa trước khi xuất Excel</h2>
+    <p class="sub" style="font-size:0.85rem;">Ô tô vàng là field model không chắc chắn ("Cần kiểm tra") hoặc có cảnh báo đối chiếu chéo — nên xem kỹ. Sửa trực tiếp rồi bấm "Xác nhận đúng hết".</p>
+    <div id="candidatesContainer"></div>
+    <button id="confirmBtn">Xác nhận đúng hết &amp; Tạo Excel</button>
+    <button id="downloadBtn">Tải file Excel kết quả</button>
+    <button id="deleteBtn">Xoá dữ liệu trên server</button>
+    <div id="doneNote">Đã tải xong file Excel — kiểm tra kỹ dữ liệu trong Excel rồi bấm "Xoá dữ liệu trên server" để dọn PDF/kết quả khỏi server.</div>
+  </div>
+
+<script>
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const fileListEl = document.getElementById('fileList');
+const submitBtn = document.getElementById('submitBtn');
+const reviewSection = document.getElementById('reviewSection');
+const candidatesContainer = document.getElementById('candidatesContainer');
+const confirmBtn = document.getElementById('confirmBtn');
+const downloadBtn = document.getElementById('downloadBtn');
+const deleteBtn = document.getElementById('deleteBtn');
+const summaryEl = document.getElementById('summary');
+const doneNoteEl = document.getElementById('doneNote');
+const errBox = document.getElementById('errBox');
+const warnBox = document.getElementById('warnBox');
+
+function showWarn(text) {
+  if (text) {
+    warnBox.textContent = '⚠ ' + text;
+    warnBox.style.display = 'block';
+  } else {
+    warnBox.textContent = '';
+    warnBox.style.display = 'none';
+  }
+}
+
+let selectedFiles = [];
+let pollTimer = null;
+let groupColumnsCache = null;
+const rawCandidates = {}; // filename -> dữ liệu gốc (giữ "flags" không cho sửa)
+
+const apiFetch = fetch;
+
+function renderFileList(statuses) {
+  fileListEl.innerHTML = '';
+  const list = statuses || selectedFiles.map(f => ({ filename: f.name, status: 'choose' }));
+  for (const item of list) {
+    const li = document.createElement('li');
+    const name = document.createElement('span');
+    name.className = 'fname';
+    name.textContent = item.filename;
+    li.appendChild(name);
+    if (item.status !== 'choose') {
+      const badge = document.createElement('span');
+      badge.className = 'badge ' + item.status;
+      const labels = { pending: 'Chờ xử lý', processing: 'Đang đọc...', done: 'Xong', error: 'Lỗi' };
+      badge.textContent = labels[item.status] || item.status;
+      if (item.status === 'error' && item.error) badge.title = item.error;
+      li.appendChild(badge);
+    }
+    fileListEl.appendChild(li);
+  }
+}
+
+dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('drag'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+dropzone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dropzone.classList.remove('drag');
+  const pdfs = Array.from(e.dataTransfer.files).filter(f => f.name.toLowerCase().endsWith('.pdf'));
+  selectedFiles = pdfs;
+  renderFileList();
+  submitBtn.disabled = selectedFiles.length === 0;
+});
+fileInput.addEventListener('change', () => {
+  selectedFiles = Array.from(fileInput.files);
+  renderFileList();
+  submitBtn.disabled = selectedFiles.length === 0;
+});
+
+submitBtn.addEventListener('click', async () => {
+  if (!selectedFiles.length) return;
+  errBox.textContent = '';
+  showWarn(null);
+  reviewSection.style.display = 'none';
+  candidatesContainer.innerHTML = '';
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Đang tải lên...';
+
+  const form = new FormData();
+  for (const f of selectedFiles) form.append('files', f);
+
+  try {
+    const res = await apiFetch('/api/jobs', { method: 'POST', body: form });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body.detail || `Lỗi HTTP ${res.status}`);
+    }
+    const data = await res.json();
+    showWarn(data.warning);
+    submitBtn.textContent = 'Đang xử lý...';
+    pollJob(data.job_id);
+  } catch (e) {
+    errBox.textContent = 'Lỗi: ' + e.message;
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Bắt đầu xử lý';
+  }
+});
+
+function pollJob(jobId) {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(async () => {
+    try {
+      const res = await apiFetch(`/api/jobs/${jobId}`);
+      if (!res.ok) throw new Error(`Lỗi HTTP ${res.status}`);
+      const data = await res.json();
+      renderFileList(data.files);
+      showWarn(data.warning);
+
+      const done = data.files.filter(f => f.status === 'done').length;
+      const errored = data.files.filter(f => f.status === 'error').length;
+      summaryEl.textContent = `${done + errored}/${data.files.length} file đã xử lý xong` +
+        (errored ? ` (${errored} lỗi)` : '');
+
+      if (data.status === 'done' || data.status === 'done_with_errors') {
+        clearInterval(pollTimer);
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Bắt đầu xử lý';
+        if (done > 0) await loadReview(jobId);
+      }
+    } catch (e) {
+      clearInterval(pollTimer);
+      errBox.textContent = 'Lỗi khi kiểm tra tiến độ: ' + e.message;
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Bắt đầu xử lý';
+    }
+  }, 2500);
+}
+
+// ============================================================ REVIEW/SỬA
+
+async function loadReview(jobId) {
+  if (!groupColumnsCache) {
+    const gc = await apiFetch('/api/group-columns');
+    groupColumnsCache = await gc.json();
+  }
+  const res = await apiFetch(`/api/jobs/${jobId}/candidates`);
+  const candidates = await res.json();
+
+  candidatesContainer.innerHTML = '';
+  for (const [filename, data] of Object.entries(candidates)) {
+    rawCandidates[filename] = data;
+    candidatesContainer.appendChild(buildCandidateCard(filename, data));
+  }
+  reviewSection.style.display = 'block';
+  reviewSection.dataset.jobId = jobId;
+  confirmBtn.style.display = Object.keys(candidates).length ? 'inline-block' : 'none';
+}
+
+const GROUP_LABELS = {
+  QT: 'Quá trình học tập / làm việc',
+  GD: 'Thông tin gia đình',
+  NK: 'Hoạt động ngoại khoá',
+};
+
+function buildCandidateCard(filename, data) {
+  const card = document.createElement('div');
+  card.className = 'candidate';
+  card.dataset.filename = filename;
+
+  const title = document.createElement('h3');
+  title.textContent = data.single?.['Họ tên'] ? `${data.single['Họ tên']} — ${filename}` : filename;
+  card.appendChild(title);
+
+  if (data.flags && data.flags.length) {
+    const warn = document.createElement('div');
+    warn.className = 'flagWarn';
+    warn.innerHTML = '⚠ ' + data.flags.map(f => escapeHtml(f)).join('<br>⚠ ');
+    card.appendChild(warn);
+  }
+
+  const grid = document.createElement('div');
+  grid.className = 'field-grid';
+  for (const [key, value] of Object.entries(data.single || {})) {
+    const field = document.createElement('div');
+    field.className = 'field';
+    const label = document.createElement('label');
+    label.textContent = key;
+    // <input> tự XOÁ ký tự xuống dòng khi set .value bằng JS -> field nhiều
+    // dòng (VD ghi chú sức khỏe) bị dồn thành 1 dòng, mất định dạng. Dùng
+    // <textarea> cho giá trị dài/nhiều dòng để giữ nguyên "\n".
+    const isLong = typeof value === 'string' && (value.includes('\n') || value.length > 60);
+    const input = document.createElement(isLong ? 'textarea' : 'input');
+    input.value = value ?? '';
+    if (isLong) input.rows = Math.min(8, Math.max(2, (value.match(/\n/g)?.length ?? 0) + 1));
+    input.dataset.singleKey = key;
+    if (String(value).includes('Cần kiểm tra') ||
+        ['yellow', 'green'].includes(data._status?.[key])) {
+      input.classList.add('needs-check');
+    }
+    if (data._review?.[key]) input.title = data._review[key];
+    field.appendChild(label);
+    field.appendChild(input);
+    grid.appendChild(field);
+  }
+  card.appendChild(grid);
+
+  for (const gk of ['QT', 'GD', 'NK']) {
+    const columns = groupColumnsCache[gk] || [];
+    const rows = data[gk] || [];
+    const block = document.createElement('div');
+    block.className = 'group-block';
+    block.dataset.group = gk;
+    const h4 = document.createElement('h4');
+    h4.textContent = GROUP_LABELS[gk] || gk;
+    block.appendChild(h4);
+
+    const table = document.createElement('table');
+    table.className = 'group-table';
+    const thead = document.createElement('thead');
+    thead.innerHTML = '<tr>' + columns.map(c => `<th>${escapeHtml(c)}</th>`).join('') + '<th></th></tr>';
+    table.appendChild(thead);
+    const tbody = document.createElement('tbody');
+    table.appendChild(tbody);
+    block.appendChild(table);
+
+    for (const row of rows) addGroupRow(tbody, columns, row);
+
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'add-row-btn';
+    addBtn.textContent = '+ Thêm dòng';
+    addBtn.addEventListener('click', () => addGroupRow(tbody, columns, {}));
+    block.appendChild(addBtn);
+
+    card.appendChild(block);
+  }
+
+  return card;
+}
+
+function addGroupRow(tbody, columns, row) {
+  const tr = document.createElement('tr');
+  for (const col of columns) {
+    const td = document.createElement('td');
+    const input = document.createElement('input');
+    input.value = row[col] ?? '';
+    input.dataset.col = col;
+    td.appendChild(input);
+    tr.appendChild(td);
+  }
+  const tdBtn = document.createElement('td');
+  const rmBtn = document.createElement('button');
+  rmBtn.type = 'button';
+  rmBtn.className = 'rm-row-btn';
+  rmBtn.textContent = '✕';
+  rmBtn.addEventListener('click', () => tr.remove());
+  tdBtn.appendChild(rmBtn);
+  tr.appendChild(tdBtn);
+  tbody.appendChild(tr);
+}
+
+function collectCandidate(card) {
+  const filename = card.dataset.filename;
+  const single = {};
+  card.querySelectorAll(':scope > .field-grid > .field > input, :scope > .field-grid > .field > textarea').forEach(inp => {
+    single[inp.dataset.singleKey] = inp.value.trim() || null;
+  });
+  const result = { single, flags: rawCandidates[filename]?.flags || [] };
+  for (const gk of ['QT', 'GD', 'NK']) {
+    const rows = [];
+    card.querySelectorAll(`.group-block[data-group="${gk}"] tbody tr`).forEach(tr => {
+      const row = {};
+      let hasValue = false;
+      tr.querySelectorAll('input').forEach(inp => {
+        const v = inp.value.trim();
+        row[inp.dataset.col] = v || null;
+        if (v) hasValue = true;
+      });
+      if (hasValue) rows.push(row);
+    });
+    result[gk] = rows;
+  }
+  return result;
+}
+
+function escapeHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+confirmBtn.addEventListener('click', async () => {
+  const jobId = reviewSection.dataset.jobId;
+  if (!jobId) return;
+  errBox.textContent = '';
+  confirmBtn.disabled = true;
+  confirmBtn.textContent = 'Đang lưu...';
+  try {
+    const cards = candidatesContainer.querySelectorAll('.candidate');
+    let saved = 0;
+    for (const card of cards) {
+      const filename = card.dataset.filename;
+      const payload = collectCandidate(card);
+      const res = await apiFetch(`/api/jobs/${jobId}/candidates/${encodeURIComponent(filename)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(`Lưu "${filename}" thất bại (HTTP ${res.status})`);
+      saved += 1;
+      confirmBtn.textContent = `Đang lưu... (${saved}/${cards.length})`;
+    }
+    const finRes = await apiFetch(`/api/jobs/${jobId}/finalize`, { method: 'POST' });
+    if (!finRes.ok) {
+      const body = await finRes.json().catch(() => ({}));
+      throw new Error(body.detail || `Lỗi HTTP ${finRes.status}`);
+    }
+    // Xác nhận lại download_ready thay vì tin thẳng response finalize — nếu
+    // vì lý do gì đó (mạng chập chờn, server chưa kịp ghi xong) mà file chưa
+    // sẵn sàng, báo lỗi rõ ràng thay vì hiện "Đã xác nhận" mà không có nút tải.
+    const statusRes = await apiFetch(`/api/jobs/${jobId}`);
+    const statusData = await statusRes.json().catch(() => null);
+    if (!statusData?.download_ready) {
+      throw new Error('Xác nhận xong nhưng chưa thấy file Excel sẵn sàng — bấm "Xác nhận" lại lần nữa. Nếu vẫn vậy, báo lại kèm trình duyệt bạn đang dùng.');
+    }
+    downloadBtn.style.display = 'inline-block';
+    downloadBtn.dataset.jobId = jobId;
+    confirmBtn.textContent = 'Đã xác nhận';
+  } catch (e) {
+    console.error('Lỗi khi xác nhận & xuất Excel:', e);
+    errBox.textContent = 'Lỗi: ' + e.message;
+    confirmBtn.disabled = false;
+    confirmBtn.textContent = 'Xác nhận đúng hết & Tạo Excel';
+  }
+});
+
+downloadBtn.addEventListener('click', () => {
+  if (downloadBtn.dataset.jobId) {
+    window.location = `/api/jobs/${downloadBtn.dataset.jobId}/download`;
+    deleteBtn.style.display = 'inline-block';
+    doneNoteEl.style.display = 'block';
+  }
+});
+
+deleteBtn.addEventListener('click', async () => {
+  const jobId = downloadBtn.dataset.jobId;
+  if (!jobId) return;
+  if (!confirm('Xoá toàn bộ PDF đã upload và file Excel kết quả của lượt này khỏi server? Hãy chắc chắn bạn đã tải và kiểm tra xong file Excel.')) return;
+  deleteBtn.disabled = true;
+  try {
+    const res = await apiFetch(`/api/jobs/${jobId}`, { method: 'DELETE' });
+    if (!res.ok) throw new Error(`Lỗi HTTP ${res.status}`);
+    deleteBtn.style.display = 'none';
+    downloadBtn.style.display = 'none';
+    confirmBtn.style.display = 'none';
+    doneNoteEl.style.display = 'none';
+    reviewSection.style.display = 'none';
+    candidatesContainer.innerHTML = '';
+    summaryEl.textContent = 'Đã xoá dữ liệu trên server.';
+    fileListEl.innerHTML = '';
+    selectedFiles = [];
+    fileInput.value = '';
+  } catch (e) {
+    errBox.textContent = 'Lỗi khi xoá dữ liệu: ' + e.message;
+  } finally {
+    deleteBtn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

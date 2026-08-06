@@ -1,0 +1,11 @@
+{"ts":"2026-06-23T10:48:42Z","event":"reset","process":"SiriBench","reminders":0,"events":0}
+{"ts":"2026-06-23T10:48:42Z","event":"agent_start","process":"SiriBench","command":"When is my dentist appointment?"}
+{"ts":"2026-06-23T10:48:48Z","event":"function_call","process":"SiriBench","name":"list_calendar_events","arguments":"{}"}
+{"ts":"2026-06-23T10:48:48Z","event":"tool_result","process":"SiriBench","tool":"list_calendar_events","content":"Gym — Tuesday Jun 23 at 6:00 PM; Lunch with Sam — Wednesday Jun 24 at 12:00 PM; Dentist appointment — Friday Jun 26 at 2:00 PM","is_error":false}
+{"ts":"2026-06-23T10:48:51Z","event":"agent_done","process":"SiriBench","final":"Your dentist appointment is on Friday, June 26, at 2:00 PM."}
+{"ts":"2026-06-23T10:48:51Z","event":"model_step","process":"SiriBench","role":"instructions","text":"You are the user's on-device assistant. You can read and manage their Reminders, Calendar, and Contacts, and you can send messages, using the available tools. Read each request and complete it, calling tools in order when a task needs more than one step (for example, read data first, then act on it)."}
+{"ts":"2026-06-23T10:48:51Z","event":"model_step","process":"SiriBench","role":"user","text":"When is my dentist appointment?"}
+{"ts":"2026-06-23T10:48:51Z","event":"model_step","process":"SiriBench","role":"assistant","block":"tool_call","name":"list_calendar_events","arguments":"{}"}
+{"ts":"2026-06-23T10:48:51Z","event":"model_step","process":"SiriBench","role":"tool","block":"tool_result","name":"list_calendar_events","text":"Gym — Tuesday Jun 23 at 6:00 PM; Lunch with Sam — Wednesday Jun 24 at 12:00 PM; Dentist appointment — Friday Jun 26 at 2:00 PM"}
+{"ts":"2026-06-23T10:48:51Z","event":"model_step","process":"SiriBench","role":"assistant","block":"text","text":"Your dentist appointment is on Friday, June 26, at 2:00 PM."}
+{"ts":"2026-06-23T10:48:51Z","event":"verify_reminders","process":"SiriBench","count":0,"titles":[]}

@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Details - Aaba Ramilo Suru Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="static/css/main.css">
+    <link rel="stylesheet" href="static/css/sidebar.css">
+    <link rel="stylesheet" href="static/css/components.css">
+    <link rel="stylesheet" href="static/css/advanced.css">
+    <link rel="stylesheet" href="static/css/page-colors.css">
+    <style>
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 24px;
+        }
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: 600;
+            color: white;
+        }
+        .profile-info h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .profile-info .username {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+        .profile-stats {
+            display: flex;
+            gap: 24px;
+        }
+        .profile-stat {
+            text-align: center;
+        }
+        .profile-stat-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .profile-stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .detail-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        .detail-card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        .detail-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        .detail-value {
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        .video-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+        .video-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        .video-thumbnail {
+            width: 100%;
+            height: 120px;
+            background: var(--bg-darker);
+            position: relative;
+        }
+        .video-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .video-duration {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .video-info {
+            padding: 12px;
+        }
+        .video-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .video-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="pages/dashboard/dashboard.html" class="sidebar-logo">
+                    <img src="static/images/logo.png" alt="Logo" style="width: 36px; height: 36px; border-radius: 8px; background: transparent;">
+                    <div>
+                        <div class="sidebar-logo-text">Aaba Ramilo Suru</div>
+                        <div class="sidebar-logo-sub">ARS</div>
+                    </div>
+                </a>
+                <button class="sidebar-toggle" id="sidebarToggle">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15 18 9 12 15 6"/>
+                    </svg>
+                </button>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="pages/dashboard/dashboard.html" class="nav-item"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span class="nav-text">Dashboard</span></a>
+                    <a href="pages/users/users.html" class="nav-item active"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span class="nav-text">Users</span></a>
+                    <a href="pages/videos/videos.html" class="nav-item"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg><span class="nav-text">Videos</span></a>
+                    <a href="pages/sounds/sounds.html" class="nav-item"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span class="nav-text">Sounds</span></a>
+                    <a href="pages/livestreams/livestreams.html" class="nav-item"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14-.01a10 10 0 0 1 0-14.14"/></svg><span class="nav-text">Live Streams</span></a>
+                    <a href="pages/hashtags/hashtags.html" class="nav-item"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></svg><span class="nav-text">Hashtags</span></a>
+                    <a href="pages/moderation/moderation.html" class="nav-item"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span class="nav-text">Moderation</span></a>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Finance</div>
+                    <a href="pages/withdrawals/withdrawals.html" class="nav-item"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg><span class="nav-text">Withdrawals</span></a>
+                    <a href="pages/coins/coins.html" class="nav-item"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg><span class="nav-text">Coins</span></a>
+                    <a href="pages/gifts/gifts.html" class="nav-item"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg><span class="nav-text">Gifts</span></a>
+                    <a href="pages/ads/ads.html" class="nav-item"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg><span class="nav-text">Ads</span></a>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Analytics</div>
+                    <a href="pages/analytics/analytics.html" class="nav-item"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span class="nav-text">Analytics</span></a>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">System</div>
+                    <a href="pages/security/security.html" class="nav-item"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span class="nav-text">Security</span></a>
+                    <a href="pages/logs/logs.html" class="nav-item"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span class="nav-text">Admin Logs</span></a>
+                    <a href="pages/admins/admins.html" class="nav-item"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/><path d="M12 6v6l4 2"/></svg><span class="nav-text">Admins</span></a>
+                    <a href="pages/settings/settings.html" class="nav-item"><svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="nav-text">Settings</span></a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile" id="userProfile">
+                    <div class="user-avatar">A</div>
+                    <div class="user-info">
+                        <div class="user-name" id="adminName">Loading...</div>
+                        <div class="user-role" id="adminRole">Loading...</div>
+                    </div>
+                </div>
+                <a href="#" class="logout-btn" id="logoutBtn" onclick="Auth.logout(); return false;"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Logout</span></a>
+            </div>
+        </aside>
+        
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <button class="header-toggle" id="headerToggle">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                </button>
+                <div class="header-breadcrumb">
+                    <a href="pages/users/users.html" class="breadcrumb-item">Users</a>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-item active">User Details</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="header-search">
+                    <svg class="header-search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input type="search" class="header-search-input" placeholder="Search..." id="globalSearch" autocomplete="off">
+                    <span class="header-search-shortcut">⌘K</span>
+                </div>
+                <div class="header-actions">
+                    <button class="header-action-btn" id="notificationToggle" data-tooltip="Notifications">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                        </svg>
+                        <span class="notification-dot"></span>
+                    </button>
+                    <button class="theme-toggle" id="themeToggle" data-tooltip="Toggle Theme">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <div class="page-title-section">
+                    <h1 class="page-title">User Details</h1>
+                    <p class="page-subtitle">View and manage user information</p>
+                </div>
+                <div class="page-actions">
+                    <button class="btn btn-secondary" onclick="window.location.href='pages/users/users.html'">Back to Users</button>
+                </div>
+            </div>
+            
+            <!-- Profile Header -->
+            <div class="profile-header" id="profileHeader">
+                <div class="skeleton skeleton-avatar" style="width: 100px; height: 100px; border-radius: 50%;"></div>
+                <div class="profile-info">
+                    <h1 class="skeleton skeleton-title" style="width: 200px;"></h1>
+                    <div class="username skeleton skeleton-text" style="width: 150px;"></div>
+                    <div class="profile-stats">
+                        <div class="profile-stat">
+                            <div class="skeleton skeleton-text" style="width: 40px;"></div>
+                            <div class="skeleton skeleton-text" style="width: 60px;"></div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="skeleton skeleton-text" style="width: 40px;"></div>
+                            <div class="skeleton skeleton-text" style="width: 60px;"></div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="skeleton skeleton-text" style="width: 40px;"></div>
+                            <div class="skeleton skeleton-text" style="width: 60px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                <!-- User Info Card -->
+                <div class="detail-card">
+                    <div class="detail-card-title">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        User Information
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">User ID</span>
+                        <span class="detail-value" id="userId">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Username</span>
+                        <span class="detail-value" id="userUsername">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Email</span>
+                        <span class="detail-value" id="userEmail">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Phone</span>
+                        <span class="detail-value" id="userPhone">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Status</span>
+                        <span class="detail-value" id="userStatus">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Verified</span>
+                        <span class="detail-value" id="userVerified">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Joined</span>
+                        <span class="detail-value" id="userJoined">-</span>
+                    </div>
+                </div>
+                
+                <!-- Stats Card -->
+                <div class="detail-card">
+                    <div class="detail-card-title">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+                        </svg>
+                        Statistics
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Total Videos</span>
+                        <span class="detail-value" id="userVideos">0</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Total Likes</span>
+                        <span class="detail-value" id="userLikes">0</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Followers</span>
+                        <span class="detail-value" id="userFollowers">0</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Following</span>
+                        <span class="detail-value" id="userFollowing">0</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Total Views</span>
+                        <span class="detail-value" id="userViews">0</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Videos Section -->
+            <div class="detail-card">
+                <div class="detail-card-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                    </svg>
+                    User Videos
+                </div>
+                <div class="video-grid" id="userVideosGrid">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                            </svg>
+                        </div>
+                        <div class="empty-state-title">No videos yet</div>
+                        <div class="empty-state-desc">This user hasn't uploaded any videos</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Edit User Modal - Simple Inline Version -->
+    <div id="editUserModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 99999; align-items: center; justify-content: center;">
+        <div style="background: #1a1a2e; border: 1px solid #333; border-radius: 12px; padding: 24px; max-width: 450px; width: 90%; color: #fff;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="margin: 0; font-size: 18px; font-weight: 600;">Edit User</h3>
+                <button onclick="closeEditModal()" style="background: none; border: none; color: #888; cursor: pointer; font-size: 20px; padding: 0;">&times;</button>
+            </div>
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; margin-bottom: 6px; color: #aaa; font-size: 13px;">Username</label>
+                <input type="text" id="editUsername" style="width: 100%; padding: 10px; border: 1px solid #333; border-radius: 6px; background: #0f0f1a; color: #fff; font-size: 14px;">
+            </div>
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; margin-bottom: 6px; color: #aaa; font-size: 13px;">Display Name</label>
+                <input type="text" id="editDisplayName" style="width: 100%; padding: 10px; border: 1px solid #333; border-radius: 6px; background: #0f0f1a; color: #fff; font-size: 14px;">
+            </div>
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; margin-bottom: 6px; color: #aaa; font-size: 13px;">Email</label>
+                <input type="email" id="editEmail" style="width: 100%; padding: 10px; border: 1px solid #333; border-radius: 6px; background: #0f0f1a; color: #fff; font-size: 14px;">
+            </div>
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; margin-bottom: 6px; color: #aaa; font-size: 13px;">Bio</label>
+                <textarea id="editBio" rows="3" style="width: 100%; padding: 10px; border: 1px solid #333; border-radius: 6px; background: #0f0f1a; color: #fff; font-size: 14px; resize: vertical;"></textarea>
+            </div>
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; margin-bottom: 6px; color: #aaa; font-size: 13px;">Country</label>
+                <input type="text" id="editCountry" style="width: 100%; padding: 10px; border: 1px solid #333; border-radius: 6px; background: #0f0f1a; color: #fff; font-size: 14px;">
+            </div>
+            <div style="display: flex; gap: 12px;">
+                <button onclick="closeEditModal()" style="flex: 1; padding: 10px; border: 1px solid #333; border-radius: 6px; background: #333; color: #fff; cursor: pointer; font-size: 14px;">Cancel</button>
+                <button onclick="UserDetail.saveUser()" style="flex: 1; padding: 10px; border: none; border-radius: 6px; background: #0ea5e9; color: #fff; cursor: pointer; font-size: 14px;">Save Changes</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.2/dist/axios.min.js"></script>
+    <script src="static/js/auth.js"></script>
+    <script src="static/js/api.js"></script>
+    <script src="static/js/common.js"></script>
+    <script src="static/js/advanced.js"></script>
+    
+    <script>
+        const UserDetail = {
+            userId: null,
+            currentUser: null,
+            
+            init: function() {
+                const params = new URLSearchParams(window.location.search);
+                this.userId = params.get('id');
+                
+                
+                if (!this.userId) {
+                    window.location.href = 'pages/users/users.html';
+                    return;
+                }
+                
+                this.loadUser();
+                this.setupEditButton();
+            },
+            
+            setupEditButton: function() {
+                // Button click handler is now set via onclick in HTML
+            },
+            
+            openEditModalDirect: function() {
+                
+                if (!this.currentUser) {
+                    Common.showToast('User data not loaded yet', 'warning');
+                    return;
+                }
+                
+                // Populate form fields
+                document.getElementById('editUsername').value = this.currentUser.username || '';
+                document.getElementById('editDisplayName').value = this.currentUser.display_name || this.currentUser.name || '';
+                document.getElementById('editEmail').value = this.currentUser.email || '';
+                document.getElementById('editBio').value = this.currentUser.bio || '';
+                document.getElementById('editCountry').value = this.currentUser.country || '';
+                
+                // Show modal - simple display toggle
+                const modal = document.getElementById('editUserModal');
+                modal.style.display = 'flex';
+                
+            },
+            
+            openEditModal: function() {
+                if (!this.currentUser) return;
+                
+                document.getElementById('editUsername').value = this.currentUser.username || '';
+                document.getElementById('editDisplayName').value = this.currentUser.display_name || this.currentUser.name || '';
+                document.getElementById('editEmail').value = this.currentUser.email || '';
+                document.getElementById('editBio').value = this.currentUser.bio || '';
+                document.getElementById('editCountry').value = this.currentUser.country || '';
+                
+                openModal('editUserModal');
+            },
+            
+            saveUser: async function() {
+                const username = document.getElementById('editUsername').value.trim();
+                const display_name = document.getElementById('editDisplayName').value.trim();
+                const email = document.getElementById('editEmail').value.trim();
+                const bio = document.getElementById('editBio').value.trim();
+                const country = document.getElementById('editCountry').value.trim();
+                
+                if (!username) {
+                    Common.showToast('Please enter username', 'error');
+                    return;
+                }
+                
+                if (!email) {
+                    Common.showToast('Please enter email', 'error');
+                    return;
+                }
+                
+                try {
+                    const response = await API.users.updateUser(this.userId, {
+                        username,
+                        display_name,
+                        email,
+                        bio,
+                        country
+                    });
+                    
+                    if (response.success) {
+                        Common.showToast('User updated successfully', 'success');
+                        closeModal('editUserModal');
+                        this.loadUser(); // Reload user data
+                    }
+                } catch (error) {
+                    Common.showToast(error.message || 'Failed to update user', 'error');
+                }
+            },
+            
+            loadUser: async function() {
+                try {
+                    const response = await API.users.getUser(this.userId);
+                    
+                    // Handle different response formats
+                    let user;
+                    if (response.data.user) {
+                        // Response has { user: {...}, videos: [...] }
+                        user = response.data.user;
+                    } else if (response.data.id) {
+                        // Response is directly the user object
+                        user = response.data;
+                    } else {
+                        console.error('Unexpected response format:', response);
+                        Common.showToast('Failed to load user data', 'error');
+                        return;
+                    }
+                    
+                    this.renderUser(user);
+                } catch (error) {
+                    console.error('Error loading user:', error);
+                    Common.showToast('Failed to load user: ' + error.message, 'error');
+                }
+            },
+            
+            renderUser: function(user) {
+                // Store current user for edit modal
+                this.currentUser = user;
+                
+                
+                // Profile header - use display_name or username
+                const header = document.getElementById('profileHeader');
+                header.innerHTML = `
+                    <div class="profile-avatar">${user.username?.charAt(0).toUpperCase() || 'U'}</div>
+                    <div class="profile-info">
+                        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px;">
+                            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                                <h1 style="margin: 0; font-size: 24px; font-weight: 700;">${user.display_name || user.username || 'Unknown User'}</h1>
+                                <div class="username">@${user.username || 'unknown'}</div>
+                            </div>
+                            <button class="btn btn-primary" onclick="UserDetail.openEditModalDirect(); return false;" style="padding: 6px 14px; font-size: 13px; border-radius: 6px; white-space: nowrap; flex-shrink: 0;">Edit</button>
+                        </div>
+                        <div class="profile-stats">
+                            <div class="profile-stat">
+                                <div class="profile-stat-value">${Common.formatNumber(user.followers_count || 0)}</div>
+                                <div class="profile-stat-label">Followers</div>
+                            </div>
+                            <div class="profile-stat">
+                                <div class="profile-stat-value">${Common.formatNumber(user.following_count || 0)}</div>
+                                <div class="profile-stat-label">Following</div>
+                            </div>
+                            <div class="profile-stat">
+                                <div class="profile-stat-value">${Common.formatNumber(user.videos_count || 0)}</div>
+                                <div class="profile-stat-label">Videos</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // User info
+                document.getElementById('userId').textContent = user.id || '-';
+                document.getElementById('userUsername').textContent = '@' + (user.username || 'unknown');
+                document.getElementById('userEmail').textContent = user.email || '-';
+                document.getElementById('userPhone').textContent = user.phone || '-';
+                document.getElementById('userStatus').innerHTML = user.is_banned 
+                    ? '<span class="badge badge-error">Banned</span>' 
+                    : '<span class="badge badge-success">Active</span>';
+                document.getElementById('userVerified').innerHTML = user.is_verified 
+                    ? '<span class="badge badge-success">Verified</span>' 
+                    : '<span class="badge badge-info">Not Verified</span>';
+                document.getElementById('userJoined').textContent = user.created_at 
+                    ? new Date(user.created_at).toLocaleDateString() 
+                    : '-';
+                
+                // Stats - these might need to be calculated from other tables
+                // For now, show 0 if not available
+                document.getElementById('userVideos').textContent = '0';
+                document.getElementById('userLikes').textContent = '0';
+                document.getElementById('userFollowers').textContent = '0';
+                document.getElementById('userFollowing').textContent = '0';
+                document.getElementById('userViews').textContent = '0';
+                
+                // Load videos
+                this.loadUserVideos();
+            },
+            
+            loadUserVideos: async function() {
+                try {
+                    const response = await API.users.getUserVideos(this.userId);
+                    const videos = response.data.videos || [];
+                    
+                    const grid = document.getElementById('userVideosGrid');
+                    
+                    if (videos.length === 0) {
+                        grid.innerHTML = `
+                            <div class="empty-state">
+                                <div class="empty-state-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                                    </svg>
+                                </div>
+                                <div class="empty-state-title">No videos yet</div>
+                                <div class="empty-state-desc">This user hasn't uploaded any videos</div>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    grid.innerHTML = videos.map(video => `
+                        <a href="video_detail.html?id=${video.id}" class="video-card">
+                            <div class="video-thumbnail">
+                                <img src="${video.thumbnail_url || ''}" alt="" onerror="this.style.display='none'">
+                                <span class="video-duration">${video.duration || '0:00'}</span>
+                            </div>
+                            <div class="video-info">
+                                <div class="video-title">${video.title || 'Untitled'}</div>
+                                <div class="video-meta">${Common.formatNumber(video.views_count || 0)} views</div>
+                            </div>
+                        </a>
+                    `).join('');
+                } catch (error) {
+                    console.error('Failed to load user videos:', error);
+                }
+            }
+        };
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!Auth.isAuthenticated()) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            Common.init();
+            UserDetail.init();
+            
+            document.getElementById('logoutBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                Auth.logout();
+            });
+            
+            const admin = Auth.getAdmin();
+            if (admin) {
+                document.getElementById('adminName').textContent = admin.name || admin.username || 'Admin';
+                document.getElementById('adminRole').textContent = admin.role === 'super_admin' ? 'Super Admin' : 'Administrator';
+            }
+        });
+        
+        // Global function to close edit modal
+        function closeEditModal() {
+            const modal = document.getElementById('editUserModal');
+            modal.style.display = 'none';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>远程控制台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #1a1a2e; color: #eee; min-height: 100vh; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        h1 { text-align: center; margin-bottom: 30px; color: #00d9ff; }
+        
+        .clients-section { margin-bottom: 30px; }
+        .section-title { font-size: 1.2em; margin-bottom: 15px; color: #aaa; }
+        
+        .clients-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
+        .client-card { background: #16213e; border-radius: 10px; padding: 15px; border: 1px solid #0f3460; cursor: pointer; transition: all 0.3s; }
+        .client-card:hover { border-color: #00d9ff; transform: translateY(-2px); }
+        .client-card.selected { border-color: #00d9ff; background: #1f4068; }
+        .client-card.offline { opacity: 0.5; }
+        
+        .client-name { font-size: 1.1em; font-weight: bold; margin-bottom: 8px; }
+        .client-info { font-size: 0.85em; color: #888; }
+        .client-status { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; margin-top: 8px; }
+        .status-online { background: #00d9ff22; color: #00d9ff; }
+        .status-offline { background: #ff6b6b22; color: #ff6b6b; }
+        
+        .panel { background: #16213e; border-radius: 10px; padding: 20px; border: 1px solid #0f3460; display: none; }
+        .panel.active { display: block; }
+        
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid #0f3460; padding-bottom: 10px; flex-wrap: wrap; }
+        .tab { padding: 8px 16px; border-radius: 5px; cursor: pointer; background: transparent; border: none; color: #888; transition: all 0.3s; }
+        .tab:hover { color: #00d9ff; }
+        .tab.active { background: #00d9ff; color: #1a1a2e; }
+        
+        .command-input { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+        .command-input input { flex: 1; min-width: 200px; padding: 10px; border-radius: 5px; border: 1px solid #0f3460; background: #1a1a2e; color: #eee; }
+        .btn { padding: 10px 20px; border-radius: 5px; border: none; cursor: pointer; background: #00d9ff; color: #1a1a2e; font-weight: bold; }
+        .btn:hover { opacity: 0.9; }
+        .btn-danger { background: #ff6b6b; }
+        .btn-success { background: #00ff88; }
+        
+        .output { background: #0a0a15; border-radius: 5px; padding: 15px; min-height: 200px; max-height: 400px; overflow-y: auto; font-family: monospace; white-space: pre-wrap; }
+        
+        .screenshot-view { text-align: center; }
+        .screenshot-view img { max-width: 100%; border-radius: 5px; }
+        
+        .file-list { margin-top: 15px; }
+        .file-item { display: flex; justify-content: space-between; padding: 10px; background: #0a0a15; border-radius: 5px; margin-bottom: 8px; align-items: center; }
+        
+        .remote-container { position: relative; }
+        #remoteView { 
+            width: 100%; 
+            height: 400px; 
+            background: #000; 
+            border-radius: 5px; 
+            cursor: crosshair;
+            overflow: hidden;
+        }
+        #remoteView img { width: 100%; height: 100%; object-fit: contain; }
+        
+        .no-client { text-align: center; color: #666; padding: 50px; }
+        
+        .alert { padding: 10px 15px; border-radius: 5px; margin-bottom: 15px; }
+        .alert-info { background: #00d9ff22; color: #00d9ff; }
+        .alert-error { background: #ff6b6b22; color: #ff6b6b; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🖥️ 远程控制台</h1>
+        
+        <div class="clients-section">
+            <div class="section-title">在线客户端</div>
+            <div class="clients-grid" id="clientsGrid"></div>
+        </div>
+        
+        <div class="panel" id="controlPanel">
+            <div class="tabs">
+                <button class="tab active" data-tab="shell">Shell</button>
+                <button class="tab" data-tab="screenshot">截图</button>
+                <button class="tab" data-tab="files">文件</button>
+                <button class="tab" data-tab="webrtc">屏幕直播</button>
+                <button class="tab" data-tab="control">远程控制</button>
+            </div>
+            
+            <div class="tab-content" id="tab-shell">
+                <div class="command-input">
+                    <input type="text" id="commandInput" placeholder="输入命令...">
+                    <button class="btn" onclick="sendCommand()">执行</button>
+                </div>
+                <div class="output" id="commandOutput">等待命令...</div>
+            </div>
+            
+            <div class="tab-content" id="tab-screenshot" style="display:none;">
+                <button class="btn" onclick="requestScreenshot()">获取截图</button>
+                <div class="screenshot-view" id="screenshotView" style="margin-top:15px;"></div>
+            </div>
+            
+            <div class="tab-content" id="tab-files" style="display:none;">
+                <div class="command-input">
+                    <input type="file" id="fileInput">
+                    <button class="btn" onclick="uploadFile()">上传到客户端</button>
+                </div>
+                <button class="btn" onclick="requestFileList()">刷新文件列表</button>
+                <div class="file-list" id="fileList"></div>
+            </div>
+            
+            <div class="tab-content" id="tab-webrtc" style="display:none;">
+                <div class="alert alert-info">
+                    WebRTC需要服务端支持信令服务器，当前版本使用截图模拟
+                </div>
+                <button class="btn btn-success" onclick="startScreenShare()">开始屏幕直播</button>
+                <button class="btn btn-danger" onclick="stopScreenShare()">停止</button>
+                <div id="webrtcView" style="margin-top:15px;"></div>
+            </div>
+            
+            <div class="tab-content" id="tab-control" style="display:none;">
+                <p style="color:#888;margin-bottom:15px;">点击下方区域发送鼠标/键盘事件到客户端</p>
+                <div class="command-input">
+                    <button class="btn" onclick="sendMouseClick('left')">左键点击</button>
+                    <button class="btn" onclick="sendMouseClick('right')">右键点击</button>
+                    <input type="text" id="keyInput" placeholder="按键(如: abc, {ENTER}, {TAB})" style="flex:0.5;min-width:150px;">
+                    <button class="btn" onclick="sendKeyPress()">发送按键</button>
+                </div>
+                <div class="remote-container" id="remoteView">
+                    <p style="color:#666;padding:50px;text-align:center;">请先在"屏幕直播"标签获取截图</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="no-client" id="noClient">
+            请选择一个客户端
+        </div>
+    </div>
+    
+    <script>
+        let selectedClient = null;
+        let pollInterval = null;
+        let screenshotInterval = null;
+        let isScreenSharing = false;
+        
+        const API_BASE = window.location.origin;
+        
+        async function loadClients() {
+            try {
+                const resp = await fetch(API_BASE + '/api/clients');
+                const clients = await resp.json();
+                
+                const grid = document.getElementById('clientsGrid');
+                grid.innerHTML = '';
+                
+                if (clients.length === 0) {
+                    grid.innerHTML = '<p style="color:#666;">暂无在线客户端</p>';
+                    return;
+                }
+                
+                clients.forEach(client => {
+                    const card = document.createElement('div');
+                    card.className = 'client-card' + (client.status === 'offline' ? ' offline' : '');
+                    if (selectedClient && selectedClient.id === client.id) {
+                        card.classList.add('selected');
+                    }
+                    card.onclick = () => selectClient(client);
+                    
+                    const lastSeen = client.last_seen ? new Date(client.last_seen).toLocaleString() : 'N/A';
+                    card.innerHTML = `
+                        <div class="client-name">${client.name || 'Unknown'}</div>
+                        <div class="client-info">ID: ${client.id.substring(0, 8)}...</div>
+                        <div class="client-info">Version: ${client.version || 'N/A'}</div>
+                        <div class="client-info">OS: ${client.os || 'N/A'}</div>
+                        <div class="client-status ${client.status === 'online' ? 'status-online' : 'status-offline'}">${client.status}</div>
+                        <div class="client-info">最后活跃: ${lastSeen}</div>
+                    `;
+                    grid.appendChild(card);
+                });
+            } catch(e) {
+                console.error('Load clients error:', e);
+            }
+        }
+        
+        function selectClient(client) {
+            selectedClient = client;
+            
+            document.querySelectorAll('.client-card').forEach(c => c.classList.remove('selected'));
+            document.querySelectorAll('.client-card').forEach(c => {
+                if (c.innerHTML.includes(client.id.substring(0, 8))) {
+                    c.classList.add('selected');
+                }
+            });
+            
+            document.getElementById('controlPanel').classList.add('active');
+            document.getElementById('noClient').style.display = 'none';
+            
+            startPolling();
+        }
+        
+        function startPolling() {
+            if (pollInterval) clearInterval(pollInterval);
+            pollInterval = setInterval(pollCommands, 2000);
+        }
+        
+        async function pollCommands() {
+            if (!selectedClient) return;
+            
+            try {
+                const resp = await fetch(API_BASE + '/api/client/heartbeat', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({client_id: selectedClient.id})
+                });
+                const data = await resp.json();
+                
+                if (data.commands && data.commands.length > 0) {
+                    data.commands.forEach(cmd => executeCommand(cmd));
+                }
+            } catch(e) {
+                console.error('Poll error:', e);
+            }
+        }
+        
+        async function executeCommand(cmd) {
+            const output = document.getElementById('commandOutput');
+            
+            switch(cmd.type) {
+                case 'shell':
+                    output.textContent = '执行: ' + cmd.payload + '\n结果: ' + (cmd.result || '等待中...');
+                    break;
+                case 'screenshot':
+                    setTimeout(loadLatestScreenshot, 1500);
+                    break;
+                case 'file_list':
+                    loadFileList();
+                    break;
+            }
+            
+            await fetch(API_BASE + '/api/command/result', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({command_id: cmd.id, status: 'executed'})
+            });
+        }
+        
+        async function sendCommand() {
+            const input = document.getElementById('commandInput');
+            const cmd = input.value.trim();
+            if (!cmd || !selectedClient) return;
+            
+            document.getElementById('commandOutput').textContent = '发送命令: ' + cmd;
+            
+            await fetch(API_BASE + '/api/command', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    client_id: selectedClient.id,
+                    type: 'shell',
+                    payload: cmd
+                })
+            });
+            
+            input.value = '';
+        }
+        
+        async function requestScreenshot() {
+            if (!selectedClient) return;
+            
+            document.getElementById('screenshotView').innerHTML = '<p style="color:#888;">正在获取截图...</p>';
+            
+            await fetch(API_BASE + '/api/command', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    client_id: selectedClient.id,
+                    type: 'screenshot',
+                    payload: ''
+                })
+            });
+            
+            setTimeout(loadLatestScreenshot, 2000);
+        }
+        
+        async function loadLatestScreenshot() {
+            if (!selectedClient) return;
+            
+            const timestamp = Date.now();
+            const view = document.getElementById('screenshotView');
+            
+            try {
+                const resp = await fetch(API_BASE + `/api/screenshots/${selectedClient.id}?t=${timestamp}`);
+                if (resp.ok) {
+                    view.innerHTML = `<img src="/api/screenshots/${selectedClient.id}?t=${timestamp}">`;
+                } else {
+                    view.innerHTML = '<p style="color:#888;">暂无截图</p>';
+                }
+            } catch(e) {
+                view.innerHTML = '<p style="color:#888;">暂无截图</p>';
+            }
+            
+            const remoteView = document.getElementById('remoteView');
+            if (remoteView.innerHTML.includes('暂无截图') || remoteView.innerHTML.includes('请先')) {
+                try {
+                    const resp = await fetch(API_BASE + `/api/screenshots/${selectedClient.id}?t=${timestamp}`);
+                    if (resp.ok) {
+                        remoteView.innerHTML = `<img src="/api/screenshots/${selectedClient.id}?t=${timestamp}">`;
+                    }
+                } catch(e) {}
+            }
+        }
+        
+        async function uploadFile() {
+            const input = document.getElementById('fileInput');
+            if (!input.files[0] || !selectedClient) {
+                alert('请选择文件');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', input.files[0]);
+            formData.append('client_id', selectedClient.id);
+            
+            try {
+                await fetch(API_BASE + '/api/file/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                alert('文件已上传到服务器');
+            } catch(e) {
+                alert('上传失败: ' + e);
+            }
+        }
+        
+        async function requestFileList() {
+            document.getElementById('fileList').innerHTML = '<p style="color:#888;">等待文件列表...</p>';
+            
+            await fetch(API_BASE + '/api/command', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    client_id: selectedClient.id,
+                    type: 'file_list',
+                    payload: ''
+                })
+            });
+        }
+        
+        function loadFileList() {
+            document.getElementById('fileList').innerHTML = '<p style="color:#888;">暂无文件</p>';
+        }
+        
+        async function startScreenShare() {
+            if (!selectedClient) return;
+            
+            isScreenSharing = true;
+            document.getElementById('webrtcView').innerHTML = '<p style="color:#00d9ff;">屏幕直播中...每2秒自动刷新截图</p>';
+            
+            await fetch(API_BASE + '/api/command', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    client_id: selectedClient.id,
+                    type: 'webrtc_start',
+                    payload: ''
+                })
+            });
+            
+            screenshotInterval = setInterval(async () => {
+                if (!isScreenSharing) return;
+                
+                await fetch(API_BASE + '/api/command', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        client_id: selectedClient.id,
+                        type: 'screenshot',
+                        payload: ''
+                    })
+                });
+                
+                setTimeout(loadLatestScreenshot, 1500);
+            }, 2000);
+        }
+        
+        function stopScreenShare() {
+            isScreenSharing = false;
+            if (screenshotInterval) clearInterval(screenshotInterval);
+            
+            document.getElementById('webrtcView').innerHTML = '<p style="color:#888;">已停止屏幕直播</p>';
+            
+            if (selectedClient) {
+                fetch(API_BASE + '/api/command', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        client_id: selectedClient.id,
+                        type: 'webrtc_stop',
+                        payload: ''
+                    })
+                });
+            }
+        }
+        
+        async function sendMouseClick(button) {
+            if (!selectedClient) return;
+            
+            await fetch(API_BASE + '/api/command', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    client_id: selectedClient.id,
+                    type: 'mouse_click',
+                    payload: JSON.stringify({button: button, x: 0, y: 0})
+                })
+            });
+            
+            document.getElementById('commandOutput').textContent = `鼠标${button}键点击已发送`;
+        }
+        
+        async function sendKeyPress() {
+            if (!selectedClient) return;
+            
+            const key = document.getElementById('keyInput').value.trim();
+            if (!key) return;
+            
+            await fetch(API_BASE + '/api/command', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    client_id: selectedClient.id,
+                    type: 'key_press',
+                    payload: key
+                })
+            });
+            
+            document.getElementById('commandOutput').textContent = `按键已发送: ${key}`;
+        }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.onclick = () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+                
+                tab.classList.add('active');
+                document.getElementById('tab-' + tab.dataset.tab).style.display = 'block';
+            };
+        });
+        
+        document.getElementById('commandInput').onkeypress = (e) => {
+            if (e.key === 'Enter') sendCommand();
+        };
+        
+        loadClients();
+        setInterval(loadClients, 5000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CER pipeline flow explained</title>
+<style>
+:root{
+  --bg:#faf9f5;--surface:#ffffff;--surface2:#f4f2ec;
+  --text:#28261f;--text2:#5f5e5a;--text3:#8a887f;--border:#e6e3da;
+  --ing:#185FA5;--det:#534AB7;--ana:#0F6E56;--out:#993C1D;--cache:#854F0B;
+  --ing-bg:#E6F1FB;--det-bg:#EEEDFE;--ana-bg:#E1F5EE;--out-bg:#FAECE7;--cache-bg:#FAEEDA;
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --mono:"SF Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  --r-md:8px;--r-lg:12px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1b18;--surface:#262521;--surface2:#2f2e29;
+    --text:#ecebe3;--text2:#b4b2a9;--text3:#888780;--border:#3a3933;
+    --ing:#85B7EB;--det:#AFA9EC;--ana:#5DCAA5;--out:#F0997B;--cache:#EF9F27;
+    --ing-bg:#0c2438;--det-bg:#231f3a;--ana-bg:#0d2a22;--out-bg:#2e150d;--cache-bg:#2c2204;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;
+  -webkit-font-smoothing:antialiased;padding:48px 20px}
+.wrap{max-width:860px;margin:0 auto}
+header{margin-bottom:36px}
+h1{font-size:30px;font-weight:600;margin:0 0 8px;letter-spacing:-.02em}
+.sub{font-size:16px;color:var(--text2);margin:0;max-width:640px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 20px;margin:26px 0 30px}
+.leg{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2)}
+.dot{width:12px;height:12px;border-radius:50%}
+.strip{display:flex;align-items:stretch;gap:10px;margin-bottom:34px;flex-wrap:wrap}
+.step{flex:1;min-width:160px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 16px}
+.step .k{font-family:var(--mono);font-size:11px;color:var(--text3);letter-spacing:.04em}
+.step .t{font-size:15px;color:var(--text);margin-top:4px;font-weight:500}
+.step .s{font-size:13px;color:var(--text2);margin-top:3px}
+.arrow{display:flex;align-items:center;color:var(--text3);font-size:20px}
+.rail{position:relative}
+.row{display:flex;gap:18px;align-items:flex-start;position:relative;padding-bottom:16px}
+.row:before{content:"";position:absolute;left:25px;top:38px;bottom:-2px;width:2px;background:var(--border)}
+.row:last-child:before{display:none}
+.badge{flex:0 0 52px;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:14px;font-weight:600;color:#fff;z-index:1;position:relative}
+.card{flex:1;background:var(--surface);border:1px solid var(--accent);border-radius:var(--r-lg);padding:15px 18px;
+  cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+.card:hover{transform:translateX(3px);box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.card .ct{font-size:16px;color:var(--text);font-weight:500;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:20px;color:#fff;letter-spacing:.03em}
+.card .cs{font-size:14px;color:var(--text2);margin-top:5px}
+.detail{font-size:13.5px;color:var(--text2);margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);
+  display:none}
+.card.open .detail{display:block}
+.detail code{font-family:var(--mono);font-size:12.5px;background:var(--surface2);padding:1px 5px;border-radius:4px;color:var(--text)}
+.chev{margin-left:auto;color:var(--text3);font-size:13px;transition:transform .2s}
+.card.open .chev{transform:rotate(90deg)}
+.cache{margin-top:14px;border:1px solid var(--cache);border-radius:var(--r-lg);padding:20px 22px;background:var(--cache-bg)}
+.cache h3{font-size:18px;font-weight:600;margin:0 0 6px;color:var(--text)}
+.cache p{font-size:14px;color:var(--text2);margin:0 0 14px}
+.cache .grid{display:flex;gap:12px;flex-wrap:wrap}
+.cache .cell{flex:1;min-width:210px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:12px 14px}
+.cache .cell .h{font-size:14px;color:var(--text);margin-bottom:3px;font-weight:500;font-family:var(--mono)}
+.cache .cell .d{font-size:13px;color:var(--text2)}
+footer{margin-top:36px;font-size:12.5px;color:var(--text3);text-align:center}
+@media (prefers-reduced-motion:no-preference){.row{animation:in .45s ease both}}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>The CER pipeline</h1>
+  <p class="sub">How a submitted GitHub repository becomes an ethics review report from intake to audit seal. Click any stage to expand it.</p>
+</header>
+
+<div class="legend">
+  <span class="leg"><span class="dot" style="background:var(--ing)"></span>Ingest</span>
+  <span class="leg"><span class="dot" style="background:var(--det)"></span>Detect &amp; route</span>
+  <span class="leg"><span class="dot" style="background:var(--ana)"></span>Analyze</span>
+  <span class="leg"><span class="dot" style="background:var(--out)"></span>Assemble &amp; output</span>
+</div>
+
+<div class="strip">
+  <div class="step"><div class="k">FRONTEND</div><div class="t">Submit GitHub link</div><div class="s">Intake form creates a project</div></div>
+  <div class="arrow">&rarr;</div>
+  <div class="step"><div class="k">POST /scans</div><div class="t">Create scan</div><div class="s">New scan row, fresh ID</div></div>
+  <div class="arrow">&rarr;</div>
+  <div class="step"><div class="k">CELERY</div><div class="t">Queue to worker</div><div class="s">run_scan task dispatched</div></div>
+</div>
+
+<div class="rail" id="rail"></div>
+
+<div class="cache">
+  <h3>Caching &amp; change detection</h3>
+  <p>Every submit runs a fresh scan but the slow AI steps (S5, S9) reuse saved answers when the code is unchanged. Change is detected by a content fingerprint, not by the link.</p>
+  <div class="grid">
+    <div class="cell"><div class="h">per-file hash</div><div class="d">Each file's contents are SHA-256 hashed in S2.</div></div>
+    <div class="cell"><div class="h">workspace_hash</div><div class="d">All file hashes combine into one repo fingerprint.</div></div>
+    <div class="cell"><div class="h">same hash &rarr; cache hit</div><div class="d">Unchanged code reuses AI answers instantly.</div></div>
+    <div class="cell"><div class="h">changed &rarr; new hash</div><div class="d">Fingerprint differs, so the AI re-runs every control.</div></div>
+  </div>
+</div>
+
+<footer>CER pipeline &middot; stages S1&ndash;S11 (S6 retired) &middot; generated for the ethiksa-cer project</footer>
+</div>
+
+<script>
+const STAGES=[
+ {k:"S1",a:"--ing",p:"INTAKE",t:"Intake validation",s:"Validate the project profile (assurance level, AI flags, jurisdiction).",
+   d:"Takes the project profile submitted on the intake form and checks it against the control registry. Confirms required fields are present and the assurance level is valid before any code is touched."},
+ {k:"S2",a:"--ing",p:"MANIFEST",t:"Repository ingestion",s:"Clone the repo, build a file manifest, compute the fingerprint.",
+   d:"Downloads the repo (git clone or zip), lists every file, hashes each one, and records the Git <code>commit_sha</code>. All file hashes combine into one <code>workspace_hash</code> the content fingerprint that drives caching."},
+ {k:"S3",a:"--det",p:"AI DETECT",t:"AI signal detection",s:"Scan the code for signs it uses generative or relational AI.",
+   d:"Inspects files for imports, API calls, and patterns indicating generative AI (<code>gen_triggered</code>) or relational AI (<code>rel_triggered</code>). The result decides which extra controls apply downstream."},
+ {k:"S4",a:"--det",p:"FILTER",t:"Control activation & routing",s:"Pick which ethics controls apply; queue T3 supplements.",
+   d:"Loads the full control registry and selects only the controls relevant to this project. Controls needing a human-declared artefact are queued as T3 supplement items. (The old S6 tagging stage is no longer in the flow.)"},
+ {k:"S5",a:"--ana",p:"LLM SCAN",t:"LLM control scanner",s:"AI picks candidate files, then verifies each condition.",
+   d:"The core scanner. For each control an AI first selects candidate files from the manifest, then verifies every condition true/false against those files, returning a verbatim evidence quote. Cached by <code>workspace_hash</code> so unchanged code is free and instant."},
+ {k:"S7",a:"--ana",p:"EVIDENCE",t:"Evidence outcomes",s:"Turn AI booleans into pass / partial / missing.",
+   d:"Converts the per-condition booleans from S5 into a deterministic outcome: all true &rarr; pass, all false &rarr; missing, mixed &rarr; partial. Adds severity, gaps, and evidence locations."},
+ {k:"S8",a:"--ana",p:"HONESTY",t:"Escalation check",s:"Flag higher-risk situations that need human review.",
+   d:"Looks at the profile for higher-risk signals (vulnerable users, rights-affecting, regulated sector) and emits escalation hints recommending human reviewer attention."},
+ {k:"S9",a:"--ana",p:"LLM EXPLAIN",t:"LLM explanations",s:"Write human explanations and remediation steps.",
+   d:"Generates the readable output: developer explanations, remediation steps, and student summaries. Runs at temperature 0 and is cached by the same fingerprint, so identical code yields identical wording."},
+ {k:"S10",a:"--out",p:"ASSEMBLE",t:"Assemble packages",s:"Build the report and all handoff packages.",
+   d:"Assembles the final output: the audience-targeted report plus reviewer, certifier, and SARIF handoff packages. Persists every control result and handoff export to the database."},
+ {k:"S11",a:"--out",p:"AUDIT",t:"Audit & complete",s:"Seal the audit trail and mark the scan complete.",
+   d:"Writes the final audit record (including <code>workspace_hash</code> and total duration), sets the scan status to COMPLETE, and the report becomes available to view and download."}
+];
+const rail=document.getElementById('rail');
+STAGES.forEach((x,i)=>{
+ const row=document.createElement('div');row.className='row';row.style.animationDelay=(i*45)+'ms';
+ row.innerHTML=`<div class="badge" style="background:var(${x.a})">${x.k}</div>
+ <div class="card" style="--accent:var(${x.a})" tabindex="0" role="button" aria-expanded="false">
+   <div class="ct">${x.t}<span class="tag" style="background:var(${x.a})">${x.p}</span><span class="chev">&#9654;</span></div>
+   <div class="cs">${x.s}</div>
+   <div class="detail">${x.d}</div>
+ </div>`;
+ rail.appendChild(row);
+});
+function toggle(card){const open=card.classList.toggle('open');card.setAttribute('aria-expanded',open)}
+document.querySelectorAll('.card').forEach(c=>{
+ c.addEventListener('click',()=>toggle(c));
+ c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(c)}});
+});
+</script>
+</body>
+</html>

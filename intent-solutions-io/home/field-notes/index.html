@@ -1,0 +1,1770 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="generator" content="Astro v5.18.2">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- SEO -->
+    <title>Field Notes | intent solutions io</title>
+
+
+
+<link rel="canonical" href="https://intentsolutions.io/field-notes/">
+
+<meta name="description" content="Notes from the field — architecture decisions, production systems, and technical leadership from shipping real AI infrastructure.">
+
+<meta name="robots" content="index, follow">
+
+<meta property="og:title" content="Field Notes | intent solutions io">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://intentsolutions.io/og-image.svg">
+<meta property="og:url" content="https://intentsolutions.io/field-notes/">
+
+<meta property="og:description" content="Notes from the field — architecture decisions, production systems, and technical leadership from shipping real AI infrastructure.">
+
+
+
+<meta property="og:site_name" content="intent solutions io">
+
+
+
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="twitter:title" content="Field Notes | intent solutions io">
+<meta name="twitter:image" content="https://intentsolutions.io/og-image.svg">
+
+<meta name="twitter:description" content="Notes from the field — architecture decisions, production systems, and technical leadership from shipping real AI infrastructure.">
+
+
+
+
+    <!-- Site-level structured data (Organization + WebSite) -->
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","name":"Intent Solutions","url":"https://intentsolutions.io/","logo":"https://intentsolutions.io/favicon.svg","sameAs":["https://github.com/jeremylongshore","https://linkedin.com/in/jeremylongshore","https://claudecodeplugins.io"]},{"@context":"https://schema.org","@type":"WebSite","name":"Intent Solutions","url":"https://intentsolutions.io/"}]</script>
+
+    <!-- Umami analytics — self-hosted at analytics.intentsolutions.io (Intent
+         Solutions VPS). Replaces the Firebase Analytics block on 2026-06-10 to
+         remove the last GCP dependency from the marketing site. Umami auto-
+         tracks page views; emit custom events with window.umami.track(name, props). -->
+    <script defer src="https://analytics.intentsolutions.io/script.js" data-website-id="474bce85-f97d-409c-aba5-1e1ff36ee571" data-domains="intentsolutions.io"></script>
+  <link rel="stylesheet" href="/_astro/a2a.CeHTlFWO.css">
+<style>.nav-panel[data-astro-cid-4lunwx2e]{position:absolute;top:100%;left:50%;transform:translate(-50%) translateY(6px);padding-top:10px;opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s;z-index:60}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-panel[data-astro-cid-4lunwx2e]{opacity:1;visibility:visible;transform:translate(-50%) translateY(0)}.nav-panel-inner[data-astro-cid-4lunwx2e]{min-width:270px;background:#09090bf5;border:1px solid rgba(63,63,70,.6);border-radius:.75rem;padding:.5rem;box-shadow:0 20px 50px #0000008c,0 0 0 1px #f973160f;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}.nav-item[data-astro-cid-4lunwx2e]{display:flex;flex-direction:column;gap:.1rem;padding:.55rem .7rem;border-radius:.5rem;text-decoration:none;transition:background .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover{background:#f9731614}.nav-item-label[data-astro-cid-4lunwx2e]{font-size:.86rem;font-weight:600;color:#e4e4e7;transition:color .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover .nav-item-label[data-astro-cid-4lunwx2e]{color:#ff8a2a}.nav-item-desc[data-astro-cid-4lunwx2e]{font-size:.72rem;color:#71717a}.nav-ext[data-astro-cid-4lunwx2e]{font-size:.7rem;color:#71717a;margin-left:.3rem}.nav-chevron[data-astro-cid-4lunwx2e]{transition:transform .18s ease}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-chevron[data-astro-cid-4lunwx2e]{transform:rotate(180deg)}.burger-bar[data-astro-cid-4lunwx2e]{display:block;width:18px;height:1.6px;background:currentColor;border-radius:2px;transition:transform .2s ease,opacity .2s ease}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(1){transform:translateY(6.6px) rotate(45deg)}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(2){opacity:0}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(3){transform:translateY(-6.6px) rotate(-45deg)}
+</style></head>
+  <body>
+    
+  <nav class="sticky top-0 z-50 backdrop-blur-md bg-zinc-950/70 border-b border-zinc-800/60" data-astro-cid-4lunwx2e>
+  <div class="container mx-auto px-6 sm:px-8" data-astro-cid-4lunwx2e>
+    <div class="flex items-center justify-between h-16" data-astro-cid-4lunwx2e>
+      <a href="/" class="home-link" aria-label="Intent Solutions home" style="gap: 0.6rem;" data-astro-cid-4lunwx2e>
+        <!-- Brand mark — actual logo render -->
+        <img src="/images/logo-mark.png" alt="" width="28" height="28" aria-hidden="true" style="flex-shrink: 0; display: block;" data-astro-cid-4lunwx2e>
+        <span class="hidden sm:inline-block font-display font-bold tracking-tight text-zinc-50" style="font-size: 1.02rem; line-height: 1;" data-astro-cid-4lunwx2e>
+          Intent<span style="color: #FF7A1A;" data-astro-cid-4lunwx2e>&nbsp;Solutions</span>
+        </span>
+      </a>
+
+      <!-- Desktop navigation -->
+      <div class="hidden lg:flex items-center gap-1" data-astro-cid-4lunwx2e>
+        <div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Solutions
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/#solutions" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Claude Code Systems
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Custom setups, plugins &amp; team training</span>
+                    </a><a href="/agents" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        AI Agents
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Intent Agent Models for any workflow</span>
+                    </a><a href="/private-ai" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Private AI
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>ChatGPT-class AI on your own cloud</span>
+                    </a><a href="/automation" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Automation
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>n8n workflows that erase manual work</span>
+                    </a><a href="/cloud" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Cloud &amp; Data
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Google Cloud-native architectures</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Resources
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/field-notes" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Field Notes
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Notes from the build</span>
+                    </a><a href="/projects" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Projects
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Shipped work &amp; case studies</span>
+                    </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Demos
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Click through working systems</span>
+                    </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Plugin Marketplace
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>270+ Claude Code plugins</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Work With Us
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/learn" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Learn
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Executive onramps &amp; team enablement</span>
+                    </a><a href="/colab" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Colab
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Implementation partner in your repo</span>
+                    </a><a href="/resellers" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Resellers
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Distribution partner program</span>
+                    </a><a href="/#contact" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Contact
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Start a conversation</span>
+                    </a>
+                </div>
+              </div>
+            </div>
+
+        <a href="/about" class="px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>About</a>
+
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm ml-4" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+      </div>
+
+      <!-- Mobile / tablet: CTA + hamburger -->
+      <div class="lg:hidden flex items-center gap-2" data-astro-cid-4lunwx2e>
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm whitespace-nowrap" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+        <button type="button" id="nav-burger" class="flex flex-col items-center justify-center w-11 h-11 gap-[5px] rounded-md text-zinc-300" aria-expanded="false" aria-controls="nav-mobile" aria-label="Open menu" data-astro-cid-4lunwx2e>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="nav-mobile" class="lg:hidden hidden border-t border-zinc-800/60 bg-zinc-950/95 backdrop-blur-md" data-astro-cid-4lunwx2e>
+    <div class="container mx-auto px-6 py-5 flex flex-col gap-5" data-astro-cid-4lunwx2e>
+      <div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Solutions
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/#solutions" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Claude Code Systems
+                </a><a href="/agents" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  AI Agents
+                </a><a href="/private-ai" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Private AI
+                </a><a href="/automation" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Automation
+                </a><a href="/cloud" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Cloud &amp; Data
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Resources
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/field-notes" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Field Notes
+                </a><a href="/projects" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Projects
+                </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Demos ↗
+                </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Plugin Marketplace ↗
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Work With Us
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/learn" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Learn
+                </a><a href="/colab" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Colab
+                </a><a href="/resellers" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Resellers
+                </a><a href="/#contact" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Contact
+                </a>
+            </div>
+          </div>
+      <a href="/about" class="py-1 text-sm font-medium text-zinc-200" data-astro-cid-4lunwx2e>About</a>
+    </div>
+  </div>
+</nav>
+
+
+
+<script type="module">function d(){const n=document.getElementById("nav-burger"),a=document.getElementById("nav-mobile");n&&a&&!n.dataset.bound&&(n.dataset.bound="1",n.addEventListener("click",()=>{const e=n.getAttribute("aria-expanded")==="true";n.setAttribute("aria-expanded",String(!e)),n.setAttribute("aria-label",e?"Open menu":"Close menu"),a.classList.toggle("hidden",e)})),document.querySelectorAll(".nav-group").forEach(e=>{const t=e.querySelector(".nav-trigger");!t||t.dataset.bound||(t.dataset.bound="1",t.addEventListener("click",s=>{s.stopPropagation();const r=e.classList.contains("open");document.querySelectorAll(".nav-group.open").forEach(o=>{o.classList.remove("open"),o.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")}),e.classList.toggle("open",!r),t.setAttribute("aria-expanded",String(!r))}))}),document.documentElement.dataset.navBound||(document.documentElement.dataset.navBound="1",document.addEventListener("click",()=>{document.querySelectorAll(".nav-group.open").forEach(e=>{e.classList.remove("open"),e.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}),document.addEventListener("keydown",e=>{e.key==="Escape"&&document.querySelectorAll(".nav-group.open").forEach(t=>{t.classList.remove("open"),t.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}))}document.addEventListener("DOMContentLoaded",d);document.addEventListener("astro:page-load",d);</script>
+
+  <main class="min-h-screen bg-zinc-950">
+    <section class="py-20 sm:py-28">
+      <div class="container mx-auto px-6 sm:px-8 max-w-4xl">
+        <p class="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase mb-4">Field Notes</p>
+        <h1 class="text-h1 font-bold text-zinc-50 mb-4">From the field</h1>
+        <p class="text-body-lg text-zinc-400 max-w-2xl mb-16">
+          Architecture decisions, production systems, and technical leadership — notes from actually shipping AI infrastructure.
+        </p>
+
+        <div class="space-y-6">
+          <a href="/field-notes/the-filesystem-was-the-only-thing-they-shared/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  The Filesystem Was the Only Thing They Shared
+                </h2>
+                <time datetime="2026-08-04" class="text-sm text-zinc-500 shrink-0">
+                  Aug 4, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Four models, nine threads, one disk. Two missed nights with two unrelated root causes, and a bug filed against a file another session already fixed.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      claude-code
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      automation
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      debugging
+                    </span>
+                </div>
+            </a><a href="/field-notes/llm-legible-deterministic-architecture/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Good mechanisms are not an architecture until a doctrine names them
+                </h2>
+                <time datetime="2026-07-23" class="text-sm text-zinc-500 shrink-0">
+                  Jul 23, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">You can ship a dozen good mechanisms and still have no architecture. A doctrine names why they cohere and forces every capability to fail closed.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      claude-code
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      devops
+                    </span>
+                </div>
+            </a><a href="/field-notes/wrong-mode-green-is-not-a-gate/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Wrong-Mode Green Is Not a Gate
+                </h2>
+                <time datetime="2026-07-22" class="text-sm text-zinc-500 shrink-0">
+                  Jul 22, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">A freshness gate that accepts the wrong mode flag and still exits green trains people to trust a board that cannot see. Pin the argv semantics, not just the script path.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      testing
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ci-cd
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      python
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span>
+                </div>
+            </a><a href="/field-notes/temporary-is-not-a-plan/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Temporary Is Not a Plan: Fork Discipline for an Adopted LMS
+                </h2>
+                <time datetime="2026-07-21" class="text-sm text-zinc-500 shrink-0">
+                  Jul 21, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Adopting an open source LMS got us live in days. What keeps a fork from becoming a private product: a named upstream path and a written retirement condition.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      devops
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      docker
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      open-source
+                    </span>
+                </div>
+            </a><a href="/field-notes/do-not-blindly-restart/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Do Not Blindly Restart: Designing a Self-Healing Watchdog That Stays Honest
+                </h2>
+                <time datetime="2026-07-20" class="text-sm text-zinc-500 shrink-0">
+                  Jul 20, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">A burn-in watchdog latched on a phantom io spike. The fix: fail-closed self-healing that restarts an allowlist, latches everything else, and never trusts one sample.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      observability
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      devops
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      automation
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span>
+                </div>
+            </a><a href="/field-notes/passing-is-not-validating/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Passing Is Not Validating: A Green Check With No Teeth
+                </h2>
+                <time datetime="2026-07-19" class="text-sm text-zinc-500 shrink-0">
+                  Jul 19, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">A JSON Schema validator passed all 19 checks while validating nothing. How a code review proved it, and the teeth check that fixed it.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      testing
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      python
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ci-cd
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span>
+                </div>
+            </a><a href="/field-notes/let-the-model-judge-make-the-code-decide/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Let the Model Judge. Make the Code Decide.
+                </h2>
+                <time datetime="2026-07-17" class="text-sm text-zinc-500 shrink-0">
+                  Jul 17, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">A production writing pipeline rebuilt around one rule: the language model owns judgment, deterministic code owns the gates and the audit trail.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      claude-code
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      pipeline
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      llm
+                    </span>
+                </div>
+            </a><a href="/field-notes/exit-0-is-not-success/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Exit 0 Is Not Success: Automation Assurance That Verifies Outcomes
+                </h2>
+                <time datetime="2026-07-14" class="text-sm text-zinc-500 shrink-0">
+                  Jul 14, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">A green exit code can hide a dead job. Intent-OS automation assurance treats outcome verification as the success criterion, not exit 0.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      automation
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      devops
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      observability
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ci-cd
+                    </span>
+                </div>
+            </a><a href="/field-notes/empty-is-not-clean/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Empty Is Not Clean: Five Fail-Open Bugs in an AI Agent
+                </h2>
+                <time datetime="2026-07-13" class="text-sm text-zinc-500 shrink-0">
+                  Jul 13, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">One fail-open bug, five disguises: empty args, an empty log, a missing property, a sheared chain, an unset scope. When there&#39;s nothing to check, fail closed.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      typescript
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      authentication
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span>
+                </div>
+            </a><a href="/field-notes/the-kernel-must-not-import-its-agents/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  The Kernel Must Not Import Its Agents
+                </h2>
+                <time datetime="2026-07-12" class="text-sm text-zinc-500 shrink-0">
+                  Jul 12, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">We extracted a stateful watcher agent from a governance kernel and enforced a one-way agent-to-kernel dependency edge — the kernel must not import its agents.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      dependency-management
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      governance
+                    </span>
+                </div>
+            </a><a href="/field-notes/making-fire-and-forget-capture-safe-under-failure/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Making a Fire-and-Forget Writer Safe Under Failure
+                </h2>
+                <time datetime="2026-07-11" class="text-sm text-zinc-500 shrink-0">
+                  Jul 11, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Five properties an unattended capture hook needs before you turn it on: idempotent intake, durable outbox, backpressure, atomic receipts, consent gate.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      idempotency
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      claude-code
+                    </span>
+                </div>
+            </a><a href="/field-notes/adversarial-review-before-team-rollout/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Adversarial Review: The Six Lenses That Halted a Rollout
+                </h2>
+                <time datetime="2026-07-09" class="text-sm text-zinc-500 shrink-0">
+                  Jul 9, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">A six-lens adversarial review checked a team knowledge system against live state, broke three shipped assumptions, and gated 18 risks to halt the rollout.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      security
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      authentication
+                    </span>
+                </div>
+            </a><a href="/field-notes/noise-robust-signed-llm-judge-evals/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Noise-Robust LLM-Judge Evals: Don&#39;t Sign a Coin Flip
+                </h2>
+                <time datetime="2026-07-07" class="text-sm text-zinc-500 shrink-0">
+                  Jul 7, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">An un-seeded LLM judge is a coin flip even at temperature 0. How we made signed eval verdicts replayable instead of attesting noise.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      evals
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      llm-as-judge
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      testing
+                    </span>
+                </div>
+            </a><a href="/field-notes/gate-the-statement-not-the-tool-name/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Gate the Statement, Not the Tool Name
+                </h2>
+                <time datetime="2026-06-29" class="text-sm text-zinc-500 shrink-0">
+                  Jun 29, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">When one MCP tool carries every SQL verb, allowlisting tool names is theater. The safety boundary has to read the statement — here&#39;s how that gate was built.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      claude-code
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      security
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      mcp
+                    </span>
+                </div>
+            </a><a href="/field-notes/when-llm-output-lies-instead-of-crashing/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  When LLM Output Lies Instead of Crashing
+                </h2>
+                <time datetime="2026-06-27" class="text-sm text-zinc-500 shrink-0">
+                  Jun 27, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">An LLM-output parsing bug silently understated a cost report via case-sensitivity. One-line normalizer fix plus 5 defensive hardening steps.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      python
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      claude-code
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      debugging
+                    </span>
+                </div>
+            </a><a href="/field-notes/the-api-is-the-real-boundary/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  MCP Server Auth: The API Is the Real Boundary
+                </h2>
+                <time datetime="2026-06-13" class="text-sm text-zinc-500 shrink-0">
+                  Jun 13, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Per-user tokens, a server-side write gate, and a separate access log — why an MCP server&#39;s client-side tool gate is UX, not a security boundary.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      authentication
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      typescript
+                    </span>
+                </div>
+            </a><a href="/field-notes/cap-drop-all-broke-the-gate-socket/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  When --cap-drop ALL Broke the Gate Socket
+                </h2>
+                <time datetime="2026-06-12" class="text-sm text-zinc-500 shrink-0">
+                  Jun 12, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Hardening a container hid a permission bug: --cap-drop ALL stripped CAP_DAC_OVERRIDE, and a gate socket silently stopped governing every tool call.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      docker
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      debugging
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      devops
+                    </span>
+                </div>
+            </a><a href="/field-notes/when-green-ci-proves-nothing/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Green CI Proves Nothing: Why Your Tests Gate Zero Calls
+                </h2>
+                <time datetime="2026-06-11" class="text-sm text-zinc-500 shrink-0">
+                  Jun 11, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">CI dogfood for AI-agent governance went green while gating zero tool calls. Here&#39;s why a passing test proving nothing is worse than a red one.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ci-cd
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      testing
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      claude-code
+                    </span>
+                </div>
+            </a><a href="/field-notes/the-wrong-product-built-perfectly/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  The Wrong Product, Built Perfectly
+                </h2>
+                <time datetime="2026-06-05" class="text-sm text-zinc-500 shrink-0">
+                  Jun 5, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">A new site was scaffolded, deployed, and live with valid TLS in under an hour — then declared the wrong product. The decoupling made the reversal cheap.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      devops
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      claude-code
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      hugo
+                    </span>
+                </div>
+            </a><a href="/field-notes/server-ops-mcp-safety-before-tools/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Safety Model First: 16-Tool Ops MCP, One Day
+                </h2>
+                <time datetime="2026-05-22" class="text-sm text-zinc-500 shrink-0">
+                  May 22, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Design a 7-point safety model before writing tools. How server-ops-mcp shipped 16 tools, 40 tests, and v0.1.0 in a single day.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      mcp
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      typescript
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      claude-code
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      devops
+                    </span>
+                </div>
+            </a><a href="/field-notes/honest-perf-benchmarks-paid-api-compiler/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Honest Perf Benchmarks for a Paid-API Compiler
+                </h2>
+                <time datetime="2026-05-17" class="text-sm text-zinc-500 shrink-0">
+                  May 17, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Four PRs, three releases, and a benchmark suite that won&#39;t lie to you: seeded-RNG corpora, double-gated Claude scenarios, and skipped-but-recorded records.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      typescript
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      testing
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ci-cd
+                    </span>
+                </div>
+            </a><a href="/field-notes/broadcast-day-llm-fallback-jchads-challenge/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Forty-Four Minutes Before First Pitch: An LLM Fallback Chain and a Live Probability Gauge in One Session
+                </h2>
+                <time datetime="2026-04-29" class="text-sm text-zinc-500 shrink-0">
+                  Apr 29, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Groq quota died 44 minutes before a live broadcast. The fix was a 4-tier LLM fallback chain ending in a facts-only renderer. Then we shipped JChad&#39;s Challenge in the same session.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-engineering
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      claude-code
+                    </span>
+                </div>
+            </a><a href="/field-notes/schema-debacle-rubric-on-spec-postmortem/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  The Rubric Sits On Top Of The Spec: A Schema Validator Postmortem
+                </h2>
+                <time datetime="2026-04-28" class="text-sm text-zinc-500 shrink-0">
+                  Apr 28, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Postmortem on a schema validator debacle: when a stricter enterprise rubric is built on top of a permissive open spec, the rubric must be additive, never the spec&#39;s floor.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      claude-code
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      release-engineering
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      devops
+                    </span>
+                </div>
+            </a><a href="/field-notes/gemini-pr-review-silent-fail-cross-repo-triangulation/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Ending a Four-Month Silent Fail: Cross-Repo Triangulation on a Broken Gemini PR Workflow
+                </h2>
+                <time datetime="2026-04-23" class="text-sm text-zinc-500 shrink-0">
+                  Apr 23, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">When a Gemini PR review workflow silently fails for four months, your first-principles fix is the suspect. Triangulate against a working reference.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      debugging
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ci-cd
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      claude-code
+                    </span>
+                </div>
+            </a><a href="/field-notes/audit-harness-v010-enforcement-travels-with-code/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Enforcement Travels With the Code: Shipping @intentsolutions/audit-harness v0.1.0
+                </h2>
+                <time datetime="2026-04-21" class="text-sm text-zinc-500 shrink-0">
+                  Apr 21, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Testing policy enforcement that lives in ~/.claude/ cannot travel with a fresh clone. audit-harness v0.1.0 moves the gates into each repo as a versioned dev dependency — npm, PyPI, crates, and bash install.sh.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      testing
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ci-cd
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      release-engineering
+                    </span>
+                </div>
+            </a><a href="/field-notes/manifest-system-mutation-testing-pyramid/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Manifest System + Mutation Testing: Two Ways to Find Out What Actually Works
+                </h2>
+                <time datetime="2026-04-20" class="text-sm text-zinc-500 shrink-0">
+                  Apr 20, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Epic 31-B lands the publish side of the bot-manifest protocol in claude-code-slack-channel. Epic 31 closes with an audit. Mutation tests and a cyclomatic gate make the test pyramid stop lying.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      typescript
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      testing
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ci-cd
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span>
+                </div>
+            </a><a href="/field-notes/ccsc-five-releases-one-day-security-sprint/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Four Releases in One Day: How the claude-code-slack-channel Security Sprint Actually Shipped
+                </h2>
+                <time datetime="2026-04-19" class="text-sm text-zinc-500 shrink-0">
+                  Apr 19, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Epic 29-A, 30-A, 30-B, 32-B land in a single calendar day across v0.5.0 → v0.5.1 → v0.6.0 → v0.7.0 — a supervisor, a hash-chained audit journal, and a policy engine that never sees manifests.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      claude-code
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      security
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      release-engineering
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      typescript
+                    </span>
+                </div>
+            </a><a href="/field-notes/braves-postgame-expansion-and-two-ai-lessons/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  LLM-as-Reducer and the Case for Killing the AI Label
+                </h2>
+                <time datetime="2026-04-18" class="text-sm text-zinc-500 shrink-0">
+                  Apr 18, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Two AI product lessons from the Braves dashboard post-game expansion: use the LLM as a reducer over noisy community signal, and pull the AI label off the UI.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      braves-booth
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      llm
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-engineering
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      product-design
+                    </span>
+                </div>
+            </a><a href="/field-notes/flops-correction-unchecked-derivation-peer-review/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  The 35x FLOPs Error That Peer Review Predicted
+                </h2>
+                <time datetime="2026-04-15" class="text-sm text-zinc-500 shrink-0">
+                  Apr 15, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">A 35x FLOPs correction in pre-filing patent artifacts validated the reviewers&#39; unchecked-derivation warning. The day&#39;s other shipments show what systematizing against named failure classes looks like.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      release-engineering
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      code-quality
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span>
+                </div>
+            </a><a href="/field-notes/repo-resolver-integration-typed-errors-monorepo-detection/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Repo-Resolver: Typed Errors and Monorepo Detection
+                </h2>
+                <time datetime="2026-04-14" class="text-sm text-zinc-500 shrink-0">
+                  Apr 14, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">A shared repo-resolver package shipped into claude-runtime — ADR to integration in seven PRs, with typed error classes and transparent fallback that avoided a flag day.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      typescript
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      monorepo
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      claude-code
+                    </span>
+                </div>
+            </a><a href="/field-notes/knowledge-os-render-promote-research-command/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Knowledge OS: Render, Promote, and the Research Command
+                </h2>
+                <time datetime="2026-04-08" class="text-sm text-zinc-500 shrink-0">
+                  Apr 8, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">intentional-cognition-os ships Epics 8 and 9 — a Marp slide deck renderer, a 7-rule promotion engine with rollback, and the first research command. Three releases in one day: v0.3.0 through v0.4.0.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      typescript
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      testing
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span>
+                </div>
+            </a><a href="/field-notes/resizable-columns-wcag-contrast-braves-dashboard/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Resizable Columns and WCAG Contrast Fixes on the Braves Dashboard
+                </h2>
+                <time datetime="2026-04-07" class="text-sm text-zinc-500 shrink-0">
+                  Apr 7, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Adding drag-to-resize panels and fixing WCAG AA contrast ratios on the Braves Booth dashboard — the kind of polish that separates prototypes from broadcast tools.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      react
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      full-stack
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      web-development
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span>
+                </div>
+            </a><a href="/field-notes/knowledge-os-bootstrap-seven-epics-marketplace-security/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Knowledge OS Bootstrap: Seven Epics, Marketplace Security, and Production AI Fixes
+                </h2>
+                <time datetime="2026-04-06" class="text-sm text-zinc-500 shrink-0">
+                  Apr 6, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Bootstrapping a local-first knowledge OS from standards documents to working retrieval in one day. Seven epics, six releases, 485 tests. Plus marketplace docs, Firestore security, and Braves AI fixes.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      typescript
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      testing
+                    </span>
+                </div>
+            </a><a href="/field-notes/legal-toolkit-epic-planning-canary-ci-three-projects/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Legal Toolkit, Epic Planning, and a Canary That Stopped Singing
+                </h2>
+                <time datetime="2026-04-05" class="text-sm text-zinc-500 shrink-0">
+                  Apr 5, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">A 12-skill legal toolkit with 5 parallel agents, a 117-bead execution plan reviewed by 6 auditors, and a canary CI pipeline that silently failed for 3 days. Trust but verify across three projects.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      claude-code
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ci-cd
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span>
+                </div>
+            </a><a href="/field-notes/braves-booth-v1-release-player-drilldown/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Braves Booth v1.0.0: Player Drill-Down, Lineup Cache Bug, and Shipping 1.0
+                </h2>
+                <time datetime="2026-04-04" class="text-sm text-zinc-500 shrink-0">
+                  Apr 4, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Shipping v1.0.0 of Braves Booth Intelligence — a real-time broadcast ops tool for Atlanta Braves radio. Player drill-down, a lineup cache bug found in live testing, and 1,684 lines of new code.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      full-stack
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      react
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      typescript
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span>
+                </div>
+            </a><a href="/field-notes/braves-booth-dashboard-ui-refactor-ai-pitcher-narrative/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Braves Booth — Idle Recap, Dashboard Density, and AI Pitcher Narratives
+                </h2>
+                <time datetime="2026-04-03" class="text-sm text-zinc-500 shrink-0">
+                  Apr 3, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Refactoring the Braves broadcast dashboard idle view, eliminating sub-10px fonts, and replacing duplicated AI narrative logic with a structured buildPitcherFacts function.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      react
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      typescript
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      full-stack
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span>
+                </div>
+            </a><a href="/field-notes/intentcad-viewer-dwg-fastview-parity/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  IntentCAD Viewer — Closing the DWG FastView Gap
+                </h2>
+                <time datetime="2026-03-28" class="text-sm text-zinc-500 shrink-0">
+                  Mar 28, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Web workers, animated zoom, progress feedback, and color-coded selections. The changes that took IntentCAD&#39;s browser viewer from prototype to production-grade — benchmarked against DWG FastView.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      react
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      web-development
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      testing
+                    </span>
+                </div>
+            </a><a href="/field-notes/write-once-publish-everywhere-content-distribution-infra/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Write Once, Publish Everywhere: Building Content Distribution Across Three Sites
+                </h2>
+                <time datetime="2026-03-25" class="text-sm text-zinc-500 shrink-0">
+                  Mar 25, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Three sites now share content through automated pipelines: Hugo to Astro backfill, cross-repo plugin sync with repository_dispatch, and a CodeRabbit-caught no-op filter.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      automation
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ci-cd
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      web-development
+                    </span>
+                </div>
+            </a><a href="/field-notes/usable-not-just-functional-four-repos-40-commits/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Usable, Not Just Functional: Entity Selection, Binary Eval, and 6 UX Fixes Across 4 Repos
+                </h2>
+                <time datetime="2026-03-24" class="text-sm text-zinc-500 shrink-0">
+                  Mar 24, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">40+ commits across 4 repos. CAD entity selection gets real bounding boxes, a binary eval framework bootstraps to v0.2.8, and the X triage plugin ships 6 UX features.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      python
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      testing
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span>
+                </div>
+            </a><a href="/field-notes/knowledge-base-zero-to-api-lifecycle-state-machine/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Knowledge Base from Zero to API: Lifecycle State Machines and Policy Engines
+                </h2>
+                <time datetime="2026-03-18" class="text-sm text-zinc-500 shrink-0">
+                  Mar 18, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Building a team knowledge base with lifecycle state machines, policy engines, and git-exported articles — from empty repo to working API in one day.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      typescript
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      full-stack
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      automation
+                    </span>
+                </div>
+            </a><a href="/field-notes/live-data-backbone-cache-circuits-sse/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Live Data Backbone: Cache Layers, Circuit Breakers, and SSE for Broadcast
+                </h2>
+                <time datetime="2026-03-02" class="text-sm text-zinc-500 shrink-0">
+                  Mar 2, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Wiring MLB Stats API, GUMBO feeds, and Statcast into a fault-tolerant data layer with TTL caching, circuit breakers, and Server-Sent Events.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      full-stack
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      typescript
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      fastapi
+                    </span>
+                </div>
+            </a><a href="/field-notes/zero-to-ci-full-stack-dashboard-one-session/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Zero to CI: Full-Stack Dashboard in One Session
+                </h2>
+                <time datetime="2026-03-01" class="text-sm text-zinc-500 shrink-0">
+                  Mar 1, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">11 commits from empty repo to green CI. Building the Braves Booth Intelligence dashboard with opinionated stack choices and a CAD agent side quest.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      full-stack
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      react
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      typescript
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      fastapi
+                    </span>
+                </div>
+            </a><a href="/field-notes/engine-to-product-three-interfaces-one-codebase/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Engine to Product: Three Interfaces, One Codebase
+                </h2>
+                <time datetime="2026-02-28" class="text-sm text-zinc-500 shrink-0">
+                  Feb 28, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Building CLI, REST API, and frontend wizard interfaces on top of a comparison engine. The jump from library to usable product in cad-dxf-agent.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      python
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      fastapi
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span>
+                </div>
+            </a><a href="/field-notes/february-2026-state-of-affairs-255-commits-12-projects/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  February 2026 State of Affairs: 255 Commits, 12 Projects, and What I Shipped
+                </h2>
+                <time datetime="2026-02-22" class="text-sm text-zinc-500 shrink-0">
+                  Feb 22, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">A candid look at 18 days of engineering output: 255+ commits across 12 projects, from blockchain infrastructure to CAD agents to auth debugging.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      retrospective
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      portfolio
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      engineering-velocity
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      startup
+                    </span>
+                </div>
+            </a><a href="/field-notes/irsb-monorepo-v1-extracting-shared-packages/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  IRSB Monorepo v1.0.0: Extracting Shared Packages and Unifying a Blockchain Platform
+                </h2>
+                <time datetime="2026-02-16" class="text-sm text-zinc-500 shrink-0">
+                  Feb 16, 2026
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">How I extracted @irsb/kms-signer and @irsb/types into shared packages, unified a blockchain platform under one monorepo, dealt with port conflicts, and split CI tests for 3x faster runs.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      monorepo
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      typescript
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      blockchain
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      npm-packages
+                    </span>
+                </div>
+            </a><a href="/field-notes/designing-local-first-resume-parser-architecture-edge-ai/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Designing a Local-First Resume Parser: Architecture Decisions for Edge AI
+                </h2>
+                <time datetime="2025-12-11" class="text-sm text-zinc-500 shrink-0">
+                  Dec 11, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Documenting the architecture decisions for Resume Realtime - a planned Chrome extension for local resume parsing. This post covers the technical choices made before writing production code.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      rust
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      leptos
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      wasm
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      webgpu
+                    </span>
+                </div>
+            </a><a href="/field-notes/how-to-get-adk-agent-into-google-community-showcase/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  How to Get Your ADK Agent into Google&#39;s Official Community Showcase
+                </h2>
+                <time datetime="2025-12-11" class="text-sm text-zinc-500 shrink-0">
+                  Dec 11, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">A tactical breakdown of contributing to Google&#39;s agent-starter-pack repository and getting recognized as a production-grade ADK reference implementation.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      adk
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      google-cloud
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      vertex-ai
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      open-source
+                    </span>
+                </div>
+            </a><a href="/field-notes/building-idempotent-stripe-billing-enforcement-firestore/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Building an Idempotent Stripe Billing Enforcement Engine for Firestore
+                </h2>
+                <time datetime="2025-11-17" class="text-sm text-zinc-500 shrink-0">
+                  Nov 17, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">How we built a unified plan enforcement engine that handles duplicate webhooks, out-of-order events, and automatic drift correction for Stripe billing in a Firestore-backed SaaS application.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      stripe
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      firebase
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      firestore
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      billing
+                    </span>
+                </div>
+            </a><a href="/field-notes/fine-tuning-iam1-hierarchical-multi-agent-vertex-ai/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Fine-Tuning IAM1: Building a Hierarchical Multi-Agent System on Vertex AI
+                </h2>
+                <time datetime="2025-11-09" class="text-sm text-zinc-500 shrink-0">
+                  Nov 9, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Deep dive into fine-tuning a Regional Manager AI agent (IAM1) with hierarchical multi-agent orchestration on Vertex AI Agent Engine. Real implementation of decision frameworks and specialist delegation.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      vertex-ai
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      multi-agent-systems
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      google-adk
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      gemini
+                    </span>
+                </div>
+            </a><a href="/field-notes/building-production-multi-agent-ai-brightstream-vertex-ai/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Building a Production Multi-Agent AI System: BrightStream&#39;s 10-Agent Architecture on Vertex AI
+                </h2>
+                <time datetime="2025-10-30" class="text-sm text-zinc-500 shrink-0">
+                  Oct 30, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">The real journey from concept to production: building BrightStream&#39;s 10-agent positive news platform on Google Vertex AI Agent Engine. Multi-agent debate, parallel execution, and 89% cost reduction through architectural optimization.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      vertex-ai
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      google-cloud
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      adk
+                    </span>
+                </div>
+            </a><a href="/field-notes/architecting-production-multi-agent-ai-platform-technical-leadership/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Architecting a Production Multi-Agent AI Platform: Technical Leadership in Action
+                </h2>
+                <time datetime="2025-10-29" class="text-sm text-zinc-500 shrink-0">
+                  Oct 29, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Architecting a Production Multi-Agent AI Platform: Technical Leadership in Action</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      technical-leadership
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      cloud-architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-systems
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      cost-optimization
+                    </span>
+                </div>
+            </a><a href="/field-notes/coasean-singularity-ai-agents-market-transformation/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  The Coasean Singularity: How AI Agents Will Transform Digital Markets
+                </h2>
+                <time datetime="2025-10-24" class="text-sm text-zinc-500 shrink-0">
+                  Oct 24, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Analysis of groundbreaking NBER research on how autonomous AI agents will reshape digital markets by reducing transaction costs to near-zero, enabling new market designs and regulatory challenges.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      economics
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      market-design
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      transaction-costs
+                    </span>
+                </div>
+            </a><a href="/field-notes/intent-solutions-october-2025-state-of-affairs/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  October 2025 State of Affairs: Five Production Platforms and What They Taught Me
+                </h2>
+                <time datetime="2025-10-20" class="text-sm text-zinc-500 shrink-0">
+                  Oct 20, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">A candid look at Intent Solutions&#39; current projects: DiagnosticPro, Hustle, CostPlusDB, ClaudeCodePlugins, and what running five production platforms simultaneously teaches you about deployment velocity.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      career-growth
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      startup
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-automation
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      retrospective
+                    </span>
+                </div>
+            </a><a href="/field-notes/intent-solutions-portfolio-2025-production-deployment-velocity/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Intent Solutions Portfolio 2025: Five Production Platforms and the Architecture Behind 4-Day Deployments
+                </h2>
+                <time datetime="2025-10-20" class="text-sm text-zinc-500 shrink-0">
+                  Oct 20, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Deep dive into Intent Solutions&#39; five production platforms: DiagnosticPro, Hustle, CostPlusDB, ClaudeCodePlugins, and the technical architecture enabling concept-to-production deployment in days, not months.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      portfolio
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      deployment
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      gcp
+                    </span>
+                </div>
+            </a><a href="/field-notes/scaling-ai-batch-processing-enhancing-235-plugins-with-vertex-ai-gemini-on-the-free-tier/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Scaling AI Batch Processing: Enhancing 235 Plugins with Vertex AI Gemini on the Free Tier
+                </h2>
+                <time datetime="2025-10-19" class="text-sm text-zinc-500 shrink-0">
+                  Oct 19, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Building an overnight batch processing system to enhance 235 Claude Code plugins using Vertex AI Gemini 2.0 Flash - complete with rate limiting, SQLite audit trails, and Turso disaster recovery. The full technical journey from conservative 90s delays to optimized 45s processing.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      vertex-ai
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      gemini
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      batch-processing
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      automation
+                    </span>
+                </div>
+            </a><a href="/field-notes/scaling-ai-systems-disaster-recovery-production-batch-processing/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Scaling AI Systems: Production Batch Processing with Built-In Disaster Recovery
+                </h2>
+                <time datetime="2025-10-19" class="text-sm text-zinc-500 shrink-0">
+                  Oct 19, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Scaling AI Systems: Production Batch Processing with Built-In Disaster Recovery</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      systems-architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-engineering
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      disaster-recovery
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      automation
+                    </span>
+                </div>
+            </a><a href="/field-notes/building-production-ci-cd-documentation-to-deployment/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Building Production-Grade CI/CD: From Documentation Chaos to Automated Deployment
+                </h2>
+                <time datetime="2025-10-17" class="text-sm text-zinc-500 shrink-0">
+                  Oct 17, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Building Production-Grade CI/CD: From Documentation Chaos to Automated Deployment</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      devops
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ci-cd
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      documentation
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      infrastructure
+                    </span>
+                </div>
+            </a><a href="/field-notes/deploying-nextjs-15-google-cloud-run-custom-domain-ssl/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Deploying Next.js 15 to Google Cloud Run: From Zero to HTTPS in 2 Hours
+                </h2>
+                <time datetime="2025-10-11" class="text-sm text-zinc-500 shrink-0">
+                  Oct 11, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Complete guide to deploying Next.js 15 with Docker to Google Cloud Run, configuring custom domains, SSL certificates, and global load balancing. Real troubleshooting included.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      google-cloud-run
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      nextjs-15
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      docker-deployment
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ssl-certificates
+                    </span>
+                </div>
+            </a><a href="/field-notes/coppa-compliance-youth-sports-app-real-implementation-process/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Making a Youth Sports App COPPA-Compliant: The Real Process From Question to Production
+                </h2>
+                <time datetime="2025-10-08" class="text-sm text-zinc-500 shrink-0">
+                  Oct 8, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">A complete walkthrough of implementing COPPA-compliant legal framework for a youth athlete tracking app, including the questions asked, solutions tried, failures encountered, and the final production release.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      compliance
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      coppa
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      legal
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      nextjs
+                    </span>
+                </div>
+            </a><a href="/field-notes/building-production-grade-testing-infrastructure-playwright-case-study/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Building Production-Grade Testing Infrastructure: A Playwright + GitHub Actions Case Study
+                </h2>
+                <time datetime="2025-10-08" class="text-sm text-zinc-500 shrink-0">
+                  Oct 8, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">How I implemented enterprise-grade testing infrastructure with Playwright, GitHub Actions CI/CD, and automated quality gates for a production survey system - complete with debugging journey and lessons learned.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      portfolio
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      testing
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      playwright
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ci-cd
+                    </span>
+                </div>
+            </a><a href="/field-notes/hybrid-ai-stack-reduce-costs-60-80-percent-intelligent-routing/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Hybrid AI Stack: Reduce AI API Costs by 60-80% with Intelligent Request Routing
+                </h2>
+                <time datetime="2025-10-07" class="text-sm text-zinc-500 shrink-0">
+                  Oct 7, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Production-ready AI orchestration system that intelligently routes requests between local CPU-based models and cloud APIs to slash costs by 60-80%. Complete architecture, deployment guide, and ROI analysis.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      cost-optimization
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      infrastructure
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      cloud-architecture
+                    </span>
+                </div>
+            </a><a href="/field-notes/terraform-complete-learning-guide-infrastructure-as-code/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Terraform for AI Infrastructure: Complete Learning Guide from Zero to Production
+                </h2>
+                <time datetime="2025-10-07" class="text-sm text-zinc-500 shrink-0">
+                  Oct 7, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Comprehensive Terraform learning resource covering core concepts, best practices, state management, modules, and real-world examples for AI and cloud infrastructure deployment.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      terraform
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      infrastructure-as-code
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      devops
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      cloud
+                    </span>
+                </div>
+            </a><a href="/field-notes/self-hosting-n8n-enterprise-automation-zero-monthly-cost/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Self-Hosting n8n on Contabo VPS: Enterprise Automation with Zero Recurring Costs
+                </h2>
+                <time datetime="2025-10-04" class="text-sm text-zinc-500 shrink-0">
+                  Oct 4, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Production-ready n8n deployment on a Contabo VPS — complete architecture, SSL via Caddy, Docker stack, and operational runbook for eliminating recurring SaaS fees.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      n8n
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      self-hosting
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      automation
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      devops
+                    </span>
+                </div>
+            </a><a href="/field-notes/leading-complex-system-onboarding-documentation-to-infrastructure-access/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Leading Complex System Onboarding: From Documentation to Infrastructure Access
+                </h2>
+                <time datetime="2025-10-01" class="text-sm text-zinc-500 shrink-0">
+                  Oct 1, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">How I approached onboarding a Senior Cybersecurity Engineer to a complex multi-project platform, building reusable frameworks and solving real infrastructure challenges.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      technical-leadership
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      devops
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      team-building
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      problem-solving
+                    </span>
+                </div>
+            </a><a href="/field-notes/enterprise-documentation-transformation-git-native-taskwarrior-workflows/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Enterprise Documentation Transformation: Git-Native TaskWarrior Workflows for Platform Reorganization
+                </h2>
+                <time datetime="2025-09-30" class="text-sm text-zinc-500 shrink-0">
+                  Sep 30, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">How to systematically transform production platforms using git-native documentation workflows, TaskWarrior CLI integration, and enterprise-grade organizational patterns. A real case study from DiagnosticPro platform reorganization.</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      enterprise-architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      documentation
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      taskwarrior
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      git-workflows
+                    </span>
+                </div>
+            </a><a href="/field-notes/enterprise-software-transformation-waygate-mcp-case-study/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Enterprise Software Transformation: From Framework to Production Server - A Project Management Case Study
+                </h2>
+                <time datetime="2025-09-28" class="text-sm text-zinc-500 shrink-0">
+                  Sep 28, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Enterprise Software Transformation: From Framework to Production Server - A Project Management Case Study</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      project-management
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      enterprise-software
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      security
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      professional-development
+                    </span>
+                </div>
+            </a><a href="/field-notes/enterprise-workflow-transformation-n8n-tech-intelligence-platform/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Transforming Complex N8N Workflows: From Analysis to Enterprise Tech Intelligence Platform
+                </h2>
+                <time datetime="2025-09-28" class="text-sm text-zinc-500 shrink-0">
+                  Sep 28, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Transforming Complex N8N Workflows: From Analysis to Enterprise Tech Intelligence Platform</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      portfolio
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      enterprise-automation
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      technical-analysis
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      workflow-optimization
+                    </span>
+                </div>
+            </a><a href="/field-notes/building-multi-platform-developer-tools/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Building Multi-Platform Developer Tools: Scaling an Open-Source Project from 1 to 5 Platforms
+                </h2>
+                <time datetime="2025-09-27" class="text-sm text-zinc-500 shrink-0">
+                  Sep 27, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">Building Multi-Platform Developer Tools: Scaling an Open-Source Project from 1 to 5 Platforms</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      open-source
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      developer-tools
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      automation
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      technical-leadership
+                    </span>
+                </div>
+            </a><a href="/field-notes/building-254-table-bigquery-schema-72-hours/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Building a 254-Table BigQuery Schema in 72 Hours
+                </h2>
+                <time datetime="2025-09-08" class="text-sm text-zinc-500 shrink-0">
+                  Sep 8, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">How we architected and deployed a massive 254-table BigQuery schema in just 72 hours, handling data from multiple sources at scale with 10,000 records/second throughput</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      bigquery
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      data-architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      google-cloud-platform
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      python
+                    </span>
+                </div>
+            </a><a href="/field-notes/diagnosticpro-case-study/" class="card-slate block group">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
+                <h2 class="text-lg font-semibold text-zinc-100 group-hover:text-zinc-50 transition-smooth">
+                  Building DiagnosticPro: AI-Powered Vehicle Diagnostics Platform
+                </h2>
+                <time datetime="2025-09-08" class="text-sm text-zinc-500 shrink-0">
+                  Sep 8, 2025
+                </time>
+              </div>
+              <p class="text-sm text-zinc-400 mb-3 line-clamp-2">How we built a professional-grade AI vehicle diagnostics platform in days, not months - featuring GPT-4, 254+ BigQuery tables, and multi-source data pipelines</p>
+              <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      case-study
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      bigquery
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      gcp
+                    </span>
+                </div>
+            </a>
+        </div>
+
+        <div class="mt-12 pt-8 border-t border-zinc-800/40 text-center">
+          <a href="/field-notes/rss.xml" class="text-sm text-zinc-500 hover:text-zinc-300 transition-smooth">
+            RSS Feed
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZHlEDc" prefix="r1" component-url="/_astro/Footer.D_bfTucM.js" component-export="default" renderer-url="/_astro/client.B_PwMJWB.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;Footer&quot;,&quot;value&quot;:true}" await-children><footer style="background:rgb(9 9 11);border-top:1px solid rgba(39,39,42,0.6);padding:4.5rem 0 2rem"><div style="max-width:72rem;margin:0 auto;padding:0 2rem"><div class="footer-top" style="display:grid;grid-template-columns:1.4fr 0.8fr 0.9fr 1.4fr;gap:2.5rem;margin-bottom:3.5rem"><div><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem"><span style="width:0.5rem;height:0.5rem;border-radius:50%;background:rgb(251 146 60);box-shadow:0 0 8px rgba(249,115,22,0.55);flex-shrink:0"></span><span style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:0.04em;color:rgb(228 228 231)">Intent <span style="color:#FF7A1A">Solutions</span></span></div><p style="font-size:0.875rem;color:rgb(82 82 91);line-height:1.7;max-width:22rem;margin-bottom:1.5rem">creating industries that don&#x27;t exist</p><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgb(63 63 70);margin:0">gulf shores, alabama</p></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Services</p><a href="/learn" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Learn</a><a href="/colab" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Colab</a><a href="/agents" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Agents</a><a href="/private-ai" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Private AI</a><a href="/automation" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Automation</a><a href="/cloud" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cloud &amp; Data</a><a href="/resellers" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Resellers</a></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Resources</p><a href="/field-notes" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Field Notes</a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Claude Code Plugins</a><a href="https://github.com/jeremylongshore" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">GitHub</a><a href="https://huggingface.co/intent-solutions-io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Hugging Face</a><a href="https://whop.com/claude-code-cowork-accelerator/" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cowork Accelerator</a><div style="margin-top:1.25rem"><a href="mailto:jeremy@intentsolutions.io" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">jeremy@intentsolutions.io</a></div></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">FAQ</p><div style="display:flex;flex-direction:column"><details class="footer-faq"><summary><span>What exactly is a Claude Code setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>We configure Claude Code for your specific tech stack, team size, and workflows — custom CLAUDE.md files, curated plugin packs, slash commands, MCP connections, and hooks, tuned so your team gets value from day one.</p></details><details class="footer-faq"><summary><span>Do I need to know how to code?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Not at all. The Learn track is built for decision-makers and team leads — we show you what Claude Code can do and how it fits your org, no coding required.</p></details><details class="footer-faq"><summary><span>What&#x27;s included in the discovery call?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>A 30-minute conversation where we learn about your team, workflows, and goals. You&#x27;ll get honest recommendations — or an honest &#x27;not a fit.&#x27; No pressure, no pitch deck.</p></details><details class="footer-faq"><summary><span>What happens after the initial setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Every engagement includes a support window. We stay available for questions, plugin tweaks, and workflow adjustments — enterprise clients get ongoing retainers with quarterly workshops.</p></details></div></div></div><div aria-hidden="true" style="height:1px;background:linear-gradient(to right, transparent, rgba(39,39,42,0.8), transparent);margin-bottom:1.75rem"></div><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem"><p style="font-size:0.75rem;color:rgb(63 63 70);margin:0">© 2025 intent solutions io. all rights reserved.</p><div style="display:flex;align-items:center;gap:1.5rem"><a href="/terms" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Terms of Service</a><a href="/privacy" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Privacy Policy</a><a href="/acceptable-use" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Acceptable Use</a></div></div></div></footer><!--astro:end--></astro-island>
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Blog","name":"Field Notes","description":"Notes from the field — architecture decisions, production systems, and technical leadership from shipping real AI infrastructure.","url":"https://intentsolutions.io/field-notes","author":{"@type":"Person","name":"Jeremy Longshore"},"publisher":{"@type":"Organization","name":"intent solutions io","url":"https://intentsolutions.io"}}</script>
+
+  </body></html>

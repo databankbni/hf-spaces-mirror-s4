@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+  .s1s2 { font-family: system-ui, sans-serif; color: #e8eaf0; max-width: 880px; margin: 0 auto; }
+  .s1s2 * { box-sizing: border-box; }
+  .s1s2 .row { display: flex; align-items: stretch; gap: 14px; flex-wrap: wrap; }
+  .s1s2 .col { display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+  .s1s2 .chip { border: 1px solid #2a2d3a; border-radius: 10px; padding: 10px 12px; background: rgba(255,255,255,0.02); font-size: 13px; }
+  .s1s2 .chip .k { color: #8b8fa8; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+  .s1s2 .backbone { flex: 0 0 150px; border: 1px solid #3a3d4a; border-radius: 12px; padding: 14px 10px; text-align: center; background: linear-gradient(180deg, rgba(139,92,246,.10), rgba(59,130,246,.06)); display:flex; flex-direction:column; justify-content:center; gap:6px; }
+  .s1s2 .backbone b { font-size: 14px; }
+  .s1s2 .systems { flex: 1 1 320px; display: flex; flex-direction: column; gap: 12px; min-width: 280px; }
+  .s1s2 .sys { border-radius: 12px; padding: 12px 14px; cursor: pointer; transition: transform .15s, box-shadow .15s, border-color .15s; border: 1.5px solid transparent; }
+  .s1s2 .sys:hover { transform: translateY(-2px); }
+  .s1s2 .sys.s2 { background: rgba(139,92,246,.10); border-color: rgba(139,92,246,.45); }
+  .s1s2 .sys.s1 { background: rgba(59,130,246,.10); border-color: rgba(59,130,246,.45); }
+  .s1s2 .sys.active { box-shadow: 0 0 0 2px currentColor inset; }
+  .s1s2 .sys.s2.active { color: #a78bfa; }
+  .s1s2 .sys.s1.active { color: #60a5fa; }
+  .s1s2 .sys h4 { margin: 0 0 2px; font-size: 15px; display:flex; align-items:center; gap:8px; }
+  .s1s2 .sys .rate { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+  .s1s2 .sys.s2 .rate { background: rgba(139,92,246,.22); color: #c4b5fd; }
+  .s1s2 .sys.s1 .rate { background: rgba(59,130,246,.22); color: #93c5fd; }
+  .s1s2 .sys p { margin: 4px 0 0; font-size: 12.5px; color: #b8bccb; line-height: 1.45; }
+  .s1s2 .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-left: 6px; vertical-align: middle; }
+  .s1s2 .sys.s2 .dot { background: #a78bfa; animation: s1s2-slow 1.35s ease-in-out infinite; }
+  .s1s2 .sys.s1 .dot { background: #60a5fa; animation: s1s2-fast 0.42s ease-in-out infinite; }
+  @keyframes s1s2-slow { 0%,100% { opacity: .25; transform: scale(.75); } 50% { opacity: 1; transform: scale(1.15); } }
+  @keyframes s1s2-fast { 0%,100% { opacity: .3; transform: scale(.75); } 50% { opacity: 1; transform: scale(1.2); } }
+  .s1s2 .feed { text-align: center; font-size: 11px; color: #8b8fa8; margin: 2px 0; position: relative; height: 30px; }
+  .s1s2 .feed .lab { position: absolute; top: 0; left: 0; right: 0; }
+  .s1s2 .feed .tok { position: absolute; left: 50%; transform: translateX(-50%); top: 12px; font-family: ui-monospace, monospace; font-size: 10.5px; color: #c4b5fd; border: 1px solid rgba(139,92,246,.4); border-radius: 6px; padding: 1px 8px; background: rgba(139,92,246,.10); white-space: nowrap; animation: s1s2-drop 2.6s ease-in-out infinite; }
+  @keyframes s1s2-drop { 0% { top: 8px; opacity: 0; } 18% { opacity: 1; } 78% { opacity: 1; } 100% { top: 24px; opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .s1s2 .dot, .s1s2 .feed .tok { animation: none !important; } .s1s2 .feed .tok { opacity: 1; top: 12px; } }
+  .s1s2 .detail { margin-top: 14px; border: 1px solid #2a2d3a; border-left: 3px solid #8b8fa8; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #c8ccda; min-height: 64px; background: rgba(255,255,255,0.015); }
+  .s1s2 .detail b { color: #e8eaf0; }
+  [data-theme="light"] .s1s2 { color: #1f2937; }
+  [data-theme="light"] .s1s2 .chip { border-color: #e2e4e9; background: #fafbfc; }
+  [data-theme="light"] .s1s2 .chip .k { color: #6b7280; }
+  [data-theme="light"] .s1s2 .backbone { border-color: #d6d3f0; background: linear-gradient(180deg, #f3f0fc, #eff6ff); }
+  [data-theme="light"] .s1s2 .sys.s2 { background: #f3f0fc; border-color: #c4b5fd; }
+  [data-theme="light"] .s1s2 .sys.s1 { background: #eff6ff; border-color: #93c5fd; }
+  [data-theme="light"] .s1s2 .sys.s2.active { color: #6d28d9; }
+  [data-theme="light"] .s1s2 .sys.s1.active { color: #1d4ed8; }
+  [data-theme="light"] .s1s2 .sys.s2 .rate { background: #e9e1fb; color: #6d28d9; }
+  [data-theme="light"] .s1s2 .sys.s1 .rate { background: #dbeafe; color: #1d4ed8; }
+  [data-theme="light"] .s1s2 .sys p { color: #4b5563; }
+  [data-theme="light"] .s1s2 .feed { color: #6b7280; }
+  [data-theme="light"] .s1s2 .feed .tok { color: #6d28d9; border-color: #d6d3f0; background: #f3f0fc; }
+  [data-theme="light"] .s1s2 .detail { border-color: #e2e4e9; color: #374151; background: #fafbfc; }
+  [data-theme="light"] .s1s2 .detail b { color: #111827; }
+</style>
+</head>
+<body>
+<div class="s1s2">
+  <div class="row">
+    <div class="col">
+      <div class="chip"><div class="k">Inputs</div>📷 camera views</div>
+      <div class="chip"><div class="k">&nbsp;</div>🗣️ task + state</div>
+    </div>
+    <div class="backbone">
+      <b>PaliGemma</b>
+      <span style="font-size:12px;color:#8b8fa8">VLM backbone · 2B</span>
+    </div>
+    <div class="systems">
+      <div class="sys s2" data-sys="s2">
+        <h4>System 2 <span class="rate">slow · between chunks<span class="dot"></span></span></h4>
+        <p>Reads task + scene, predicts the <b>active subtask</b>, and updates memory when that subtask changes.</p>
+      </div>
+      <div class="feed">
+        <span class="lab">↓ active subtask feeds ↓</span>
+        <span class="tok">place kettle on burner</span>
+      </div>
+      <div class="sys s1" data-sys="s1">
+        <h4>System 1 <span class="rate">fast · tens of Hz<span class="dot"></span></span></h4>
+        <p>Turns the active subtask into smooth <b>motor commands</b> via flow matching.</p>
+      </div>
+    </div>
+  </div>
+  <div class="detail" data-detail>In PI052, System 2 is the trained language head and System 1 is the action expert on one shared backbone. An external VLM can supply subtasks too, through a small adapter or external orchestration.</div>
+</div>
+<script>
+(function(){
+  var root = document.currentScript ? document.currentScript.closest('.s1s2') : document.querySelector('.s1s2:not([data-init])');
+  if(!root) root = document.querySelector('.s1s2');
+  if(!root || root.dataset.init) return; root.dataset.init = '1';
+  root.querySelectorAll('.sys').forEach(function(el){
+    function on(){ root.querySelectorAll('.sys').forEach(function(s){s.classList.remove('active');}); el.classList.add('active'); }
+    el.addEventListener('mouseenter', on);
+    el.addEventListener('click', on);
+  });
+})();
+</script>
+</body>
+</html>

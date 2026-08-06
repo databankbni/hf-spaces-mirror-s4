@@ -1,0 +1,24 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+numpy>=1.24
+anthropic>=0.40
+stripe>=9.0
+yfinance>=0.2
+# Upper-bounded deliberately: yt-dlp cannot drive curl_cffi 0.16+, and an
+# unbounded >=0.7 silently resolved to it — every impersonation target then
+# reports 'unavailable', so TLS impersonation stops working with no error at
+# install time. Check with: yt-dlp --list-impersonate-targets
+curl_cffi>=0.7,<0.16
+pypdf>=4.0
+python-multipart>=0.0.9
+# Pinned to a pip release, not the nightly standalone binary: the nightly bundles
+# its own TLS stack and fails the proxied YouTube handshake (see Dockerfile).
+#
+# Keep this pin CURRENT. Site extractors rot — Instagram and YouTube change their
+# internals every few weeks, and a version that is a few months old stops being
+# able to read them. 2025.10.14 returned "Instagram sent an empty media response"
+# on reels that this release downloads without cookies at all; the block was our
+# stale extractor, not Meta. Bump it when ingest starts failing.
+# The [curl-cffi] extra is what makes --impersonate usable; Instagram rejects
+# a plain Python TLS handshake from a datacenter IP.
+yt-dlp[curl-cffi]==2026.7.4

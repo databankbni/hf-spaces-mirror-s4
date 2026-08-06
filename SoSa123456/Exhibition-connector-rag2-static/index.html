@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>دیجی‌اکسپو | DigiExpo — فروشگاه رسمی نمایشگاه بین‌المللی تهران</title>
+  <meta name="description" content="فروشگاه خدمات نمایشگاهی و دستیار هوشمند RAG نمایشگاه تهران" />
+  <link rel="stylesheet" href="styles.css?v=20260802-5" />
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="topbar">
+      <div>📍 تهران، بزرگراه چمران، محل دائمی نمایشگاه‌های بین‌المللی</div>
+      <div class="topbar-links">
+        <div class="lang-switch">
+          <button onclick="setSiteLang('fa')" class="active">فارسی</button>
+          <button onclick="setSiteLang('en')">GB English</button>
+          <button onclick="setSiteLang('ar')">SA العربية</button>
+        </div>
+        <span id="authBadge" class="auth-badge">مهمان</span>
+      </div>
+    </div>
+    <div class="brand-row">
+      <div class="header-left">
+        <button class="relative cart-btn">
+          <span class="icon">🛒</span>
+          <span class="badge">1</span>
+        </button>
+        <div class="search-bar-wrap">
+          <input type="text" placeholder="جستجو در بیش از ۱۲۰۰ کالا و خدمات نمایشگاهی...">
+          <span class="search-icon">🔍</span>
+        </div>
+      </div>
+      <div class="brand">
+        <div class="text-right">
+          <h1>دیجی‌اکسپو</h1>
+          <p>فروشگاه رسمی نمایشگاه بین‌المللی تهران</p>
+        </div>
+        <div class="brand-logo-circle">دی</div>
+      </div>
+      <button class="menu-toggle">≡</button>
+    </div>
+  </header>
+
+  <section id="authPanel" class="auth-panel hidden">
+    <div class="auth-card">
+      <h2 id="authTitle">ورود</h2>
+      <p class="muted">احراز هویت دمو (localStorage)</p>
+      <div class="form-grid">
+        <label>نام کاربری<input id="authUsername" type="text" placeholder="username" /></label>
+        <label>رمز عبور<input id="authPassword" type="password" placeholder="password" /></label>
+        <label id="authRoleWrap">نقش
+          <select id="authRole">
+            <option value="visitor">بازدیدکننده</option>
+            <option value="company">شرکت</option>
+            <option value="admin">ادمین</option>
+          </select>
+        </label>
+      </div>
+      <div class="actions">
+        <button id="authSubmit" class="btn primary">تایید</button>
+        <button id="authCancel" class="btn gray">انصراف</button>
+      </div>
+      <div id="authMessage" class="notice"></div>
+      <div class="demo-logins">
+        <button class="chip demo-login" data-user="visitor" data-pass="visitor123">ورود بازدیدکننده</button>
+        <button class="chip demo-login" data-user="company" data-pass="company123">ورود شرکت</button>
+        <button class="chip demo-login" data-user="admin" data-pass="admin">ورود ادمین</button>
+      </div>
+    </div>
+  </section>
+
+  <nav class="role-nav wordpress-nav">
+    <button class="nav-btn active" data-view="homeView">خانه</button>
+    <button class="nav-btn" data-view="moduleMarketplaceView">🛒 بازارگاه</button>
+    <button class="nav-btn" data-view="searchView">💬 چت RAG</button>
+    <button class="nav-btn" data-view="nextExhibitionView">🔮 پیش‌بینی</button>
+    <button class="nav-btn" data-view="blogView">📰 مجله ویدیویی</button>
+    <button class="nav-btn" data-view="transportView">🚕 نقشه و مسیر</button>
+    <button class="nav-btn" data-view="companiesView">🏢 شرکت‌ها</button>
+    <button class="nav-btn" data-view="adminView">📊 داشبورد آموزش (W&B)</button>
+  </nav>
+
+  <main id="homeView" class="view active page home-page">
+    <section class="marketplace-hero home-hero">
+      <div class="hero-content">
+        <h2 class="hero-title">همه‌چیز برای غرفه شما، در یک سبد</h2>
+        <p class="hero-subtitle">غرفه‌سازی، تجهیزات، هوش مصنوعی و نیروی انسانی — تحویل در محل نمایشگاه</p>
+        <div class="hero-badges">
+          <span class="badge-item">🚚 تحویل در محل غرفه</span>
+          <span class="badge-item">💰 ضمانت بازگشت وجه</span>
+          <span class="badge-item">🔒 پرداخت امن</span>
+        </div>
+        <div class="hero-actions">
+           <button class="btn primary large nav-shortcut" data-view="moduleMarketplaceView">شروع خرید 🛒</button>
+           <button class="btn ghost-dark large nav-shortcut" data-view="searchView" style="border:1px solid rgba(255,255,255,0.2)">جستجوی RAG 🤖</button>
+        </div>
+      </div>
+      <div class="hero-illustration">
+        <div class="illustration-box">🏗️</div>
+      </div>
+    </section>
+
+    <section class="service-strip">
+       <div class="service-card">
+          <span class="icon">🚚</span>
+          <div class="info"><b>تحویل در محل غرفه</b></div>
+       </div>
+       <div class="service-card">
+          <span class="icon">💰</span>
+          <div class="info"><b>ضمانت بازگشت وجه</b></div>
+       </div>
+       <div class="service-card">
+          <span class="icon">🔒</span>
+          <div class="info"><b>پرداخت امن درگاه بانکی</b></div>
+       </div>
+       <div class="service-card">
+          <span class="icon">🎧</span>
+          <div class="info"><b>پشتیبانی ۲۴ ساعته رویداد</b></div>
+       </div>
+    </section>
+
+    <section class="wp-section">
+      <div class="section-title"><h2>🛍️ دسته‌بندی خدمات نمایشگاهی</h2></div>
+      <div id="homeMarketCats" class="category-grid-home"></div>
+    </section>
+
+    <section class="wp-section amazing-offers-section">
+      <div class="section-header">
+        <h2 class="amazing-title">🔥 پیشنهادهای شگفت‌انگیز</h2>
+        <div class="timer">پایان در: <b>۰۶:۴۲:۰۰</b></div>
+      </div>
+      <div id="amazingOfferBoxHome" class="market-grid-compact"></div>
+    </section>
+
+    <section class="wp-section rag-power-section">
+       <div class="rag-card">
+          <div class="rag-info">
+             <h3>🤖 قدرت گرفته از هوش مصنوعی RAG</h3>
+             <p>جستجوی هوشمند در دیتابیس ۱۷۳۰ شرکت نمایشگاه بین‌المللی تهران. نیت شما را می‌فهمیم.</p>
+          </div>
+          <div class="rag-actions">
+             <button class="btn primary nav-shortcut" data-view="searchView">💬 چت هوشمند</button>
+             <button class="btn cyan nav-shortcut" data-view="nextExhibitionView">🔮 پیش‌بینی ۱۴۰۶</button>
+          </div>
+       </div>
+    </section>
+  </main>
+
+  <main id="moduleMarketplaceView" class="view page marketplace-page">
+    <section class="panel marketplace-hero">
+      <div class="hero-content">
+        <span class="eyebrow">بازارگاه رسمی تجهیزات نمایشگاهی</span>
+        <h2>همه نیازهای غرفه شما در یک سبد خرید</h2>
+        <p class="muted">تجهیزات، هوش مصنوعی، تبلیغات و پذیرایی — تحویل مستقیم در غرفه شما.</p>
+        <div class="hero-badges">
+          <span>🚚 تحویل در غرفه</span>
+          <span>💰 ضمانت بازگشت وجه</span>
+          <span>🔒 پرداخت امن</span>
+        </div>
+      </div>
+      <div class="amazing-offers">
+        <h3>🔥 پیشنهادهای شگفت‌انگیز</h3>
+        <div id="amazingOfferBox"></div>
+      </div>
+    </section>
+    <section class="wp-section">
+      <div id="marketplaceCats" class="category-scroll"></div>
+    </section>
+    <section class="wp-section">
+      <div class="section-title">
+        <h2>محصولات و خدمات</h2>
+        <div class="sort-row">
+          <span>۲۹ محصول پیدا شد</span>
+          <select id="marketSort"><option>پرفروش‌ترین</option><option>ارزان‌ترین</option></select>
+        </div>
+      </div>
+      <div id="marketplaceGrid" class="market-grid"></div>
+    </section>
+    <section class="wp-section stores-section">
+      <div class="section-title"><h2>🏆 غرفه‌داران برتر</h2></div>
+      <div id="topExhibitorStores" class="stores-grid"></div>
+    </section>
+  </main>
+
+  <main id="searchView" class="view layout">
+    <section class="chat-panel">
+      <div class="toolbar">
+        <div><strong>💬 چت RAG نمایشگاه</strong><span id="loadStatus" class="muted">...</span></div>
+        <button id="clearBtn" class="btn small">🧹 پاک کردن</button>
+      </div>
+      <div id="chat" class="chat"></div>
+      <div class="examples">
+        <button class="chip" data-q="وب‌سایت شرکت پریسماتک">وب‌سایت پریسماتک</button>
+        <button class="chip" data-q="مواد شیمیایی تصفیه آب">تصفیه آب</button>
+        <button class="chip" data-q="سالن 31B">سالن 31B</button>
+      </div>
+      <form id="askForm" class="ask">
+        <textarea id="question" rows="2" placeholder="سوال خود را بنویسید..."></textarea>
+        <button class="btn primary" type="submit">ارسال 🚀</button>
+      </form>
+    </section>
+    <aside class="map-panel">
+      <div class="tabs">
+        <button class="tab active" data-tab="results">📍 نتایج</button>
+        <button class="tab" data-tab="maps">🗺️ نقشه‌ها</button>
+      </div>
+      <div id="resultsTab" class="tab-content active">
+        <div id="sideResults" class="empty">...</div>
+        <div class="map-wrap"><img src="assets/tehran_exhibition_hall_map.jpg" class="map-img" /><div id="pins"></div></div>
+      </div>
+      <div id="mapsTab" class="tab-content"><div class="map-gallery"></div></div>
+    </aside>
+  </main>
+
+  <main id="blogView" class="view page blog-page">
+    <section class="panel blog-hero-modern" style="background: #0f172a; color: white; border-radius: 40px; padding: 50px; overflow: hidden; position: relative; margin-bottom: 30px;">
+      <div style="position: relative; z-index: 2;">
+        <span class="eyebrow" style="color: #fb7185; font-weight: 900;">AI Video & Expo Magazine</span>
+        <h2 style="font-size: 3rem; font-weight: 900; margin: 20px 0;">مجله ویدیویی هوشمند نمایشگاه</h2>
+        <p style="max-width: 600px; line-height: 1.8; color: #94a3b8;">آخرین اخبار، راهنماهای تصویری و تحلیل‌های ویدیویی تولید شده توسط هوش مصنوعی برای نمایشگاه بین‌المللی تهران.</p>
+      </div>
+      <div style="position: absolute; top: 0; right: 0; width: 50%; height: 100%; background: linear-gradient(to left, #0f172a, transparent), url('assets/tehran_exhibition_satellite_access.jpg'); background-size: cover; opacity: 0.3;"></div>
+    </section>
+
+    <div class="blog-grid-modern" style="display: grid; grid-template-columns: 1fr 350px; gap: 30px;">
+      <div class="blog-main-content">
+        <section class="video-featured-card" style="background: white; border-radius: 35px; border: 1px solid #f1f5f9; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.05); margin-bottom: 30px;">
+          <div class="video-wrapper" style="aspect-ratio: 16/9; background: #000;">
+            <iframe width="100%" height="100%" src="https://www.youtube-nocookie.com/embed/1WnuqqgHO5A" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div style="padding: 30px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="badge red">ویدیو ویژه</span>
+              <span class="muted">۱۵ مرداد ۱۴۰۵</span>
+            </div>
+            <h3 style="font-size: 1.8rem; font-weight: 900; margin: 15px 0;">گزارش تصویری: هوش مصنوعی RAG چطور نمایشگاه را متحول می‌کند؟</h3>
+            <p class="muted" style="font-size: 1rem; line-height: 1.8;">در این ویدیو بررسی می‌کنیم که چطور با استفاده از موتور جستجوی RAG2، بازدیدکنندگان می‌توانند در کمتر از ۳ ثانیه غرفه مورد نظر خود را پیدا کرده و مسیر دسترسی را روی نقشه مشاهده کنند.</p>
+            <div class="video-prompt-box" style="margin-top: 25px; padding: 20px; background: #f8fafc; border-radius: 20px; border: 1px dashed #cbd5e1;">
+              <b style="display: block; margin-bottom: 10px; color: #0f172a;">🎬 پرامپت تولید ویدیوی مشابه (AI Video Prompt):</b>
+              <code style="font-size: 0.75rem; color: #475569; display: block; direction: ltr; text-align: left;">"Create a professional cinematic tech review video about 'DigiExpo AI RAG2'. Show a 3D floor plan of Tehran International Exhibition Center. Highlight a smart chatbot answering user questions about oil companies. Style: Modern, clean, tech-minimalist. Background music: Upbeat corporate tech."</code>
+            </div>
+          </div>
+        </section>
+
+        <div class="post-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+          <article class="mini-post-card" style="background: white; border-radius: 30px; padding: 20px; border: 1px solid #f1f5f9; transition: 0.3s;">
+            <div style="aspect-ratio: 16/9; background: #eee; border-radius: 20px; margin-bottom: 15px; display: grid; place-items: center; font-size: 3rem;">📄</div>
+            <h4 style="font-weight: 900; margin-bottom: 10px;">آموزش: چطور از بازارگاه غرفه خرید کنیم؟</h4>
+            <p class="muted" style="font-size: 0.8rem;">راهنمای گام به گام استفاده از پنل جدید DigiExpo برای رزرو تجهیزات...</p>
+          </article>
+          <article class="mini-post-card" style="background: white; border-radius: 30px; padding: 20px; border: 1px solid #f1f5f9; transition: 0.3s;">
+            <div style="aspect-ratio: 16/9; background: #eee; border-radius: 20px; margin-bottom: 15px; display: grid; place-items: center; font-size: 3rem;">📊</div>
+            <h4 style="font-weight: 900; margin-bottom: 10px;">تحلیل داده: برترین گروه‌های کالایی سال ۱۴۰۶</h4>
+            <p class="muted" style="font-size: 0.8rem;">بر اساس پیش‌بینی RAG، حوزه ابزار دقیق با رشد ۲۵ درصدی مواجه خواهد بود...</p>
+          </article>
+        </div>
+      </div>
+
+      <aside class="blog-sidebar">
+        <div class="sidebar-card" style="background: #fdf2f8; border: 1px solid #fbcfe8; padding: 25px; border-radius: 30px; margin-bottom: 20px;">
+          <h4 style="color: #9d174d; font-weight: 900; margin-bottom: 15px;">📹 ابزارهای ویدیویی AI</h4>
+          <ul style="list-style: none; padding: 0; font-size: 0.85rem; line-height: 2;">
+            <li style="display: flex; gap: 10px;"><span>✅</span> تولید ویدیو از متن (Sora/Runway)</li>
+            <li style="display: flex; gap: 10px;"><span>✅</span> آواتار سخنگوی غرفه‌دار (HeyGen)</li>
+            <li style="display: flex; gap: 10px;"><span>✅</span> تدوین خودکار گزارش غرفه</li>
+          </ul>
+        </div>
+        <div class="sidebar-card" style="background: white; border: 1px solid #f1f5f9; padding: 25px; border-radius: 30px;">
+          <h4 style="font-weight: 900; margin-bottom: 15px;">دسترسی سریع</h4>
+          <button class="btn primary small full nav-shortcut" data-view="searchView" style="margin-bottom: 10px;">چت با دستیار RAG</button>
+          <button class="btn ghost-dark small full nav-shortcut" data-view="transportView">نقشه تعاملی</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <main id="nextExhibitionView" class="view page predict-page">
+    <section class="panel predict-hero">
+      <div><h2>🔮 پیش‌بینی شرکت‌های نمایشگاه بعدی</h2><p class="muted" id="predictSub">تحلیل آماری بر اساس دوره قبل.</p></div>
+    </section>
+    <section class="wp-section"><div id="predictStats" class="stat-grid"></div></section>
+    <section class="wp-section">
+      <div id="predictChips" class="examples"></div>
+      <form id="predictForm" class="ask">
+        <textarea id="predictQuestion" rows="2" placeholder="پیش‌بینی شرکت..."></textarea>
+        <button class="btn primary" type="submit">پیش‌بینی کن</button>
+      </form>
+      <div id="predictAnswer" class="predict-answer"></div>
+    </section>
+    <section class="wp-section"><h3>🏛️ پیش‌بینی سالن‌ها</h3><div id="predictHalls" class="predict-grid"></div></section>
+    <section class="wp-section"><h3>🧩 پیش‌بینی گروه‌ها</h3><div id="predictCategories" class="predict-grid"></div></section>
+  </main>
+
+  <main id="transportView" class="view page">
+    <section class="panel">
+      <h2>🚕 حمل‌ونقل و نقشه</h2>
+      <div class="map-wrap large-map"><img src="assets/tehran_exhibition_hall_map.jpg" class="map-img" /><div id="transportPins"></div></div>
+      <img src="assets/tehran_exhibition_satellite_access.jpg" class="map-img" />
+    </section>
+  </main>
+
+  <main id="companiesView" class="view page">
+    <section class="panel">
+      <h2>🏢 فهرست شرکت‌ها</h2>
+      <div class="company-tools"><input id="companySearch" type="text" placeholder="جستجو..." /><button id="renderCompaniesBtn" class="btn">جستجو</button></div>
+      <div id="companyList" class="company-list"></div>
+    </section>
+  </main>
+
+  <main id="adminView" class="view page">
+    <section class="panel">
+      <div class="section-title align-right">
+        <h2>📊 داشبورد آموزش و مانیتورینگ (W&B)</h2>
+        <p>وضعیت یادگیری مدل RAG، دقت پاسخ‌ها و تاریخچه آموزش LoRA</p>
+      </div>
+      
+      <div class="admin-grid-top" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 30px;">
+        <div class="result-card" style="background: #0f172a; color: white; padding: 25px; border-radius: 30px;">
+          <h3 style="color: white; margin-bottom: 15px;">🤖 وضعیت هوش مصنوعی</h3>
+          <div id="adminStatsDash" class="stats-row"></div>
+          <p class="muted" style="font-size: 0.7rem; margin-top: 15px; color: #94a3b8;">پروژه متصل: <b style="color: white;">digiamoozesh-rag</b></p>
+        </div>
+        <div class="result-card" style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 25px; border-radius: 30px;">
+          <h3 style="margin-bottom: 15px;">📈 کنترل مانیتورینگ</h3>
+          <div class="actions" style="margin-top:15px; display: flex; gap: 10px;">
+            <button id="loadWandbBtnDash" class="btn primary">🔄 به‌روزرسانی W&B</button>
+            <button id="renderRagHistoryBtnDash" class="btn cyan">نمودار آپدیت RAG</button>
+          </div>
+          <p class="muted" style="font-size: 0.7rem; margin-top: 15px;">نمایش زنده آخرین وضعیت آموزش از سرور</p>
+        </div>
+      </div>
+
+      <div id="wandbHistoryBox" class="chart-panel" style="background: white; border-radius: 30px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); min-height: 200px;">
+        <div class="empty">برای مشاهده تاریخچه آموزش، روی دکمه به‌روزرسانی بزنید.</div>
+      </div>
+
+      <div class="training-cta-box" style="margin-top: 30px; padding: 30px; background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); border-radius: 30px; color: white;">
+        <div style="display:flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+          <div>
+            <h3 style="font-size: 1.5rem; font-weight: 900; color: white;">🚀 آموزش مدل LoRA جدید</h3>
+            <p style="margin-top:10px; opacity: 0.9;">دقت مدل را با اجرای نوت‌بوک آموزش در محیط GPU (Colab) افزایش دهید.</p>
+          </div>
+          <a target="_blank" href="https://colab.research.google.com/github/Websites-by-AI/exhibtion-rag-test1/blob/main/huggingface-static/notebooks/llama_wandb_training_colab.ipynb" class="btn" style="background: white; color: #4f46e5; padding: 12px 25px; border-radius: 15px; font-weight: 900; text-decoration: none;">شروع آموزش در Colab</a>
+        </div>
+      </div>
+
+      <div id="ragHistoryChart" class="chart-panel" style="margin-top: 30px;"></div>
+
+      <div id="adminContent" style="margin-top:40px; border-top: 1px solid #eee; padding-top: 30px;">
+        <h3>📥 مدیریت داده‌های اکسل</h3>
+        <p class="muted">آپلود فایل جدید برای به‌روزرسانی هوش مصنوعی</p>
+        <div style="display:flex; gap:10px; margin-top:15px; flex-wrap: wrap;">
+          <input id="excelUpload" type="file" accept=".xlsx,.xls" />
+          <button id="retrainBtn" class="btn ghost-dark">بازسازی ایندکس</button>
+          <button id="resetDataBtn" class="btn gray">↩️ بازگشت به پیش‌فرض</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-bottom"><span>© 2026 DigiExpo — دیجی‌اکسپو</span></div>
+  </footer>
+
+  <script src="app.js?v=20260802-5"></script>
+</body>
+</html>

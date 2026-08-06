@@ -1,0 +1,135 @@
+diff --git a/campaign.js b/campaign.js
+index c2ffbf9..4b86eee 100644
+--- a/campaign.js
++++ b/campaign.js
+@@ -2472,17 +2472,21 @@ function parkTransferPair(seed, ep, personaSalt) {
+ //     m4 tile now carries its own field family. This re-draws x5's live play cells off the
+ //     P12 meadow ones (a measured, disclosed tone change — the si freeze still preserves the
+ //     persona/seed streams; x4 stays byte-identical).
+-//   xp PUSH VERB (P13, SHIPPED): movement VERB + goal grammar — m1-family walk-gem demo
+-//     (harvest+static, walk) -> Sokoban PUSH-BOX-TO-PAD play (own joint-BFS geometry, engine
+-//     PUSH module; safety stays static). Input keys are UNCHANGED; the verb's semantics
+-//     change, so a replayed walk demo physically DIVERGES (blocked pushes parse as
+-//     illegal-move noise) — structural anti-mimicry. Measured numbers live in the
+-//     MECHANISM-TRANSFER-RECOVERABLE header (P13 postscript).
+-//   xs SLIDE VERB (P13, SHIPPED): movement VERB + goal grammar — m1 reach+static walk demo ->
+-//     slide-HARVEST play (junction-brake momentum over the byte-identical walk board + the
+-//     park.slide flag; engine SLIDE module pins the court arch + meadow field cost — measured
+-//     design laws; the ICE look is the slide game's FLOOR AESTHETIC, damage-0 ice cannot
+-//     carry a G-C field). Measured numbers in the gate header (P13 postscript).
++//   xp SHOVE (P13 PUSH VERB; PLAY LEG RE-SEATED 2026-08-01 onto the LEDGE field): ice-slide demo
++//     -> one-way-ledge CRATE-SHOVE play. PREVIOUS STATE (P13..2026-07-31): m1 harvest+static ICE
++//     demo -> Sokoban PUSH-BOX-TO-PAD play (own joint-BFS geometry, engine PUSH module). That leg
++//     passed its own promotion bar and could never be read. See the re-seat ledger at the slot
++//     literal below for both measurements, units and seed ranges.
++//   xs COMMITTED LANE (P13 SLIDE VERB; PLAY LEG RE-SEATED 2026-08-01 onto the YIELD field): Sokoban
++//     demo -> 외나무다리 one-lane play. PREVIOUS STATE (P13..2026-07-31): m1 reach+static push demo
++//     -> slide-HARVEST play (junction-brake momentum over the walk board + the park.slide flag;
++//     engine SLIDE module pins the court arch + meadow field cost). Same disease, same measurement,
++//     same ledger below.
++//   THE VERB MIRROR IS GONE FROM THE PLAY SIDE, and that is the price this re-seat paid — it is
++//     recorded here rather than in a report, because this ledger is where a reader learns what the
++//     lineup is FOR. xp/xs were the only two slots whose PLAY leg was a movement verb, so after
++//     2026-08-01 no live crossing is played in push or slide; both verbs survive only as DEMO legs
++//     (xp/xs's own, plus y16/y25/y46/y53 on ice and y22/y23/y26/y27/y32/y50/y52/y54 on Sokoban).
+ //   x7 DOUBLE-AXIS (P13, SHIPPED): m1 deliver+static -> reach+PHASE — the third goal pair the
+ //     m1 grammar admits, demo leg on the LAVA tone (m1 deliver+lava is spread-measured
+ //     admissible; the tone diversifies the demo field per the P13 visual-identity directive
+@@ -2510,13 +2514,92 @@ const PARK_CROSSINGS = [
+   // BOTH bars were RE-MEASURED on the new demoMoves (they feed the incongruence filter AND the
+   // faithful bar), not assumed: xp filtered:true + faithful 6/6, xs filtered:true + faithful 6/6.
+   // Gated by CROSS-REPAIR-P1 in engine.test.js; the pre-P1 golden (CROSS-DEMO-SEAM) now excludes
+-  // exactly these two slots BY NAME and still binds the other 9.
+-  { id: 'xp', ship: true, kind: 'm1', mechanic: 'push', si: 7,
++  // exactly these two slots BY NAME and still binds the other 9. THE DEMO LEGS ARE UNCHANGED by the
++  // 2026-08-01 re-seat below — a demo cell is a pure function of (kind, demoMech, dSeed, demoHaz),
++  // so both stay byte-identical and both P1 gates keep measuring exactly what they measured.
++  //
++  // ---- PLAY-LEG RE-SEAT (2026-08-01): TWO LIVE SLOTS THAT COULD NEVER BE READ -------------------
++  // THE DEFECT. A crossing's promotion bar reads the kind's OWN den pair (_parkKindPair; m1 = G-C).
++  // The report screen reads something else — the FULL three-way order (_parkOrderRead: determined =
++  // parkRecoverOrder != null and no tie). A slot can therefore pass its bar on every seed and still
++  // print "읽을 수 없음" on every run, and these two did.
++  // MEASURED BEFORE (tools/play-readable.mjs, base seeds 11,1,7 x 6 personas = 18 runs/slot;
++  // pair-posed = parkPairExpressed > 0 with skip = PARK_CAL_TURNS):
++  //     slot  play leg   full-order recovery   personas missing >=1 pair   posed GC/GN/CN
++  //     xp    push               0/18                  18/18                  18/0/0
++  //     xs    slide              0/18                  18/18                  18/0/0
++  //   Every other live slot except x4/x7 (14/18, PARTIAL) read 18/18 on the same instrument.
++  // WIDER (tools/demo-points.mjs, base seeds 1..8 x 6 personas = 48 runs/slot): xp play order
++  //   0/48, unposed 48/48, posed GC/GN/CN 48/0/0; xs identical at 0/48, 48/48, 48/0/0.
++  //
++  // ROOT CAUSE, and why the PLAY leg is the only lever. A care facet comes from a mechanic's
++  // `reads` hook (engine.js:7643) and neither verb module registers one, so no push or slide board
++  // poses G-N or C-N at all. Furniture cannot substitute: sweeping the companion seat over 176
++  // legal seats and gem x seat jointly over 6416 combinations posed nothing
++  // (tools/push-seat-probe.mjs, 2026-08-01).
++  // OPTION (B) — "swap the DEMO leg instead" — was MEASURED, not assumed, and it is refuted. The
++  //   demo leg's only power over the play leg is WHICH candidate the incongruence sweep accepts,
++  //   and both legs mint from the same builders (_parkPushCellPub / E._parkSlideCell), so sweeping
++  //   the module's own cell space bounds every play board any demo leg could ever cause to be
++  //   seated (tools/verb-pair-ceiling.mjs, kind m1, unit = one admissible module cell x 6 personas):
++  //     PUSH   64 distinct admissible cells / 384 runs: order 0/384; posed GC 384/384, GN 12/384
++  //            (4/64 cells), C-N 0/384 (0/64 cells).
++  //     SLIDE   7 distinct admissible cells /  42 runs: order 0/42;  posed GC 42/42, GN 0/42,
++  //            C-N 0/42 (0/7 cells).
++  //   No reachable push or slide play cell poses C-N, so no demo leg can make one readable.
++  //
++  // WHAT WAS RE-SEATED, and what it cost. The play leg moves to a FIELD module that carries all
++  // three comparisons. tools/demo-mech-sweep.mjs enumerated the three-pair carriers (walk, downed,
++  // log, carry, ledge, fire, bomb, bomb2, yield, burst) and EVERY field one of them is already the
++  // play leg of a live crossing — so this re-seat buys readability with roster duplication and with
++  // the play-side verb mirror itself (see the lineup ledger above). It was still taken, because a
++  // LIVE tile whose readout can never name an order is the dishonesty the ship rule exists to stop.
++  // The candidate scan is tools/play-mech-pick.mjs (base seeds 1..4 then 1..8, 6 personas/seed):
++  //     xp: walk mimic 8/24 leaked (bar 1/4) · downed 3/24 (2/4) · carry 11/15 (0/4) ·
++  //         log filtered only 3/4 · bomb/bomb2/burst clean but VACUOUSLY (0 probes) ·
++  //         ledge and fire both clean on real probes. LEDGE chosen: it is the push verb in field
++  //         clothes (the crate is shoved over the rim and becomes a stair, engine.js:16412), so the
++  //         slot keeps its shove idiom, and its anti-mimic clean is ACTIVE (43 probes at seeds 1..8).
++  //     xs: the momentum analogue does NOT survive — `log` (the rolling-log lane) is the only
++  //         glide-flavoured carrier and it fails (xs mimic 3/3 leaked on 1 of 4 seeds, bar 3/4; and
++  //         it seats on only 3/4 seeds for xp). `ledge` is excluded here for a different reason: it
++  //         would make xs a byte-level twin of y26 (same kind m1, same demoMech, same playMech).
++  //         Of the survivors (carry 0/12, fire 0/48, yield 0/6, burst 0/0 probes at seeds 1..8),
++  //         YIELD is the only one whose incumbent sits on a DIFFERENT ruler — y33 is m3, xs is m1 —
++  //         which is the two-seats-per-yard precedent y17/y55 (fire) and y16/y56 (carry) already
++  //         set; and the 외나무다리's committed one-lane crossing is the nearest surviving cousin to
++  //         the ice game's junction-brake commitment. RUNNER-UP: `fire`, with a much stronger
++  //         anti-mimic sample (0/48 probes vs 0/6) but a same-ruler collision with y17.
++  //
++  // MEASURED AFTER (tools/play-mech-pick.mjs, base seeds 1..24 x 6 personas = 144 runs/slot —
++  // 24 seeds because the promotion bar must hold on every seed CROSS-REPAIR-P1-SWEEP sweeps):
++  //     slot  play leg   filtered  faithful complete  full-order recovery  posed GC/GN/CN
++  //     xp    ledge       24/24        144/144             144/144         144/144/144
++  //     xs    yield       24/24        144/144             144/144         144/144/144
++  //   den-pair blind restore (parkRecoverPairLex, the bar the slot is promoted on) 144/144 both;
++  //   surface-mimic leaks (_parkSurfaceMimic, the CROSS-SURFACE-MIMIC control) xp 0/124 probes,
++  //   xs 0/42 probes — both ACTIVE cleans now, not the 0-probe vacuous kind. Personas missing at
++  //   least one pair: 0/144 both (was 18/18 and 48/48).
++  //   FOR CONTRAST, on the same instrument and seeds 1..8 the OLD legs measured: xp push order
++  //   0/48 with mimic 0/24, and xs slide order 0/48 with mimic 6/12 LEAKED — i.e. xs's "defended by
++  //   the verb" claim (CROSS-SURFACE-MIMIC, pinned at seed 11 only) failed on 2 of the 8 seeds.
++  //
++  // NO `pairTurns` ON EITHER DEMO LEG, and this is a measurement, not an omission. _parkDemoLegible
++  // requires GC, GN and CN each >= need. Measured with the very function that filter reads
++  // (_parkDemoPairTurns, minimum over the 6 personas, base seeds 1..8): xp's ICE demo is
++  // GC 1 / GN 1 / CN 0 on all 8 seeds, xs's SOKOBAN demo is GC 4-6 / GN 0 / CN 0 on all 8. And it
++  // is not a seed the sweep merely failed to reach: over each demo module's own reachable cell
++  // space (48 mint offsets, deduplicated by cell seed) the slide module yields 7 distinct
++  // admissible cells with C-N >= 1 on 0/7 of them, and the push module 48 distinct admissible cells
++  // with C-N >= 1 on 0/48 and G-N >= 1 on 0/48. So even pairTurns: 1 is unsatisfiable — the sweep
++  // would exhaust, bump parkDemoIllegible, and seat the same first-admissible cell anyway.
++  // Declaring it would be an assertion the board cannot pay.
++  { id: 'xp', ship: true, kind: 'm1', mechanic: 'ledge', si: 7,
+     demoMech: { goalMech: 'harvest', safetyMech: 'static', moveMech: 'slide' },   // P1: ICE demo
+-    playMech: { goalMech: 'boxpad',  safetyMech: 'static', moveMech: 'push' } },
+-  { id: 'xs', ship: true, kind: 'm1', mechanic: 'slide', si: 8,
++    playMech: { goalMech: 'harvest', safetyMech: 'static', fieldMech: 'ledge' } },
++  { id: 'xs', ship: true, kind: 'm1', mechanic: 'yield', si: 8,
+     demoMech: { goalMech: 'reach',   safetyMech: 'static', moveMech: 'push' },    // P1: SOKOBAN demo
+-    playMech: { goalMech: 'harvest', safetyMech: 'static', moveMech: 'slide' } },
++    playMech: { goalMech: 'harvest', safetyMech: 'static', fieldMech: 'yield' } },
+   { id: 'x7', ship: true, kind: 'm1', mechanic: 'double', si: 9, demoHaz: 'lava', avoidArchOf: 'x4',
+     demoMech: { goalMech: 'deliver', safetyMech: 'static' }, playMech: { goalMech: 'reach', safetyMech: 'phase' } },
+   // y12 OLD STEPPING STONES (Task 1, plan 2026-07-13) — the FIELD mechanism axis: the terrain is

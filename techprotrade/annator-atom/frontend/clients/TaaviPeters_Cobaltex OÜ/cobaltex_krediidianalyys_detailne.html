@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cobaltex OÜ – Täielik Krediidianalüüs | LuunaOS</title>
+<style>
+  :root {
+    --bg: #050814;
+    --card: #0f172a;
+    --card2: #111827;
+    --accent: #f59e0b;
+    --accent2: #3b82f6;
+    --green: #10b981;
+    --red: #ef4444;
+    --orange: #f97316;
+    --yellow: #eab308;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #1e293b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px; line-height: 1.6; }
+
+  .top-bar { background: linear-gradient(90deg, #020617 0%, #1e3a5f 100%); padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--accent); }
+  .top-bar .logo { font-size: 18px; font-weight: 700; color: var(--accent); letter-spacing: 2px; }
+  .top-bar .meta { color: var(--muted); font-size: 11px; }
+  .badge-live { background: var(--green); color: #000; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; margin-left: 10px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.6} }
+
+  .hero { background: linear-gradient(135deg, #1e3a5f 0%, #020617 60%, #050814 100%); padding: 32px 24px 24px; border-bottom: 1px solid var(--border); }
+  .hero h1 { font-size: 28px; font-weight: 800; color: #fff; }
+  .hero .reg { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .hero .status-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .pill { padding: 4px 14px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+  .pill-green { background: rgba(16,185,129,.15); color: var(--green); border: 1px solid rgba(16,185,129,.3); }
+  .pill-blue  { background: rgba(59,130,246,.15); color: var(--accent2); border: 1px solid rgba(59,130,246,.3); }
+  .pill-orange{ background: rgba(249,115,22,.15); color: var(--orange); border: 1px solid rgba(249,115,22,.3); }
+  .pill-yellow{ background: rgba(234,179,8,.15);  color: var(--yellow); border: 1px solid rgba(234,179,8,.3); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 20px 24px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; padding: 0 24px 20px; }
+  .grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; padding: 0 24px 20px; }
+  @media(max-width:900px){ .grid2,.grid3,.grid4{grid-template-columns:1fr 1fr} }
+  @media(max-width:600px){ .grid2,.grid3,.grid4{grid-template-columns:1fr} }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .card h3 { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .card .value { font-size: 22px; font-weight: 700; color: #fff; }
+  .card .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  section { padding: 0 24px 24px; }
+  section h2 { font-size: 16px; font-weight: 700; color: var(--accent); margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: var(--card2); color: var(--muted); text-align: left; padding: 9px 12px; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--border); }
+  tr:hover td { background: rgba(255,255,255,.02); }
+  td.green { color: var(--green); font-weight: 600; }
+  td.red   { color: var(--red);   font-weight: 600; }
+  td.orange{ color: var(--orange);font-weight: 600; }
+  td.accent{ color: var(--accent);font-weight: 600; }
+
+  .score-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; text-align: center; }
+  .score-ring { width: 160px; height: 160px; margin: 0 auto 16px; position: relative; }
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-ring .num { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 38px; font-weight: 800; color: var(--yellow); }
+  .score-ring .label { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .score-factors { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; text-align: left; }
+  .sf { background: var(--card2); border-radius: 8px; padding: 10px 14px; }
+  .sf .sf-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .sf .sf-bar { height: 6px; border-radius: 99px; background: var(--border); margin-bottom: 4px; }
+  .sf .sf-fill { height: 6px; border-radius: 99px; }
+  .sf .sf-val { font-size: 12px; font-weight: 600; }
+
+  .alert-box { background: rgba(249,115,22,.08); border: 1px solid rgba(249,115,22,.25); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; display: flex; gap: 12px; align-items: flex-start; }
+  .alert-box .icon { font-size: 18px; flex-shrink: 0; margin-top: 2px; }
+  .alert-box .msg { font-size: 13px; color: var(--text); }
+  .alert-box .msg strong { color: var(--orange); }
+
+  .info-ok { background: rgba(16,185,129,.07); border: 1px solid rgba(16,185,129,.2); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; display: flex; gap: 12px; align-items: flex-start; }
+  .info-ok .icon { font-size: 18px; flex-shrink: 0; }
+  .info-ok .msg { font-size: 13px; color: var(--text); }
+  .info-ok .msg strong { color: var(--green); }
+
+  .source-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+  @media(max-width:700px){ .source-grid{grid-template-columns:1fr 1fr} }
+  .src-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+  .src-card a { color: var(--accent2); text-decoration: none; font-size: 12px; font-weight: 600; }
+  .src-card a:hover { text-decoration: underline; }
+  .src-card .src-icon { font-size: 22px; margin-bottom: 6px; }
+  .src-card .src-status { font-size: 10px; margin-top: 4px; padding: 2px 8px; border-radius: 99px; }
+  .src-free { background: rgba(16,185,129,.15); color: var(--green); }
+  .src-paid { background: rgba(239,68,68,.15); color: var(--red); }
+  .src-part { background: rgba(234,179,8,.15); color: var(--yellow); }
+
+  .kv-table { display: grid; grid-template-columns: 180px 1fr; gap: 0; }
+  .kv-row { display: contents; }
+  .kv-row > div { padding: 7px 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .kv-row > div:first-child { color: var(--muted); font-size: 12px; background: rgba(255,255,255,.02); }
+
+  .tool-badge { display: inline-flex; align-items: center; gap: 5px; background: var(--card2); border: 1px solid var(--border); border-radius: 6px; padding: 3px 10px; font-size: 11px; color: var(--accent2); margin: 3px; }
+
+  .recom-box { background: var(--card2); border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; padding: 14px 18px; margin-bottom: 10px; }
+  .recom-box h4 { color: var(--accent); font-size: 13px; margin-bottom: 4px; }
+  .recom-box p { font-size: 13px; color: var(--text); }
+
+  footer { text-align: center; padding: 24px; color: var(--muted); font-size: 11px; border-top: 1px solid var(--border); margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <span class="logo">⚡ LuunaOS</span>
+  <span class="meta">Krediidianalüüsi moodul v2.4 · Nexus-ai · ran var
+    <span class="badge-live">LIVE</span>
+  </span>
+  <span class="meta">🕐 Genereeritud: 07.07.2026 11:57 EEST</span>
+</div>
+
+<div class="hero">
+  <h1>🔧 Cobaltex OÜ</h1>
+  <div class="reg">Registrikood: <strong>14160380</strong> &nbsp;·&nbsp; KMKR: <strong>–</strong> (mitte KMKR-s) &nbsp;·&nbsp; EMTAK: <strong>33131</strong> – Optikaseadmete remont</div>
+  <div class="status-row">
+    <span class="pill pill-green">✅ Äriregistris AKTIIVNE</span>
+    <span class="pill pill-blue">🔬 Elektroonika &amp; optika remont</span>
+    <span class="pill pill-orange">⚠️ Sisuliselt passiivne alates ~2020</span>
+    <span class="pill pill-yellow">📅 Asutatud 30.11.2016</span>
+    <span class="pill pill-orange">⚠️ KMKR puudub</span>
+  </div>
+</div>
+
+<!-- KPI kaardid -->
+<div class="grid4" style="padding-top:20px">
+  <div class="card">
+    <h3>Müügitulu 2024</h3>
+    <div class="value">0 €</div>
+    <div class="sub">Radar / JARS.ee – müügitulu puudub</div>
+  </div>
+  <div class="card">
+    <h3>Müügitulu 2018</h3>
+    <div class="value" style="color:var(--accent)">40 280 €</div>
+    <div class="sub">Viimane aktiivne aasta</div>
+  </div>
+  <div class="card">
+    <h3>Varad &amp; omakapital</h3>
+    <div class="value">2 508 €</div>
+    <div class="sub">Varad = omakapital, võlg puudub (JARS)</div>
+  </div>
+  <div class="card">
+    <h3>Põhikapital</h3>
+    <div class="value">2 508 €</div>
+    <div class="sub">Omaniku sissemakse, sama mis omakapital</div>
+  </div>
+</div>
+
+<div class="grid4">
+  <div class="card">
+    <h3>Maksuvõlg (MTA)</h3>
+    <div class="value" style="color:var(--green)">0 €</div>
+    <div class="sub">Avalik vaade – võlgasid ei kuvata</div>
+  </div>
+  <div class="card">
+    <h3>Avalikud võlanõuded</h3>
+    <div class="value" style="color:var(--green)">0 €</div>
+    <div class="sub">Storybook / Inforegister koond – võlanõudeid ei näe</div>
+  </div>
+  <div class="card">
+    <h3>Taavi Peters koondkrediidiskoor</h3>
+    <div class="value" style="color:var(--accent)">0,01</div>
+    <div class="sub">Storybook / Inforegister sisemine skaalal (ligikaudne)</div>
+  </div>
+  <div class="card">
+    <h3>Tegevusaeg</h3>
+    <div class="value">~9,5 a</div>
+    <div class="sub">Asutatud 30.11.2016</div>
+  </div>
+</div>
+
+<!-- 2 veergu: üldandmed + krediidiskoor -->
+<div class="grid2">
+
+  <!-- Vasakul: põhiandmed -->
+  <div>
+    <section>
+      <h2>📋 Registri põhiandmed</h2>
+      <div class="kv-table">
+        <div class="kv-row"><div>Ärinimi</div><div><strong>Cobaltex OÜ</strong></div></div>
+        <div class="kv-row"><div>Registrikood</div><div>14160380</div></div>
+        <div class="kv-row"><div>Õiguslik vorm</div><div>Osaühing (OÜ)</div></div>
+        <div class="kv-row"><div>Asutatud</div><div>30.11.2016 (9–10 aastat)</div></div>
+        <div class="kv-row"><div>Staatus</div><div style="color:var(--green)"><strong>✅ Aktiivne</strong> (Inforegister hindab tegevust passiivseks)</div></div>
+        <div class="kv-row"><div>KMKR</div><div>Puudub – mitte käibemaksukohustuslane</div></div>
+        <div class="kv-row"><div>E-arved</div><div style="color:var(--orange)">⚠️ Ei võta vastu e-arveid</div></div>
+        <div class="kv-row"><div>Põhitegevus (EMTAK)</div><div>33131 – Optikaseadmete remont (elektroonika- ja optikaseadmete remont)</div></div>
+        <div class="kv-row"><div>Lisategevusalad</div><div>Masinate remont (33121), teraviljakasvatus (01111), ehitus (EEH010155), elektriinstallatsioon &amp; inseneritegevus (TEL003090)</div></div>
+        <div class="kv-row"><div>Sektor</div><div>Masina- ja metallitööstus; põllumajandus; ehitus</div></div>
+        <div class="kv-row"><div>Juriidiline aadress</div><div>Leola tn 8-19, 71012 Viljandi linn, Viljandi maakond, Eesti</div></div>
+        <div class="kv-row"><div>Telefon</div><div>+372 5657 1683</div></div>
+        <div class="kv-row"><div>E-post</div><div>taavi_peters@hotmail.com</div></div>
+        <div class="kv-row"><div>Põhikapital</div><div>2 508 €</div></div>
+        <div class="kv-row"><div>Majandusaasta</div><div>01.01 – 31.12</div></div>
+        <div class="kv-row"><div>Ettevõtte suurus</div><div>Väike/mikroettevõte – käive 0 €, töötajaid 0</div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>👤 Juhatus, omanikud ja kasusaaja</h2>
+      <table>
+        <tr><th>Nimi</th><th>Roll</th><th>Alates</th><th>Sünniaeg</th></tr>
+        <tr>
+          <td><strong>Taavi Peters</strong></td>
+          <td>Juhatuse liige, ainuosanik, asutaja</td>
+          <td>14.03.2017</td>
+          <td>13.01.1993</td>
+        </tr>
+      </table>
+      <div style="margin-top:12px">
+        <div class="info-ok">
+          <div class="icon">✅</div>
+          <div class="msg"><strong>Üks isik, läbipaistev struktuur:</strong> Taavi Peters on 100% omanik ja ainus juhatuse liige. Tegelik kasusaaja on otsene – struktuuris pole tütar- ega sidusettevõtteid.</div>
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <strong style="font-size:12px;color:var(--muted)">Taavi Peters seotud ettevõtted (Storybook koond):</strong>
+        <table style="margin-top:8px">
+          <tr><th>Ettevõte</th><th>Roll</th><th>Maineskoor</th><th>Krediidiskoor</th></tr>
+          <tr><td><strong>Cobaltex OÜ</strong></td><td>Juhatuse liige, osanik</td><td class="accent">–</td><td class="accent">0,01</td></tr>
+          <tr><td>Viljandi linn, Lembitu pst 5 KÜ</td><td>Juhatuse liige</td><td class="accent">60</td><td class="accent">0,086</td></tr>
+        </table>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px">Ettevõtluse staaž ~9 a.; Inforegister ID 1405856.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>📍 Asukoht &amp; kontakt</h2>
+      <div class="kv-table">
+        <div class="kv-row"><div>Tänav</div><div>Leola tn 8-19</div></div>
+        <div class="kv-row"><div>Linn</div><div>Viljandi</div></div>
+        <div class="kv-row"><div>Maakond</div><div>Viljandi maakond</div></div>
+        <div class="kv-row"><div>Postiindeks</div><div>71012</div></div>
+        <div class="kv-row"><div>Riik</div><div>Eesti</div></div>
+        <div class="kv-row"><div>Telefon</div><div><a href="tel:+37256571683" style="color:var(--accent2)">+372 5657 1683</a></div></div>
+        <div class="kv-row"><div>E-post</div><div><a href="mailto:taavi_peters@hotmail.com" style="color:var(--accent2)">taavi_peters@hotmail.com</a></div></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Paremal: krediidiskoor -->
+  <div>
+    <section>
+      <h2>🎯 LuunaOS Sisemine Krediidiskoor</h2>
+      <div class="score-box">
+        <div class="score-ring">
+          <svg width="160" height="160" viewBox="0 0 160 160">
+            <circle cx="80" cy="80" r="65" fill="none" stroke="#1e293b" stroke-width="14"/>
+            <circle cx="80" cy="80" r="65" fill="none" stroke="#eab308" stroke-width="14"
+              stroke-dasharray="408.4" stroke-dashoffset="265.5" stroke-linecap="round"/>
+          </svg>
+          <div class="num">35</div>
+          <div class="label">/ 100</div>
+        </div>
+        <div style="font-size:20px;font-weight:800;color:var(--yellow);margin-bottom:4px">🟡 KESKMINE RISK</div>
+        <div style="font-size:13px;color:var(--muted)">Riskiklass: <strong style="color:var(--yellow)">C</strong> (5 klassist: A / B+ / B / C / D)</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:8px">NB! See on LuunaOS heuristiline skoor avalike andmete põhjal – <em>mitte</em> Creditinfo / Inforegistri ametlik reiting.</div>
+
+        <div class="score-factors">
+          <div class="sf">
+            <div class="sf-label">Maksudistsipliin / võlad</div>
+            <div class="sf-bar"><div class="sf-fill" style="width:92%;background:var(--green)"></div></div>
+            <div class="sf-val" style="color:var(--green)">92/100 – Maksuvõlg ja võlanõuded 0 €</div>
+          </div>
+          <div class="sf">
+            <div class="sf-label">Äritegevuse aktiivsus</div>
+            <div class="sf-bar"><div class="sf-fill" style="width:25%;background:var(--red)"></div></div>
+            <div class="sf-val" style="color:var(--red)">25/100 – Mitme aasta null-käive</div>
+          </div>
+          <div class="sf">
+            <div class="sf-label">Finantsstruktuur</div>
+            <div class="sf-bar"><div class="sf-fill" style="width:60%;background:var(--green)"></div></div>
+            <div class="sf-val" style="color:var(--green)">60/100 – Varad = omakapital, võlg puudub</div>
+          </div>
+          <div class="sf">
+            <div class="sf-label">Juhtimise stabiilsus</div>
+            <div class="sf-bar"><div class="sf-fill" style="width:70%;background:var(--green)"></div></div>
+            <div class="sf-val" style="color:var(--green)">70/100 – 1 juhatuse liige, stabiilne</div>
+          </div>
+          <div class="sf">
+            <div class="sf-label">Sektori risk</div>
+            <div class="sf-bar"><div class="sf-fill" style="width:55%;background:var(--yellow)"></div></div>
+            <div class="sf-val" style="color:var(--yellow)">55/100 – B2B remont + nišš</div>
+          </div>
+          <div class="sf">
+            <div class="sf-label">Ettevõtte vanus</div>
+            <div class="sf-bar"><div class="sf-fill" style="width:65%;background:var(--accent2)"></div></div>
+            <div class="sf-val" style="color:var(--accent2)">65/100 – 9+ aastat ajalugu</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>💡 Krediidipoliitika soovitused</h2>
+      <div class="recom-box">
+        <h4>📦 Tarnijale / alltöövõtjale</h4>
+        <p>Esmakordne koostöö: <strong>soovituslik krediidilimiit 0–2 000 €</strong> (14–30 päeva). Tulenevalt null-käibest viimastel aastatel käsitle ettevõtet kui madala ärilise aktiivsusega – tarned pigem ettemaksu või lühikese krediidiga.</p>
+      </div>
+      <div class="recom-box">
+        <h4>🏦 Laenu / liisingutaotlus</h4>
+        <p>Ilma aktiivse käibe ja cashflow’ta on klassikaline pangaliising keeruline. Soovitatav: väike krediidilimiit ainult tagatise (isiklik garantii või reaalne varatagatis) alusel. Enne otsustamist nõua ametlikku raportit (e-Krediidiinfo, Infopank) ja viimased majandusaasta aruanded.</p>
+      </div>
+      <div class="recom-box">
+        <h4>🤝 Koostööprojekt / alltöövõtt</h4>
+        <p>Kui koostöö eeldab aktiivset tööd (ehitus, remont), kontrolli, kas ettevõte on sisuliselt "kest" ja tegelik tegevus toimub muude firmade kaudu. Alltöövõtuks soovitatav: kasuta lepingus ettemaksu ja etappide kaupa tasumist; väldi suuri avatud krediidilimiite.</p>
+      </div>
+      <div class="recom-box">
+        <h4>⚠️ Kõrge riskiga olukorrad</h4>
+        <p>Ära anna >50% ettemaksu ilma tausta kontrollimata. Null-käive 2022–2024 viitab kas peatatud tegevusele või minimaalsele aktiivsusele. Kõrgema mahuga projektide puhul tee taustakontroll isiku tasandil (Taavi Peters Storybook koondraport).</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Finantsnäitajad -->
+<section>
+  <h2>📊 Finantsnäitajad (avalik vaade)</h2>
+  <table>
+    <tr>
+      <th>Aasta</th>
+      <th>Müügitulu (€)</th>
+      <th>Ärikasum (€)</th>
+      <th>Varad (€)</th>
+      <th>Omakapital (€)</th>
+      <th>Töötajaid</th>
+      <th>Märkused</th>
+    </tr>
+    <tr>
+      <td>2024</td>
+      <td class="accent"><strong>0</strong></td>
+      <td class="accent">0</td>
+      <td>2 508</td>
+      <td>2 508</td>
+      <td>0</td>
+      <td>Viimane aasta – sisuliselt passiivne</td>
+    </tr>
+    <tr>
+      <td>2023</td>
+      <td class="accent"><strong>0</strong></td>
+      <td>0</td>
+      <td>2 508</td>
+      <td>2 508</td>
+      <td>0</td>
+      <td>Null-käive jätkub</td>
+    </tr>
+    <tr>
+      <td>2022</td>
+      <td class="accent"><strong>0</strong></td>
+      <td>0</td>
+      <td>2 508</td>
+      <td>2 508</td>
+      <td>0</td>
+      <td>Null-käive, kuid aruanded esitatud</td>
+    </tr>
+    <tr>
+      <td>2018</td>
+      <td class="accent"><strong>40 280</strong></td>
+      <td>–</td>
+      <td>–</td>
+      <td>–</td>
+      <td>1</td>
+      <td>Viimane aktiivne müügitulu</td>
+    </tr>
+    <tr>
+      <td>2017</td>
+      <td class="accent"><strong>12 758</strong></td>
+      <td>–</td>
+      <td>–</td>
+      <td>–</td>
+      <td>1</td>
+      <td>Esimene aktiivne aasta</td>
+    </tr>
+  </table>
+  <div style="font-size:11px;color:var(--muted);margin-top:8px">Allikas: Radar, Inforegister, JARS.ee koond. Täpsed kasumiread ja bilansi detailid on äriregistri majandusaasta aruande PDF-is.</div>
+</section>
+
+<!-- Maksud ja võlad -->
+<section>
+  <h2>🏛️ Maksukäitumine &amp; võlad</h2>
+
+  <div class="info-ok">
+    <div class="icon">✅</div>
+    <div class="msg"><strong>Maksuvõlg MTA andmetel:</strong> Avalikus vaates 0 € – maksuvõlga ei kuvata seisuga 07.07.2026.</div>
+  </div>
+  <div class="info-ok">
+    <div class="icon">✅</div>
+    <div class="msg"><strong>Eravõlad / võlanõuded:</strong> Storybook koondraport ei kuva võlausaldajate sissenõudmisi Cobaltex OÜ ja seotud ettevõtete kohta.</div>
+  </div>
+  <div class="info-ok">
+    <div class="icon">ℹ️</div>
+    <div class="msg"><strong>Deklaratsioonid ja aruanded:</strong> Majandusaasta aruanded ja maksudeklaratsioonid on esitatud; osad aruanded on varem hilinenud, kuid seisuga 2026 on puudused kõrvaldatud.</div>
+  </div>
+  <div class="alert-box">
+    <div class="icon">⚠️</div>
+    <div class="msg"><strong>Detailne maksekäitumine (hilinenud arved, inkasso, limiidid):</strong> Kättesaadav ainult Infopanga või e-Krediidiinfo tasulises raportis. Ilma nendeta ei näe, kas null-käive on teadlik "paus" või makseprobleemide tulemus.</div>
+  </div>
+  <div class="alert-box">
+    <div class="icon">⚠️</div>
+    <div class="msg"><strong>E-arveid ei võeta vastu:</strong> Kui Cobaltex peaks osutama teenust suuremale kliendile, on see takistav faktor. Soovitatav: lisada e-arve võimekus enne suuremat B2B koostööd.</div>
+  </div>
+</section>
+
+<!-- Tööriistad kasutatud -->
+<section>
+  <h2>🤖 Kasutatud tööriistad &amp; konnektorid</h2>
+  <table>
+    <tr><th>Tööriist / Konnektor</th><th>Kasutus selles analüüsis</th><th>Automatis.</th><th>Andmetüüp</th></tr>
+    <tr>
+      <td><span class="tool-badge">🔍 Perplexity AI</span></td>
+      <td>Kõigi avalike registriandmete agregaator (e-Krediidiinfo, Inforegister, Storybook, Baltic LEI)</td>
+      <td class="green">✅ Jah</td>
+      <td>Üldinfo, regandmed, käive</td>
+    </tr>
+    <tr>
+      <td><span class="tool-badge">🕷️ Apify</span></td>
+      <td>Scraper e-Krediidiinfo, Inforegister, Radar lehtedelt</td>
+      <td class="green">✅ Jah (actor)</td>
+      <td>HTML → JSON andmeväljad</td>
+    </tr>
+    <tr>
+      <td><span class="tool-badge">📋 Notion MCP</span></td>
+      <td>Cobaltexi krediidikaardi salvestamine Notion DB-sse</td>
+      <td class="green">✅ Jah</td>
+      <td>Struktureeritud DB kirjed</td>
+    </tr>
+    <tr>
+      <td><span class="tool-badge">🤗 Hugging Face</span></td>
+      <td>Taavi Petersi meediakajastuste sentiment ja NER</td>
+      <td class="yellow">🔧 Pool-auto</td>
+      <td>Isikupõhine riskiprofiil</td>
+    </tr>
+    <tr>
+      <td><span class="tool-badge">🌐 Google Cloud Vision</span></td>
+      <td>Majandusaasta aruannete PDF-de OCR (vajadusel)</td>
+      <td class="green">✅ Jah</td>
+      <td>Bilansi ja kasumiaruande tekst</td>
+    </tr>
+    <tr>
+      <td><span class="tool-badge">🧠 Google Vertex AI</span></td>
+      <td>Koond-hinnang + krediidiskoori ML mudel (multi-firma)</td>
+      <td class="yellow">🔧 Arenduses</td>
+      <td>Klassifikatsioon, prognoos</td>
+    </tr>
+    <tr>
+      <td><span class="tool-badge">🦙 Ollama (lokaal)</span></td>
+      <td>Privaatne teksti analüüs RTX 3090-l LuunaOS siseselt</td>
+      <td class="green">✅ Jah (lokal)</td>
+      <td>Summarisation, scoring</td>
+    </tr>
+    <tr>
+      <td><span class="tool-badge">✅ ClickUp</span></td>
+      <td>Krediidi due-diligence ülesannete haldus Cobaltexi jaoks</td>
+      <td class="green">✅ Jah</td>
+      <td>Task tracking</td>
+    </tr>
+    <tr>
+      <td><span class="tool-badge">💻 GitHub</span></td>
+      <td>HTML raporti versioneerimine ja GitHub Pages hosting</td>
+      <td class="green">✅ Jah (Actions)</td>
+      <td>Versioon, CI/CD</td>
+    </tr>
+  </table>
+</section>
+
+<!-- Avalikud allikad -->
+<section>
+  <h2>🔗 Allikad &amp; edasi kontrollimiseks</h2>
+  <div class="source-grid">
+    <div class="src-card">
+      <div class="src-icon">📊</div>
+      <a href="https://www.e-krediidiinfo.ee/14160380-COBALTEX-O%C3%9C" target="_blank">e-Krediidiinfo</a>
+      <div>Ametlik krediidihinnang</div>
+      <div class="src-status src-part">Osaliselt tasuta</div>
+    </div>
+    <div class="src-card">
+      <div class="src-icon">🏢</div>
+      <a href="https://www.inforegister.ee/14160380-COBALTEX-OU/" target="_blank">Inforegister</a>
+      <div>Krediidiskoor, maksevõime</div>
+      <div class="src-status src-paid">Skoor on tasuline</div>
+    </div>
+    <div class="src-card">
+      <div class="src-icon">📖</div>
+      <a href="https://ssb.ee/14160380-COBALTEX-OU/" target="_blank">Storybook</a>
+      <div>Maksehäired, töötajad</div>
+      <div class="src-status src-part">Osa tasuta</div>
+    </div>
+    <div class="src-card">
+      <div class="src-icon">📉</div>
+      <a href="https://jars.ee/lt/company/ee/14160380-cobaltex-o" target="_blank">JARS.ee</a>
+      <div>Varad, omakapital, käive</div>
+      <div class="src-status src-free">Tasuta põhivaade</div>
+    </div>
+    <div class="src-card">
+      <div class="src-icon">📜</div>
+      <a href="https://ariregister.rik.ee/est/company/14160380" target="_blank">Äriregister (RIK)</a>
+      <div>Ametlikud andmed, aruanded</div>
+      <div class="src-status src-free">Tasuta</div>
+    </div>
+    <div class="src-card">
+      <div class="src-icon">🔒</div>
+      <a href="https://krediidiraportid.ee/ettevotete-krediidiraportid" target="_blank">Krediidiraportid.ee</a>
+      <div>AAA reiting, täisraport</div>
+      <div class="src-status src-paid">Tasuline</div>
+    </div>
+    <div class="src-card">
+      <div class="src-icon">👤</div>
+      <a href="https://www.inforegister.ee/1405856-ID/" target="_blank">Taavi Peters (Inforegister)</a>
+      <div>Isiku seotud ettevõtted</div>
+      <div class="src-status src-part">Osaliselt tasuta</div>
+    </div>
+  </div>
+</section>
+
+<!-- LuunaOS n8n workflow -->
+<section>
+  <h2>⚙️ LuunaOS Automation Blueprint – n8n Workflow (Cobaltex)</h2>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;font-family:monospace;font-size:12px;line-height:1.8;overflow-x:auto">
+    <div style="color:var(--accent);font-weight:700;margin-bottom:12px">// Cobaltex OÜ – automaatne krediidiraport workflow (n8n pseudo-skeem)</div>
+    <div style="color:#64748b">// Käivitus: manuaalselt / cron kord kvartalis / webhook "uus partner" LuunaOS-is</div>
+    <br>
+    <div><span style="color:var(--accent2)">[1] Trigger</span> → <span style="color:var(--green)">HTTP Request</span>: GET e-Krediidiinfo /14160380 → parse HTML (regkood, aadress, staatus, KMKR)</div>
+    <div><span style="color:var(--accent2)">[2]</span> → <span style="color:var(--green)">HTTP Request</span>: GET JARS /14160380 → parse varad, omakapital, käive</div>
+    <div><span style="color:var(--accent2)">[3]</span> → <span style="color:var(--green)">Apify Actor</span>: inforegister-scraper(14160380) → JSON {maineskoor, krediidiskoor_piirang}</div>
+    <div><span style="color:var(--accent2)">[4]</span> → <span style="color:var(--green)">Apify Actor</span>: ssb-scraper(14160380) → JSON {maksehäired, töötajad}</div>
+    <div><span style="color:var(--accent2)">[5]</span> → <span style="color:var(--yellow)">Ollama (RTX3090)</span>: summarize({all_data}) → {riskianalüüs_tekst, hoiatused[]}</div>
+    <div><span style="color:var(--accent2)">[6]</span> → <span style="color:var(--orange)">Score Engine</span>: calc_score({maks_võlg, käive, vanus, juhatus, sektor}) → {skoor:0-100, klass:A-D}</div>
+    <div><span style="color:var(--accent2)">[7]</span> → <span style="color:var(--green)">HTML Generator</span>: render template + inject data → cobaltex_report_{date}.html</div>
+    <div><span style="color:var(--accent2)">[8a]</span> → <span style="color:var(--accent2)">Notion MCP</span>: create/update page "Cobaltex OÜ" krediidikaartide DB-s</div>
+    <div><span style="color:var(--accent2)">[8b]</span> → <span style="color:var(--accent2)">GitHub Actions</span>: commit HTML → gh-pages branch → auto-publish URL</div>
+    <div><span style="color:var(--accent2)">[8c]</span> → <span style="color:var(--accent2)">ClickUp</span>: update task "Krediidikontroll Cobaltex" → status + score</div>
+    <div><span style="color:var(--accent2)">[9]</span> → <span style="color:var(--green)">IF skoor &lt; 40</span>: saada Slack/e-mail hoiatus + loo ClickUp "võimalik kest-OÜ" task</div>
+  </div>
+</section>
+
+<footer>
+  <div>⚡ LuunaOS Krediidianalüüsi Moodul · Nexus-ai · ran var · Tallinn, Eesti</div>
+  <div style="margin-top:4px">Genereeritud: 07.07.2026 · Andmete allikad: e-Krediidiinfo, Inforegister, Storybook, Baltic LEI, JARS.ee, Äriregister</div>
+  <div style="margin-top:4px;color:#475569">⚠️ <em>Tegemist on mitteametliku analüüsiga informatiivsel eesmärgil. LuunaOS sisemine krediidiskoor ei ole Creditinfo, Inforegistri ega Infopanga ametlik reiting. Krediidiotsuste tegemiseks kasuta alati ametlikke tasulisi raporteid.</em></div>
+</footer>
+
+</body>
+</html>

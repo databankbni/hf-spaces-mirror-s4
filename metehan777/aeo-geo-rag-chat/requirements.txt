@@ -1,0 +1,13 @@
+flask==3.0.3
+numpy<2
+pandas
+pyarrow
+requests
+# transformers v5 (TokenizersBackend) + sentence-transformers 5.4 are REQUIRED
+# to load the Ettin rerankers correctly — older stacks silently load a
+# randomly-initialised classification head (garbage scores). Verified locally.
+huggingface_hub==1.22.0
+hf_xet
+transformers==5.7.0
+tokenizers==0.22.2
+sentence-transformers==5.4.1

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="et">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>mtm-ehitus-ulevaade</title>
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&f[]=boska@500,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#f7f6f2; --surface:#fbfbf9; --surface2:#f1eee8; --text:#222018; --muted:#6f6c65; --border:#d8d2c7;
+      --primary:#01696f; --primary2:#0c4e54; --warn:#a35a16; --danger:#8c2f55; --ok:#417a24;
+      --shadow:0 10px 30px rgba(28,25,20,.08); --r:18px;
+    }
+    @media (prefers-color-scheme: dark){
+      :root { --bg:#151412; --surface:#1d1b18; --surface2:#25231f; --text:#e3dfd6; --muted:#aaa59a; --border:#3b372f;
+      --primary:#57a6b0; --primary2:#7bc0c7; --warn:#d4904c; --danger:#d06a97; --ok:#7db55a; --shadow:none; }
+    }
+    *{box-sizing:border-box} body{margin:0;font-family:'Satoshi',sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+    .wrap{max-width:1180px;margin:0 auto;padding:32px 18px 80px}
+    .hero{display:grid;grid-template-columns:1.4fr .9fr;gap:22px;align-items:stretch;margin-bottom:24px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow)}
+    .hero-main{padding:28px}
+    .eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--primary);font-weight:700}
+    h1,h2,h3{margin:0 0 10px} h1{font-family:'Boska',serif;font-size:clamp(2rem,3vw,3.6rem);line-height:1.02}
+    h2{font-size:1.25rem} h3{font-size:1rem}
+    p{margin:0 0 12px;color:var(--muted);max-width:72ch}
+    .hero-side{padding:22px;display:grid;gap:14px}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}
+    .kpi{padding:18px}.kpi .v{font-size:1.5rem;font-weight:700}.kpi .l{font-size:.85rem;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin-top:18px}
+    .section{padding:22px}
+    .pill{display:inline-block;padding:7px 11px;border-radius:999px;background:var(--surface2);border:1px solid var(--border);font-size:.86rem;margin:4px 6px 0 0}
+    .score{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,var(--surface2),transparent)}
+    .score .big{font-size:2rem;font-weight:700}
+    .meter{height:12px;background:var(--surface2);border-radius:999px;overflow:hidden;border:1px solid var(--border)}
+    .bar{height:100%;width:64%;background:linear-gradient(90deg,var(--warn),var(--primary));border-radius:999px}
+    ul{margin:10px 0 0;padding-left:18px} li{margin:8px 0}
+    table{width:100%;border-collapse:collapse;font-size:.95rem} th,td{padding:12px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+    th{color:var(--muted);font-weight:700;font-size:.84rem;text-transform:uppercase;letter-spacing:.04em}
+    .good{color:var(--ok);font-weight:700}.warn{color:var(--warn);font-weight:700}.bad{color:var(--danger);font-weight:700}
+    .cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .note{font-size:.9rem;color:var(--muted)}
+    .footer{margin-top:18px;font-size:.88rem;color:var(--muted)}
+    @media (max-width:900px){.hero,.grid,.cols3,.kpis{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="card hero-main">
+        <div class="eyebrow">MTM Ehitus OÜ • krediidi ülevaade</div>
+        <h1>Ülevaatlik hinnang ettevõtte tugevustest, riskidest ja parandustest</h1>
+        <p>See raport koondab registri-, aruandlus-, KMD- ja varasema krediidianalüüsi failide põhjal pildi sellest, kuidas MTM Ehitus OÜ täna välja paistab ja mida oleks vaja parandada enne tugevamat laenutaotlust või suuremat koostööd.</p>
+        <div class="kpis">
+          <div class="card kpi"><div class="v">205 727 €</div><div class="l">2025 müügitulu</div></div>
+          <div class="card kpi"><div class="v">11 873 €</div><div class="l">2025 puhaskasum</div></div>
+          <div class="card kpi"><div class="v">57 831 €</div><div class="l">2025 omakapital</div></div>
+          <div class="card kpi"><div class="v">0 €</div><div class="l">Maksuvõlg seisuga 20.07.2026</div></div>
+        </div>
+        <span class="pill">Ehitus / EMTAK 4399</span>
+        <span class="pill">KMKR olemas</span>
+        <span class="pill">2 juhatuse liiget</span>
+        <span class="pill">70% / 30% osalus</span>
+      </div>
+      <aside class="card hero-side">
+        <div class="score">
+          <div>
+            <div class="note">Koondhinnang</div>
+            <div class="big">Keskmine+</div>
+            <div class="note">Laenukõlblik, aga mitte “tugev premium” profiil</div>
+          </div>
+          <div style="min-width:120px;text-align:right">
+            <div class="note">Sisemine hinnang</div>
+            <div class="big">6.4/10</div>
+          </div>
+        </div>
+        <div>
+          <div class="note" style="margin-bottom:8px">Risk / valmisoleku skaala</div>
+          <div class="meter"><div class="bar"></div></div>
+        </div>
+        <div>
+          <h3>Kiire järeldus</h3>
+          <p>Ettevõttel on päris käive, positiivne omakapital ja puuduv maksuvõlg, mis on hea alus. Samas on 2025 kasumlikkus langenud võrreldes 2024 aastaga ning tagatiseta laenu puhul jääb puudu rahavoo tõendus ja tugevam dokumentatsioon.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="grid">
+      <div class="card section">
+        <h2>Mis on tugev</h2>
+        <ul>
+          <li><span class="good">Maksuvõlg puudub</span> ning KMKR staatus on aktiivne.</li>
+          <li>2024 aasta oli ettevõttele tugev: müügitulu 289 149 € ja puhaskasum 45 958 €.</li>
+          <li>2025 ettevõte jäi jätkuvalt kasumisse: müügitulu 205 727 € ja puhaskasum 11 873 €.</li>
+          <li>Bilansis on raha ja pangakontod 29 052 € ning omakapital 57 831 €, mis annab laenukõneluses teatud puhvri.</li>
+          <li>Registriandmed, põhikiri ja osanike struktuur on värskelt korrastatud 2026 juulis.</li>
+        </ul>
+      </div>
+      <div class="card section">
+        <h2>Mis tekitab küsimusi</h2>
+        <ul>
+          <li><span class="warn">Kasumlikkus on langenud</span>: 2024 puhaskasum 45 958 € → 2025 puhaskasum 11 873 €.</li>
+          <li>Ettevõte on endiselt väike ja sektor on tsükliline; ehituses hinnatakse rahavoogu karmimalt kui mõnes teenusvaldkonnas.</li>
+          <li>Registris on märge, et osakapital on asutamisel sissemakset tegemata; see ei ole ideaalne signaal pangale.</li>
+          <li>2026 KMD näitab aktiivset käivet, kuid kuude lõikes kõikuvust ja märkimisväärset 0% käibe osakaalu, mida pank võib küsida täpsustada.</li>
+          <li>Tagatiseta laenu puhul puudub siin paketis ettevõtte pangakonto väljavõte ja detailne cash flow plaan.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card section" style="margin-top:18px">
+      <h2>Finantspilt lühidalt</h2>
+      <table>
+        <thead>
+          <tr><th>Näitaja</th><th>2024</th><th>2025</th><th>Tõlgendus</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Müügitulu</td><td>289 149 €</td><td>205 727 €</td><td>Käive on endiselt päris, kuid aastane maht on langenud.</td></tr>
+          <tr><td>Puhaskasum</td><td>45 958 €</td><td>11 873 €</td><td>Kasum jäi plussi, kuid turvapadi on selgelt õhem.</td></tr>
+          <tr><td>Kasumimarginaal</td><td>15.9%</td><td>5.8%</td><td><span class="warn">Nõrgenenud</span>; pank küsib põhjuseid.</td></tr>
+          <tr><td>Raha kontol</td><td>30 241 €</td><td>29 052 €</td><td>Likviidsus on olemas, kuid mitte väga suur suure laenu jaoks.</td></tr>
+          <tr><td>Lühiajalised kohustused</td><td>17 033 €</td><td>9 485 €</td><td>See on paranenud ja toetab likviidsust.</td></tr>
+          <tr><td>Omakapital</td><td>48 458 €</td><td>57 831 €</td><td><span class="good">Positiivne</span> ja kasvav.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="grid">
+      <div class="card section">
+        <h2>Mida pank tõenäoliselt küsib</h2>
+        <ul>
+          <li>Viimase 6–12 kuu ettevõtte konto väljavõtted.</li>
+          <li>Selgitus, miks 2025 kasumlikkus langes võrreldes 2024 aastaga.</li>
+          <li>Lehed / lepingud / tellimused, mis tõestavad järgmiste kuude tööd ja rahavoogu.</li>
+          <li>Kas juhatuse liikme isiklik käendus on tugev ja kas tal on olemasolevaid laene.</li>
+          <li>Kas osakapital on tegelikult sisse makstud või plaanitakse see enne taotlust korrastada.</li>
+        </ul>
+      </div>
+      <div class="card section">
+        <h2>Mis on praegu puudu</h2>
+        <ul>
+          <li><span class="bad">Ettevõtte pangakonto väljavõtted</span> – ilma nendeta ei saa hinnata tegelikku kuist rahavoogu.</li>
+          <li>Laenusoovi täpne kasutusplaan: käibekapital, tehnika, materjal, töötasu sildfinantseerimine vms.</li>
+          <li>Järgmise 12 kuu prognoos: müügitulu, kulud, maksud ja eeldatav kuumakse taluvus.</li>
+          <li>Info olemasolevate ettevõtte laenude, liisingute või garantiide kohta.</li>
+          <li>Juhatuse liikme krediidikoormuse koondpilt, kui laen tuleb isikliku käendusega.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card section" style="margin-top:18px">
+      <h2>Mida parandada enne uut laenutaotlust</h2>
+      <div class="cols3">
+        <div class="card section" style="padding:18px">
+          <h3>1. Tugevda dokumentatsiooni</h3>
+          <p>Pane kokku üks selge krediidikaust: 12 kuu konto väljavõtted, 2025 ja 2026 KMD, 2024–2025 aruanded, põhikiri, osanike struktuur ja selgitus suuremate klientide kohta.</p>
+        </div>
+        <div class="card section" style="padding:18px">
+          <h3>2. Paranda “panga lugu”</h3>
+          <p>Selgita 1 lehel ära, miks 2025 kasumimarginaal kukkus, mis on nüüd muutunud ja kuidas 2026 teisel poolaastal taastub marginaal või maht.</p>
+        </div>
+        <div class="card section" style="padding:18px">
+          <h3>3. Tee cash flow ette</h3>
+          <p>Näita 6–12 kuu prognoosis, et igakuine laenumakse mahub rahavoogu ka konservatiivses stsenaariumis, mitte ainult parimal juhul.</p>
+        </div>
+      </div>
+      <div class="cols3" style="margin-top:14px">
+        <div class="card section" style="padding:18px">
+          <h3>4. Korrasta kapital</h3>
+          <p>Kui osakapitali sissemakse on formaalselt pooleli või ebamäärane, vii see võimalusel lõpuni. Pangale meeldib täielikult korras omakapitali pilt.</p>
+        </div>
+        <div class="card section" style="padding:18px">
+          <h3>5. Vähenda isiklikku riski</h3>
+          <p>Kui juhatuse liikmel on tarbimislaene või krediitkaartide koormust, siis enne suuremat ärilaenu taotlust tasub see viia madalamaks.</p>
+        </div>
+        <div class="card section" style="padding:18px">
+          <h3>6. Alusta väiksemast</h3>
+          <p>Kui eesmärk on tagatiseta laen, on realistlikum alustada väiksema limiidi või lühema tähtajaga tootega ja kasvatada seda pärast head maksekäitumist.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card section">
+        <h2>Realistlik hinnang laenule</h2>
+        <table>
+          <thead><tr><th>Stsenaarium</th><th>Hinnang</th><th>Märkus</th></tr></thead>
+          <tbody>
+            <tr><td>10k–15k € ilma tagatiseta</td><td class="good">Pigem realistlik</td><td>Kui konto väljavõtted kinnitavad rahavoo ja juhatuse käendus on puhas.</td></tr>
+            <tr><td>20k–25k € ilma tagatiseta</td><td class="warn">Võimalik, aga piiripealne</td><td>Nõuab head cash flow tõendit ja tugevat põhjendust.</td></tr>
+            <tr><td>50k €+ ilma tagatiseta</td><td class="bad">Praegu nõrk</td><td>Ilma täiendava tagatise või tugevama rahavoota on pank tõenäoliselt ettevaatlik.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card section">
+        <h2>Soovituslik tegevusplaan</h2>
+        <ol style="padding-left:18px;margin:10px 0 0">
+          <li>Kogu kokku ettevõtte 12 kuu pangakonto väljavõtted.</li>
+          <li>Koosta 1-leheküljeline laenu eesmärgi ja tagasimakse plaan.</li>
+          <li>Lisa 2026 töös olevad lepingud / pakkumised / tellimused.</li>
+          <li>Korrasta juhatuse liikme isiklik krediidikoormus enne taotlust.</li>
+          <li>Taotle esmalt väiksemat summat või lühemat limiiti.</li>
+        </ol>
+      </div>
+    </section>
+
+    <div class="footer">
+      Koostatud üles laaditud dokumentide põhjal: äriregistri väljavõte, 2024 ja 2025 aruandlusandmed, KMD CSV ning varasem HTML-analüüs. See leht on juhtimis- ja ettevalmistusülevaade, mitte panga ametlik krediidiotsus.
+    </div>
+  </div>
+</body>
+</html>

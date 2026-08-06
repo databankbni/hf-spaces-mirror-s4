@@ -1,0 +1,4 @@
+The US and China share comparable ambitions of making AI a major driver of economic growth with significant global reach. However, differences in the structures of their industrial ecosystems and regulatory frameworks have led to divergent paths to realize those goals.
+In the US, concentration in the technological stack has both bolstered and constrained the evolution of the technology to leverage scale advantages.
+Conversely, the Chinese central government has taken a more active role in coordinating actors across a more distributed ecosystem, extending its existing digital industrial strategy.
+The present report surveys Chinese regulatory and organizational policy through May 2026, contrasting each element with its US counterpart, with a particular focus on how both manage infrastructure, data access, and deployment rules.

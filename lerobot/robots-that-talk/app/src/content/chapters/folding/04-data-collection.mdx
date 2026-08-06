@@ -1,0 +1,63 @@
+import Note from "../../../components/Note.astro";
+import Sidenote from "../../../components/Sidenote.astro";
+import Accordion from "../../../components/Accordion.astro";
+import Wide from "../../../components/Wide.astro";
+import diversityGridImg from "../../assets/image/lerobot-data-collection_level12_rac_2_2026-02-08_1_grid_15x10.jpg";
+
+## Data Collection
+
+Data collection was the longest phase of this project, and arguably the most important. No amount of compute can compensate for bad demonstrations.
+
+T-shirt folding involves deformable objects with complex contact dynamics: simulation can't faithfully reproduce how fabric crumples and slides, world models can't yet predict cloth deformation reliably, and RL from scratch on real hardware is too sample-inefficient for a task this long-horizon (though RL *on top of* a pretrained VLA is a promising future direction). That leaves **real-world teleoperation** as the practical path. We chose **leader-follower arms** because they match the robot's kinematics exactly (what the operator does is what the robot does), giving low latency, high precision, and support for [DAgger](https://github.com/huggingface/lerobot/pull/2833), where the teleop setup takes over from a running policy to collect corrections.
+
+We ran **8 setups** in parallel, optimizing for **maximum diversity**: 25+ different t-shirts, 8 different backgrounds, and varying camera and robot heights between sessions. We structured collection into two task levels: **Level 1** (fold a laid-out shirt) and **Level 2** (spread a messy shirt, fold it, place it aside).
+
+We never strongly controlled lighting conditions during data collection or evaluation. The only requirement was having enough light for the cameras. All work happened in an open coworking space throughout different times of day: sometimes daylight, sometimes artificial light at night, sometimes a mix. No special lighting rigs, no effort to homogenize conditions across episodes or rollouts.
+
+### Learning to Teleoperate
+
+Here's an honest truth: **early data collection is worse than the final data**. Teleoperating a bimanual robot is a genuine skill, and it takes practice. The first episodes are slow, not deliberate, and full of failed attempts. Over hours of practice, operators get dramatically better, with smoother motions, faster execution, and more consistent grasps.
+
+This raises an important practical question: **when do we start using the robot operators' data?** Every hour of data collection requires a human operator, it's expensive and doesn't scale easily. But bad demonstrations aren't just wasted effort, they might actively hurt the model, which can reproduce hesitations and inconsistent strategies. But defining what makes a "good" demonstration is itself an unsolved problem in robot learning. Duration is a rough proxy, a fast episode can still contain poor grasps, and a slow one can be perfectly executed. We ended up relying on a combination of heuristics and a learned reward model (introduced later) to separate useful data from harmful data.
+
+Aligning on a common strategy across operators was equally important. Folding is a very multi-modal task (there are many valid ways to fold a t-shirt) and with unlimited data per approach the model could probably learn them all. But at our scale, mixing strategies means each one is under-represented. Aligning on a single strategy is a more data-efficient path. Before each recording sprint, we held brief alignment sessions: experimenting with different techniques, sharing our learnings and then converging on the most efficient fold sequence.
+
+### Tips for Good Data Collection
+
+After weeks of collecting data across operators, these are the guidelines we found most useful:
+
+1. **Practice before you record.** Consistent, deliberate demonstrations are more valuable than hesitant or inconsistent ones.
+2. **Quality over speed.** High-quality task execution is more valuable than fast, sloppy ones.
+3. **Be consistent within episodes.** The model learns a coherent strategy more easily than movements that vary wildly each time.
+4. **Start small, then extend.** Train a quick model, see what fails, then add diversity. Don't try to collect the perfect dataset on day one.
+5. **Speed after quality.** Once you've dialed in quality and a consistent strategy, optimize for speed. But never sacrifice quality for it.
+6. **Watch your setup, not just your data.** If the rig vibrates or frustrates operators, fix that before collecting more.
+
+### What we ended up with
+
+After multiple weeks of collection across 8 setups, we had **5,688 episodes**, the **full dataset**. Those ~131 hours of recorded demonstrations represent a fraction of the total time operators spent on the project, which also included practicing teleoperation, setting up and repairing robots, and aligning on strategies between sessions. This shows that data collection is a lot more than just recording demonstrations, and being very efficient with your time is key. Not all episodes are equally useful either: some contain hesitations, inconsistent strategies, or poor fold quality. Later in the project, we built a smaller **high-quality dataset** of 1,200 episodes by selecting the best recordings from the full set and adding new demonstrations collected with a more unified strategy.
+
+| Metric | Full dataset | High-quality dataset |
+|:---|:---:|:---:|
+| Total episodes | **5,688** | **1,200** |
+| Total frames | **14.1M** | **3.2M** |
+| Total hours | **~131 h** | **~30 h** |
+| FPS | **30** | **30** |
+| Cameras | **3** (base 480×640, wrists 720×1280) | **3** (same) |
+| Action dims | **16** (7 joints + gripper × 2 arms) | **16** (same) |
+
+All data is stored in the [**LeRobotDataset v3.0**](https://huggingface.co/blog/lerobot-datasets-v3) format, which encodes camera streams as video rather than individual images. This makes the dataset **20x–40x more compressed** compared to storing raw frames, making it practical to share and stream datasets of this scale.
+
+The grid below shows one frame from each of 100 different episodes. Notice the variation in t-shirt color, background and camera viewpoint.
+
+<Wide>
+<img src={diversityGridImg.src} alt="Trajectory diversity grid showing variation in t-shirt color, background, camera viewpoint, and robot height" style="width:100%; border-radius: 8px;" />
+</Wide>
+
+Explore the dataset yourself with the [LeRobot Data Visualizer](https://huggingface.co/spaces/lerobot/visualize_dataset):
+
+<Wide>
+<div className="card" style="overflow: hidden; border-radius: 10px; height: 640px;">
+  <iframe src="https://lerobot-visualize-dataset.hf.space/?path=%2Flerobot%2Fhigh_quality_folding%2Fepisode_0" width="125%" height="1000" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" style="border: none; transform: scale(0.8); transform-origin: top left;"></iframe>
+</div>
+</Wide>

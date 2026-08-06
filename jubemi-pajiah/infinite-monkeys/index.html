@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Infinite Monkeys — typing "ROMEO AND JULIET"</title>
+<meta name="description" content="A live, never-ending attempt to type ROMEO AND JULIET at random.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐒</text></svg>">
+</head>
+<body>
+
+<!-- Icon sprite. SVG rather than emoji so states theme and scale cleanly. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 6 9 17l-5-5"/>
+  </symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="11" width="16" height="10" rx="2"/>
+    <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+  </symbol>
+  <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>
+  </symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>
+  </symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+  </symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="2" y="6" width="20" height="13" rx="2.5"/>
+    <path d="M7 11h.01M11 11h.01M15 11h.01M8 15h8"/>
+  </symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">🐒</span> INFINITE MONKEYS</div>
+  <div class="topbar-right">
+    <div id="level-chip" class="chip chip-level">
+      <svg class="ico"><use href="#i-target"/></svg>
+      <span id="level-chip-text">—</span>
+    </div>
+    <div class="chip" id="status-chip">
+      <span id="status-dot" class="dot"></span>
+      <span id="status-text">connecting…</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ HERO: the word, as a game board ============ -->
+  <section class="board-card">
+    <div class="board-head">
+      <div>
+        <p class="eyebrow">unlocked so far</p>
+        <h1 id="unlocked-word" class="unlocked-word">—</h1>
+      </div>
+      <div class="board-score">
+        <span id="score-now">0</span><span class="score-of">/ 16</span>
+      </div>
+    </div>
+
+    <div id="board" class="board" role="img" aria-label="Progress board"></div>
+
+    <div class="board-bar">
+      <div class="track"><div id="board-fill" class="fill"></div></div>
+      <p class="board-hint">
+        every extra letter is <span class="hi-gold">27&times;</span> harder than
+        <span class="hi">everything before it combined</span>
+      </p>
+      <p id="latest-stat" class="board-latest"></p>
+    </div>
+  </section>
+
+  <!-- ============ MAIN GRID ============ -->
+  <div class="layout">
+
+    <div class="main-col">
+
+    <!-- Live stream -->
+    <section class="card card-stream">
+      <div class="card-head">
+        <h2><svg class="ico"><use href="#i-keyboard"/></svg> Watch it type</h2>
+        <div class="speed-toggle" role="group" aria-label="Playback speed">
+          <button type="button" class="speed-btn" data-speed="slow"
+                  aria-pressed="false">Slow</button>
+          <button type="button" class="speed-btn" data-speed="fast"
+                  aria-pressed="true">Fast</button>
+        </div>
+      </div>
+      <div id="ticker" class="ticker" aria-live="off"></div>
+      <div class="stream-foot">
+        <span class="hi">buffer right now</span>
+        <code id="stream-buffer">""</code>
+        <span id="sample-note" class="say">—</span>
+      </div>
+    </section>
+
+    <!-- Origin story sits here to fill the space the taller rail leaves. -->
+    <section class="card card-origin">
+      <div class="card-head">
+        <h2>How this started</h2>
+        <span class="tag">brother vs brother</span>
+      </div>
+      <div class="origin">
+        <div class="side side-no">
+          <p class="side-name">
+            <a href="https://x.com/PajiahJames" target="_blank"
+               rel="noopener noreferrer"><b>Timeyin</b> James P.</a>
+          </p>
+          <p class="side-take">“The monkeys are never typing Shakespeare.”</p>
+        </div>
+
+        <div class="versus" aria-hidden="true">vs</div>
+
+        <div class="side side-yes">
+          <p class="side-name">
+            <a href="https://jubemi.com" target="_blank"
+               rel="noopener noreferrer">Jubemi <b>Anthony</b> P.</a>
+          </p>
+          <p class="side-take">“Give them forever and they absolutely will.”</p>
+        </div>
+      </div>
+      <div class="race">
+        <p class="race-label">
+          meanwhile, the monkeys keep typing their names by accident
+        </p>
+        <div id="race-track" class="race-track empty">
+          <div id="race-fill" class="race-fill"></div>
+        </div>
+        <div class="race-counts">
+          <span id="race-a" class="hi-pink">—</span>
+          <span id="race-b" class="hi-green">—</span>
+        </div>
+        <p class="race-note">
+          <code>TIMEYIN</code> and <code>ANTHONY</code> are seven letters each,
+          so neither brother has an advantage — a straight coin flip.
+          <span id="race-verdict"></span>
+        </p>
+      </div>
+
+      <p class="origin-note">
+        Two brothers, one argument that would not end. Neither could win it, so
+        they built the monkeys and left them to settle it. They have been typing
+        ever since. The awkward part is that
+        <strong>both of them are right</strong> — Jubemi about the maths,
+        Timeyin about the universe running out of time first.
+      </p>
+    </section>
+
+    </div>
+
+    <!-- Right rail -->
+    <div class="rail">
+      <section class="card card-time">
+        <p class="eyebrow"><svg class="ico"><use href="#i-clock"/></svg> running for</p>
+        <p id="elapsed" class="mega">—</p>
+        <p id="since" class="muted small">—</p>
+      </section>
+
+      <section class="card card-goal">
+        <p class="eyebrow"><svg class="ico"><use href="#i-target"/></svg> next unlock</p>
+        <p id="next-text" class="goal-word">—</p>
+        <div class="track track-gold">
+          <div id="next-bar" class="fill fill-gold"></div>
+        </div>
+        <p id="next-progress" class="goal-foot">—</p>
+        <p id="next-eta" class="goal-eta">—</p>
+        <p class="goal-caveat">
+          random doesn't build up — the odds are exactly the same
+          on every single letter
+        </p>
+      </section>
+
+      <div class="mini-grid">
+        <div class="mini">
+          <svg class="ico"><use href="#i-bolt"/></svg>
+          <p id="rate" class="mini-value">—</p>
+          <p class="mini-label">letters / sec</p>
+        </div>
+        <div class="mini">
+          <svg class="ico"><use href="#i-keyboard"/></svg>
+          <p id="draws" class="mini-value">—</p>
+          <p class="mini-label">letters typed</p>
+        </div>
+      </div>
+
+      <section class="card card-hits">
+        <p class="eyebrow"><svg class="ico"><use href="#i-check"/></svg> times reached</p>
+        <div id="hits-list" class="hits"></div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ============ LADDER ============ -->
+  <section class="card card-ladder">
+    <div class="card-head">
+      <h2>The ladder</h2>
+      <span class="tag">predicted vs actual</span>
+    </div>
+    <div id="ladder" class="ladder"></div>
+    <p class="muted small ladder-foot">
+      <span class="hi">Predicted</span> is what each step should take at the
+      current speed. <span class="hi-green">Actual</span> is real compute time,
+      so downtime is not counted as effort.
+      <span class="hi-gold">Never</span> means exactly that.
+    </p>
+  </section>
+
+  <section class="card card-about">
+    <h2>What is this?</h2>
+    <div class="about-grid">
+      <p>
+        The infinite monkey theorem says a monkey hitting keys at random forever
+        will almost surely type any text you like. <strong>Almost surely</strong>
+        is a maths term meaning probability 1 — it says nothing at all about how
+        long you would be waiting.
+      </p>
+      <p>
+        So this waits. A machine draws random letters from
+        <strong>A–Z plus space</strong> and keeps whatever matches. One wrong
+        letter and it starts over. The buffer never exceeds 16 characters, so it
+        can run forever on a few megabytes.
+      </p>
+      <p>
+        Getting all the way to <strong id="about-target">"ROMEO AND JULIET"</strong>
+        takes <strong id="about-expected">—</strong> letters on average. The
+        counter above is real and survives restarts. It is not going to make it.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span id="footer-sessions">—</span>
+  <span class="sep">·</span><a href="/api/state">raw state</a>
+  <span class="sep">·</span><a href="/api/docs">api</a>
+</footer>
+
+<script>window.MONKEY_DIRECT = true;</script>
+<script src="source.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

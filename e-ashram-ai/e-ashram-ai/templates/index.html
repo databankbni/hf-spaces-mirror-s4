@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌸 E-Ashram AI | प्यारा डिजिटल मित्र</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+            --header-gradient: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
+            --card-bg: #ffffff;
+            --text-main: #431407;
+            --chat-ai: #fff7ed;
+            --chat-user: #fef3c7;
+        }
+
+        body { font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; background: var(--bg-gradient); min-height: 100vh; color: var(--text-main); }
+        header { background: var(--header-gradient); color: white; padding: 20px 15px; text-align: center; box-shadow: 0 4px 15px rgba(194, 65, 12, 0.2); border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
+        header h1 { margin: 0; font-size: 24px; font-weight: 800; }
+        header p { margin: 6px 0 0; font-size: 13.5px; opacity: 0.95; }
+
+        .container { max-width: 800px; margin: 20px auto; padding: 18px; background: var(--card-bg); border-radius: 20px; box-shadow: 0 10px 25px -3px rgba(0,0,0,0.08); }
+        .chat-viewport { height: 420px; overflow-y: auto; border: 1.5px solid #fed7aa; padding: 16px; border-radius: 16px; background: #fffcf8; scroll-behavior: smooth; }
+
+        .msg-row { display: flex; margin-bottom: 14px; align-items: flex-start; gap: 10px; }
+        .msg-row.user { flex-direction: row-reverse; }
+
+        .avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; color: white; }
+        .avatar.ai { background: #ea580c; }
+        .avatar.user { background: #d97706; }
+
+        .bubble { max-width: 80%; padding: 12px 16px; border-radius: 16px; line-height: 1.6; font-size: 14.5px; box-shadow: 0 2px 5px rgba(0,0,0,0.03); }
+        .msg-row.ai .bubble { background-color: var(--chat-ai); color: #7c2d12; border: 1px solid #ffedd5; border-top-left-radius: 4px; }
+        .msg-row.user .bubble { background-color: var(--chat-user); color: #78350f; border: 1px solid #fde68a; border-top-right-radius: 4px; }
+
+        .listen-btn { background: #ffedd5; border: 1px solid #fdba74; color: #c2410c; cursor: pointer; font-size: 12.5px; margin-top: 8px; padding: 4px 10px; border-radius: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+        .listen-btn:hover { background: #fed7aa; }
+
+        .quick-pills { display: flex; gap: 8px; flex-wrap: wrap; margin: 15px 0; }
+        .pill { background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; padding: 8px 14px; border-radius: 20px; cursor: pointer; font-size: 12.5px; font-weight: 600; transition: all 0.2s; }
+        .pill:hover { background: #ea580c; color: white; border-color: #ea580c; }
+
+        .controls { display: flex; gap: 10px; }
+        input[type="text"] { flex: 1; padding: 13px 16px; border: 1.5px solid #fdba74; border-radius: 12px; font-size: 15px; outline: none; background: #fffcf8; }
+        input[type="text"]:focus { border-color: #ea580c; box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15); }
+
+        .btn-send { background: #ea580c; color: white; border: none; padding: 0 20px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
+        .btn-send:hover { background: #c2410c; }
+
+        .btn-mic { background: #fff7ed; border: 1.5px solid #fdba74; color: #ea580c; padding: 0 14px; border-radius: 12px; cursor: pointer; font-size: 16px; }
+        .btn-mic.active { background: #ef4444; color: white; border-color: #ef4444; }
+
+        footer { text-align: center; padding: 15px; font-size: 12px; color: #9a3412; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🌸 E-Ashram AI (ई-आश्रम डिजिटल मित्र)</h1>
+        <p>डिजिटल इंडिया | 10,001 ग्राम केंद्र | संस्कार व सेवा</p>
+    </header>
+
+    <div class="container">
+        <div class="chat-viewport" id="chatBox">
+            <div class="msg-row ai">
+                <div class="avatar ai">🌸</div>
+                <div class="bubble">
+                    <b>राधे राधे!</b> आपका ई-आश्रम में स्वागत है। 😊<br/>
+                    मैं आपका प्यारा डिजिटल मित्र हूँ। आप मुझसे ई-आश्रम, 10 स्तंभों, गौ-सेवा या संपर्क के बारे में कुछ भी पूछ सकते हैं।
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-pills">
+            <button class="pill" onclick="sendQuick('10 विजन स्तंभ बताओ')">🕉️ 10 विजन स्तंभ</button>
+            <button class="pill" onclick="sendQuick('ई-आश्रम क्या है?')">ℹ️ ई-आश्रम क्या है?</button>
+            <button class="pill" onclick="sendQuick('संपर्क नंबर और पता')">📞 संपर्क नंबर</button>
+            <button class="pill" onclick="sendQuick('खड़गपुर कानपुर मॉडल')">🏡 खड़गपुर मॉडल</button>
+            <button class="pill" onclick="sendQuick('CSC सरकारी सेवाएँ')">🏛️ CSC सेवाएँ</button>
+            <button class="pill" onclick="sendQuick('गौ-सेवा योजना')">🐄 गौ-सेवा</button>
+        </div>
+
+        <div class="controls">
+            <button class="btn-mic" id="micBtn" onclick="toggleVoiceInput()" title="बोलकर पूछें"><i class="fa-solid fa-microphone"></i></button>
+            <input type="text" id="userInput" placeholder="अपना सवाल यहाँ पूछें..." onkeypress="handleKey(event)">
+            <button class="btn-send" onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i> भेजें</button>
+        </div>
+    </div>
+
+    <footer>
+        प्रवर्तक: शिवाय ऑफिस एंड एसोसिएट | e-ashram.org | बर्रा-8, कानपुर नगर
+    </footer>
+
+    <script>
+        const chatBox = document.getElementById('chatBox');
+        const userInput = document.getElementById('userInput');
+        const micBtn = document.getElementById('micBtn');
+
+        function formatPhoneForSpeech(text) {
+            return text.replace(/(\d{10})/g, (m) => m.split('').join(' '));
+        }
+
+        function appendMessage(text, sender) {
+            const row = document.createElement('div');
+            row.className = `msg-row ${sender}`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = `avatar ${sender}`;
+            avatar.innerHTML = sender === 'ai' ? '🌸' : '<i class="fa-solid fa-user"></i>';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.innerHTML = text;
+
+            if (sender === 'ai') {
+                const speakBtn = document.createElement('button');
+                speakBtn.className = 'listen-btn';
+                speakBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i> सुनें (Audio)';
+                speakBtn.onclick = () => {
+                    let cleanText = text.replace(/<[^>]*>?/gm, '');
+                    speakText(cleanText);
+                };
+                bubble.appendChild(document.createElement('br'));
+                bubble.appendChild(speakBtn);
+            }
+
+            row.appendChild(avatar);
+            row.appendChild(bubble);
+            chatBox.appendChild(row);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            appendMessage(text, 'user');
+            userInput.value = '';
+
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text })
+                });
+                const data = await res.json();
+                appendMessage(data.reply, 'ai');
+            } catch (err) {
+                appendMessage('क्षमा करें, कनेक्शन में समस्या हुई। कृपया पुनः प्रयास करें।', 'ai');
+            }
+        }
+
+        function sendQuick(text) { userInput.value = text; sendMessage(); }
+        function handleKey(e) { if (e.key === 'Enter') sendMessage(); }
+
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                let spokenText = formatPhoneForSpeech(text);
+                const utter = new SpeechSynthesisUtterance(spokenText);
+                utter.lang = 'hi-IN';
+                window.speechSynthesis.speak(utter);
+            }
+        }
+
+        function toggleVoiceInput() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                alert('आपके ब्राउज़र में आवाज़ रिकॉर्डिंग सपोर्ट नहीं है।');
+                return;
+            }
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'hi-IN';
+            recognition.onstart = () => micBtn.classList.add('active');
+            recognition.onresult = (e) => {
+                userInput.value = e.results[0][0].transcript;
+                micBtn.classList.remove('active');
+                sendMessage();
+            };
+            recognition.onend = () => micBtn.classList.remove('active');
+            recognition.start();
+        }
+    </script>
+</body>
+</html>

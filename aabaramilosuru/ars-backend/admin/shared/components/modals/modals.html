@@ -1,0 +1,83 @@
+<!-- Profile Modal -->
+<div class="modal-overlay" id="profileModal">
+    <div class="modal" style="max-width: 500px;">
+        <div class="modal-header">
+            <h3 class="modal-title">My Profile</h3>
+            <button class="modal-close" onclick="Modal.close('profileModal')">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="profile-avatar-section">
+                <div class="profile-avatar-large" id="profileAvatar">A</div>
+                <label for="avatarUpload" class="avatar-upload-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>
+                    </svg>
+                    Change Photo
+                </label>
+                <input type="file" id="avatarUpload" accept="image/*" style="display: none;" onchange="Profile.changeAvatar(this)">
+            </div>
+            
+            <div class="profile-info-section">
+                <div class="profile-name" id="profileName">Admin</div>
+                <div class="profile-role" id="profileRole">Super Admin</div>
+            </div>
+            
+            <div class="profile-tabs">
+                <button class="tab-btn active" data-tab="profileInfo" onclick="Profile.switchTab('profileInfo')">Profile</button>
+                <button class="tab-btn" data-tab="security" onclick="Profile.switchTab('security')">Security</button>
+            </div>
+            
+            <div id="profileInfo" class="profile-tab">
+                <div class="form-group">
+                    <label class="form-label">Name</label>
+                    <input type="text" id="profileNameInput" class="form-input" placeholder="Enter your name">
+                </div>
+                <button class="btn btn-primary" style="width: 100%;" onclick="Profile.updateProfile()">Save Changes</button>
+            </div>
+            
+            <div id="security" class="profile-tab" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label">Current Password</label>
+                    <input type="password" id="currentPassword" class="form-input" placeholder="Enter current password">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">New Password</label>
+                    <input type="password" id="newPassword" class="form-input" placeholder="Enter new password (min 8 chars)">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirm New Password</label>
+                    <input type="password" id="confirmPassword" class="form-input" placeholder="Confirm new password">
+                </div>
+                <button class="btn btn-primary" style="width: 100%;" onclick="Profile.changePassword()">Change Password</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal" style="max-width: 400px;">
+        <div class="modal-header">
+            <h3 class="modal-title" id="confirmTitle">Confirm Action</h3>
+            <button class="modal-close" onclick="Modal.close('confirmModal')">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <p id="confirmMessage">Are you sure you want to proceed?</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="Modal.close('confirmModal')">Cancel</button>
+            <button class="btn btn-danger" id="confirmBtn">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>

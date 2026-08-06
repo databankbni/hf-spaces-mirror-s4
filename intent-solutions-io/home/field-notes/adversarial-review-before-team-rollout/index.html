@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="generator" content="Astro v5.18.2">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- SEO -->
+    <title>Adversarial Review: The Six Lenses That Halted a Rollout | Field Notes</title>
+
+
+
+<link rel="canonical" href="https://startaitools.com/posts/adversarial-review-before-team-rollout/">
+
+<meta name="description" content="A six-lens adversarial review checked a team knowledge system against live state, broke three shipped assumptions, and gated 18 risks to halt the rollout.">
+
+<meta name="robots" content="index, follow">
+
+<meta property="og:title" content="Adversarial Review: The Six Lenses That Halted a Rollout | Field Notes">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://intentsolutions.io/og-image.svg">
+<meta property="og:url" content="https://startaitools.com/posts/adversarial-review-before-team-rollout/">
+
+<meta property="og:description" content="A six-lens adversarial review checked a team knowledge system against live state, broke three shipped assumptions, and gated 18 risks to halt the rollout.">
+
+
+
+<meta property="og:site_name" content="intent solutions io">
+
+
+
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="twitter:title" content="Adversarial Review: The Six Lenses That Halted a Rollout | Field Notes">
+<meta name="twitter:image" content="https://intentsolutions.io/og-image.svg">
+
+<meta name="twitter:description" content="A six-lens adversarial review checked a team knowledge system against live state, broke three shipped assumptions, and gated 18 risks to halt the rollout.">
+
+
+
+
+    <!-- Site-level structured data (Organization + WebSite) -->
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","name":"Intent Solutions","url":"https://intentsolutions.io/","logo":"https://intentsolutions.io/favicon.svg","sameAs":["https://github.com/jeremylongshore","https://linkedin.com/in/jeremylongshore","https://claudecodeplugins.io"]},{"@context":"https://schema.org","@type":"WebSite","name":"Intent Solutions","url":"https://intentsolutions.io/"}]</script>
+
+    <!-- Umami analytics — self-hosted at analytics.intentsolutions.io (Intent
+         Solutions VPS). Replaces the Firebase Analytics block on 2026-06-10 to
+         remove the last GCP dependency from the marketing site. Umami auto-
+         tracks page views; emit custom events with window.umami.track(name, props). -->
+    <script defer src="https://analytics.intentsolutions.io/script.js" data-website-id="474bce85-f97d-409c-aba5-1e1ff36ee571" data-domains="intentsolutions.io"></script>
+  <link rel="stylesheet" href="/_astro/a2a.CeHTlFWO.css">
+<style>.nav-panel[data-astro-cid-4lunwx2e]{position:absolute;top:100%;left:50%;transform:translate(-50%) translateY(6px);padding-top:10px;opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s;z-index:60}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-panel[data-astro-cid-4lunwx2e]{opacity:1;visibility:visible;transform:translate(-50%) translateY(0)}.nav-panel-inner[data-astro-cid-4lunwx2e]{min-width:270px;background:#09090bf5;border:1px solid rgba(63,63,70,.6);border-radius:.75rem;padding:.5rem;box-shadow:0 20px 50px #0000008c,0 0 0 1px #f973160f;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}.nav-item[data-astro-cid-4lunwx2e]{display:flex;flex-direction:column;gap:.1rem;padding:.55rem .7rem;border-radius:.5rem;text-decoration:none;transition:background .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover{background:#f9731614}.nav-item-label[data-astro-cid-4lunwx2e]{font-size:.86rem;font-weight:600;color:#e4e4e7;transition:color .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover .nav-item-label[data-astro-cid-4lunwx2e]{color:#ff8a2a}.nav-item-desc[data-astro-cid-4lunwx2e]{font-size:.72rem;color:#71717a}.nav-ext[data-astro-cid-4lunwx2e]{font-size:.7rem;color:#71717a;margin-left:.3rem}.nav-chevron[data-astro-cid-4lunwx2e]{transition:transform .18s ease}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-chevron[data-astro-cid-4lunwx2e]{transform:rotate(180deg)}.burger-bar[data-astro-cid-4lunwx2e]{display:block;width:18px;height:1.6px;background:currentColor;border-radius:2px;transition:transform .2s ease,opacity .2s ease}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(1){transform:translateY(6.6px) rotate(45deg)}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(2){opacity:0}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(3){transform:translateY(-6.6px) rotate(-45deg)}
+</style></head>
+  <body>
+    
+  <nav class="sticky top-0 z-50 backdrop-blur-md bg-zinc-950/70 border-b border-zinc-800/60" data-astro-cid-4lunwx2e>
+  <div class="container mx-auto px-6 sm:px-8" data-astro-cid-4lunwx2e>
+    <div class="flex items-center justify-between h-16" data-astro-cid-4lunwx2e>
+      <a href="/" class="home-link" aria-label="Intent Solutions home" style="gap: 0.6rem;" data-astro-cid-4lunwx2e>
+        <!-- Brand mark — actual logo render -->
+        <img src="/images/logo-mark.png" alt="" width="28" height="28" aria-hidden="true" style="flex-shrink: 0; display: block;" data-astro-cid-4lunwx2e>
+        <span class="hidden sm:inline-block font-display font-bold tracking-tight text-zinc-50" style="font-size: 1.02rem; line-height: 1;" data-astro-cid-4lunwx2e>
+          Intent<span style="color: #FF7A1A;" data-astro-cid-4lunwx2e>&nbsp;Solutions</span>
+        </span>
+      </a>
+
+      <!-- Desktop navigation -->
+      <div class="hidden lg:flex items-center gap-1" data-astro-cid-4lunwx2e>
+        <div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Solutions
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/#solutions" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Claude Code Systems
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Custom setups, plugins &amp; team training</span>
+                    </a><a href="/agents" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        AI Agents
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Intent Agent Models for any workflow</span>
+                    </a><a href="/private-ai" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Private AI
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>ChatGPT-class AI on your own cloud</span>
+                    </a><a href="/automation" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Automation
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>n8n workflows that erase manual work</span>
+                    </a><a href="/cloud" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Cloud &amp; Data
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Google Cloud-native architectures</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Resources
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/field-notes" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Field Notes
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Notes from the build</span>
+                    </a><a href="/projects" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Projects
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Shipped work &amp; case studies</span>
+                    </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Demos
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Click through working systems</span>
+                    </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Plugin Marketplace
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>270+ Claude Code plugins</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Work With Us
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/learn" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Learn
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Executive onramps &amp; team enablement</span>
+                    </a><a href="/colab" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Colab
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Implementation partner in your repo</span>
+                    </a><a href="/resellers" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Resellers
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Distribution partner program</span>
+                    </a><a href="/#contact" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Contact
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Start a conversation</span>
+                    </a>
+                </div>
+              </div>
+            </div>
+
+        <a href="/about" class="px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>About</a>
+
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm ml-4" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+      </div>
+
+      <!-- Mobile / tablet: CTA + hamburger -->
+      <div class="lg:hidden flex items-center gap-2" data-astro-cid-4lunwx2e>
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm whitespace-nowrap" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+        <button type="button" id="nav-burger" class="flex flex-col items-center justify-center w-11 h-11 gap-[5px] rounded-md text-zinc-300" aria-expanded="false" aria-controls="nav-mobile" aria-label="Open menu" data-astro-cid-4lunwx2e>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="nav-mobile" class="lg:hidden hidden border-t border-zinc-800/60 bg-zinc-950/95 backdrop-blur-md" data-astro-cid-4lunwx2e>
+    <div class="container mx-auto px-6 py-5 flex flex-col gap-5" data-astro-cid-4lunwx2e>
+      <div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Solutions
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/#solutions" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Claude Code Systems
+                </a><a href="/agents" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  AI Agents
+                </a><a href="/private-ai" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Private AI
+                </a><a href="/automation" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Automation
+                </a><a href="/cloud" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Cloud &amp; Data
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Resources
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/field-notes" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Field Notes
+                </a><a href="/projects" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Projects
+                </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Demos ↗
+                </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Plugin Marketplace ↗
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Work With Us
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/learn" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Learn
+                </a><a href="/colab" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Colab
+                </a><a href="/resellers" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Resellers
+                </a><a href="/#contact" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Contact
+                </a>
+            </div>
+          </div>
+      <a href="/about" class="py-1 text-sm font-medium text-zinc-200" data-astro-cid-4lunwx2e>About</a>
+    </div>
+  </div>
+</nav>
+
+
+
+<script type="module">function d(){const n=document.getElementById("nav-burger"),a=document.getElementById("nav-mobile");n&&a&&!n.dataset.bound&&(n.dataset.bound="1",n.addEventListener("click",()=>{const e=n.getAttribute("aria-expanded")==="true";n.setAttribute("aria-expanded",String(!e)),n.setAttribute("aria-label",e?"Open menu":"Close menu"),a.classList.toggle("hidden",e)})),document.querySelectorAll(".nav-group").forEach(e=>{const t=e.querySelector(".nav-trigger");!t||t.dataset.bound||(t.dataset.bound="1",t.addEventListener("click",s=>{s.stopPropagation();const r=e.classList.contains("open");document.querySelectorAll(".nav-group.open").forEach(o=>{o.classList.remove("open"),o.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")}),e.classList.toggle("open",!r),t.setAttribute("aria-expanded",String(!r))}))}),document.documentElement.dataset.navBound||(document.documentElement.dataset.navBound="1",document.addEventListener("click",()=>{document.querySelectorAll(".nav-group.open").forEach(e=>{e.classList.remove("open"),e.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}),document.addEventListener("keydown",e=>{e.key==="Escape"&&document.querySelectorAll(".nav-group.open").forEach(t=>{t.classList.remove("open"),t.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}))}document.addEventListener("DOMContentLoaded",d);document.addEventListener("astro:page-load",d);</script>
+
+  <main class="min-h-screen bg-zinc-950">
+    <article class="py-16 sm:py-24">
+      <div class="container mx-auto px-6 sm:px-8 max-w-3xl">
+        <a href="/field-notes/" class="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-300 transition-smooth mb-10">
+          &larr; Field Notes
+        </a>
+
+        <header class="mb-12">
+          <div class="flex flex-wrap items-center gap-3 text-sm text-zinc-500 mb-4">
+            <time datetime="2026-07-09">July 9, 2026</time>
+            
+                <span class="text-zinc-700">&middot;</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      security
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      authentication
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      claude-code
+                    </span>
+                </div>
+              
+          </div>
+          <h1 class="text-h1 font-bold text-zinc-50 mb-4">Adversarial Review: The Six Lenses That Halted a Rollout</h1>
+          <p class="text-body-lg text-zinc-400">A six-lens adversarial review checked a team knowledge system against live state, broke three shipped assumptions, and gated 18 risks to halt the rollout.</p>
+        </header>
+
+        <div class="prose-field-notes">
+          <p>“We shipped the safety work” is a feeling, not a fact. Before you hand a shared, governed system to a team, the only thing that converts that feeling into the truth is a structured adversarial review that verifies claims against live state — not against the design doc, and not against the diff.</p>
+<p>On 2026-07-09 that review ran against an internal team knowledge system being prepared to open to six people all at once. It validated two judgment calls, broke three, and produced a list of eighteen real risks the plan had not named. The verdict: do not go all-at-once, and do not email anyone a token, until the first gate clears.</p>
+<p>That halt was the correct output. This is the story of the method that produced it, the three assumptions it demolished, and the fixes that shipped the same day — every one of which enforces a single boundary: <strong>the model proposes; the deterministic system owns identity, trust, and durable state.</strong></p>
+<h2 id="the-system-in-one-paragraph">The system, in one paragraph</h2>
+<p>The subject is a “second brain”: a governed team knowledge base. Content is captured, run through a deterministic govern pipeline, and — if it survives the gates — promoted into durable memory. Every state change writes a receipt into an append-only, hash-chained ledger, so the store is tamper-evident: you can recompute the chain and detect any row that was altered out of band. Two surfaces front it. A private, tailnet-bound HTTP API is the control plane — it holds the write-gate, the tenant guard, and the audit-actor stamp. A Claude Code plugin (an MCP server) is how people actually talk to it from their editor. Six teammates were about to get access: two admins, four members.</p>
+<h2 id="what-shipped-and-why-it-wasnt-enough">What shipped, and why it wasn’t enough</h2>
+<p>A “safety before people” pass had already landed. It was real work, not theater: bearer tokens were hashed at rest instead of stored as plaintext; per-user tokens were minted so each teammate carried a distinct identity; an onboarding runbook was written; several hardening items were verified against the running service. On paper, the box marked “make it safe for a team” was checked.</p>
+<p>The instinct to stop there is the trap. A safety pass tells you what you <em>did</em>. It does not tell you what you <em>have</em> — the residual risk, the assumptions you smuggled in, the interactions between a fix and the rest of the system. Those only surface when someone hostile to the plan goes and looks at the live thing. So before flipping the switch, that is exactly what happened.</p>
+<h2 id="the-review-that-verified-against-live-state">The review that verified against live state</h2>
+<p>An adversarial review checks claims against the running system, not the design doc and not the diff. Independent reviewers each inspect the live service, its databases, and its deployment through a different lens — security, operations, reliability, integrity, rollout, threat model — so an assumption that is locally true but globally false has nowhere to hide.</p>
+<p>Six independent engineer agents ran in parallel on the Fable model. Each got the same design brief and one distinct lens. The instruction that made the difference was not “review the plan.” It was <strong>verify against real code and live state</strong>: read the repos, query the live databases, recompute the hash chain yourself, check org membership yourself, inspect the running service unit yourself. A review that only reads a diff can confirm the diff does what it says. It cannot catch a claim that is locally true and globally false — and all three of the broken assumptions were exactly that shape.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Lens</th><th>Question it was forced to answer</th></tr></thead><tbody><tr><td>Data integrity &#x26; correctness</td><td>Recompute every hash. Does the store actually verify? Can any path write a durable row without its receipt?</td></tr><tr><td>Security &#x26; secrets</td><td>Where do the still-live secrets exist, in every location, including backups?</td></tr><tr><td>Deployment &#x26; operations</td><td>What does the service actually run from? What happens on crash-restart or rollback?</td></tr><tr><td>Reliability &#x26; concurrency</td><td>Who can write concurrently, and what lock — if any — serializes them?</td></tr><tr><td>Rollout completeness &#x26; teammate UX</td><td>What does a real member experience on a bad token, a dead API, or off-network?</td></tr><tr><td>Adversarial / threat model</td><td>Assume a leaked member token. What can it forge, escalate, or clear?</td></tr></tbody></table>
+<p>Independence is the other half of the method, and it is not optional. One reviewer with a six-item checklist shares one set of blind spots across all six items — if their mental model of the system is wrong in a given place, it is wrong for every lens they apply. Six agents that never see each other’s work cannot collude into a shared assumption. The security lens does not know the reliability lens exists, so it has no reason to defer to it, and that is exactly why one of them looked at the backups while another looked at the write lock. Deduplication happens <em>after</em> independent discovery, never before.</p>
+<p>The integrity lens recomputed all 2,186 candidate content hashes rather than trusting the “verified” label. The security lens enumerated every place a live secret’s plaintext could exist rather than trusting “we hashed the file.”</p>
+<p>That is the entire discipline: independent lenses, each grounded in the running system. It cost six agent-runs and the humility to let them contradict the plan. It was worth it, because it broke three things everyone believed were done.</p>
+<h2 id="what-the-review-left-standing">What the review left standing</h2>
+<p>Before the breakage, credit where the design earned it — because a review that only ever confirms your fears is as miscalibrated as one that only ever flatters you. The review’s two headline validations were calls of <em>restraint</em>: it endorsed holding the riskiest feature — the auto-govern path that drives broken call #3 below — as design-only rather than rushing it into the rollout, and it blessed the sequencing that checked migration safety before restarting the live service. In both cases, not shipping yet was the correct instinct.</p>
+<p>Two foundational design bets also held up under every lens, and they are worth naming because the fixes below lean on them.</p>
+<p>The first is <strong>per-user token identities</strong>. Minting a distinct token per teammate, rather than a shared team secret, looked like extra onboarding friction at the time. It is what makes the entire server-side intake override (below) possible: every request carries a resolvable actor, so the server has something to re-derive trust and authorship <em>from</em>. A shared secret would have left it nothing to distinguish — you cannot own identity you cannot tell apart. The friction bought the security model.</p>
+<p>The second is the <strong>append-only, hash-chained receipt ledger</strong> itself. The integrity lens recomputed the whole chain and confirmed it does what it claims: alter any promoted row out of band and the recomputation detects it. The atomicity fix that follows does not replace that design — it <em>protects</em> it, by closing the one window where a durable row could exist without its receipt. A weaker audit design would have had nothing worth protecting.</p>
+<p>Naming what held is not politeness. It is calibration: it tells you the review’s “broken” verdicts are signal, not a reviewer reflexively torching everything to look thorough.</p>
+<h2 id="three-calls-the-review-broke">Three calls the review broke</h2>
+<p>This is the spine of the story. Two shipped decisions survived scrutiny; three did not — and the three that fell are the transferable lessons, because each was a locally reasonable call that the live state proved wrong.</p>
+<h3 id="broken-call-1-hashing-in-place-is-not-rotation">Broken call #1: hashing in place is not rotation</h3>
+<p>The safety pass hashed the existing tokens <em>in place</em>. It kept the same secret values and just stored their hashes instead of their plaintext, specifically to avoid the churn of re-issuing tokens to everyone. Locally, that reasoning is sound: the credential file no longer holds plaintext, so a read of that file at rest yields nothing usable.</p>
+<p>The security lens went and looked at <em>every</em> place those secret values lived. Retained encrypted backups — one local, one off-host, and at least one target with no retention limit — already held the <strong>plaintext</strong> of those same still-live secrets, captured before the hashing change. Hashing the file protected it going forward, at rest, in one location. It did nothing for a secret whose plaintext sits in a backup you can restore.</p>
+<blockquote>
+<p>Re-hashing a value you have already exposed is not protection. Retiring an exposed secret requires <strong>credential rotation</strong> — a genuinely new value — <strong>plus purging the exposure</strong>. If the plaintext still exists anywhere you can restore from, the old secret is live, and hashing its current home is a false sense of safety.</p>
+</blockquote>
+<p>The fix was not “hash harder.” It was rotate the tokens to new values and treat the pre-hash backups as compromised. Hash-at-rest was necessary; it was not sufficient, and believing it was sufficient is precisely the failure a live-state review exists to catch.</p>
+<h3 id="broken-call-2-local-mode-is-a-single-writer-design">Broken call #2: local mode is a single-writer design</h3>
+<p>To let the system’s founder query the brain from any editor session, the plugin was enabled in user-scope <em>local mode</em>. Convenient, and locally reasonable: one person, their own machine, direct access. The reliability lens asked the question the plan never did — what does local mode actually <em>do</em>?</p>
+<p>Local mode runs in-process as owner/admin. It does not go through the HTTP API. That means it bypasses the entire control plane: the write-gate, the tenant guard, and the audit-actor stamp all live on the API surface, and local mode is a side door around all three. Worse, “any editor session” is not one writer. Up to roughly eleven concurrent interactive sessions became <strong>unlocked writers</strong> — none of them taking the single-writer file lock that the nightly cron jobs depend on to serialize their writes.</p>
+<p>The concrete failure: a backup taken mid-write, with no lock held, can capture a torn state. Restore it and the brain’s own tamper-evidence machinery reports <strong>TAMPER DETECTED</strong> — not because anyone tampered with anything, but because the hash chain was snapshotted between two writes. The safety mechanism fires on its own operator.</p>
+<blockquote>
+<p>A design built for one writer and one user silently becomes a concurrency-and-authorization surface the instant you make it multi-session. The reach goal — “query from anywhere” — was right. Routing it <em>around</em> the single writer was wrong. It should have gone <em>through</em> the API’s single writer, inheriting the write-gate, the tenant guard, the audit stamp, and the lock.</p>
+</blockquote>
+<h3 id="broken-call-3-deleting-durable-rows-needs-a-data-classification-check-and-an-all-consumers-review">Broken call #3: deleting durable rows needs a data-classification check and an all-consumers review</h3>
+<p>A planned feature — the next thing on the roadmap — would DELETE candidate proposals after they were governed. The reasoning read cleanly if you looked only at the write path: the candidate has been governed, its outcome is recorded, so the row is spent; delete it to keep the table lean.</p>
+<p>The integrity lens read the <em>data-classification doc</em> and <em>every consumer</em> of that table, not just the code that does the delete. The candidates table is documented as insert-only, immutable, and a <strong>non-reproducible source of truth</strong>. Three consumers depend on that:</p>
+<ol>
+<li><strong>Provenance.</strong> Remote captures write nowhere else. The candidate row is the <em>only</em> copy of what was seen. Delete it and the provenance back-link points at nothing.</li>
+<li><strong>The human-review queue</strong> depends on flagged and rejected candidates <em>staying in place</em> so a person can adjudicate them later. Delete-on-govern empties the queue out from under the reviewer.</li>
+<li><strong>Re-ingest idempotency.</strong> The nightly re-ingest path dedupes against that table. Delete a governed row and the next night re-ingests it as new, re-rejects it, and deletes it again — a permanent nightly re-ingest/re-reject loop.</li>
+</ol>
+<p>The plan proposed a “second run is a no-op” test to prove safety. That test would have <strong>passed while missing the loop entirely</strong>, because it seeded the <em>table</em> rather than the upstream spool files — so the dedupe it exercised was not the dedupe the loop breaks. A green test against the wrong fixture is worse than no test; it launders the bug.</p>
+<blockquote>
+<p>A design that deletes durable rows must be checked against the data-classification doc <em>and</em> every consumer of that data — review queue, re-ingest idempotency, provenance back-links — not just the code path that performs the write. “Is this row still needed by the thing that wrote it?” is the wrong question. “Who else reads this row, and what is the only copy of it?” is the right one.</p>
+</blockquote>
+<h2 id="the-18-risk-register-gated">The 18-risk register, gated</h2>
+<p>Deduplicated across the six engineers, the findings collapsed to eighteen distinct risks. Where two lenses hit the same issue, severity was taken as the <strong>max</strong> across engineers — you do not average a “critical” with a “medium” and call it “high.” A flat wall of eighteen findings is not actionable; it is a demoralizing to-do list with no critical path. So the register was <strong>gated</strong> into three tiers, and the gating is what made it usable.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Gate</th><th>Meaning</th><th>Representative risks</th></tr></thead><tbody><tr><td><strong>Gate 0</strong></td><td>Must clear <em>before any teammate onboards or any token email is sent</em></td><td>Rotate exposed secrets + purge backups; hash tokens at rest; immutable deploy with lockout guard; durable revoke-by-actor</td></tr><tr><td><strong>Gate 1</strong></td><td>Must clear <em>before the auto-govern feature ships</em></td><td>Server-side candidate-intake override; atomic promotion; the delete-on-govern redesign</td></tr><tr><td><strong>Gate 2</strong></td><td>Hardening — soon, but non-blocking</td><td>Additional plugin observability; expiry policy; ancillary rate limits</td></tr></tbody></table>
+<p>Gating converts “here are eighteen problems” into “here is the one blocking set standing between you and a safe rollout.” It also makes the halt legible: the verdict “do not go all-at-once and do not email tokens until Gate 0 clears” is a statement about a <em>specific</em> tier, not a vague unease. No emails were sent. No teammate was onboarded. That was the correct state to be in, and the gate model is what let everyone agree on it in one sentence.</p>
+<h2 id="the-fixes-that-shipped">The fixes that shipped</h2>
+<p>Gate 0 and the first Gate 1 items landed the same day. Each is a small, well-reasoned change. Shown below are the ones where the design decision is the point.</p>
+<h3 id="tokens-hashed-at-rest-with-a-safe-fallback">Tokens hashed at rest, with a safe fallback</h3>
+<p>The token registry now accepts an already-salted <code>scrypt$salt$hash</code> value in a record’s token field and uses it verbatim, so the credential file can store hashes instead of plaintext bearer secrets. scrypt is a deliberately expensive, memory-hard key-derivation function — a stolen hash is costly to brute-force, unlike a bare SHA-256 digest. Plaintext still works, for operator convenience — and a value that merely <em>looks</em> hashed but has non-hex segments falls back to being hashed as plaintext rather than being trusted as a hash.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="js"><code><span class="line"><span style="color:#6A737D">// A registry record's token field may already be a hashed secret.</span></span>
+<span class="line"><span style="color:#6A737D">// Accept a well-formed scrypt$salt$hash verbatim; otherwise hash it as plaintext.</span></span>
+<span class="line"><span style="color:#F97583">function</span><span style="color:#B392F0"> resolveToken</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">field</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> parts</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> field.</span><span style="color:#B392F0">split</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'$'</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> isHashed</span><span style="color:#F97583"> =</span></span>
+<span class="line"><span style="color:#E1E4E8">    parts.</span><span style="color:#79B8FF">length</span><span style="color:#F97583"> ===</span><span style="color:#79B8FF"> 3</span><span style="color:#F97583"> &#x26;&#x26;</span></span>
+<span class="line"><span style="color:#E1E4E8">    parts[</span><span style="color:#79B8FF">0</span><span style="color:#E1E4E8">] </span><span style="color:#F97583">===</span><span style="color:#9ECBFF"> 'scrypt'</span><span style="color:#F97583"> &#x26;&#x26;</span></span>
+<span class="line"><span style="color:#9ECBFF">    /</span><span style="color:#F97583">^</span><span style="color:#79B8FF">[0-9a-f]</span><span style="color:#F97583">+$</span><span style="color:#9ECBFF">/</span><span style="color:#E1E4E8">.</span><span style="color:#B392F0">test</span><span style="color:#E1E4E8">(parts[</span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">]) </span><span style="color:#F97583">&#x26;&#x26;</span><span style="color:#6A737D">   // salt segment must be hex</span></span>
+<span class="line"><span style="color:#9ECBFF">    /</span><span style="color:#F97583">^</span><span style="color:#79B8FF">[0-9a-f]</span><span style="color:#F97583">+$</span><span style="color:#9ECBFF">/</span><span style="color:#E1E4E8">.</span><span style="color:#B392F0">test</span><span style="color:#E1E4E8">(parts[</span><span style="color:#79B8FF">2</span><span style="color:#E1E4E8">]);     </span><span style="color:#6A737D">// hash segment must be hex</span></span>
+<span class="line"><span style="color:#F97583">  return</span><span style="color:#E1E4E8"> isHashed </span><span style="color:#F97583">?</span><span style="color:#E1E4E8"> field </span><span style="color:#F97583">:</span><span style="color:#B392F0"> hashToken</span><span style="color:#E1E4E8">(field);</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>Necessary — but, per broken call #1, <strong>not sufficient on its own.</strong> This fix protects the file at rest. It does nothing about the plaintext already sitting in backups. Rotation plus purge was the other half, and shipping the hash without the rotation would have been the exact false-safety the review flagged. The tension is the lesson: a real fix and an incomplete fix can look identical in a diff.</p>
+<h3 id="immutable-tag-pinned-deploy-with-a-lockout-floor-guard-and-auto-rollback">Immutable, tag-pinned deploy with a lockout floor-guard and auto-rollback</h3>
+<p>The service had been running from a <em>mutable working checkout</em>. That is three latent failures at once: any rebuild in that repo mutates the live service, a crash-restart can relaunch from a torn or feature-branch build, and there is no immutable artifact to roll back <em>to</em>. And there was a sharper trap hiding inside it. Rolling the checkout back <em>past</em> the token-hashing change would rebuild the pre-hash registry, which would then double-hash the now-hashed credential file — and lock out all six users at once.</p>
+<p>The fix builds immutable, self-contained release directories behind an atomic <code>current</code> symlink, and refuses to deploy anything older than the migration that would cause the lockout.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># Floor guard: never deploy a commit that predates the lockout-inducing token-hash migration.</span></span>
+<span class="line"><span style="color:#E1E4E8">FLOOR_TAG</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"token-hash-floor"</span></span>
+<span class="line"><span style="color:#F97583">if</span><span style="color:#F97583"> !</span><span style="color:#B392F0"> git</span><span style="color:#9ECBFF"> merge-base</span><span style="color:#79B8FF"> --is-ancestor</span><span style="color:#9ECBFF"> "</span><span style="color:#E1E4E8">$FLOOR_TAG</span><span style="color:#9ECBFF">"</span><span style="color:#9ECBFF"> "</span><span style="color:#E1E4E8">$TARGET_REF</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">; </span><span style="color:#F97583">then</span></span>
+<span class="line"><span style="color:#79B8FF">  echo</span><span style="color:#9ECBFF"> "REFUSE: </span><span style="color:#E1E4E8">$TARGET_REF</span><span style="color:#9ECBFF"> predates </span><span style="color:#E1E4E8">$FLOOR_TAG</span><span style="color:#9ECBFF"> — deploying it would rebuild the"</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#9ECBFF">       "pre-hash registry, double-hash the credential file, and lock out every user."</span></span>
+<span class="line"><span style="color:#79B8FF">  exit</span><span style="color:#79B8FF"> 1</span></span>
+<span class="line"><span style="color:#F97583">fi</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Build an immutable, self-contained release dir: no .git, frozen deps, built once.</span></span>
+<span class="line"><span style="color:#E1E4E8">REL</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"/opt/brain/releases/$(</span><span style="color:#B392F0">date</span><span style="color:#79B8FF"> -u</span><span style="color:#9ECBFF"> +%Y%m%dT%H%M%SZ)-$(</span><span style="color:#B392F0">git</span><span style="color:#9ECBFF"> rev-parse </span><span style="color:#79B8FF">--short</span><span style="color:#9ECBFF"> "</span><span style="color:#E1E4E8">$TARGET_REF</span><span style="color:#9ECBFF">")"</span></span>
+<span class="line"><span style="color:#B392F0">mkdir</span><span style="color:#79B8FF"> -p</span><span style="color:#9ECBFF"> "</span><span style="color:#E1E4E8">$REL</span><span style="color:#9ECBFF">"</span></span>
+<span class="line"><span style="color:#B392F0">git</span><span style="color:#9ECBFF"> archive</span><span style="color:#9ECBFF"> "</span><span style="color:#E1E4E8">$TARGET_REF</span><span style="color:#9ECBFF">"</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> tar</span><span style="color:#79B8FF"> -x</span><span style="color:#79B8FF"> -C</span><span style="color:#9ECBFF"> "</span><span style="color:#E1E4E8">$REL</span><span style="color:#9ECBFF">"</span></span>
+<span class="line"><span style="color:#E1E4E8">( </span><span style="color:#79B8FF">cd</span><span style="color:#9ECBFF"> "</span><span style="color:#E1E4E8">$REL</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8"> &#x26;&#x26; </span><span style="color:#B392F0">install_frozen_deps</span><span style="color:#E1E4E8"> &#x26;&#x26; </span><span style="color:#B392F0">build</span><span style="color:#E1E4E8"> )</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Lockout preflight: the built artifact MUST contain the hash parser, or it will double-hash.</span></span>
+<span class="line"><span style="color:#B392F0">grep</span><span style="color:#79B8FF"> -q</span><span style="color:#9ECBFF"> 'scrypt'</span><span style="color:#9ECBFF"> "</span><span style="color:#E1E4E8">$REL</span><span style="color:#9ECBFF">/dist/token-registry.js"</span><span style="color:#F97583"> ||</span><span style="color:#E1E4E8"> { </span><span style="color:#79B8FF">echo</span><span style="color:#9ECBFF"> "REFUSE: hash parser missing from build"</span><span style="color:#E1E4E8">; </span><span style="color:#79B8FF">exit</span><span style="color:#79B8FF"> 1</span><span style="color:#E1E4E8">; }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">PREV_REL</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"$(</span><span style="color:#B392F0">readlink</span><span style="color:#79B8FF"> -f</span><span style="color:#9ECBFF"> /opt/brain/current </span><span style="color:#F97583">||</span><span style="color:#79B8FF"> true</span><span style="color:#9ECBFF">)"</span><span style="color:#6A737D">   # capture the current target FIRST, for rollback</span></span>
+<span class="line"><span style="color:#B392F0">ln</span><span style="color:#79B8FF"> -sfn</span><span style="color:#9ECBFF"> "</span><span style="color:#E1E4E8">$REL</span><span style="color:#9ECBFF">"</span><span style="color:#9ECBFF"> /opt/brain/current</span><span style="color:#6A737D">                       # atomic promotion via symlink swap</span></span>
+<span class="line"><span style="color:#B392F0">systemctl</span><span style="color:#9ECBFF"> restart</span><span style="color:#9ECBFF"> brain-api</span></span></code></pre>
+<p>Then a health gate with auto-rollback, so a bad release un-ships itself:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#F97583">if</span><span style="color:#F97583"> !</span><span style="color:#B392F0"> curl</span><span style="color:#79B8FF"> -fsS</span><span style="color:#79B8FF"> --max-time</span><span style="color:#79B8FF"> 5</span><span style="color:#9ECBFF"> "</span><span style="color:#E1E4E8">$HEALTH_ENDPOINT</span><span style="color:#9ECBFF">"</span><span style="color:#F97583"> ></span><span style="color:#9ECBFF">/dev/null</span><span style="color:#E1E4E8">; </span><span style="color:#F97583">then</span></span>
+<span class="line"><span style="color:#79B8FF">  echo</span><span style="color:#9ECBFF"> "post-restart health gate failed — rolling back to previous release"</span></span>
+<span class="line"><span style="color:#B392F0">  ln</span><span style="color:#79B8FF"> -sfn</span><span style="color:#9ECBFF"> "</span><span style="color:#E1E4E8">$PREV_REL</span><span style="color:#9ECBFF">"</span><span style="color:#9ECBFF"> /opt/brain/current</span></span>
+<span class="line"><span style="color:#B392F0">  systemctl</span><span style="color:#9ECBFF"> restart</span><span style="color:#9ECBFF"> brain-api</span></span>
+<span class="line"><span style="color:#79B8FF">  exit</span><span style="color:#79B8FF"> 1</span></span>
+<span class="line"><span style="color:#F97583">fi</span></span></code></pre>
+<p>The <code>git merge-base --is-ancestor &#x3C;floor-tag> &#x3C;target></code> check is a <strong>named, transferable ops pattern</strong>: a <em>floor guard against a lockout-inducing rollback</em>. Any time a migration makes older code actively dangerous to redeploy — not just wrong, but destructive — pin a floor tag at the migration and refuse to deploy beneath it. Immutability gives you a rollback target; the floor guard makes sure the rollback target can’t itself be the disaster.</p>
+<h3 id="durable-revoke-by-actor-with-a-persisted-revocation-list">Durable revoke-by-actor with a persisted revocation list</h3>
+<p>Tokens had no expiry, and the only revoke path was in-memory — lost on restart. And now that tokens are hashed at rest, an admin no longer holds any teammate’s plaintext bearer secret, so “revoke by value” is impossible for the realistic incident: <em>a teammate’s laptop was stolen.</em> You cannot revoke a secret you deliberately no longer possess.</p>
+<p>So revocation keys off the <strong>audit identity the token already carries</strong>, and persists to an append-only file read at boot.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="js"><code><span class="line"><span style="color:#6A737D">// Tokens are hashed at rest, so no admin holds a plaintext bearer secret to revoke by value.</span></span>
+<span class="line"><span style="color:#6A737D">// Revoke by the audit identity the token carries; persist it so it survives a restart.</span></span>
+<span class="line"><span style="color:#F97583">function</span><span style="color:#B392F0"> revokeByActor</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">actor</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">reason</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#E1E4E8">  revoked.</span><span style="color:#B392F0">add</span><span style="color:#E1E4E8">(actor);                                   </span><span style="color:#6A737D">// in-memory guard, effective immediately</span></span>
+<span class="line"><span style="color:#B392F0">  appendFileSync</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">REVOCATION_LIST</span><span style="color:#E1E4E8">,                       </span><span style="color:#6A737D">// append-only ban-list: durable + audit trail</span></span>
+<span class="line"><span style="color:#79B8FF">    JSON</span><span style="color:#E1E4E8">.</span><span style="color:#B392F0">stringify</span><span style="color:#E1E4E8">({ actor, reason, at: </span><span style="color:#F97583">new</span><span style="color:#B392F0"> Date</span><span style="color:#E1E4E8">().</span><span style="color:#B392F0">toISOString</span><span style="color:#E1E4E8">() }) </span><span style="color:#F97583">+</span><span style="color:#9ECBFF"> '</span><span style="color:#79B8FF">\n</span><span style="color:#9ECBFF">'</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// At boot, replay the ban-list so a revoked actor stays revoked across restarts.</span></span>
+<span class="line"><span style="color:#F97583">function</span><span style="color:#B392F0"> loadRevocations</span><span style="color:#E1E4E8">() {</span></span>
+<span class="line"><span style="color:#F97583">  for</span><span style="color:#E1E4E8"> (</span><span style="color:#F97583">const</span><span style="color:#79B8FF"> line</span><span style="color:#F97583"> of</span><span style="color:#B392F0"> readLines</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">REVOCATION_LIST</span><span style="color:#E1E4E8">)) revoked.</span><span style="color:#B392F0">add</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">JSON</span><span style="color:#E1E4E8">.</span><span style="color:#B392F0">parse</span><span style="color:#E1E4E8">(line).actor);</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>The design choice worth naming: a <strong>separate append-only ban-list file</strong> was chosen over mutating the source token file on every incident. Rewriting the credential store during an active incident — the highest-stress moment — is how you fat-finger a lockout. Append-only is safer than rewrite, and it doubles as a revocation audit trail: who was revoked, when, and why, in order, forever.</p>
+<h3 id="server-side-candidate-intake-override-with-a-provenance-receipt">Server-side candidate-intake override with a provenance receipt</h3>
+<p>This is the clearest instance of the whole thesis. In team mode the <em>client</em> built the entire candidate object, and the server trusted it verbatim. That means a member — or a leaked member token — could self-assert <code>trustLevel: 'high'</code> to clear a minimum-trust gate, forge the <code>author</code>, set an arbitrary <code>tenant</code>, and clear the “potential secret” flag on their own content. And intake wrote no audit event, so none of it left a trace.</p>
+<p>The fix: the server re-derives the fields that decide trust, authorship, and tenancy from the <strong>bearer-token identity</strong>, ignoring the body for exactly those fields, and writes a provenance receipt on every proposal.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="js"><code><span class="line"><span style="color:#6A737D">// TEAM MODE: the client builds the whole candidate, but the server trusts NONE of it</span></span>
+<span class="line"><span style="color:#6A737D">// for the fields that decide trust, authorship, and tenancy. Re-derive from the token.</span></span>
+<span class="line"><span style="color:#F97583">function</span><span style="color:#B392F0"> intake</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">reqBody</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">auth</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> candidate</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">    ...</span><span style="color:#E1E4E8">reqBody,</span></span>
+<span class="line"><span style="color:#E1E4E8">    trustLevel:      auth.trustLevel,          </span><span style="color:#6A737D">// NOT reqBody — client cannot self-assert 'high'</span></span>
+<span class="line"><span style="color:#E1E4E8">    author:          auth.actor,               </span><span style="color:#6A737D">// NOT reqBody — no forging provenance</span></span>
+<span class="line"><span style="color:#E1E4E8">    tenant:          auth.tenant,              </span><span style="color:#6A737D">// NOT reqBody — no cross-tenant writes</span></span>
+<span class="line"><span style="color:#E1E4E8">    potentialSecret: </span><span style="color:#B392F0">scan</span><span style="color:#E1E4E8">(reqBody.content),    </span><span style="color:#6A737D">// server re-scans; client cannot clear the flag</span></span>
+<span class="line"><span style="color:#E1E4E8">  };</span></span>
+<span class="line"><span style="color:#B392F0">  writeReceipt</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'candidate.intake'</span><span style="color:#E1E4E8">, candidate, auth);   </span><span style="color:#6A737D">// every proposal leaves a receipt</span></span>
+<span class="line"><span style="color:#F97583">  return</span><span style="color:#B392F0"> store</span><span style="color:#E1E4E8">(candidate);</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>Two alternatives were considered and rejected:</p>
+<ul>
+<li><strong>Reject any candidate that asserts non-default fields.</strong> Brittle. The client always sends a full body, including those fields, on every legitimate proposal — so this would reject every real submission, not just malicious ones.</li>
+<li><strong>Trim the client body to a minimal DTO at the boundary.</strong> A bigger cross-surface contract change — new schema, new client code, new failure modes — for <em>no additional safety</em>, because the override already neutralizes every one of those fields. More work, more blast radius, same result.</li>
+</ul>
+<p>The override wins because it is the smallest change that makes the guarantee true: the client proposes a candidate; the server decides what that candidate <em>is</em>. Identity, trust, and tenant are server-owned. That sentence is the whole security model in miniature.</p>
+<h3 id="atomic-promotion">Atomic promotion</h3>
+<p>The promotion path — moving a governed candidate into durable memory — did roughly five separate autocommits: a supersession update and its event, the memory insert, the graph-edge links, and the “promoted” receipt. A kill mid-promote — the compile cron hitting its timeout, or a plain SIGTERM — could leave a promoted memory with <strong>no “promoted” receipt</strong>. A durable row without its audit receipt violates the product’s core promise — every state change has a receipt — and it never self-heals, because nothing re-derives a receipt for a row that already exists.</p>
+<p>The fix wraps the whole write block in one <a href="https://www.sqlite.org/lang_transaction.html"><code>BEGIN IMMEDIATE</code></a> transaction — SQLite’s mode for taking the write lock up front instead of deferring it to the first write statement — so the memory and its receipt commit together or not at all.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="js"><code><span class="line"><span style="color:#6A737D">// Memory row + its "promoted" receipt must commit atomically, or the</span></span>
+<span class="line"><span style="color:#6A737D">// append-only-receipts promise breaks and never self-heals.</span></span>
+<span class="line"><span style="color:#F97583">function</span><span style="color:#B392F0"> promote</span><span style="color:#E1E4E8">(</span><span style="color:#FFAB70">candidateId</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">auth</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#F97583">  const</span><span style="color:#79B8FF"> db</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> this</span><span style="color:#E1E4E8">.</span><span style="color:#B392F0">getDb</span><span style="color:#E1E4E8">();               </span><span style="color:#6A737D">// read-only getter over the shared connection</span></span>
+<span class="line"><span style="color:#E1E4E8">  db.</span><span style="color:#B392F0">exec</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'BEGIN IMMEDIATE'</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#F97583">  try</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#B392F0">    supersedePrior</span><span style="color:#E1E4E8">(candidateId);         </span><span style="color:#6A737D">// supersession update + its event</span></span>
+<span class="line"><span style="color:#F97583">    const</span><span style="color:#79B8FF"> memId</span><span style="color:#F97583"> =</span><span style="color:#B392F0"> insertMemory</span><span style="color:#E1E4E8">(candidateId);</span></span>
+<span class="line"><span style="color:#B392F0">    linkGraphEdges</span><span style="color:#E1E4E8">(memId);</span></span>
+<span class="line"><span style="color:#B392F0">    writeReceipt</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'promoted'</span><span style="color:#E1E4E8">, memId, auth);   </span><span style="color:#6A737D">// nested audit inserts degrade to SAVEPOINTs here</span></span>
+<span class="line"><span style="color:#E1E4E8">    db.</span><span style="color:#B392F0">exec</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'COMMIT'</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#E1E4E8">  } </span><span style="color:#F97583">catch</span><span style="color:#E1E4E8"> (e) {</span></span>
+<span class="line"><span style="color:#E1E4E8">    db.</span><span style="color:#B392F0">exec</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">'ROLLBACK'</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#F97583">    throw</span><span style="color:#E1E4E8"> e;</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>Two design details carry their own rationale. First, the shared DB connection was exposed via a <strong>read-only getter</strong> rather than threading a new <code>db</code> handle through the constructor — so every existing caller’s signature stays unchanged, keeping the blast radius small. Second, the nested audit inserts each open their own <code>BEGIN IMMEDIATE</code>; inside the outer transaction those degrade to <strong>savepoints</strong>, which preserves the audit chain’s anti-fork guarantee rather than fighting it. And the negative control matters: with the outer transaction bypassed, the atomicity tests <em>fail</em> — the memory is orphaned — and with it in place they pass. The test catches the real regression, not a tautology that would pass either way.</p>
+<h3 id="plugin-hardening-shipped-alongside">Plugin hardening, shipped alongside</h3>
+<p>The plugin got its own Gate 0 work, because it is the surface six people will actually touch:</p>
+<ul>
+<li><strong>Local-mode writers now take the same single-writer <a href="https://man7.org/linux/man-pages/man2/flock.2.html"><code>flock(2)</code></a> advisory lock the cron jobs use</strong> — a real kernel <code>flock(2)</code> on the same file, so it interoperates with the cron’s <code>flock(1)</code>. A PID-lockfile library was rejected precisely because it shares no kernel lock with <code>flock(1)</code>; two “locks” that don’t see each other are not a lock.</li>
+</ul>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="js"><code><span class="line"><span style="color:#6A737D">// Local-mode writers take the SAME kernel lock the cron holds (flock(2) &#x3C;-> flock(1)).</span></span>
+<span class="line"><span style="color:#F97583">const</span><span style="color:#79B8FF"> fd</span><span style="color:#F97583"> =</span><span style="color:#B392F0"> openSync</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">LOCK_PATH</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">'r'</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#B392F0">flockSync</span><span style="color:#E1E4E8">(fd, </span><span style="color:#9ECBFF">'ex'</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#F97583">try</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">  await</span><span style="color:#B392F0"> writeToBrain</span><span style="color:#E1E4E8">(payload);</span></span>
+<span class="line"><span style="color:#E1E4E8">} </span><span style="color:#F97583">finally</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#B392F0">  flockSync</span><span style="color:#E1E4E8">(fd, </span><span style="color:#9ECBFF">'un'</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<ul>
+<li><strong>Team-mode search now surfaces errors instead of swallowing them into an empty result.</strong> Previously a bad token, a dead API, and being off-network all rendered identically as “the brain found nothing.” For a tool whose entire value is <em>trust by receipts</em>, silently returning empty on failure is the worst possible failure mode — it teaches the user the brain has no answer when the truth is it never got the question.</li>
+<li><strong>A new read-only <code>brain_status</code> probe</strong> answers “am I connected, in which mode, and do I have a token?” — the three things a confused teammate needs before they can even ask for help.</li>
+<li><strong>The plugin got its first unit test, lint, and CI gate — <em>before</em> it received the review’s riskiest changes.</strong> You do not hand new safety-critical code to a surface with no test wall.</li>
+</ul>
+<h2 id="the-tradeoffs">The tradeoffs</h2>
+<p>None of this was free, and pretending otherwise would undercut the point.</p>
+<ul>
+<li><strong>The rollout got slower.</strong> All-at-once for six people became “one person proves the path end-to-end, Gate 0 clears, then six.” That is the right call, but it is a real delay against a plan that was a switch-flip away from done.</li>
+<li><strong>There is more operational machinery to maintain now.</strong> Immutable release directories, a floor tag to keep current, a revocation-list file to back up, a health gate and rollback path. Every one of those is a thing that can itself break or drift. Determinism and durability cost surface area; the bet is that the surface is cheaper than the incidents it prevents.</li>
+<li><strong>Hash-at-rest was a false sense of security until rotation happened.</strong> This is the honest one. For a window, the credential file looked safe while the live secrets sat in plaintext in backups. Anyone reading only the “we hashed the tokens” line would have believed the job was done. The review is the only reason that gap was named before it was a breach instead of after.</li>
+<li><strong>The review itself has a cost, and it is not just compute.</strong> Six independent agent-runs is the cheap part. The expensive part is the discipline to accept a halt the day before launch — to let a review overrule a plan that felt finished, hold the line on “no tokens emailed until Gate 0 clears,” and eat the schedule slip. A review you are unwilling to act on is theater with a receipt. The value was realized only because the verdict was allowed to stop the rollout.</li>
+</ul>
+<h2 id="the-boundary-underneath-all-of-it">The boundary underneath all of it</h2>
+<p>Read the Gate 0 and Gate 1 fixes together and they are not five unrelated patches. They are five expressions of one boundary:</p>
+<ul>
+<li>The server derives identity, trust, and tenant from the token, <strong>not</strong> the request body. <em>(intake override)</em></li>
+<li>Receipts commit atomically with the data they describe. <em>(atomic promotion)</em></li>
+<li>Deploys are immutable artifacts, <strong>not</strong> a mutable checkout. <em>(tag-pinned release + floor guard)</em></li>
+<li>Revocation is durable and keyed to identity, <strong>not</strong> to a plaintext value you no longer hold. <em>(revoke-by-actor)</em></li>
+<li>Credentials live at rest as hashes the system re-derives, <strong>not</strong> as plaintext a disk or a backup can hand back. <em>(hash-at-rest, paired with rotation)</em></li>
+</ul>
+<p><strong>The model — or the client, or the convenient side door — proposes. The deterministic system owns identity, trust, and durable state.</strong> Every place the old design let the proposer also decide what its proposal <em>was</em>, the review found a hole, and every fix closed it by moving that decision back to the deterministic side. That boundary is not specific to this system. It is the load-bearing wall of any governed AI system where something upstream is allowed to be creative and something downstream has to be trustworthy.</p>
+<p>And there is a standing invariant the review left behind, worth more than any single fix: all-at-once is the right rollout <em>for six people</em> — but only after one person has walked the entire path end-to-end and Gate 0 is clear. Confidence at team scale is earned by one proof at individual scale, not asserted by a completed checklist.</p>
+<p>The meta-lesson is the method itself. Six independent lenses, each forced to <strong>verify against live state</strong> rather than read the design, are what caught “the backup still holds the plaintext” and “local mode runs as admin, in-process, unlocked.” A review that only read the diff would have blessed all three broken calls — because in the diff, all three looked done. The difference between shipping the safety work and <em>knowing</em> you shipped it is whether someone went and looked at the running thing with hostile intent, before the people arrived.</p>
+<h2 id="related-posts">Related Posts</h2>
+<ul>
+<li><a href="/posts/the-moat-is-the-trust-layer-nexus-byok-rag/">The Moat Is the Trust Layer: Turning a Local-RAG App into a BYOK Document-Intelligence Platform</a> — where adversarially reviewing the <em>graders</em> caught the eval suite lying green.</li>
+<li><a href="/posts/every-safety-gate-has-a-failure-direction/">Every Safety Gate Has a Failure Direction</a> — why one gate crashes fail-closed on bad data while a swallowed error lets another pass fail-open.</li>
+<li><a href="/posts/noise-robust-signed-llm-judge-evals/">Noise-Robust LLM-Judge Evals: Don’t Sign a Coin Flip</a> — on not trusting a measurement you haven’t proven can go red.</li>
+</ul>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Adversarial Review: The Six Lenses That Halted a Rollout",
+  "description": "A six-lens adversarial review checked a team knowledge system against live state, broke three shipped assumptions, and gated 18 risks to halt the rollout.",
+  "author": { "@type": "Person", "name": "Jeremy Longshore" },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Start AI Tools",
+    "logo": { "@type": "ImageObject", "url": "https://startaitools.com/favicon.ico" }
+  },
+  "url": "https://startaitools.com/posts/adversarial-review-before-team-rollout/",
+  "datePublished": "2026-07-09",
+  "keywords": "adversarial review, security review, governed AI system, team rollout, authentication, claude-code",
+  "articleSection": "Architecture"
+}
+</script>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZHlEDc" prefix="r1" component-url="/_astro/Footer.D_bfTucM.js" component-export="default" renderer-url="/_astro/client.B_PwMJWB.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;Footer&quot;,&quot;value&quot;:true}" await-children><footer style="background:rgb(9 9 11);border-top:1px solid rgba(39,39,42,0.6);padding:4.5rem 0 2rem"><div style="max-width:72rem;margin:0 auto;padding:0 2rem"><div class="footer-top" style="display:grid;grid-template-columns:1.4fr 0.8fr 0.9fr 1.4fr;gap:2.5rem;margin-bottom:3.5rem"><div><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem"><span style="width:0.5rem;height:0.5rem;border-radius:50%;background:rgb(251 146 60);box-shadow:0 0 8px rgba(249,115,22,0.55);flex-shrink:0"></span><span style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:0.04em;color:rgb(228 228 231)">Intent <span style="color:#FF7A1A">Solutions</span></span></div><p style="font-size:0.875rem;color:rgb(82 82 91);line-height:1.7;max-width:22rem;margin-bottom:1.5rem">creating industries that don&#x27;t exist</p><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgb(63 63 70);margin:0">gulf shores, alabama</p></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Services</p><a href="/learn" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Learn</a><a href="/colab" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Colab</a><a href="/agents" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Agents</a><a href="/private-ai" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Private AI</a><a href="/automation" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Automation</a><a href="/cloud" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cloud &amp; Data</a><a href="/resellers" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Resellers</a></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Resources</p><a href="/field-notes" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Field Notes</a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Claude Code Plugins</a><a href="https://github.com/jeremylongshore" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">GitHub</a><a href="https://huggingface.co/intent-solutions-io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Hugging Face</a><a href="https://whop.com/claude-code-cowork-accelerator/" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cowork Accelerator</a><div style="margin-top:1.25rem"><a href="mailto:jeremy@intentsolutions.io" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">jeremy@intentsolutions.io</a></div></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">FAQ</p><div style="display:flex;flex-direction:column"><details class="footer-faq"><summary><span>What exactly is a Claude Code setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>We configure Claude Code for your specific tech stack, team size, and workflows — custom CLAUDE.md files, curated plugin packs, slash commands, MCP connections, and hooks, tuned so your team gets value from day one.</p></details><details class="footer-faq"><summary><span>Do I need to know how to code?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Not at all. The Learn track is built for decision-makers and team leads — we show you what Claude Code can do and how it fits your org, no coding required.</p></details><details class="footer-faq"><summary><span>What&#x27;s included in the discovery call?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>A 30-minute conversation where we learn about your team, workflows, and goals. You&#x27;ll get honest recommendations — or an honest &#x27;not a fit.&#x27; No pressure, no pitch deck.</p></details><details class="footer-faq"><summary><span>What happens after the initial setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Every engagement includes a support window. We stay available for questions, plugin tweaks, and workflow adjustments — enterprise clients get ongoing retainers with quarterly workshops.</p></details></div></div></div><div aria-hidden="true" style="height:1px;background:linear-gradient(to right, transparent, rgba(39,39,42,0.8), transparent);margin-bottom:1.75rem"></div><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem"><p style="font-size:0.75rem;color:rgb(63 63 70);margin:0">© 2025 intent solutions io. all rights reserved.</p><div style="display:flex;align-items:center;gap:1.5rem"><a href="/terms" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Terms of Service</a><a href="/privacy" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Privacy Policy</a><a href="/acceptable-use" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Acceptable Use</a></div></div></div></footer><!--astro:end--></astro-island>
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Adversarial Review: The Six Lenses That Halted a Rollout","description":"A six-lens adversarial review checked a team knowledge system against live state, broke three shipped assumptions, and gated 18 risks to halt the rollout.","datePublished":"2026-07-09","author":{"@type":"Person","name":"Jeremy Longshore"},"publisher":{"@type":"Organization","name":"intent solutions io","url":"https://intentsolutions.io"},"mainEntityOfPage":"https://startaitools.com/posts/adversarial-review-before-team-rollout/"}</script>
+
+  </body></html>

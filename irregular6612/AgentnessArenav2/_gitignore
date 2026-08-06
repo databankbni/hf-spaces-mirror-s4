@@ -1,0 +1,22 @@
+# Playwright MCP 산출물 (콘솔 로그 / 페이지 덤프)
+.playwright-mcp/
+
+# 로컬 전용 튜토리얼 문서 — 저장소/Space 에는 올리지 않음
+tutorial/
+
+# macOS / iCloud
+.DS_Store
+.icloud
+
+# Node
+node_modules/
+npm-debug.log*
+.superpowers/
+
+# 검증용 스크린샷 — 산출물이 아니라 작업 흔적
+shots/
+
+# 논문 원본 PDF — HuggingFace Spaces 는 Xet/LFS 밖의 바이너리를 pre-receive 훅에서 거부한다
+# (2026-08-04 실측: "Your push was rejected because it contains binary files").
+# 로컬 파일은 그대로 두고 추적만 뗀다 — 히스토리 재작성은 병행 세션과 갈라지므로 하지 않았다.
+*.pdf

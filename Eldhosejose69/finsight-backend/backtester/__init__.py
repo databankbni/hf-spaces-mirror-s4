@@ -1,0 +1,1 @@
+# FinSight Backtester Python Package

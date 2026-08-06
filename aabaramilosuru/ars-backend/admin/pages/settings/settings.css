@@ -1,0 +1,742 @@
+/* ========================================
+   Settings Page - Specific Styles
+   ======================================== */
+
+.settings-page .settings-nav {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 16px;
+    overflow-x: auto;
+}
+
+.settings-page .nav-item {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.settings-page .nav-item:hover {
+    background: var(--surface-hover);
+    color: var(--text-primary);
+}
+
+.settings-page .nav-item.active {
+    background: var(--primary);
+    color: white;
+}
+
+.settings-page .settings-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.settings-page .settings-section {
+    background: var(--surface-elevated);
+    border-radius: 16px;
+    padding: 24px;
+    border: 1px solid var(--border);
+}
+
+.settings-page .section-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.settings-page .section-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.settings-page .form-group {
+    margin-bottom: 20px;
+}
+
+.settings-page .form-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.settings-page .form-input {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-primary);
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+
+.settings-page .form-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.settings-page .form-select {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-primary);
+    font-size: 14px;
+}
+
+.settings-page .form-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+}
+
+.settings-page .save-btn {
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: none;
+    background: var(--primary);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.settings-page .save-btn:hover {
+    background: var(--primary-dark);
+}
+
+.settings-page .info-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    background: var(--info-bg);
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.settings-page .info-box-icon {
+    width: 24px;
+    height: 24px;
+    color: var(--info);
+    flex-shrink: 0;
+}
+
+.settings-page .info-box-content {
+    flex: 1;
+}
+
+.settings-page .info-box-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.settings-page .info-box-text {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.settings-page .full-width {
+    grid-column: 1 / -1;
+}
+
+/* ========================================
+   Settings Section Base
+   ======================================== */
+
+.settings-page .settings-section {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-6);
+    backdrop-filter: blur(12px);
+    transition: all var(--transition-normal);
+    animation: fadeInUp 0.4s ease both;
+}
+
+.settings-page .settings-section:nth-child(1) { animation-delay: 0s; }
+.settings-page .settings-section:nth-child(2) { animation-delay: 0.05s; }
+.settings-page .settings-section:nth-child(3) { animation-delay: 0.1s; }
+.settings-page .settings-section:nth-child(4) { animation-delay: 0.15s; }
+.settings-page .settings-section:nth-child(5) { animation-delay: 0.2s; }
+.settings-page .settings-section:nth-child(6) { animation-delay: 0.25s; }
+.settings-page .settings-section:nth-child(7) { animation-delay: 0.3s; }
+.settings-page .settings-section:nth-child(8) { animation-delay: 0.35s; }
+
+.settings-page .settings-section:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-1px);
+}
+
+.settings-page .settings-section.full-width {
+    grid-column: 1 / -1;
+}
+
+.settings-page .section-title {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--text-primary);
+    margin-bottom: var(--space-6);
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--border);
+}
+
+.settings-page .section-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-lg);
+    background: rgba(99, 102, 241, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-light);
+    flex-shrink: 0;
+    transition: all var(--transition-normal);
+}
+
+.settings-page .section-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* ========================================
+   Toggle Row Styles
+   ======================================== */
+
+.settings-page .toggle-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.settings-page .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-radius: var(--radius-lg);
+    transition: all 0.25s ease;
+    background: transparent;
+    border-left: 2px solid transparent;
+}
+
+.settings-page .toggle-row:hover {
+    background: var(--bg-tertiary);
+    border-left-color: var(--primary);
+}
+
+.settings-page .toggle-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.settings-page .toggle-label {
+    font-size: 14px;
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+    transition: color var(--transition-fast);
+}
+
+.settings-page .toggle-row:hover .toggle-label {
+    color: var(--primary-light);
+}
+
+.settings-page .toggle-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 3px;
+    line-height: 1.4;
+}
+
+.settings-page .toggle-wrapper {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 28px;
+    flex-shrink: 0;
+    margin-left: 20px;
+}
+
+.settings-page .toggle-wrapper .toggle-switch {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+}
+
+.settings-page .toggle-wrapper .toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--bg-tertiary);
+    border: 2px solid var(--border);
+    border-radius: 28px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.2);
+}
+
+.settings-page .toggle-wrapper .toggle-slider::before {
+    content: '';
+    position: absolute;
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 2px;
+    background: white;
+    border-radius: 50%;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.25), 0 0 0 1px rgba(0,0,0,0.05);
+}
+
+.settings-page .toggle-wrapper .toggle-switch:checked + .toggle-slider {
+    background: var(--primary);
+    border-color: var(--primary);
+    box-shadow: 0 0 12px rgba(99, 102, 241, 0.3), inset 0 1px 2px rgba(0,0,0,0.1);
+}
+
+.settings-page .toggle-wrapper .toggle-switch:checked + .toggle-slider::before {
+    transform: translateX(22px);
+    box-shadow: 0 2px 6px rgba(99, 102, 241, 0.3);
+}
+
+.settings-page .toggle-wrapper .toggle-switch:focus-visible + .toggle-slider {
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+}
+
+.settings-page .toggle-wrapper .toggle-switch.skeleton + .toggle-slider {
+    background: var(--bg-tertiary);
+    animation: pulse 1.5s infinite;
+}
+
+/* ========================================
+   Slider Styles
+   ======================================== */
+
+.settings-page .slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    outline: none;
+    margin: 14px 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.settings-page .slider:hover {
+    background: var(--border);
+}
+
+.settings-page .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--gradient-primary);
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35), 0 0 0 3px rgba(99, 102, 241, 0.1);
+    border: 2px solid white;
+}
+
+.settings-page .slider::-webkit-slider-thumb:hover {
+    transform: scale(1.25);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.45), 0 0 0 4px rgba(99, 102, 241, 0.15);
+}
+
+.settings-page .slider::-webkit-slider-thumb:active {
+    transform: scale(1.1);
+    box-shadow: 0 2px 6px rgba(99, 102, 241, 0.4), 0 0 0 6px rgba(99, 102, 241, 0.2);
+}
+
+.settings-page .slider::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--primary);
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);
+}
+
+.settings-page .slider::-moz-range-track {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+}
+
+.settings-page .slider.skeleton {
+    background: var(--bg-tertiary);
+    animation: pulse 1.5s infinite;
+}
+
+/* ========================================
+   Banned Words Chip Styles
+   ======================================== */
+
+.settings-page .banned-words-input-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.settings-page .banned-words-input-row .form-input {
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--font-size-sm);
+    color: var(--text-primary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    transition: all var(--transition-fast);
+    flex: 1;
+}
+
+.settings-page .banned-words-input-row .form-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+.settings-page .banned-words-input-row .save-btn {
+    white-space: nowrap;
+    padding: var(--space-3) var(--space-5);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    background: var(--gradient-primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.settings-page .banned-words-input-row .save-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(99, 102, 241, 0.35);
+}
+
+.settings-page .banned-words-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 44px;
+    padding: var(--space-3);
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    border: 1px dashed var(--border);
+    transition: all var(--transition-fast);
+}
+
+.settings-page .banned-words-container:has(.chip) {
+    border-style: solid;
+    border-color: var(--border);
+}
+
+.settings-page .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 24px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: var(--font-weight-medium);
+    color: var(--text-primary);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: fadeInUp 0.3s ease;
+    white-space: nowrap;
+}
+
+.settings-page .chip:hover {
+    background: rgba(239, 68, 68, 0.08);
+    border-color: var(--error);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.15);
+}
+
+.settings-page .chip-remove-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 2px;
+    margin-left: 2px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+}
+
+.settings-page .chip-remove-btn:hover {
+    background: rgba(239, 68, 68, 0.15);
+    color: var(--error);
+}
+
+.settings-page .chip:hover .chip-remove-btn {
+    color: var(--error);
+}
+
+/* ========================================
+   Version Display Styles
+   ======================================== */
+
+.settings-page .version-display {
+    font-size: 22px;
+    font-weight: var(--font-weight-extrabold);
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    padding: 12px 20px;
+    background-color: rgba(99, 102, 241, 0.06);
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(99, 102, 241, 0.15);
+    display: inline-block;
+    letter-spacing: 0.03em;
+    position: relative;
+    overflow: hidden;
+}
+
+.settings-page .version-display::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--gradient-primary);
+    opacity: 0.6;
+}
+
+/* ========================================
+   Maintenance Banner
+   ======================================== */
+
+.maintenance-banner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 9999;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+    padding: 14px 24px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    animation: slideInDown 0.4s ease;
+    box-shadow: 0 4px 20px rgba(239, 68, 68, 0.3);
+}
+
+.maintenance-banner-content {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+}
+
+.maintenance-banner-content svg {
+    animation: pulse 2s ease infinite;
+}
+
+/* ========================================
+   Save Button
+   ======================================== */
+
+.settings-page .save-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-6);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    background: var(--gradient-primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+    letter-spacing: 0.01em;
+}
+
+.settings-page .save-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+}
+
+.settings-page .save-btn:active {
+    transform: translateY(0);
+}
+
+.settings-page .save-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ========================================
+   Form Group Enhancements
+   ======================================== */
+
+.settings-page .form-group {
+    margin-bottom: var(--space-5);
+}
+
+.settings-page .form-label {
+    display: block;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+    margin-bottom: var(--space-3);
+}
+
+.settings-page .form-label strong {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-size: 16px;
+}
+
+.settings-page .form-input {
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--font-size-sm);
+    color: var(--text-primary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    transition: all var(--transition-fast);
+}
+
+.settings-page .form-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+.settings-page .form-input::placeholder {
+    color: var(--text-muted);
+}
+
+.settings-page .form-hint {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    margin-top: var(--space-2);
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+.settings-page .form-hint::before {
+    content: 'ℹ';
+    font-size: 11px;
+    opacity: 0.5;
+}
+
+/* ========================================
+   Skeleton Animation
+   ======================================== */
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.text-muted {
+    color: var(--text-muted);
+}
+
+.text-center {
+    text-align: center;
+}
+
+.py-4 {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+}
+
+/* ========================================
+   Settings Content Grid
+   ======================================== */
+
+.settings-page .content-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-5);
+    animation: fadeIn 0.4s ease;
+}
+
+@media (max-width: 1024px) {
+    .settings-page .content-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .settings-page .settings-section {
+        padding: var(--space-4);
+    }
+}
+
+@media (max-width: 768px) {
+    .settings-page .content-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .settings-page .toggle-row {
+        padding: 12px 14px;
+    }
+    
+    .settings-page .banned-words-input-row {
+        flex-direction: column;
+    }
+    
+    .settings-page .settings-section {
+        padding: var(--space-4);
+    }
+}

@@ -1,0 +1,59 @@
+# =====================================================================
+# MedMosaic — EVALUATION (LLM-judge) prompts.
+# Judge = Azure GPT-5.1. Used ONLY for open-ended answer scoring.
+# (MCQ-style tasks use deterministic letter matching in code — no judge.)
+# {tokens} are plain-substituted; literal JSON braces are left untouched.
+# =====================================================================
+
+# --- Open-ended QA: full rubric scoring (correctness/relevance/...) ----
+open_ended_qa_evaluation:
+  template: |
+    You are an expert medical QA evaluator. Evaluate the model's response
+    against the reference answer, which is the GROUND TRUTH.
+
+    QUESTION: {question}
+    REFERENCE ANSWER (Ground Truth): {reference_answer}
+    MODEL RESPONSE: {model_response}
+
+    STRICT EVALUATION CRITERIA (Score 0.0-1.0):
+
+    1. CORRECTNESS: Does the model's response match the factual content of the reference answer?
+       - 1.0: Factually identical to reference
+       - 0.5-0.9: Mostly correct with minor discrepancies
+       - 0.0-0.4: Contains factual errors or contradictions
+
+    2. RELEVANCE: Does the response directly address the question without irrelevant information?
+       - 1.0: Fully relevant, no extraneous content
+       - 0.5-0.9: Mostly relevant with minor tangents
+       - 0.0-0.4: Contains significant irrelevant content
+
+    3. COMPLETENESS: Does the response cover ALL key points from the reference answer?
+       - 1.0: All key points covered
+       - 0.5-0.9: Missing minor details
+       - 0.0-0.4: Missing major information
+
+    4. CLARITY: Is the response clear, well-structured, and easy to understand?
+       - 1.0: Excellent clarity and structure
+       - 0.5-0.9: Good clarity with minor issues
+       - 0.0-0.4: Unclear or poorly structured
+
+    STRICT SCORING RULES:
+    - Any factual contradiction with reference = maximum 0.5 correctness score
+    - Missing key information = proportional completeness penalty
+    - Average all criteria for overall score
+
+    Return ONLY valid JSON (no markdown, no extra text):
+    {
+      "correctness": {"score": 0.0, "justification": "1-2 sentences"},
+      "relevance": {"score": 0.0, "justification": "1-2 sentences"},
+      "completeness": {"score": 0.0, "justification": "1-2 sentences"},
+      "clarity": {"score": 0.0, "justification": "1-2 sentences"},
+      "overall": {
+        "average_score": 0.0,
+        "overall_assessment": "2-3 sentence summary"
+      }
+    }
+
+# NOTE: MCQ / voice_qa / multi_turn are scored by deterministic case-insensitive
+# letter matching in the code (predicted letter vs ground-truth letter), NOT by
+# an LLM judge. Only open-ended answers use the GPT-5.1 judge above.

@@ -1,0 +1,98 @@
+---
+interface Props {
+  src: string;
+  title: string;
+  height?: number;
+}
+
+const { src, title, height = 850 } = Astro.props;
+---
+
+<div class="safari-safe-iframe" data-safari-safe-iframe data-src={src}>
+  <iframe
+    title={title}
+    width="100%"
+    height={height}
+    frameborder="0"
+    loading="lazy"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  ></iframe>
+  <div class="safari-safe-iframe__fallback">
+    <p>Safari blocks requests used by the embedded visualizer.</p>
+    <a href={src} target="_blank" rel="noopener noreferrer">
+      Open the dataset visualizer
+    </a>
+  </div>
+</div>
+
+<script>
+  const isSafari =
+    /Safari/i.test(navigator.userAgent) &&
+    !/Chrome|Chromium|CriOS|Edg|OPR|Android/i.test(navigator.userAgent);
+
+  document
+    .querySelectorAll<HTMLElement>(
+      "[data-safari-safe-iframe]:not([data-initialized])",
+    )
+    .forEach((container) => {
+      container.dataset.initialized = "true";
+      if (isSafari) return;
+
+      const iframe = container.querySelector("iframe");
+      if (iframe && container.dataset.src) {
+        iframe.src = container.dataset.src;
+        container.classList.add("is-embedded");
+      }
+    });
+</script>
+
+<style>
+  .safari-safe-iframe {
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--surface-bg);
+  }
+
+  .safari-safe-iframe iframe {
+    display: none;
+    border: 0;
+  }
+
+  .safari-safe-iframe.is-embedded iframe {
+    display: block;
+  }
+
+  .safari-safe-iframe.is-embedded .safari-safe-iframe__fallback {
+    display: none;
+  }
+
+  .safari-safe-iframe__fallback {
+    display: grid;
+    min-height: 220px;
+    place-content: center;
+    justify-items: center;
+    gap: 12px;
+    padding: 32px;
+    text-align: center;
+    color: var(--muted-color);
+  }
+
+  .safari-safe-iframe__fallback p {
+    margin: 0;
+  }
+
+  .safari-safe-iframe__fallback a {
+    display: inline-flex;
+    padding: 8px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-color);
+    background: var(--page-bg);
+    text-decoration: none;
+  }
+
+  .safari-safe-iframe__fallback a:hover {
+    border-color: var(--primary-color);
+  }
+</style>

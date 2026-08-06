@@ -1,0 +1,34 @@
+---
+import { Image } from "astro:assets";
+import marginFigure from "../content/assets/image/compute_competition.png";
+---
+
+<aside class="article-margin-figure" aria-hidden="true">
+  <Image
+    src={marginFigure}
+    alt=""
+    class="article-margin-figure__img"
+    widths={[400, 600, 800, 1200]}
+    sizes="(min-width: 1101px) 340px, 0px"
+    loading="lazy"
+    decoding="async"
+  />
+</aside>
+
+<style>
+  .article-margin-figure {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    /* Use the inter-column gap so the art reads larger in the margin */
+    margin-left: calc(-1 * var(--spacing-4));
+    padding-left: var(--spacing-4);
+  }
+
+  .article-margin-figure :global(.article-margin-figure__img) {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+  }
+</style>

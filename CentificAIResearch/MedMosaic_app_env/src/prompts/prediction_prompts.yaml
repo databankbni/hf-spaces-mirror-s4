@@ -1,0 +1,89 @@
+# =====================================================================
+# MedMosaic — PREDICTION prompts (model listens to audio, answers)
+# One template per task kind. {tokens} are plain-substituted by the
+# loader (backend/prompts.py); literal JSON braces are left untouched.
+# =====================================================================
+
+# MCQ over audio (Sound_Only / Speech_Only / Speech_Sound / Long_Form)
+mcq:
+  template: |
+    You are an AI assistant analyzing medical audio data.
+
+    Analyze the audio to answer the following multiple-choice question.
+    Choose exactly ONE option. Valid options are: {valid_letters}.
+
+    {question}
+
+    Options:
+    {options_block}
+
+    Respond ONLY in JSON format (no markdown, no extra text):
+    {
+      "reasoning": "Your analysis of the audio content",
+      "answer": "(letter)"
+    }
+
+# Free-text answer over audio (Open_Ended)
+open_ended:
+  template: |
+    You are an AI assistant analyzing medical audio data.
+
+    Analyze the audio to answer the following question. Provide a detailed,
+    free-text answer. Do NOT provide multiple choice options.
+
+    {question}
+
+    Respond ONLY in JSON format (no markdown, no extra text):
+    {
+      "reasoning": "Your analysis of the audio content",
+      "answer": "Your complete descriptive answer"
+    }
+
+# Audio already contains the question AND the options spoken aloud (voice_qa)
+voice_qa:
+  template: |
+    You are a medical professional analyzing patient audio recordings.
+
+    The audio contains a complete question with answer options (a), (b), (c),
+    (d) and possibly more. Listen carefully and answer based on what you hear.
+    Choose exactly ONE option.
+
+    Respond ONLY in JSON format (no markdown, no extra text):
+    {
+      "reasoning": "Brief analysis of what you heard",
+      "answer": "(letter)"
+    }
+
+# Multi-turn MCQ; each turn builds on prior turns (Multi_Turn)
+multi_turn:
+  template: |
+    You are a medical professional analyzing patient audio recordings.
+
+    This is a multi-turn conversation where each question builds on previous
+    context.
+
+    {conversation_history}
+
+    Current Question (Turn {turn_number}):
+    {question}
+
+    Options:
+    {options_block}
+
+    Respond ONLY in JSON format (no markdown, no extra text):
+    {
+      "reasoning": "Your analysis considering the conversation history",
+      "answer": "(letter)"
+    }
+
+# Wrapper shown above the current question when prior turns exist
+multi_turn_history:
+  template: |
+    Previous Conversation:
+    {history_entries}
+
+# One entry inside the conversation history block
+multi_turn_history_entry:
+  template: |
+    Turn {turn}: {question}
+    Your Answer: {model_response}

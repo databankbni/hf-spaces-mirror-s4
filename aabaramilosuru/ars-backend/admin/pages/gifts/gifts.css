@@ -1,0 +1,248 @@
+/* ========================================
+   Gifts Page - Premium Redesign
+   ======================================== */
+
+/* ── Gift Stats ──────────────────────────────── */
+
+.gifts-page .gift-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-5);
+    margin-bottom: var(--space-6);
+}
+
+.gifts-page .stat-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-5);
+    backdrop-filter: blur(12px);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.4s ease both;
+}
+
+.gifts-page .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--gradient-primary);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.gifts-page .stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-xl);
+    border-color: rgba(99, 102, 241, 0.2);
+}
+
+.gifts-page .stat-card:hover::before { opacity: 1; }
+
+.gifts-page .stat-value {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-extrabold);
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.gifts-page .stat-label {
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
+    font-weight: var(--font-weight-medium);
+    margin-top: 4px;
+}
+
+/* ── Gift Grid ───────────────────────────────── */
+
+.gifts-page .gift-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--space-5);
+    margin-bottom: var(--space-8);
+}
+
+/* ── Gift Card ───────────────────────────────── */
+
+.gifts-page .gift-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-5);
+    text-align: center;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    animation: fadeInUp 0.4s ease both;
+    position: relative;
+    overflow: hidden;
+}
+
+.gifts-page .gift-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--gradient-primary);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.gifts-page .gift-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-xl);
+}
+
+.gifts-page .gift-card:hover::before { opacity: 1; }
+
+.gifts-page .gift-icon {
+    font-size: 48px;
+    margin-bottom: var(--space-3);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-block;
+}
+
+.gifts-page .gift-card:hover .gift-icon { transform: scale(1.2) rotate(-5deg); }
+
+.gifts-page .gift-name {
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-bold);
+    color: var(--text-primary);
+    margin-bottom: var(--space-2);
+}
+
+.gifts-page .gift-price {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    color: var(--primary-light);
+    margin-bottom: var(--space-2);
+}
+
+.gifts-page .gift-sent {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    font-weight: var(--font-weight-medium);
+}
+
+/* ── Gift Actions ────────────────────────────── */
+
+.gifts-page .gift-actions {
+    display: flex;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+}
+
+.gifts-page .gift-action-btn {
+    flex: 1;
+    padding: var(--space-2);
+    border-radius: var(--radius-md);
+    border: none;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.gifts-page .gift-action-btn.primary {
+    background: var(--gradient-primary);
+    color: white;
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.25);
+}
+
+.gifts-page .gift-action-btn.primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35); }
+
+.gifts-page .gift-action-btn.secondary {
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+}
+
+.gifts-page .gift-action-btn.secondary:hover { background: var(--bg-secondary); border-color: var(--primary); }
+
+/* ── Top Gifters ─────────────────────────────── */
+
+.gifts-page .top-gifters {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-6);
+    backdrop-filter: blur(12px);
+}
+
+.gifts-page .section-title {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--text-primary);
+    margin-bottom: var(--space-5);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--border);
+}
+
+.gifts-page .gifter-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.gifts-page .gifter-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.gifts-page .gifter-item:hover {
+    background: var(--bg-tertiary);
+    border-color: var(--primary);
+    transform: translateX(4px);
+}
+
+.gifts-page .gifter-rank {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: var(--font-weight-bold);
+    color: white;
+    font-size: var(--font-size-sm);
+    flex-shrink: 0;
+}
+
+.gifts-page .gifter-rank.gold   { background: linear-gradient(135deg, #FFD700, #FFA500); }
+.gifts-page .gifter-rank.silver { background: linear-gradient(135deg, #C0C0C0, #A0A0A0); }
+.gifts-page .gifter-rank.bronze { background: linear-gradient(135deg, #CD7F32, #8B4513); }
+
+.gifts-page .gifter-info { flex: 1; min-width: 0; }
+
+.gifts-page .gifter-name {
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+}
+
+.gifts-page .gifter-gifts {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.gifts-page .gifter-value {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-extrabold);
+    color: var(--primary-light);
+    flex-shrink: 0;
+}
+
+/* ── Responsive ──────────────────────────────── */
+
+@media (max-width: 768px) {
+    .gifts-page .gift-stats { grid-template-columns: repeat(2, 1fr); }
+    .gifts-page .gift-grid { grid-template-columns: repeat(2, 1fr); }
+}

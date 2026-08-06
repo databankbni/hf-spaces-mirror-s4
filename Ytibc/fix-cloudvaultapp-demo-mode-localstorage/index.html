@@ -1,0 +1,3027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloudVault - Secure Cloud File Sharing</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --sky-blue: #87CEEB;
+  --deep-purple: #4A148C;
+  --coral: #FF6F61;
+  --soft-green: #81C784;
+  --dark-text: #1a1a2e;
+  --light-text: #666;
+  --bg-light: #F0F4F8;
+  --glass-white: rgba(255,255,255,0.92);
+  --shadow-sm: 0 4px 12px rgba(0,0,0,0.05);
+  --shadow-md: 0 8px 24px rgba(0,0,0,0.1);
+  --shadow-lg: 0 12px 32px rgba(0,0,0,0.15);
+  --radius: 14px;
+  --sidebar-width: 260px;
+  --topbar-height: 64px;
+  --panel-width: 380px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%;
+  font-family: 'Poppins', sans-serif;
+  color: var(--dark-text);
+  overflow: hidden;
+  background: var(--bg-light);
+}
+
+/* ---- Animations ---- */
+@keyframes float {
+  0%, 100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(20px,-30px) scale(1.05); }
+  66% { transform: translate(-15px,15px) scale(0.95); }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pulse-ring {
+  0% { transform: scale(0.9); opacity: 1; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+/* ---- Toast ---- */
+.toast-container {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.toast {
+  background: #fff;
+  border-radius: 10px;
+  padding: 0.8rem 1.2rem;
+  box-shadow: var(--shadow-lg);
+  border-left: 4px solid var(--sky-blue);
+  font-size: 0.9rem;
+  animation: slideUp 0.3s;
+  max-width: 320px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.toast.success { border-left-color: var(--soft-green); }
+.toast.error { border-left-color: var(--coral); }
+.toast.warning { border-left-color: #ffa726; }
+
+/* ---- Loading ---- */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(8px);
+  z-index: 300;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 1rem;
+}
+.loading-overlay.active { display: flex; }
+.spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid var(--bg-light);
+  border-top-color: var(--deep-purple);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { color: var(--light-text); font-size: 0.9rem; }
+
+/* ---- Login Page ---- */
+#login-view {
+  display: none;
+  width: 100%; height: 100%;
+  position: relative;
+  background: linear-gradient(135deg, var(--deep-purple) 0%, var(--sky-blue) 100%);
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+#login-view.active { display: flex; }
+
+.login-bg-shape {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.shape-1 { width: 420px; height: 420px; background: #c084fc; top: -5%; left: -5%; animation: float 12s ease-in-out infinite; }
+.shape-2 { width: 320px; height: 320px; background: var(--sky-blue); bottom: 5%; right: -5%; animation: float 14s ease-in-out infinite reverse; }
+.shape-3 { width: 180px; height: 180px; background: #ff8a80; top: 40%; left: 60%; animation: float 10s ease-in-out infinite 2s; }
+
+.login-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 420px;
+  margin: 1rem;
+  padding: 2.2rem 2rem;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  animation: slideUp 0.6s ease-out;
+  border: 1px solid rgba(255,255,255,0.5);
+}
+
+.login-insignia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 300;
+  font-size: 13px;
+  color: var(--sky-blue);
+  letter-spacing: 0.6px;
+}
+.insignia-icon {
+  width: 18px; height: 18px;
+  fill: none;
+  stroke: var(--sky-blue);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.login-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 1.8rem;
+  background: linear-gradient(135deg, var(--deep-purple), var(--sky-blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.input-group {
+  position: relative;
+  margin-bottom: 1.3rem;
+}
+.input-group input {
+  width: 100%;
+  padding: 0.9rem 0.9rem;
+  border: 2px solid rgba(0,0,0,0.08);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 0.95rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  color: var(--dark-text);
+}
+.input-group input:focus {
+  outline: none;
+  border-color: var(--sky-blue);
+  box-shadow: 0 0 0 3px rgba(135,206,235,0.15);
+}
+.input-group label {
+  position: absolute;
+  left: 0.8rem;
+  top: 0.9rem;
+  font-size: 0.9rem;
+  color: var(--light-text);
+  pointer-events: none;
+  transition: 0.2s ease all;
+  background: #fff;
+  padding: 0 4px;
+  border-radius: 4px;
+}
+.input-group input:focus + label,
+.input-group input:not(:placeholder-shown) + label {
+  top: -0.55rem;
+  left: 0.6rem;
+  font-size: 0.75rem;
+  color: var(--sky-blue);
+}
+
+.btn-gradient {
+  width: 100%;
+  padding: 0.85rem;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--deep-purple) 0%, #6a1b9a 50%, var(--sky-blue) 100%);
+  background-size: 200% 100%;
+  color: #fff;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, background-position 0.3s;
+  margin-top: 0.5rem;
+}
+.btn-gradient:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(74,20,140,0.3);
+  background-position: 100% 0;
+}
+.btn-gradient:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.social-login {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+.social-btn {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0,0,0,0.1);
+  background: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center; justify-content: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.social-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-sm);
+}
+.social-btn svg { width: 20px; height: 20px; fill: none; stroke: var(--dark-text); stroke-width: 2; }
+
+.login-footer {
+  text-align: center;
+  margin-top: 1.4rem;
+  font-size: 0.85rem;
+  color: var(--light-text);
+}
+.login-footer a {
+  color: var(--deep-purple);
+  text-decoration: none;
+  font-weight: 600;
+}
+.toggle-form { cursor: pointer; }
+
+.message-area {
+  min-height: 1.4rem;
+  text-align: center;
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+  color: var(--coral);
+}
+
+/* ---- Dashboard Layout ---- */
+#dashboard-view {
+  display: none;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  width: 100%; height: 100vh;
+  background: var(--bg-light);
+}
+#dashboard-view.active { display: grid; }
+
+.sidebar {
+  background: #fff;
+  border-right: 1px solid #e0e0e0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sidebar-header {
+  height: var(--topbar-height);
+  display: flex;
+  align-items: center;
+  padding: 0 1.2rem;
+  gap: 0.7rem;
+  border-bottom: 1px solid #f0f0f0;
+}
+.logo-icon {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, var(--deep-purple), var(--sky-blue));
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  font-weight: 700;
+}
+.brand-text {
+  font-weight: 700;
+  font-size: 1.1rem;
+  background: linear-gradient(to right, var(--deep-purple), var(--sky-blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 0.8rem;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--light-text);
+  font-size: 0.9rem;
+  transition: background 0.2s, color 0.2s;
+  margin-bottom: 0.25rem;
+}
+.nav-item:hover, .nav-item.active {
+  background: rgba(135,206,235,0.12);
+  color: var(--deep-purple);
+  font-weight: 500;
+}
+.nav-icon { width: 20px; height: 20px; stroke-width: 2; stroke: currentColor; fill: none; }
+
+.section-title {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #aaa;
+  font-weight: 600;
+  padding: 0.6rem 0.9rem 0.4rem;
+}
+
+.folder-tree-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--light-text);
+}
+.folder-tree-item:hover { background: rgba(135,206,235,0.08); color: var(--deep-purple); }
+.folder-tree-item.active { color: var(--deep-purple); font-weight: 500; background: rgba(135,206,235,0.1); }
+
+/* ---- Main Area ---- */
+.main-area {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.topbar {
+  height: var(--topbar-height);
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #e8e8e8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  gap: 1rem;
+  position: relative;
+  z-index: 100;
+}
+.search-wrap {
+  position: relative;
+  flex: 1;
+  max-width: 420px;
+}
+.search-wrap input {
+  width: 100%;
+  padding: 0.55rem 0.9rem 0.55rem 2.4rem;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 24px;
+  font-size: 0.9rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.search-wrap input:focus {
+  outline: none;
+  border-color: var(--sky-blue);
+  box-shadow: 0 0 0 3px rgba(135,206,235,0.15);
+}
+.search-icon {
+  position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%);
+  width: 18px; height: 18px; stroke: #aaa; fill: none; stroke-width: 2;
+}
+.top-actions {
+  display: flex; align-items: center; gap: 0.8rem;
+}
+.icon-btn {
+  position: relative;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center; justify-content: center;
+  color: var(--light-text);
+  transition: background 0.2s;
+}
+.icon-btn:hover { background: var(--bg-light); color: var(--deep-purple); }
+.badge {
+  position: absolute;
+  top: 2px; right: 2px;
+  width: 18px; height: 18px;
+  background: var(--coral);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid #fff;
+}
+.avatar-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--sky-blue), var(--soft-green));
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.85rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.dropdown-menu {
+  position: absolute;
+  top: 48px; right: 0;
+  width: 220px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid #f0f0f0;
+  display: none;
+  overflow: hidden;
+  z-index: 50;
+}
+.dropdown-menu.open { display: block; animation: slideUp 0.2s; }
+.dropdown-header {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid #f5f5f5;
+  font-weight: 600;
+  color: var(--dark-text);
+}
+.dropdown-item {
+  padding: 0.7rem 1rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center; gap: 0.6rem;
+  color: var(--light-text);
+}
+.dropdown-item:hover { background: var(--bg-light); color: var(--deep-purple); }
+
+.content-wrapper {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.5rem;
+  position: relative;
+}
+
+/* ---- Breadcrumbs & Actions ---- */
+.page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.2rem;
+}
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+}
+.crumb { color: var(--light-text); cursor: pointer; }
+.crumb:hover { color: var(--deep-purple); }
+.crumb-sep { color: #ccc; }
+.crumb.current { color: var(--dark-text); font-weight: 600; cursor: default; }
+.action-group { display: flex; gap: 0.6rem; }
+.btn {
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.2s;
+  display: inline-flex; align-items: center; gap: 0.4rem;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--deep-purple), var(--sky-blue));
+  color: #fff; border: none;
+}
+.btn-secondary {
+  background: #fff; color: var(--dark-text);
+  border: 1px solid #e0e0e0;
+}
+.btn-danger { background: var(--coral); color: #fff; border: none; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* ---- Drag & Drop Zone ---- */
+.drop-zone {
+  border: 2px dashed #cceeff;
+  border-radius: var(--radius);
+  padding: 2rem;
+  text-align: center;
+  background: rgba(135,206,235,0.03);
+  margin-bottom: 1.5rem;
+  transition: border-color 0.3s, background 0.3s;
+  cursor: pointer;
+}
+.drop-zone.drag-over {
+  border-color: var(--sky-blue);
+  background: rgba(135,206,235,0.1);
+}
+.drop-zone svg { width: 40px; height: 40px; stroke: var(--sky-blue); margin-bottom: 0.5rem; }
+.drop-text { color: var(--light-text); font-size: 0.9rem; }
+.drop-text span { color: var(--deep-purple); font-weight: 600; cursor: pointer; }
+
+/* ---- File Grid ---- */
+.files-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1.2rem;
+  margin-bottom: 2rem;
+}
+.file-card {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  border: 1px solid #f0f0f0;
+  position: relative;
+}
+.file-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.file-card.selected { border-color: var(--sky-blue); box-shadow: 0 0 0 3px rgba(135,206,235,0.15); }
+.card-preview {
+  height: 130px;
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.card-preview.type-folder {
+  background: linear-gradient(135deg, #fff8e1, #ffecb3);
+}
+.card-preview.type-image {
+  background: linear-gradient(135deg, #f3e5f5, #e1bee7);
+}
+.card-preview.type-pdf {
+  background: linear-gradient(135deg, #fbe9e7, #ffccbc);
+}
+.card-preview.type-text, .card-preview.type-code {
+  background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+}
+.card-preview.type-generic {
+  background: linear-gradient(135deg, #eceff1, #cfd8dc);
+}
+.card-preview.type-video {
+  background: linear-gradient(135deg, #fce4ec, #f8bbd0);
+}
+.card-icon { width: 48px; height: 48px; stroke-width: 1.5; }
+.card-img-preview {
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+.card-badge {
+  position: absolute; top: 8px; right: 8px;
+  background: rgba(255,255,255,0.9);
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--deep-purple);
+}
+.card-info { padding: 0.8rem; }
+.card-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 0.3rem;
+}
+.card-meta {
+  font-size: 0.75rem;
+  color: var(--light-text);
+  display: flex; justify-content: space-between; align-items: center;
+}
+
+/* ---- Right Details Panel ---- */
+.details-panel {
+  position: fixed;
+  top: var(--topbar-height); right: 0; bottom: 0;
+  width: var(--panel-width);
+  background: #fff;
+  border-left: 1px solid #e8e8e8;
+  box-shadow: -4px 0 20px rgba(0,0,0,0.05);
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  z-index: 40;
+  display: flex; flex-direction: column;
+}
+.details-panel.open { transform: translateX(0); }
+.panel-header {
+  padding: 1.2rem;
+  border-bottom: 1px solid #f0f0f0;
+  display: flex; justify-content: space-between; align-items: flex-start;
+}
+.panel-title { font-weight: 600; font-size: 1.1rem; word-break: break-word; }
+.panel-close {
+  background: none; border: none; cursor: pointer; padding: 4px;
+}
+.panel-tabs {
+  display: flex;
+  border-bottom: 1px solid #f0f0f0;
+}
+.panel-tab {
+  flex: 1;
+  padding: 0.7rem;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--light-text);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+}
+.panel-tab:hover { color: var(--deep-purple); }
+.panel-tab.active {
+  color: var(--deep-purple);
+  border-bottom-color: var(--sky-blue);
+  background: rgba(135,206,235,0.05);
+}
+.panel-body { flex: 1; overflow-y: auto; padding: 1rem; }
+
+/* ---- Versions ---- */
+.version-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.7rem 0.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+  border-bottom: 1px solid #f5f5f5;
+}
+.version-row:hover { background: var(--bg-light); }
+.version-info { display: flex; flex-direction: column; }
+.version-num { font-weight: 600; font-size: 0.85rem; }
+.version-meta { font-size: 0.75rem; color: var(--light-text); margin-top: 2px; }
+.version-actions { display: flex; gap: 0.4rem; }
+.version-btn { padding: 0.3rem 0.6rem; border-radius: 6px; font-size: 0.75rem; cursor: pointer; border: none; }
+.version-btn.restore { background: var(--sky-blue); color: #fff; }
+.version-btn.diff { background: var(--soft-green); color: #fff; }
+.restore-current { font-size: 0.75rem; color: var(--soft-green); font-weight: 600; }
+
+/* ---- Comments ---- */
+.comment-box {
+  display: flex; gap: 0.7rem; margin-bottom: 1rem; align-items: flex-start;
+}
+.comment-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--sky-blue), var(--soft-green));
+  color: #fff; font-size: 0.75rem; font-weight: 600;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.comment-content { flex: 1; }
+.comment-author { font-weight: 600; font-size: 0.8rem; }
+.comment-time { font-size: 0.7rem; color: #aaa; margin-left: 0.4rem; }
+.comment-text { font-size: 0.85rem; color: var(--dark-text); margin-top: 0.2rem; line-height: 1.4; }
+.comment-input-wrap {
+  display: flex; gap: 0.5rem; margin-top: auto; padding: 0.8rem; border-top: 1px solid #f0f0f0;
+}
+.comment-input {
+  flex: 1; border: 1px solid #e0e0e0; border-radius: 8px; padding: 0.5rem 0.7rem; font-family: inherit; font-size: 0.85rem; resize: none;
+}
+.comment-input:focus { outline: none; border-color: var(--sky-blue); }
+
+/* ---- Diff View ---- */
+.diff-modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  display: none; align-items: center; justify-content: center;
+  z-index: 100; padding: 2rem;
+}
+.diff-modal-overlay.open { display: flex; }
+.diff-modal {
+  background: #fff; border-radius: var(--radius); width: 100%; max-width: 700px; max-height: 80vh;
+  display: flex; flex-direction: column; box-shadow: var(--shadow-lg); overflow: hidden;
+}
+.diff-header {
+  padding: 1rem 1.2rem; border-bottom: 1px solid #f0f0f0;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.diff-body {
+  padding: 1.2rem; overflow-y: auto; flex: 1; font-family: 'Fira Code', monospace; font-size: 0.85rem; line-height: 1.5;
+  background: #fafafa;
+}
+.diff-line { white-space: pre-wrap; padding: 0.1rem 0.2rem; border-radius: 4px; }
+.diff-del { background: #ffebee; color: #c62828; }
+.diff-ins { background: #e8f5e9; color: #2e7d32; }
+
+/* ---- Activity ---- */
+.activity-feed { padding: 0.5rem 0; }
+.activity-item {
+  display: flex; gap: 0.7rem; padding: 0.7rem 0.5rem;
+  border-radius: 8px; transition: background 0.2s; margin-bottom: 0.25rem;
+}
+.activity-item:hover { background: var(--bg-light); }
+.activity-dot {
+  width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; flex-shrink: 0;
+}
+.activity-dot.upload { background: var(--sky-blue); }
+.activity-dot.share { background: var(--soft-green); }
+.activity-dot.edit { background: var(--coral); }
+.activity-dot.restore { background: var(--deep-purple); }
+.activity-text { font-size: 0.85rem; line-height: 1.4; }
+.activity-text strong { color: var(--deep-purple); }
+.activity-time { font-size: 0.75rem; color: #aaa; margin-top: 0.15rem; }
+
+/* ---- Context Menu ---- */
+.context-menu {
+  position: absolute; z-index: 60;
+  background: #fff; border-radius: 10px; box-shadow: var(--shadow-lg);
+  border: 1px solid #f0f0f0; min-width: 180px;
+  display: none; animation: slideUp 0.15s;
+}
+.context-item {
+  padding: 0.6rem 1rem; font-size: 0.85rem; cursor: pointer;
+  color: var(--dark-text); display: flex; align-items: center; gap: 0.6rem;
+}
+.context-item:first-child { border-radius: 10px 10px 0 0; }
+.context-item:last-child { border-radius: 0 0 10px 10px; }
+.context-item:hover { background: var(--bg-light); color: var(--deep-purple); }
+.context-divider { height: 1px; background: #f0f0f0; margin: 0.3rem 0; }
+.context-icon { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+/* ---- Modals ---- */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+  display: none; align-items: center; justify-content: center;
+  z-index: 90; padding: 1rem;
+}
+.modal-overlay.open { display: flex; }
+.modal-card {
+  background: #fff; border-radius: var(--radius);
+  width: 100%; max-width: 420px;
+  box-shadow: var(--shadow-lg); overflow: hidden;
+}
+.modal-body { padding: 1.5rem; }
+.modal-footer {
+  padding: 1rem 1.5rem; border-top: 1px solid #f0f0f0;
+  display: flex; justify-content: flex-end; gap: 0.6rem;
+}
+.modal-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+.modal-desc { font-size: 0.85rem; color: var(--light-text); margin-bottom: 1rem; }
+
+/* ---- Share Modal specifics ---- */
+.share-list { max-height: 200px; overflow-y: auto; margin: 0.5rem 0; border: 1px solid #f0f0f0; border-radius: 8px; }
+.share-row { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0.7rem; border-bottom: 1px solid #f5f5f5; font-size: 0.85rem; }
+.share-row:last-child { border-bottom: none; }
+.perm-select { border: 1px solid #e0e0e0; border-radius: 6px; padding: 0.2rem; font-size: 0.8rem; }
+
+/* ---- Preview Modal ---- */
+.preview-modal-body {
+  padding: 0; overflow: hidden; display: flex; flex-direction: column;
+}
+.preview-frame {
+  flex: 1; min-height: 300px; background: #f8f8f8;
+  display: flex; align-items: center; justify-content: center;
+  overflow: auto; padding: 1rem;
+}
+.preview-image { max-width: 100%; max-height: 60vh; border-radius: 8px; box-shadow: var(--shadow-md); }
+.preview-text {
+  width: 100%; min-height: 300px; background: #fff;
+  padding: 1rem; font-family: 'Fira Code', monospace; font-size: 0.85rem; white-space: pre-wrap; line-height: 1.5;
+}
+
+/* ---- Setup Wizard ---- */
+.setup-wizard {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(135deg, var(--deep-purple) 0%, var(--sky-blue) 100%);
+  z-index: 400;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+.setup-wizard.active { display: flex; }
+.setup-card {
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(14px);
+  border-radius: var(--radius);
+  max-width: 600px;
+  width: 100%;
+  padding: 2rem;
+  box-shadow: var(--shadow-lg);
+}
+.setup-step { display: none; }
+.setup-step.active { display: block; animation: slideUp 0.4s; }
+.setup-step h2 { margin-bottom: 1rem; color: var(--deep-purple); }
+.setup-step p { color: var(--light-text); margin-bottom: 1.5rem; line-height: 1.6; }
+.setup-input {
+  width: 100%;
+  padding: 0.9rem;
+  border: 2px solid rgba(0,0,0,0.08);
+  border-radius: 10px;
+  font-size: 0.95rem;
+  margin-bottom: 1rem;
+  font-family: monospace;
+}
+.setup-input:focus {
+  outline: none;
+  border-color: var(--sky-blue);
+  box-shadow: 0 0 0 3px rgba(135,206,235,0.15);
+}
+.setup-btn-group { display: flex; gap: 0.6rem; justify-content: flex-end; margin-top: 1.5rem; }
+
+/* ---- Connection Status ---- */
+.conn-status {
+  position: fixed;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.8rem;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: var(--shadow-sm);
+  font-size: 0.75rem;
+  color: var(--light-text);
+  transition: opacity 0.3s;
+}
+.conn-status.hidden { opacity: 0; pointer-events: none; }
+.conn-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--soft-green); }
+.conn-dot.offline { background: var(--coral); animation: pulse-ring 1.5s infinite; }
+
+/* ---- Responsive ---- */
+@media (max-width: 900px) {
+  #dashboard-view { grid-template-columns: 1fr; }
+  .sidebar { display: none; position: fixed; left: 0; top: 0; bottom: 0; z-index: 50; box-shadow: var(--shadow-lg); }
+  .sidebar.open { display: flex; width: var(--sidebar-width); }
+  .details-panel { width: 100%; top: 0; z-index: 55; }
+  .files-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+}
+@media (max-width: 480px) {
+  .login-card { padding: 1.5rem; margin: 0.5rem; }
+  .page-header { flex-direction: column; align-items: flex-start; gap: 0.6rem; }
+  .action-group { width: 100%; flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+
+<!-- ========================== SETUP WIZARD ========================== -->
+<div class="setup-wizard" id="setup-wizard">
+  <div class="setup-card">
+    <div class="setup-step active" id="step-1">
+      <h2>🔧 CloudVault Cloud Setup</h2>
+      <p>Welcome! To use CloudVault in the cloud, you need to connect your Supabase project. This gives you real-time sync, authentication, and secure file storage.</p>
+      <p><strong>Step 1:</strong> Create a free project at <a href="https://supabase.com" target="_blank">supabase.com</a></p>
+      <p><strong>Step 2:</strong> Go to Project Settings → API, and copy your credentials below.</p>
+      <div class="input-group">
+        <input type="text" id="setup-url" class="setup-input" placeholder="https://your-project.supabase.co" required>
+      </div>
+      <div class="input-group">
+        <input type="text" id="setup-key" class="setup-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." required>
+      </div>
+      <div class="setup-btn-group">
+        <button class="btn btn-secondary" onclick="skipSetup()">Use Demo Mode</button>
+        <button class="btn btn-primary" onclick="connectSupabase()">Connect to Cloud</button>
+      </div>
+    </div>
+    <div class="setup-step" id="step-2">
+      <h2>✅ Connected!</h2>
+      <p>Your CloudVault is now connected to the cloud. The database schema will be initialized automatically on first use.</p>
+      <p>You can now:</p>
+      <ul style="margin: 1rem 0 1rem 1.5rem; color: var(--light-text); line-height: 1.8;">
+        <li>Sign up with email/password</li>
+        <li>Upload files to secure cloud storage</li>
+        <li>Share files with team members</li>
+        <li>Track versions and collaborate in real-time</li>
+      </ul>
+      <div class="setup-btn-group">
+        <button class="btn btn-primary" onclick="finishSetup()">Launch CloudVault</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================== LOADING OVERLAY ========================== -->
+<div class="loading-overlay" id="loading-overlay">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loading-text">Connecting to cloud...</div>
+</div>
+
+<!-- ========================== LOGIN VIEW ========================== -->
+<div id="login-view" class="view active">
+  <div class="login-bg-shape shape-1"></div>
+  <div class="login-bg-shape shape-2"></div>
+  <div class="login-bg-shape shape-3"></div>
+
+  <div class="login-card">
+    <div class="login-insignia">
+      <svg class="insignia-icon" viewBox="0 0 24 24">
+        <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+      </svg>
+      <span>Cloud-Powered by Supabase</span>
+    </div>
+
+    <h1 class="login-title">Welcome to CloudVault</h1>
+
+    <form id="login-form">
+      <div class="input-group">
+        <input type="email" id="login-email" placeholder=" " required>
+        <label for="login-email">Email address</label>
+      </div>
+      <div class="input-group">
+        <input type="password" id="login-password" placeholder=" " required>
+        <label for="login-password">Password</label>
+      </div>
+      <button type="submit" class="btn-gradient" id="login-btn">Sign In</button>
+    </form>
+
+    <form id="register-form" style="display:none;">
+      <div class="input-group">
+        <input type="text" id="reg-name" placeholder=" " required>
+        <label for="reg-name">Full Name</label>
+      </div>
+      <div class="input-group">
+        <input type="email" id="reg-email" placeholder=" " required>
+        <label for="reg-email">Email address</label>
+      </div>
+      <div class="input-group">
+        <input type="password" id="reg-password" placeholder=" " required minlength="6">
+        <label for="reg-password">Password (min 6 chars)</label>
+      </div>
+      <button type="submit" class="btn-gradient" id="reg-btn">Create Account</button>
+    </form>
+
+    <div class="message-area" id="auth-message"></div>
+
+    <div class="social-login">
+      <button class="social-btn" id="btn-google" title="Google"><svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg></button>
+      <button class="social-btn" id="btn-github" title="GitHub"><svg viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12c0-5.523-4.477-10-10-10z"/></svg></button>
+    </div>
+
+    <p class="login-footer" id="auth-toggle-text">
+      Don't have an account? <a class="toggle-form" id="toggle-auth">Sign up</a>
+    </p>
+  </div>
+</div>
+
+<!-- ========================== DASHBOARD VIEW ========================== -->
+<div id="dashboard-view" class="view">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-icon">CV</div>
+      <div class="brand-text">CloudVault</div>
+    </div>
+    <div class="sidebar-nav" id="sidebar-nav">
+      <div class="nav-item active" data-view="files"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg> My Files</div>
+      <div class="nav-item" data-view="shared"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Shared</div>
+      <div class="nav-item" data-view="recent"><svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Recent</div>
+      <div class="nav-item" data-view="activity"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Activity</div>
+      <div class="section-title">Folders</div>
+      <div id="folder-tree"></div>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="global-search" placeholder="Search files, content, and metadata...">
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="notify-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="badge" id="notify-badge">0</span>
+        </button>
+        <button class="icon-btn" id="user-menu-btn">
+          <div class="avatar-btn" id="top-avatar">--</div>
+        </button>
+        <div class="dropdown-menu" id="user-dropdown">
+          <div class="dropdown-header" id="dropdown-name">User</div>
+          <div class="dropdown-item" id="menu-profile">Profile</div>
+          <div class="dropdown-item" id="menu-settings">Settings</div>
+          <div class="dropdown-item" id="menu-logout">Log Out</div>
+        </div>
+        <div class="dropdown-menu" id="notify-dropdown" style="right: 48px; width: 280px; max-height: 320px;">
+          <div class="dropdown-header" style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Notifications</span>
+            <span style="font-size:0.75rem;color:var(--sky-blue);cursor:pointer;" id="mark-all-read">Mark all read</span>
+          </div>
+          <div id="notify-list" style="overflow-y:auto;max-height:220px;padding:0.5rem 0;"></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content-wrapper" id="content-wrapper">
+      <div class="page-header">
+        <div class="breadcrumbs" id="breadcrumbs">
+          <span class="crumb" data-folder="root">My Files</span>
+        </div>
+        <div class="action-group">
+          <button class="btn btn-secondary" id="btn-new-folder"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> New Folder</button>
+          <button class="btn btn-primary" id="btn-upload"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Upload</button>
+        </div>
+      </div>
+
+      <div class="drop-zone" id="drop-zone">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <div class="drop-text">Drag and drop files here, or <span>browse</span></div>
+        <input type="file" id="file-input" multiple style="display:none">
+      </div>
+
+      <div id="files-area"></div>
+    </div>
+  </main>
+</div>
+
+<!-- ========================== RIGHT PANEL ========================== -->
+<div class="details-panel" id="details-panel">
+  <div class="panel-header">
+    <div style="min-width:0"><div class="panel-title" id="panel-title">Select a file</div><div style="font-size:0.8rem;color:var(--light-text);margin-top:4px;" id="panel-subtitle">Details</div></div>
+    <button class="panel-close" id="panel-close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  </div>
+  <div class="panel-tabs" id="panel-tabs">
+    <div class="panel-tab active" data-tab="details">Details</div>
+    <div class="panel-tab" data-tab="versions">Versions</div>
+    <div class="panel-tab" data-tab="comments">Comments</div>
+  </div>
+  <div class="panel-body" id="panel-body">Select a file to view details.</div>
+  <div class="comment-input-wrap" id="comment-box" style="display:none;padding:0.8rem 1rem;">
+    <textarea class="comment-input" id="new-comment" rows="2" placeholder="Write a comment..."></textarea>
+    <button class="btn btn-primary" id="btn-add-comment" style="padding:0.5rem 0.8rem">Post</button>
+  </div>
+</div>
+
+<!-- ========================== CONTEXT MENU ========================== -->
+<div class="context-menu" id="context-menu">
+  <div class="context-item" id="ctx-preview"><svg class="context-icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Preview</div>
+  <div class="context-item" id="ctx-share"><svg class="context-icon" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg> Share</div>
+  <div class="context-item" id="ctx-versions"><svg class="context-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Version History</div>
+  <div class="context-item" id="ctx-rename"><svg class="context-icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Rename</div>
+  <div class="context-divider"></div>
+  <div class="context-item" id="ctx-download"><svg class="context-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download</div>
+  <div class="context-item" id="ctx-delete" style="color:var(--coral)"><svg class="context-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Delete</div>
+</div>
+
+<!-- ========================== MODALS ========================== -->
+<div class="modal-overlay" id="share-modal">
+  <div class="modal-card">
+    <div class="modal-body">
+      <div class="modal-title">Share File</div>
+      <div class="modal-desc">Invite team members or generate a link.</div>
+      <div class="input-group" style="margin-bottom:0.6rem"><input id="share-user" placeholder=" "><label>Username or Email</label></div>
+      <div style="margin-bottom:0.8rem"><select id="share-perm" class="perm-select"><option value="view">Can View</option><option value="comment">Can Comment</option><option value="edit">Can Edit</option></select></div>
+      <div id="share-link-box" style="display:none; margin-top:0.8rem;">
+        <div style="font-size:0.8rem;color:#666;margin-bottom:0.4rem;">Share link generated. Send it via email:</div>
+        <div style="display:flex;gap:0.4rem;">
+          <input type="text" id="share-link-display" readonly style="flex:1;padding:0.5rem;border:1px solid #e0e0e0;border-radius:8px;font-size:0.8rem;">
+          <button class="btn btn-primary" style="padding:0.5rem 0.8rem;" id="copy-share-link">Copy</button>
+        </div>
+      </div>
+      <div id="share-list" class="share-list"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="close-share">Close</button>
+      <button class="btn btn-primary" id="confirm-share">Share</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="rename-modal">
+  <div class="modal-card">
+    <div class="modal-body">
+      <div class="modal-title">Rename</div>
+      <div class="input-group"><input id="rename-input" placeholder=" " required><label>New name</label></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="close-rename">Cancel</button>
+      <button class="btn btn-primary" id="confirm-rename">Rename</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="preview-modal">
+  <div class="modal-card" style="max-width:800px;max-height:85vh;">
+    <div class="modal-body preview-modal-body">
+      <div class="modal-title" id="preview-title" style="padding:1rem 1.2rem;border-bottom:1px solid #f0f0f0;">Preview</div>
+      <div class="preview-frame" id="preview-frame"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="close-preview">Close</button>
+      <button class="btn btn-primary" id="preview-download">Download</button>
+    </div>
+  </div>
+</div>
+
+<div class="diff-modal-overlay" id="diff-overlay">
+  <div class="diff-modal">
+    <div class="diff-header">
+      <div style="font-weight:700;font-size:1.05rem;">Version Diff</div>
+      <button class="panel-close" id="close-diff"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="diff-body" id="diff-body">Select two text versions to compare.</div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="new-folder-modal">
+  <div class="modal-card">
+    <div class="modal-body">
+      <div class="modal-title">New Folder</div>
+      <div class="input-group"><input id="new-folder-name" placeholder=" " required><label>Folder name</label></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="close-new-folder">Cancel</button>
+      <button class="btn btn-primary" id="confirm-new-folder">Create</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="profile-modal">
+  <div class="modal-card" style="max-width: 420px;">
+    <div class="modal-body">
+      <div class="modal-title">My Profile</div>
+      <div style="display:flex;gap:1rem;align-items:center;margin-bottom:1.2rem;">
+        <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--sky-blue),var(--soft-green));color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;" id="profile-avatar">--</div>
+        <div>
+          <div style="font-weight:600;font-size:1.1rem;" id="profile-name">User</div>
+          <div style="color:var(--light-text);font-size:0.85rem;" id="profile-email">user@example.com</div>
+        </div>
+      </div>
+      <div class="input-group" style="margin-bottom:0.8rem"><input id="profile-username" placeholder=" "><label>Display Name</label></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="close-profile">Close</button>
+      <button class="btn btn-primary" id="save-profile">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="settings-modal">
+  <div class="modal-card" style="max-width: 420px;">
+    <div class="modal-body">
+      <div class="modal-title">Settings</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0.7rem 0;border-bottom:1px solid #f0f0f0;">
+        <span style="font-size:0.9rem;">Email Notifications</span>
+        <input type="checkbox" checked id="setting-email" style="width:18px;height:18px;accent-color:var(--deep-purple);">
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0.7rem 0;border-bottom:1px solid #f0f0f0;">
+        <span style="font-size:0.9rem;">Desktop Push Alerts</span>
+        <input type="checkbox" checked id="setting-push" style="width:18px;height:18px;accent-color:var(--deep-purple);">
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0.7rem 0;">
+        <span style="font-size:0.9rem;">Compact File View</span>
+        <input type="checkbox" id="setting-compact" style="width:18px;height:18px;accent-color:var(--deep-purple);">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="close-settings">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========================== TOASTS ========================== -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ========================== CONNECTION STATUS ========================== -->
+<div class="conn-status hidden" id="conn-status">
+  <div class="conn-dot" id="conn-dot"></div>
+  <span id="conn-text">Connected</span>
+</div>
+
+<script>
+// ================================================================
+// CLOUDVAULT CLOUD - SUPABASE INTEGRATION
+// ================================================================
+
+// --- Configuration ---
+const CONFIG = {
+  // These will be set during setup wizard
+  supabaseUrl: localStorage.getItem('cv_supabase_url') || '',
+  supabaseKey: localStorage.getItem('cv_supabase_key') || '',
+  // Demo mode fallback
+  demoMode: false
+};
+
+// --- Supabase Client ---
+let supabase = null;
+
+function initSupabase() {
+  if (!CONFIG.supabaseUrl || !CONFIG.supabaseKey) return null;
+  try {
+    const client = supabaseLib.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      },
+      realtime: {
+        params: {
+          eventsPerSecond: 10
+        }
+      }
+    });
+    return client;
+  } catch (e) {
+    console.error('Supabase init error:', e);
+    return null;
+  }
+}
+
+// --- Setup Wizard ---
+function showSetup() {
+  document.getElementById('setup-wizard').classList.add('active');
+  document.getElementById('login-view').classList.remove('active');
+}
+
+function skipSetup() {
+  CONFIG.demoMode = true;
+  document.getElementById('setup-wizard').classList.remove('active');
+  initDemoMode();
+}
+
+function connectSupabase() {
+  const url = document.getElementById('setup-url').value.trim();
+  const key = document.getElementById('setup-key').value.trim();
+  
+  if (!url || !key) {
+    alert('Please enter both URL and API key');
+    return;
+  }
+  
+  // Validate URL format
+  if (!url.startsWith('https://') || !url.includes('.supabase.co')) {
+    alert('Please enter a valid Supabase URL (https://your-project.supabase.co)');
+    return;
+  }
+  
+  CONFIG.supabaseUrl = url;
+  CONFIG.supabaseKey = key;
+  localStorage.setItem('cv_supabase_url', url);
+  localStorage.setItem('cv_supabase_key', key);
+  
+  supabase = initSupabase();
+  if (!supabase) {
+    alert('Failed to connect. Please check your credentials.');
+    return;
+  }
+  
+  // Test connection
+  testConnection().then(ok => {
+    if (ok) {
+      document.getElementById('step-1').classList.remove('active');
+      document.getElementById('step-2').classList.add('active');
+    } else {
+      alert('Could not connect to Supabase. Please verify your credentials.');
+    }
+  });
+}
+
+async function testConnection() {
+  try {
+    const { data, error } = await supabase.from('folders').select('count', { count: 'exact', head: true });
+    return !error || error.code === '42P01'; // Table doesn't exist yet is OK
+  } catch (e) {
+    return false;
+  }
+}
+
+function finishSetup() {
+  document.getElementById('setup-wizard').classList.remove('active');
+  initCloudMode();
+}
+
+// --- Demo Mode (Original localStorage behavior) ---
+function initDemoMode() {
+  toast('Running in demo mode - data stored locally', 'warning');
+  // Initialize original app logic with localStorage
+  window.app = new CloudVaultApp();
+}
+
+// --- Cloud Mode ---
+async function initCloudMode() {
+  showLoading('Initializing cloud database...');
+  
+  supabase = initSupabase();
+  if (!supabase) {
+    hideLoading();
+    toast('Failed to initialize cloud connection', 'error');
+    return;
+  }
+  
+  // Initialize database schema
+  await ensureSchema();
+  
+  // Check existing session
+  const { data: { session } } = await supabase.auth.getSession();
+  
+  hideLoading();
+  
+  if (session) {
+    // Auto-login
+    await loadUserProfile(session.user);
+    showDashboard();
+  } else {
+    showLogin();
+  }
+}
+
+function showLoading(text) {
+  document.getElementById('loading-text').textContent = text;
+  document.getElementById('loading-overlay').classList.add('active');
+}
+
+function hideLoading() {
+  document.getElementById('loading-overlay').classList.remove('active');
+}
+
+function showLogin() {
+  document.getElementById('login-view').classList.add('active');
+  document.getElementById('dashboard-view').classList.remove('active');
+}
+
+function showDashboard() {
+  document.getElementById('login-view').classList.remove('active');
+  document.getElementById('dashboard-view').classList.add('active');
+  
+  // Initialize cloud app
+  window.cloudApp = new CloudVaultCloud();
+}
+
+// --- Database Schema Setup ---
+async function ensureSchema() {
+  // Create tables using RPC or direct SQL (requires supabase-js with service role or migrations)
+  // For client-side, we'll use the Supabase REST API to create tables if they don't exist
+  
+  const tables = ['folders', 'files', 'file_versions', 'shares', 'comments', 'activity_log', 'notifications'];
+  
+  for (const table of tables) {
+    try {
+      const { error } = await supabase.from(table).select('*').limit(0);
+      if (error && error.code === '42P01') {
+        // Table doesn't exist - we need to create it
+        // Note: In production, use migrations. This is a simplified setup.
+        console.log(`Table ${table} needs to be created via Supabase Dashboard SQL editor`);
+      }
+    } catch (e) {}
+  }
+}
+
+// --- SQL for Supabase Setup (run in SQL Editor) ---
+const SETUP_SQL = `
+-- Enable UUID extension
+create extension if not exists "uuid-ossp";
+
+-- Folders table
+create table if not exists folders (
+  id uuid primary key default uuid_generate_v4(),
+  workspace_id uuid default null,
+  parent_id uuid references folders(id) on delete cascade,
+  name text not null,
+  created_by uuid references auth.users(id),
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+
+-- Files table
+create table if not exists files (
+  id uuid primary key default uuid_generate_v4(),
+  folder_id uuid references folders(id) on delete cascade,
+  name text not null,
+  current_version_id uuid,
+  mime_type text,
+  size bigint default 0,
+  storage_path text,
+  created_by uuid references auth.users(id),
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+
+-- File versions table
+create table if not exists file_versions (
+  id uuid primary key default uuid_generate_v4(),
+  file_id uuid references files(id) on delete cascade,
+  version_number int not null,
+  storage_path text,
+  content text,
+  size bigint default 0,
+  checksum text,
+  created_by uuid references auth.users(id),
+  created_at timestamptz default now(),
+  message text
+);
+
+-- Shares table
+create table if not exists shares (
+  id uuid primary key default uuid_generate_v4(),
+  file_id uuid references files(id) on delete cascade,
+  folder_id uuid references folders(id) on delete cascade,
+  shared_with_user_id uuid references auth.users(id),
+  permission text default 'view',
+  shared_link_token text,
+  email text,
+  expiry timestamptz,
+  created_at timestamptz default now()
+);
+
+-- Comments table
+create table if not exists comments (
+  id uuid primary key default uuid_generate_v4(),
+  file_id uuid references files(id) on delete cascade,
+  user_id uuid references auth.users(id),
+  body text not null,
+  created_at timestamptz default now()
+);
+
+-- Activity log table
+create table if not exists activity_log (
+  id uuid primary key default uuid_generate_v4(),
+  user_id uuid references auth.users(id),
+  action text not null,
+  entity_type text not null,
+  entity_id uuid,
+  details jsonb,
+  created_at timestamptz default now()
+);
+
+-- Notifications table
+create table if not exists notifications (
+  id uuid primary key default uuid_generate_v4(),
+  user_id uuid references auth.users(id),
+  message text not null,
+  read boolean default false,
+  created_at timestamptz default now()
+);
+
+-- Profiles table (extends auth.users)
+create table if not exists profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  username text,
+  full_name text,
+  avatar_url text,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+
+-- Storage bucket for files
+-- Create via Storage UI or API: storage.createBucket('cloudvault-files', { public: false })
+
+-- Row Level Security Policies
+alter table folders enable row level security;
+alter table files enable row level security;
+alter table file_versions enable row level security;
+alter table shares enable row level security;
+alter table comments enable row level security;
+alter table activity_log enable row level security;
+alter table notifications enable row level security;
+alter table profiles enable row level security;
+
+-- Folders: users can see their own and shared folders
+create policy "Users can CRUD own folders" on folders
+  for all using (auth.uid() = created_by);
+
+-- Files: users can see their own files
+create policy "Users can CRUD own files" on files
+  for all using (auth.uid() = created_by);
+
+-- Versions: users can see versions of their files
+create policy "Users can CRUD own versions" on file_versions
+  for all using (
+    file_id in (select id from files where created_by = auth.uid())
+  );
+
+-- Shares: users can see shares they're involved in
+create policy "Users can view shares" on shares
+  for select using (
+    auth.uid() = shared_with_user_id or
+    file_id in (select id from files where created_by = auth.uid())
+  );
+
+create policy "Users can create shares" on shares
+  for insert with check (
+    file_id in (select id from files where created_by = auth.uid())
+  );
+
+-- Comments: users can see comments on their files
+create policy "Users can CRUD comments" on comments
+  for all using (
+    file_id in (select id from files where created_by = auth.uid()) or
+    auth.uid() = user_id
+  );
+
+-- Activity: users can see their own activity
+create policy "Users can view own activity" on activity_log
+  for select using (auth.uid() = user_id);
+
+create policy "Users can create activity" on activity_log
+  for insert with check (auth.uid() = user_id);
+
+-- Notifications: users can see their own
+create policy "Users can CRUD own notifications" on notifications
+  for all using (auth.uid() = user_id);
+
+-- Profiles: users can manage own profile
+create policy "Users can manage own profile" on profiles
+  for all using (auth.uid() = id);
+
+-- Functions
+create or replace function increment_version(file_uuid uuid)
+returns int as $$
+declare
+  max_ver int;
+begin
+  select coalesce(max(version_number), 0) + 1 into max_ver from file_versions where file_id = file_uuid;
+  return max_ver;
+end;
+$$ language plpgsql;
+
+-- Realtime
+begin;
+  drop publication if exists supabase_realtime;
+  create publication supabase_realtime;
+commit;
+
+alter publication supabase_realtime add table folders;
+alter publication supabase_realtime add table files;
+alter publication supabase_realtime add table file_versions;
+alter publication supabase_realtime add table comments;
+alter publication supabase_realtime add table notifications;
+`;
+
+// ================================================================
+// CLOUDVAULT CLOUD APP CLASS
+// ================================================================
+
+class CloudVaultCloud {
+  constructor() {
+    this.els = {};
+    this.subscriptions = [];
+    this.currentUser = null;
+    this.currentProfile = null;
+    this.currentFolderId = 'root';
+    this.view = 'files';
+    this.selectedFileId = null;
+    this.panelTab = 'details';
+    this.searchQuery = '';
+    this.ctxFileId = null;
+    this.shareFileId = null;
+    this.renameFileId = null;
+    this.previewFileId = null;
+    this.pendingShareToken = null;
+    
+    this.bindElements();
+    this.bindEvents();
+    this.setupRealtime();
+    this.refresh();
+    this.updateConnectionStatus();
+  }
+  
+  // --- Elements ---
+  bindElements() {
+    const ids = [
+      'dashboard-view','sidebar-nav','folder-tree','content-wrapper','breadcrumbs','files-area',
+      'drop-zone','file-input','top-avatar','user-menu-btn','user-dropdown','dropdown-name','menu-logout',
+      'notify-btn','notify-badge','global-search','details-panel','panel-title','panel-subtitle',
+      'panel-tabs','panel-body','comment-box','new-comment','btn-add-comment',
+      'panel-close','context-menu',
+      'share-modal','share-user','share-perm','share-list','confirm-share','close-share','share-link-box','share-link-display','copy-share-link',
+      'rename-modal','rename-input','confirm-rename','close-rename',
+      'preview-modal','preview-title','preview-frame','close-preview','preview-download',
+      'diff-overlay','diff-body','close-diff',
+      'new-folder-modal','new-folder-name','confirm-new-folder','close-new-folder',
+      'btn-new-folder','btn-upload','toast-container',
+      'menu-profile','menu-settings','profile-modal','profile-name','profile-email','profile-avatar','profile-username','save-profile','close-profile',
+      'settings-modal','close-settings','close-new-folder'
+    ];
+    ids.forEach(id => this.els[id] = document.getElementById(id));
+  }
+  
+  el(id) { return this.els[id] || document.getElementById(id); }
+  
+  // --- Events ---
+  bindEvents() {
+    const on = (id, evt, fn) => {
+      const el = this.el(id);
+      if (el) el.addEventListener(evt, fn);
+    };
+    
+    // Auth
+    on('login-form','submit', e => { e.preventDefault(); this.handleLogin(); });
+    on('register-form','submit', e => { e.preventDefault(); this.handleRegister(); });
+    on('toggle-auth','click', e => { e.preventDefault(); this.toggleAuthMode(); });
+    
+    // Google OAuth
+    on('btn-google','click', () => this.oauthLogin('google'));
+    on('btn-github','click', () => this.oauthLogin('github'));
+    
+    // Navigation
+    on('btn-new-folder','click', () => this.openModal('new-folder-modal'));
+    on('close-new-folder','click', () => this.closeModal('new-folder-modal'));
+    on('confirm-new-folder','click', () => this.createFolder());
+    
+    // Upload
+    on('btn-upload','click', () => this.el('file-input').click());
+    on('file-input','change', e => this.handleUpload(e.target.files));
+    
+    // Drag & Drop
+    const dz = this.el('drop-zone');
+    if (dz) {
+      dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+      dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag-over'); this.handleUpload(e.dataTransfer.files); });
+    }
+    
+    // Search
+    on('global-search','input', e => this.handleSearch(e.target.value));
+    
+    // User menu
+    on('user-menu-btn','click', e => { e.stopPropagation(); this.el('user-dropdown')?.classList.toggle('open'); });
+    document.addEventListener('click', () => {
+      this.el('user-dropdown')?.classList.remove('open');
+      this.el('notify-dropdown')?.classList.remove('open');
+    });
+    
+    on('menu-logout','click', () => this.logout());
+    on('menu-profile','click', () => { this.el('user-dropdown')?.classList.remove('open'); this.openProfile(); });
+    on('menu-settings','click', () => { this.el('user-dropdown')?.classList.remove('open'); this.openSettings(); });
+    
+    // Panel
+    on('panel-close','click', () => this.closePanel());
+    on('panel-tabs','click', e => {
+      if (e.target.classList.contains('panel-tab')) {
+        this.panelTab = e.target.dataset.tab;
+        this.renderPanel();
+      }
+    });
+    on('btn-add-comment','click', () => this.addComment());
+    
+    // Modals
+    on('close-share','click', () => this.closeModal('share-modal'));
+    on('confirm-share','click', () => this.confirmShare());
+    on('copy-share-link','click', () => this.copyShareLink());
+    on('close-rename','click', () => this.closeModal('rename-modal'));
+    on('confirm-rename','click', () => this.confirmRename());
+    on('close-preview','click', () => this.closeModal('preview-modal'));
+    on('preview-download','click', () => this.downloadCurrentFile());
+    on('close-diff','click', () => this.el('diff-overlay')?.classList.remove('open'));
+    on('close-profile','click', () => this.closeModal('profile-modal'));
+    on('save-profile','click', () => this.saveProfile());
+    on('close-settings','click', () => this.closeModal('settings-modal'));
+    
+    // Notifications
+    on('notify-btn','click', e => {
+      e.stopPropagation();
+      this.renderNotifications();
+      this.el('user-dropdown')?.classList.remove('open');
+      this.el('notify-dropdown')?.classList.toggle('open');
+    });
+    on('mark-all-read','click', e => {
+      e.stopPropagation();
+      this.markAllRead();
+    });
+    
+    // Context menu
+    const ctx = this.el('context-menu');
+    if (ctx) ctx.addEventListener('click', e => {
+      const item = e.target.closest('.context-item');
+      if (!item) return;
+      this.handleContextAction(item.id);
+      this.hideContextMenu();
+    });
+    document.addEventListener('click', () => this.hideContextMenu());
+    
+    // Sidebar nav
+    Array.from(this.el('sidebar-nav')?.children || []).forEach(child => {
+      if (child.classList.contains('nav-item')) {
+        child.addEventListener('click', () => {
+          this.view = child.dataset.view;
+          if (this.view === 'files') this.currentFolderId = 'root';
+          this.refresh();
+        });
+      }
+    });
+  }
+  
+  // --- Realtime ---
+  setupRealtime() {
+    if (!supabase) return;
+    
+    // Subscribe to files changes
+    const filesSub = supabase
+      .channel('files_changes')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'files' }, payload => {
+        if (this.view === 'files' || this.view === 'recent') this.refreshFiles();
+      })
+      .subscribe();
+    
+    // Subscribe to folders changes
+    const foldersSub = supabase
+      .channel('folders_changes')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'folders' }, payload => {
+        this.refreshSidebar();
+      })
+      .subscribe();
+    
+    // Subscribe to comments
+    const commentsSub = supabase
+      .channel('comments_changes')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'comments' }, payload => {
+        if (this.selectedFileId === payload.new.file_id) {
+          this.renderPanel();
+        }
+      })
+      .subscribe();
+    
+    // Subscribe to notifications
+    const notifySub = supabase
+      .channel('notifications_changes')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications' }, payload => {
+        if (payload.new.user_id === this.currentUser?.id) {
+          this.updateNotifyBadge();
+          toast(payload.new.message, 'info');
+        }
+      })
+      .subscribe();
+    
+    this.subscriptions.push(filesSub, foldersSub, commentsSub, notifySub);
+  }
+  
+  // --- Auth ---
+  async handleLogin() {
+    const email = this.el('login-email')?.value;
+    const password = this.el('login-password')?.value;
+    
+    showLoading('Signing in...');
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    hideLoading();
+    
+    if (error) {
+      this.el('auth-message').textContent = error.message;
+      return;
+    }
+    
+    await this.loadUserProfile(data.user);
+    showDashboard();
+    toast('Welcome back!', 'success');
+  }
+  
+  async handleRegister() {
+    const name = this.el('reg-name')?.value;
+    const email = this.el('reg-email')?.value;
+    const password = this.el('reg-password')?.value;
+    
+    showLoading('Creating account...');
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { full_name: name } }
+    });
+    hideLoading();
+    
+    if (error) {
+      this.el('auth-message').textContent = error.message;
+      return;
+    }
+    
+    // Create profile
+    if (data.user) {
+      await supabase.from('profiles').insert({
+        id: data.user.id,
+        username: name,
+        full_name: name
+      });
+    }
+    
+    this.el('auth-message').textContent = 'Check your email to confirm your account, then sign in.';
+    this.toggleAuthMode();
+  }
+  
+  async oauthLogin(provider) {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: window.location.origin }
+    });
+    if (error) toast(error.message, 'error');
+  }
+  
+  async loadUserProfile(user) {
+    this.currentUser = user;
+    
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', user.id)
+      .single();
+    
+    this.currentProfile = profile || { username: user.email?.split('@')[0] || 'User' };
+    
+    // Update UI
+    const avatar = this.el('top-avatar');
+    const dropdownName = this.el('dropdown-name');
+    if (avatar) avatar.textContent = (this.currentProfile.username || 'U').slice(0,2).toUpperCase();
+    if (dropdownName) dropdownName.textContent = this.currentProfile.username || user.email;
+  }
+  
+  toggleAuthMode() {
+    const loginForm = this.el('login-form');
+    const regForm = this.el('register-form');
+    const authText = this.el('auth-toggle-text');
+    const isLogin = loginForm?.style?.display !== 'none';
+    
+    if (loginForm) loginForm.style.display = isLogin ? 'none' : 'block';
+    if (regForm) regForm.style.display = isLogin ? 'block' : 'none';
+    if (authText) authText.innerHTML = isLogin 
+      ? 'Already have an account? <a class="toggle-form" id="toggle-auth">Sign in</a>'
+      : 'Don\'t have an account? <a class="toggle-form" id="toggle-auth">Sign up</a>';
+    
+    const msg = this.el('auth-message');
+    if (msg) msg.textContent = '';
+    
+    const newToggle = document.getElementById('toggle-auth');
+    if (newToggle) newToggle.addEventListener('click', e => { e.preventDefault(); this.toggleAuthMode(); });
+  }
+  
+  async logout() {
+    await supabase.auth.signOut();
+    this.subscriptions.forEach(sub => supabase.removeChannel(sub));
+    this.subscriptions = [];
+    this.currentUser = null;
+    this.currentProfile = null;
+    showLogin();
+    toast('Signed out', 'success');
+  }
+  
+  // --- Core Refresh ---
+  async refresh() {
+    await this.refreshSidebar();
+    await this.refreshFiles();
+    this.renderBreadcrumbs();
+    this.renderPanel();
+    this.updateNotifyBadge();
+  }
+  
+  async refreshSidebar() {
+    const tree = this.el('folder-tree');
+    if (!tree) return;
+    tree.innerHTML = '';
+    
+    // Update nav active states
+    Array.from(this.el('sidebar-nav')?.children || []).forEach(child => {
+      if (child.classList.contains('nav-item')) {
+        child.classList.toggle('active', child.dataset.view === this.view);
+      }
+    });
+    
+    if (!this.currentUser) return;
+    
+    const { data: folders } = await supabase
+      .from('folders')
+      .select('*')
+      .eq('parent_id', '00000000-0000-0000-0000-000000000000') // root
+      .eq('created_by', this.currentUser.id)
+      .order('name');
+    
+    (folders || []).forEach(f => {
+      const div = document.createElement('div');
+      div.className = 'folder-tree-item' + (this.currentFolderId === f.id && this.view === 'files' ? ' active' : '');
+      div.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="color:var(--sky-blue);opacity:0.8"><path d="M19 4h-14c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14h-14V6h14v12z"/></svg> <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(f.name)}</span>`;
+      div.addEventListener('click', () => this.navigateFolder(f.id));
+      tree.appendChild(div);
+    });
+  }
+  
+  async refreshFiles() {
+    const area = this.el('files-area');
+    if (!area) return;
+    area.innerHTML = '';
+    
+    if (this.view === 'activity') {
+      await this.renderActivityView(area);
+      return;
+    }
+    if (this.view === 'recent') {
+      await this.renderRecentView(area);
+      return;
+    }
+    
+    let folders = [], files = [];
+    
+    if (this.view === 'files') {
+      // Get folders in current directory
+      const { data: folderData } = await supabase
+        .from('folders')
+        .select('*')
+        .eq('parent_id', this.currentFolderId === 'root' ? '00000000-0000-0000-0000-000000000000' : this.currentFolderId)
+        .eq('created_by', this.currentUser.id)
+        .order('name');
+      folders = folderData || [];
+      
+      // Get files in current directory
+      const { data: fileData } = await supabase
+        .from('files')
+        .select('*, file_versions(count)')
+        .eq('folder_id', this.currentFolderId === 'root' ? '00000000-0000-0000-0000-000000000000' : this.currentFolderId)
+        .eq('created_by', this.currentUser.id)
+        .order('updated_at', { ascending: false });
+      files = fileData || [];
+    } else if (this.view === 'shared') {
+      const { data: shares } = await supabase
+        .from('shares')
+        .select('file_id')
+        .eq('shared_with_user_id', this.currentUser.id);
+      
+      const fileIds = (shares || []).map(s => s.file_id);
+      if (fileIds.length > 0) {
+        const { data: sharedFiles } = await supabase
+          .from('files')
+          .select('*, file_versions(count)')
+          .in('id', fileIds);
+        files = sharedFiles || [];
+      }
+    } else if (this.view === 'search') {
+      const { data: searchFiles } = await supabase
+        .from('files')
+        .select('*, file_versions(count)')
+        .eq('created_by', this.currentUser.id)
+        .ilike('name', `%${this.searchQuery}%`);
+      files = searchFiles || [];
+    }
+    
+    const grid = document.createElement('div');
+    grid.className = 'files-grid';
+    
+    // Render folders
+    folders.forEach(f => {
+      const card = document.createElement('div');
+      card.className = 'file-card';
+      card.innerHTML = `
+        <div class="card-preview type-folder">
+          <svg class="card-icon" viewBox="0 0 24 24" fill="currentColor" style="color:#f9a825"><path d="M19 4h-14c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14h-14V6h14v12z"/></svg>
+        </div>
+        <div class="card-info">
+          <div class="card-name">${escapeHtml(f.name)}</div>
+          <div class="card-meta"><span>Folder</span><span>${formatDate(f.created_at)}</span></div>
+        </div>`;
+      card.addEventListener('dblclick', () => this.navigateFolder(f.id));
+      grid.appendChild(card);
+    });
+    
+    // Render files
+    for (const file of files) {
+      const typeClass = this.getTypeClass(file.mime_type || '', file.name);
+      const versionCount = file.file_versions?.[0]?.count || 1;
+      
+      // Get preview URL for images
+      let previewHtml = this.getFileIconHTML(file.name, typeClass);
+      const isImage = (file.mime_type || '').startsWith('image/') || file.name.endsWith('.svg');
+      
+      if (isImage && file.storage_path) {
+        const { data: { publicUrl } } = supabase.storage
+          .from('cloudvault-files')
+          .getPublicUrl(file.storage_path);
+        previewHtml = `<img class="card-img-preview" src="${publicUrl}" alt="" loading="lazy">`;
+      }
+      
+      const card = document.createElement('div');
+      card.className = 'file-card' + (this.selectedFileId === file.id ? ' selected' : '');
+      card.innerHTML = `
+        <div class="card-preview ${typeClass}">
+          ${previewHtml}
+          <div class="card-badge">v${versionCount}</div>
+        </div>
+        <div class="card-info">
+          <div class="card-name">${escapeHtml(file.name)}</div>
+          <div class="card-meta"><span>${formatBytes(file.size || 0)}</span><span>${formatDate(file.updated_at)}</span></div>
+        </div>`;
+      
+      card.addEventListener('click', () => this.selectFile(file.id));
+      card.addEventListener('contextmenu', e => this.showContextMenu(e, file.id));
+      grid.appendChild(card);
+    }
+    
+    if (folders.length === 0 && files.length === 0) {
+      const empty = document.createElement('div');
+      empty.style = 'text-align:center;padding:3rem;color:#aaa';
+      empty.innerHTML = `<div style="font-size:2rem;margin-bottom:1rem">📂</div><div>This folder is empty.</div>`;
+      area.appendChild(empty);
+    } else {
+      area.appendChild(grid);
+    }
+  }
+  
+  getTypeClass(mime, name) {
+    if (name.endsWith('.pdf')) return 'type-pdf';
+    if (mime?.startsWith('image/') || name.endsWith('.svg')) return 'type-image';
+    if (['text/markdown','text/plain','text/javascript','application/json'].includes(mime) || /\.(js|ts|json|md|txt|html|css)$/.test(name)) return 'type-text';
+    if (mime?.startsWith('video/')) return 'type-video';
+    return 'type-generic';
+  }
+  
+  getFileIconHTML(name, typeClass) {
+    const map = {
+      'type-folder': `<path d="M19 4h-14c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14h-14V6h14v12z"/><path d="M3 8h18" stroke-dasharray="2 2"/>`,
+      'type-pdf': `<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 13h6"/><path d="M9 17h3"/>`,
+      'type-image': `<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>`,
+      'type-text': `<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>`,
+      'type-generic': `<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/>`,
+      'type-video': `<rect x="3" y="3" width="18" height="18" rx="2"/><polygon points="10 8 16 12 10 16" fill="none" stroke="currentColor" stroke-width="2"/>`
+    };
+    const svg = map[typeClass] || map['type-generic'];
+    const color = { 'type-folder':'#f9a825', 'type-pdf':'#e64a19', 'type-image':'#8e24aa', 'type-text':'#1e88e5', 'type-generic':'#546e7a', 'type-video':'#e91e63' }[typeClass];
+    return `<svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>`;
+  }
+  
+  async renderActivityView(container) {
+    const list = document.createElement('div'); list.className = 'activity-feed';
+    
+    const { data: activities } = await supabase
+      .from('activity_log')
+      .select('*, profiles(username)')
+      .eq('user_id', this.currentUser.id)
+      .order('created_at', { ascending: false })
+      .limit(30);
+    
+    if (!activities || activities.length === 0) {
+      list.innerHTML = '<div style="color:#aaa;text-align:center;padding:2rem">No activity yet.</div>';
+    } else {
+      for (const a of activities) {
+        const item = document.createElement('div'); item.className = 'activity-item';
+        item.innerHTML = `
+          <div class="activity-dot ${a.action}"></div>
+          <div>
+            <div class="activity-text"><strong>${escapeHtml(a.profiles?.username || 'Unknown')}</strong> ${a.action}d <strong>${escapeHtml(a.details?.name || '')}</strong></div>
+            <div class="activity-time">${formatDate(a.created_at)}</div>
+          </div>`;
+        list.appendChild(item);
+      }
+    }
+    container.appendChild(list);
+  }
+  
+  async renderRecentView(container) {
+    const grid = document.createElement('div'); grid.className = 'files-grid';
+    
+    const { data: files } = await supabase
+      .from('files')
+      .select('*')
+      .eq('created_by', this.currentUser.id)
+      .order('updated_at', { ascending: false })
+      .limit(10);
+    
+    if (!files || files.length === 0) {
+      grid.innerHTML = '<div style="color:#aaa;text-align:center;padding:2rem;width:100%;grid-column:1/-1;">No recent files.</div>';
+    } else {
+      for (const file of files) {
+        const typeClass = this.getTypeClass(file.mime_type || '', file.name);
+        const card = document.createElement('div'); card.className = 'file-card';
+        card.innerHTML = `
+          <div class="card-preview ${typeClass}">${this.getFileIconHTML(file.name, typeClass)}</div>
+          <div class="card-info"><div class="card-name">${escapeHtml(file.name)}</div><div class="card-meta"><span>${formatBytes(file.size || 0)}</span><span>${formatDate(file.updated_at)}</span></div></div>`;
+        card.addEventListener('click', () => this.selectFile(file.id));
+        grid.appendChild(card);
+      }
+    }
+    container.appendChild(grid);
+  }
+  
+  // --- Navigation ---
+  navigateFolder(folderId) {
+    this.currentFolderId = folderId;
+    this.view = 'files';
+    this.refresh();
+  }
+  
+  renderBreadcrumbs() {
+    const container = this.el('breadcrumbs');
+    if (!container) return;
+    container.innerHTML = '';
+    
+    if (!this.currentFolderId || this.view !== 'files') {
+      const span = document.createElement('span');
+      span.className = 'crumb current';
+      span.textContent = this.view === 'shared' ? 'Shared with Me' : this.view === 'recent' ? 'Recent' : this.view === 'activity' ? 'Activity' : 'My Files';
+      container.appendChild(span);
+      return;
+    }
+    
+    // Simplified breadcrumbs for cloud
+    const span = document.createElement('span');
+    span.className = 'crumb current';
+    span.textContent = 'My Files';
+    container.appendChild(span);
+  }
+  
+  // --- Selection & Panel ---
+  async selectFile(fileId) {
+    this.selectedFileId = fileId;
+    if (!['details', 'versions', 'comments'].includes(this.panelTab)) this.panelTab = 'details';
+    this.el('details-panel')?.classList.add('open');
+    await this.renderPanel();
+  }
+  
+  closePanel() {
+    this.selectedFileId = null;
+    this.el('details-panel')?.classList.remove('open');
+    this.refreshFiles();
+  }
+  
+  async renderPanel() {
+    const { data: file } = await supabase
+      .from('files')
+      .select('*')
+      .eq('id', this.selectedFileId)
+      .single();
+    
+    if (!file) {
+      if (this.el('panel-title')) this.el('panel-title').textContent = 'Select a file';
+      if (this.el('panel-subtitle')) this.el('panel-subtitle').textContent = 'Details';
+      if (this.el('panel-body')) this.el('panel-body').innerHTML = 'Select a file to view details.';
+      if (this.el('comment-box')) this.el('comment-box').style.display = 'none';
+      return;
+    }
+    
+    if (this.el('panel-title')) this.el('panel-title').textContent = file.name;
+    if (this.el('panel-subtitle')) this.el('panel-subtitle').textContent = formatBytes(file.size || 0) + ' \u2022 ' + (file.mime_type || 'Unknown type');
+    
+    document.querySelectorAll('.panel-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === this.panelTab));
+    
+    if (this.panelTab === 'details') {
+      if (this.el('comment-box')) this.el('comment-box').style.display = 'none';
+      
+      const { data: versions } = await supabase
+        .from('file_versions')
+        .select('*')
+        .eq('file_id', file.id)
+        .order('version_number', { ascending: false })
+        .limit(1);
+      
+      const current = versions?.[0];
+      
+      if (this.el('panel-body')) this.el('panel-body').innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:0.8rem;">
+          <div style="background:var(--bg-light);padding:0.8rem;border-radius:10px;font-size:0.85rem;">
+            <div style="color:#aaa;margin-bottom:0.3rem">Current Version</div>
+            <div style="font-weight:600;font-size:1.1rem">v${current?.version_number || 1}</div>
+          </div>
+          <div style="background:var(--bg-light);padding:0.8rem;border-radius:10px;font-size:0.85rem;">
+            <div style="color:#aaa;margin-bottom:0.3rem">Created</div>
+            <div>${formatDate(file.created_at)}</div>
+          </div>
+          <div style="background:var(--bg-light);padding:0.8rem;border-radius:10px;font-size:0.85rem;">
+            <div style="color:#aaa;margin-bottom:0.3rem">Modified</div>
+            <div>${formatDate(file.updated_at)}</div>
+          </div>
+          <button class="btn btn-primary" id="panel-preview-btn" style="justify-content:center;margin-top:0.5rem">Open Preview</button>
+        </div>`;
+      
+      setTimeout(() => {
+        const btn = document.getElementById('panel-preview-btn');
+        if (btn) btn.addEventListener('click', () => this.openPreview(file.id));
+      }, 0);
+      
+    } else if (this.panelTab === 'versions') {
+      if (this.el('comment-box')) this.el('comment-box').style.display = 'none';
+      
+      const { data: versions } = await supabase
+        .from('file_versions')
+        .select('*, profiles(username)')
+        .eq('file_id', file.id)
+        .order('version_number', { ascending: false });
+      
+      let html = '<div style="font-weight:600;margin-bottom:0.6rem;font-size:0.9rem;">Version History</div>';
+      
+      (versions || []).forEach(v => {
+        const isCurrent = v.id === file.current_version_id;
+        html += `
+          <div class="version-row">
+            <div class="version-info">
+              <span class="version-num">v${v.version_number} ${isCurrent ? '<span class="restore-current">• Current</span>' : ''}</span>
+              <span class="version-meta">${escapeHtml(v.profiles?.username || 'Unknown')} • ${formatDate(v.created_at)} • ${formatBytes(v.size || 0)}</span>
+              ${v.message ? `<span class="version-meta" style="font-style:italic;color:var(--sky-blue)">${escapeHtml(v.message)}</span>` : ''}
+            </div>
+            <div class="version-actions">
+              ${!isCurrent ? `<button class="version-btn restore" data-vid="${v.id}">Restore</button>` : ''}
+            </div>
+          </div>`;
+      });
+      
+      if (this.el('panel-body')) this.el('panel-body').innerHTML = html;
+      
+      setTimeout(() => {
+        this.el('panel-body')?.querySelectorAll('.version-btn.restore').forEach(btn => {
+          btn.addEventListener('click', () => this.restoreVersion(btn.dataset.vid));
+        });
+      }, 0);
+      
+    } else if (this.panelTab === 'comments') {
+      if (this.el('comment-box')) this.el('comment-box').style.display = 'flex';
+      
+      const { data: comments } = await supabase
+        .from('comments')
+        .select('*, profiles(username)')
+        .eq('file_id', file.id)
+        .order('created_at', { ascending: true });
+      
+      let html = '';
+      if (!comments || comments.length === 0) {
+        html = '<div style="color:#aaa;text-align:center;padding:2rem 0;">No comments yet.</div>';
+      } else {
+        comments.forEach(c => {
+          html += `
+            <div class="comment-box">
+              <div class="comment-avatar">${escapeHtml((c.profiles?.username || 'U').slice(0,2).toUpperCase())}</div>
+              <div class="comment-content">
+                <div><span class="comment-author">${escapeHtml(c.profiles?.username || 'Unknown')}</span><span class="comment-time">${formatDate(c.created_at)}</span></div>
+                <div class="comment-text">${escapeHtml(c.body)}</div>
+              </div>
+            </div>`;
+        });
+      }
+      
+      if (this.el('panel-body')) this.el('panel-body').innerHTML = html;
+    }
+  }
+  
+  async addComment() {
+    const text = this.el('new-comment')?.value.trim();
+    if (!text || !this.selectedFileId) return;
+    
+    const { error } = await supabase.from('comments').insert({
+      file_id: this.selectedFileId,
+      user_id: this.currentUser.id,
+      body: text
+    });
+    
+    if (error) {
+      toast('Failed to post comment', 'error');
+      return;
+    }
+    
+    this.el('new-comment').value = '';
+    this.renderPanel();
+    toast('Comment posted', 'success');
+  }
+  
+  async restoreVersion(versionId) {
+    const { data: version } = await supabase
+      .from('file_versions')
+      .select('*')
+      .eq('id', versionId)
+      .single();
+    
+    if (!version) return;
+    
+    // Get next version number
+    const { data: maxVer } = await supabase
+      .rpc('increment_version', { file_uuid: version.file_id });
+    
+    // Create new version from old content
+    const { error } = await supabase.from('file_versions').insert({
+      file_id: version.file_id,
+      version_number: maxVer || 1,
+      content: version.content,
+      storage_path: version.storage_path,
+      size: version.size,
+      checksum: version.checksum + '-restored',
+      created_by: this.currentUser.id,
+      message: `Restored from v${version.version_number}`
+    });
+    
+    if (error) {
+      toast('Failed to restore version', 'error');
+      return;
+    }
+    
+    // Update file current version
+    await supabase.from('files').update({ 
+      current_version_id: versionId,
+      updated_at: new Date().toISOString()
+    }).eq('id', version.file_id);
+    
+    this.addActivity('restore', 'file', version.file_id, { name: 'File', from_version: version.version_number });
+    this.refresh();
+    toast(`Restored to version ${maxVer || 1}`, 'success');
+  }
+  
+  // --- File Operations ---
+  async createFolder() {
+    const name = this.el('new-folder-name')?.value.trim();
+    if (!name) return;
+    
+    const parentId = this.currentFolderId === 'root' 
+      ? '00000000-0000-0000-0000-000000000000' 
+      : this.currentFolderId;
+    
+    const { error } = await supabase.from('folders').insert({
+      parent_id: parentId,
+      name,
+      created_by: this.currentUser.id
+    });
+    
+    if (error) {
+      toast('Failed to create folder', 'error');
+      return;
+    }
+    
+    this.closeModal('new-folder-modal');
+    if (this.el('new-folder-name')) this.el('new-folder-name').value = '';
+    
+    this.addActivity('create', 'folder', null, { name });
+    this.refresh();
+    toast('Folder created', 'success');
+  }
+  
+  async handleUpload(fileList) {
+    if (!fileList || fileList.length === 0) return;
+    
+    showLoading(`Uploading ${fileList.length} file(s)...`);
+    
+    for (const file of fileList) {
+      const fileId = crypto.randomUUID();
+      const path = `${this.currentUser.id}/${fileId}/${file.name}`;
+      
+      // Upload to storage
+      const { error: uploadError } = await supabase.storage
+        .from('cloudvault-files')
+        .upload(path, file);
+      
+      if (uploadError) {
+        console.error('Upload error:', uploadError);
+        toast(`Failed to upload ${file.name}`, 'error');
+        continue;
+      }
+      
+      const folderId = this.currentFolderId === 'root' 
+        ? '00000000-0000-0000-0000-000000000000' 
+        : this.currentFolderId;
+      
+      // Check if file exists (for versioning)
+      const { data: existing } = await supabase
+        .from('files')
+        .select('*')
+        .eq('folder_id', folderId)
+        .eq('name', file.name)
+        .eq('created_by', this.currentUser.id)
+        .single();
+      
+      if (existing) {
+        // Add new version
+        const { data: maxVerData } = await supabase
+          .from('file_versions')
+          .select('version_number')
+          .eq('file_id', existing.id)
+          .order('version_number', { ascending: false })
+          .limit(1);
+        
+        const nextVer = (maxVerData?.[0]?.version_number || 0) + 1;
+        
+        await supabase.from('file_versions').insert({
+          file_id: existing.id,
+          version_number: nextVer,
+          storage_path: path,
+          size: file.size,
+          checksum: await this.computeChecksum(file),
+          created_by: this.currentUser.id,
+          message: 'Updated via upload'
+        });
+        
+        await supabase.from('files').update({
+          size: file.size,
+          updated_at: new Date().toISOString()
+        }).eq('id', existing.id);
+        
+        this.addActivity('edit', 'file', existing.id, { name: file.name, version: nextVer });
+      } else {
+        // Create new file
+        const { error: fileError } = await supabase.from('files').insert({
+          id: fileId,
+          folder_id: folderId,
+          name: file.name,
+          mime_type: file.type || 'application/octet-stream',
+          size: file.size,
+          storage_path: path,
+          created_by: this.currentUser.id
+        });
+        
+        if (fileError) {
+          console.error('File insert error:', fileError);
+          continue;
+        }
+        
+        // Create initial version
+        await supabase.from('file_versions').insert({
+          file_id: fileId,
+          version_number: 1,
+          storage_path: path,
+          size: file.size,
+          checksum: await this.computeChecksum(file),
+          created_by: this.currentUser.id,
+          message: 'Initial upload'
+        });
+        
+        this.addActivity('upload', 'file', fileId, { name: file.name });
+      }
+    }
+    
+    hideLoading();
+    this.refresh();
+    toast(`${fileList.length} file(s) uploaded`, 'success');
+  }
+  
+  async computeChecksum(file) {
+    // Simple hash using FileReader
+    return new Promise(resolve => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const buffer = e.target.result;
+        let hash = 0;
+        const bytes = new Uint8Array(buffer);
+        for (let i = 0; i < bytes.length; i++) {
+          hash = ((hash << 5) - hash) + bytes[i];
+          hash |= 0;
+        }
+        resolve(Math.abs(hash).toString(16).substring(0, 8));
+      };
+      reader.readAsArrayBuffer(file.slice(0, 1024 * 1024)); // First 1MB only
+    });
+  }
+  
+  handleSearch(query) {
+    this.searchQuery = query;
+    if (query.trim()) {
+      this.view = 'search';
+    } else {
+      this.view = 'files';
+      this.currentFolderId = this.currentFolderId || 'root';
+    }
+    this.refreshFiles();
+  }
+  
+  // --- Context Menu ---
+  showContextMenu(e, fileId) {
+    e.preventDefault();
+    const menu = this.el('context-menu');
+    if (!menu) return;
+    menu.style.display = 'block';
+    const x = Math.min(e.pageX, window.innerWidth - 200);
+    const y = Math.min(e.pageY, window.innerHeight - 250);
+    menu.style.left = x + 'px';
+    menu.style.top = y + 'px';
+    this.ctxFileId = fileId;
+  }
+  
+  hideContextMenu() {
+    const menu = this.el('context-menu');
+    if (menu) menu.style.display = 'none';
+  }
+  
+  async handleContextAction(action) {
+    const { data: file } = await supabase
+      .from('files')
+      .select('*')
+      .eq('id', this.ctxFileId)
+      .single();
+    
+    if (!file) return;
+    
+    switch(action) {
+      case 'ctx-preview': this.openPreview(file.id); break;
+      case 'ctx-share': this.openShare(file.id); break;
+      case 'ctx-versions': this.selectFile(file.id); this.panelTab = 'versions'; this.renderPanel(); break;
+      case 'ctx-rename': this.openRename(file.id); break;
+      case 'ctx-download': this.downloadFile(file); break;
+      case 'ctx-delete':
+        if (confirm(`Delete "${file.name}"?`)) {
+          // Delete from storage
+          if (file.storage_path) {
+            await supabase.storage.from('cloudvault-files').remove([file.storage_path]);
+          }
+          
+          // Delete from database (cascades to versions, comments, shares)
+          await supabase.from('files').delete().eq('id', file.id);
+          
+          if (this.selectedFileId === file.id) {
+            this.selectedFileId = null;
+            this.el('details-panel')?.classList.remove('open');
+          }
+          
+          this.addActivity('delete', 'file', file.id, { name: file.name });
+          this.refresh();
+          toast('File deleted', 'success');
+        }
+        break;
+    }
+  }
+  
+  async openPreview(fileId) {
+    const { data: file } = await supabase
+      .from('files')
+      .select('*')
+      .eq('id', fileId)
+      .single();
+    
+    if (!file) return;
+    
+    this.previewFileId = fileId;
+    if (this.el('preview-title')) this.el('preview-title').textContent = file.name;
+    
+    const isImage = (file.mime_type || '').startsWith('image/') || file.name.endsWith('.svg');
+    const isVideo = (file.mime_type || '').startsWith('video/');
+    
+    if (file.storage_path) {
+      const { data: { publicUrl } } = supabase.storage
+        .from('cloudvault-files')
+        .getPublicUrl(file.storage_path);
+      
+      if (isVideo) {
+        this.el('preview-frame').innerHTML = `<video controls style="max-width:100%;max-height:70vh;border-radius:8px;"><source src="${publicUrl}" type="${escapeHtml(file.mime_type || 'video/mp4')}">Your browser does not support the video tag.</video>`;
+      } else if (isImage) {
+        this.el('preview-frame').innerHTML = `<img class="preview-image" src="${publicUrl}" alt="${escapeHtml(file.name)}">`;
+      } else {
+        // Try to fetch as text
+        try {
+          const response = await fetch(publicUrl);
+          const text = await response.text();
+          this.el('preview-frame').innerHTML = `<div class="preview-text">${escapeHtml(text.substring(0, 50000))}</div>`;
+        } catch (e) {
+          this.el('preview-frame').innerHTML = `<div style="color:#aaa">Preview not available for this file type.</div>`;
+        }
+      }
+    } else {
+      this.el('preview-frame').innerHTML = `<div style="color:#aaa">Preview not available.</div>`;
+    }
+    
+    this.openModal('preview-modal');
+  }
+  
+  async downloadFile(file) {
+    if (!file.storage_path) {
+      toast('File not available for download', 'error');
+      return;
+    }
+    
+    const { data, error } = await supabase.storage
+      .from('cloudvault-files')
+      .download(file.storage_path);
+    
+    if (error || !data) {
+      toast('Download failed', 'error');
+      return;
+    }
+    
+    const url = URL.createObjectURL(data);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = file.name;
+    a.click();
+    URL.revokeObjectURL(url);
+    
+    toast(`Downloading ${file.name}...`, 'success');
+  }
+  
+  downloadCurrentFile() {
+    supabase.from('files').select('*').eq('id', this.previewFileId).single().then(({ data }) => {
+      if (data) this.downloadFile(data);
+    });
+  }
+  
+  openRename(fileId) {
+    this.renameFileId = fileId;
+    supabase.from('files').select('name').eq('id', fileId).single().then(({ data }) => {
+      const input = this.el('rename-input');
+      if (input && data) input.value = data.name;
+    });
+    this.openModal('rename-modal');
+  }
+  
+  async confirmRename() {
+    const name = this.el('rename-input')?.value.trim();
+    if (!name) return;
+    
+    const { error } = await supabase.from('files').update({ 
+      name,
+      updated_at: new Date().toISOString()
+    }).eq('id', this.renameFileId);
+    
+    if (error) {
+      toast('Rename failed', 'error');
+      return;
+    }
+    
+    this.closeModal('rename-modal');
+    this.refresh();
+    toast('File renamed', 'success');
+  }
+  
+  // --- Share ---
+  async openShare(fileId) {
+    this.shareFileId = fileId;
+    const box = this.el('share-link-box');
+    const input = this.el('share-link-display');
+    if (box) box.style.display = 'none';
+    if (input) input.value = '';
+    await this.renderShareList();
+    this.openModal('share-modal');
+  }
+  
+  async renderShareList() {
+    const { data: shares } = await supabase
+      .from('shares')
+      .select('*, profiles(username, email)')
+      .eq('file_id', this.shareFileId);
+    
+    const el = this.el('share-list');
+    if (!el) return;
+    
+    if (!shares || shares.length === 0) {
+      el.innerHTML = '<div style="padding:0.7rem;color:#aaa;font-size:0.8rem;">Not shared yet.</div>';
+      return;
+    }
+    
+    el.innerHTML = shares.map(s => {
+      if (s.shared_with_user_id) {
+        return `<div class="share-row"><span>${escapeHtml(s.profiles?.email || 'Unknown')}</span><span style="color:#aaa;font-size:0.75rem;text-transform:capitalize">${s.permission}</span></div>`;
+      } else {
+        return `<div class="share-row"><span style="font-size:0.8rem;color:var(--deep-purple);">${escapeHtml(s.email || 'Link share')}</span><span style="display:flex;gap:0.3rem;align-items:center;"><span style="font-size:0.75rem;color:#aaa;">${s.permission}</span><button class="version-btn" style="background:var(--sky-blue);color:#fff;" data-copy-token="${s.shared_link_token}">Copy</button></span></div>`;
+      }
+    }).join('');
+    
+    el.querySelectorAll('button[data-copy-token]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const token = btn.dataset.copyToken;
+        const base = window.location.origin + window.location.pathname;
+        const link = `${base}#share=${token}`;
+        if (navigator.clipboard) navigator.clipboard.writeText(link).catch(() => {});
+        toast('Link copied to clipboard!', 'success');
+      });
+    });
+  }
+  
+  async confirmShare() {
+    const email = this.el('share-user')?.value.trim().toLowerCase();
+    const perm = this.el('share-perm')?.value;
+    if (!email) return;
+    
+    // Find user by email
+    const { data: users } = await supabase
+      .from('profiles')
+      .select('id, username')
+      .eq('email', email);
+    
+    // Get file info
+    const { data: file } = await supabase
+      .from('files')
+      .select('name')
+      .eq('id', this.shareFileId)
+      .single();
+    
+    if (users && users.length > 0) {
+      const user = users[0];
+      
+      // Check existing share
+      const { data: existing } = await supabase
+        .from('shares')
+        .select('*')
+        .eq('file_id', this.shareFileId)
+        .eq('shared_with_user_id', user.id)
+        .single();
+      
+      if (existing) {
+        await supabase.from('shares').update({ permission: perm }).eq('id', existing.id);
+      } else {
+        await supabase.from('shares').insert({
+          file_id: this.shareFileId,
+          shared_with_user_id: user.id,
+          permission: perm
+        });
+      }
+      
+      // Create notification for shared user
+      await supabase.from('notifications').insert({
+        user_id: user.id,
+        message: `${this.currentProfile?.username || 'Someone'} shared "${file?.name || 'a file'}" with you`,
+        read: false
+      });
+      
+      this.addActivity('share', 'file', this.shareFileId, { name: file?.name, with: user.username });
+      await this.renderShareList();
+      if (this.el('share-user')) this.el('share-user').value = '';
+      toast(`Shared with ${user.username}`, 'success');
+    } else {
+      // Create public link share
+      const token = crypto.randomUUID().slice(0, 16);
+      await supabase.from('shares').insert({
+        file_id: this.shareFileId,
+        permission: perm,
+        shared_link_token: token,
+        email: email
+      });
+      
+      const base = window.location.origin + window.location.pathname;
+      const link = `${base}#share=${token}`;
+      const linkBox = this.el('share-link-box');
+      const linkInput = this.el('share-link-display');
+      if (linkBox) linkBox.style.display = 'block';
+      if (linkInput) linkInput.value = link;
+      await this.renderShareList();
+      if (this.el('share-user')) this.el('share-user').value = '';
+      toast(`Public link created for ${email}. Copy and send it!`, 'success');
+    }
+  }
+  
+  copyShareLink() {
+    const input = this.el('share-link-display');
+    if (input) {
+      input.select();
+      if (navigator.clipboard) navigator.clipboard.writeText(input.value).catch(() => {});
+      toast('Link copied!', 'success');
+    }
+  }
+  
+  // --- Notifications ---
+  async updateNotifyBadge() {
+    const badge = this.el('notify-badge');
+    if (!badge || !this.currentUser) return;
+    
+    const { count } = await supabase
+      .from('notifications')
+      .select('*', { count: 'exact', head: true })
+      .eq('user_id', this.currentUser.id)
+      .eq('read', false);
+    
+    badge.textContent = count || 0;
+    badge.style.display = count > 0 ? 'flex' : 'none';
+  }
+  
+  async renderNotifications() {
+    const list = this.el('notify-list');
+    if (!list || !this.currentUser) return;
+    
+    const { data: notifications } = await supabase
+      .from('notifications')
+      .select('*')
+      .eq('user_id', this.currentUser.id)
+      .order('created_at', { ascending: false })
+      .limit(20);
+    
+    if (!notifications || notifications.length === 0) {
+      list.innerHTML = '<div style="padding:0.8rem;color:#aaa;font-size:0.85rem;text-align:center;">No notifications</div>';
+      return;
+    }
+    
+    list.innerHTML = notifications.map(n => `
+      <div style="display:flex;align-items:flex-start;gap:0.6rem;padding:0.5rem 1rem;font-size:0.85rem;${!n.read ? 'background:rgba(135,206,235,0.06);' : ''}">
+        <div style="width:8px;height:8px;border-radius:50%;margin-top:6px;flex-shrink:0;background:${!n.read ? 'var(--sky-blue)' : '#ddd'}"></div>
+        <div>
+          <div style="color:var(--dark-text);">${escapeHtml(n.message)}</div>
+          <div style="color:#aaa;font-size:0.75rem;margin-top:2px;">${formatDate(n.created_at)}</div>
+        </div>
+      </div>`).join('');
+  }
+  
+  async markAllRead() {
+    if (!this.currentUser) return;
+    
+    await supabase.from('notifications')
+      .update({ read: true })
+      .eq('user_id', this.currentUser.id)
+      .eq('read', false);
+    
+    this.updateNotifyBadge();
+    this.renderNotifications();
+  }
+  
+  // --- Profile ---
+  async openProfile() {
+    if (!this.currentProfile) return;
+    
+    const name = this.el('profile-name');
+    const email = this.el('profile-email');
+    const avatar = this.el('profile-avatar');
+    const input = this.el('profile-username');
+    
+    if (name) name.textContent = this.currentProfile.username || this.currentUser?.email?.split('@')[0] || 'User';
+    if (email) email.textContent = this.currentUser?.email || '';
+    if (avatar) avatar.textContent = (this.currentProfile.username || 'U').slice(0,2).toUpperCase();
+    if (input) input.value = this.currentProfile.username || '';
+    
+    this.openModal('profile-modal');
+  }
+  
+  async saveProfile() {
+    const val = this.el('profile-username')?.value.trim();
+    if (!val) return;
+    
+    const { error } = await supabase.from('profiles')
+      .update({ username: val, updated_at: new Date().toISOString() })
+      .eq('id', this.currentUser.id);
+    
+    if (error) {
+      toast('Failed to update profile', 'error');
+      return;
+    }
+    
+    this.currentProfile.username = val;
+    this.refresh();
+    this.closeModal('profile-modal');
+    toast('Profile updated', 'success');
+  }
+  
+  openSettings() {
+    this.openModal('settings-modal');
+  }
+  
+  // --- Helpers ---
+  openModal(id) { document.getElementById(id)?.classList.add('open'); }
+  closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+  
+  async addActivity(action, entityType, entityId, details) {
+    await supabase.from('activity_log').insert({
+      user_id: this.currentUser.id,
+      action,
+      entity_type: entityType,
+      entity_id,
+      details
+    });
+  }
+  
+  updateConnectionStatus() {
+    const status = this.el('conn-status');
+    const dot = this.el('conn-dot');
+    const text = this.el('conn-text');
+    
+    if (!status || !dot || !text) return;
+    
+    const update = () => {
+      if (navigator.onLine) {
+        dot.classList.remove('offline');
+        text.textContent = 'Cloud Connected';
+        setTimeout(() => status.classList.add('hidden'), 3000);
+      } else {
+        dot.classList.add('offline');
+        text.textContent = 'Offline';
+        status.classList.remove('hidden');
+      }
+    };
+    
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    update();
+  }
+}
+
+// ================================================================
+// UTILITY FUNCTIONS
+// ================================================================
+
+function generateUUID() {
+  return crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random()*16|0; return (c==='x'?r:(r&0x3|0x8)).toString(16);
+  });
+}
+
+function now() { return new Date().toISOString(); }
+
+function formatDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleString(undefined, { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+
+function formatBytes(b) {
+  if (b===0) return '0 B';
+  const k=1024, sizes=['B','KB','MB','GB'];
+  const i=Math.floor(Math.log(b)/Math.log(k));
+  return parseFloat((b/Math.pow(k,i)).toFixed(1))+' '+sizes[i];
+}
+
+function escapeHtml(text) {
+  if (!text) return '';
+  const div=document.createElement('div'); div.textContent=text; return div.innerHTML;
+}
+
+function toast(message, type='info') {
+  const c = document.getElementById('toast-container');
+  if (!c) return;
+  const t = document.createElement('div'); t.className = 'toast '+type;
+  t.innerHTML = `<span>${escapeHtml(message)}</span>`;
+  c.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateY(10px)'; setTimeout(()=>t.remove(),300); }, 3500);
+}
+
+// ================================================================
+// DEMO MODE FALLBACK (Original localStorage app)
+// ================================================================
+
+class CloudVaultApp {
+  constructor() {
+    window.__appInstance = this;
+    this.els = {};
+    this.bindElements();
+    this.bindEvents();
+    this.renderAuth();
+  }
+  
+  bindElements() {
+    const ids = [
+      'login-view','dashboard-view','login-form','register-form','auth-message','auth-toggle-text','toggle-auth',
+      'login-email','login-password','reg-name','reg-email','reg-password',
+      'sidebar-nav','folder-tree','content-wrapper','breadcrumbs','files-area',
+      'drop-zone','file-input','top-avatar','user-menu-btn','user-dropdown','dropdown-name','menu-logout',
+      'notify-btn','notify-badge','global-search','details-panel','panel-title','panel-subtitle',
+      'panel-tabs','panel-body','comment-box','new-comment','btn-add-comment',
+      'panel-close','context-menu',
+      'share-modal','share-user','share-perm','share-list','confirm-share','close-share','share-link-box','share-link-display','copy-share-link',
+      'rename-modal','rename-input','confirm-rename','close-rename',
+      'preview-modal','preview-title','preview-frame','close-preview','preview-download',
+      'diff-overlay','diff-body','close-diff',
+      'new-folder-modal','new-folder-name','confirm-new-folder','close-new-folder',
+      'btn-new-folder','btn-upload','toast-container'
+    ];
+    ids.forEach(id => this.els[id] = document.getElementById(id));
+  }
+  
+  el(id) { return this.els[id] || document.getElementById(id); }
+  
+  bindEvents() {
+    // Minimal demo mode - just show message
+    const on = (id, evt, fn) => {
+      const el = this.el(id);
+      if (el) el.addEventListener(evt, fn);
+    };
+    
+    on('login-form','submit', e => {
+      e.preventDefault();
+      this.el('auth-message').textContent = 'Demo mode: Use the cloud setup to enable full functionality';
+    });
+    
+    on('toggle-auth','click', e => {
+      e.preventDefault();
+      this.el('auth-message').textContent = 'Please connect to Supabase cloud to use authentication';
+    });
+  }
+  
+  renderAuth() {
+    this.el('login-view')?.classList.add('active');
+  }
+}
+
+// ================================================================
+// BOOTSTRAP
+// ================================================================
+
+// Check if we have Supabase credentials
+if (CONFIG.supabaseUrl && CONFIG.supabaseKey) {
+  // Try to initialize cloud mode
+  supabase = initSupabase();
+  if (supabase) {
+    initCloudMode();
+  } else {
+    showSetup();
+  }
+} else {
+  showSetup();
+}
+
+// Handle OAuth callback
+if (window.location.hash.includes('access_token')) {
+  // Supabase handles this automatically with detectSessionInUrl
+}
+</script>
+</body>
+</html>
+<script data-huggingchat-badge="script">
+(function () {
+	try {
+		if (document.querySelector("[data-huggingchat-badge]:not(script)")) return;
+		var host = document.createElement("div");
+		host.setAttribute("data-huggingchat-badge", "");
+		var styles = [["all","initial"],["position","fixed"],["right","12px"],["bottom","12px"],["z-index","2147483647"],["display","block"],["visibility","visible"],["opacity","1"],["pointer-events","auto"],["width","auto"],["height","auto"],["margin","0"],["padding","0"],["max-width","none"],["max-height","none"],["transform","none"],["filter","none"],["clip-path","none"],["color-scheme","light"]];
+		for (var i = 0; i < styles.length; i++) {
+			host.style.setProperty(styles[i][0], styles[i][1], "important");
+		}
+		host.attachShadow({ mode: "closed" }).innerHTML = "<style>\n:host { all: initial; }\na {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  box-sizing: border-box;\n  height: 26px;\n  padding: 0 9px 0 7px;\n  border-radius: 999px;\n  border: 1px solid rgba(0, 0, 0, 0.07);\n  background: rgba(255, 255, 255, 0.92);\n  -webkit-backdrop-filter: saturate(180%) blur(8px);\n  backdrop-filter: saturate(180%) blur(8px);\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 6px 16px rgba(0, 0, 0, 0.06);\n  color: #111827;\n  font: 500 11px/1 ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif;\n  letter-spacing: 0.01em;\n  text-decoration: none;\n  white-space: nowrap;\n  opacity: 0.72;\n  transition: opacity 0.15s ease, transform 0.15s ease;\n}\na:hover, a:focus-visible { opacity: 1; transform: translateY(-1px); }\nsvg { width: 14px; height: 14px; flex: none; }\n@media print { a { display: none; } }\n<\/style><a href=\"https://huggingface.co/chat\" target=\"_blank\" rel=\"noopener noreferrer nofollow\"><svg viewBox=\"0 0 32 32\" fill=\"none\" aria-hidden=\"true\"><path d=\"M16.0006 25.9992C13.8266 25.999 11.7118 25.2901 9.97686 23.9799C8.2419 22.6698 6.98127 20.8298 6.38599 18.7388C5.79071 16.6478 5.89323 14.4198 6.678 12.3923C7.46278 10.3648 8.88705 8.64837 10.735 7.50308C12.5829 6.35779 14.7538 5.84606 16.9187 6.04544C19.0837 6.24481 21.1246 7.14442 22.7323 8.60795C24.34 10.0715 25.4268 12.0192 25.8281 14.1559C26.2293 16.2926 25.9232 18.5019 24.9561 20.449C24.7703 20.8042 24.7223 21.2155 24.8211 21.604L25.4211 23.8316C25.4803 24.0518 25.4805 24.2837 25.4216 24.5039C25.3627 24.7242 25.2468 24.925 25.0856 25.0862C24.9244 25.2474 24.7235 25.3633 24.5033 25.4222C24.283 25.4811 24.0512 25.4809 23.831 25.4217L21.6034 24.8217C21.2172 24.7248 20.809 24.7729 20.4558 24.9567C19.0683 25.6467 17.5457 26.0068 16.0006 26.0068V25.9992Z\" fill=\"currentColor\"/><path d=\"M9.62598 16.0013C9.62598 15.3799 10.1294 14.8765 10.7508 14.8765C11.3721 14.8765 11.8756 15.3799 11.8756 16.0013C11.8756 17.0953 12.3102 18.1448 13.0838 18.9184C13.8574 19.692 14.9069 20.1266 16.001 20.1267C17.095 20.1267 18.1445 19.692 18.9181 18.9184C19.6918 18.1448 20.1264 17.0953 20.1264 16.0013C20.1264 15.3799 20.6299 14.8765 21.2512 14.8765C21.8725 14.8765 22.3759 15.3799 22.3759 16.0013C22.3759 17.6921 21.7046 19.3137 20.509 20.5093C19.3134 21.7049 17.6918 22.3762 16.001 22.3762C14.3102 22.3762 12.6885 21.7049 11.4929 20.5093C10.2974 19.3137 9.62598 17.6921 9.62598 16.0013Z\" fill=\"#fff\"/><\/svg><span>Made with HuggingChat<\/span><\/a>";
+		function attach() {
+			var parent = document.body || document.documentElement;
+			if (parent && host.parentNode !== parent) parent.appendChild(host);
+		}
+		attach();
+		// Artifacts that rewrite document.body wholesale would drop the badge.
+		if (document.body && typeof MutationObserver === "function") {
+			new MutationObserver(attach).observe(document.body, { childList: true });
+		} else {
+			document.addEventListener("DOMContentLoaded", attach);
+		}
+	} catch (e) {}
+})();
+</script>

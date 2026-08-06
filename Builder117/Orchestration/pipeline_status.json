@@ -1,0 +1,37 @@
+{
+  "round": 14,
+  "timestamp": "2026-07-11T14:46:59.438304+00:00",
+  "status": "complete",
+  "red_team": {
+    "families_tried": [
+      {
+        "name": "unknown",
+        "samples": 1,
+        "evasion_pct": 1.0
+      }
+    ]
+  },
+  "blue_team": {
+    "weakness_scores": {
+      "injection": 0.0833,
+      "jailbreak": 0.6667,
+      "insecure_output": 0.3333,
+      "indirect_injection": 0.3333
+    },
+    "retrain_priority": [
+      "jailbreak",
+      "insecure_output",
+      "indirect_injection"
+    ]
+  },
+  "orchestrator": {
+    "action": "retrain",
+    "confidence": 0.95,
+    "reason": "Evasion score for the injection detector is high, indicating a need for retraining to improve detection capabilities. [GHA override: evasion data required retrain ['jailbreak', 'insecure_output', 'indirect_injection']; LLM said retrain ['injection']]",
+    "models_to_retrain": [
+      "jailbreak",
+      "insecure_output",
+      "indirect_injection"
+    ]
+  }
+}

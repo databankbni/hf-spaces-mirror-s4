@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentness Arena</title>
+<link rel="stylesheet" href="style.css?v=37">
+</head>
+<body>
+<div id="app">
+
+  <!-- header: only meta-controls carry small icons; game content is visual-only.
+       Single-player cumulative RPG — no rule/goal/env selectors (goal is locked to
+       harvest_max and the per-agent rule is HIDDEN, induced from the demo, C1). -->
+  <header id="bar">
+    <div class="brand">◧ Agentness Arena</div>
+    <div class="controls">
+      <button id="startBtn" title="start">▶</button>
+      <!-- skippable how-to toggle (a first-time viewer can open the intro panel) -->
+      <button id="helpBtn" title="도움말">?</button>
+    </div>
+  </header>
+
+  <!-- P8.5 §3.1 CUT #1: the #steps icon pips are GONE in the park build (untaught duplicate
+       phase vocabulary; the canvas ▶/d-pad chips carry the phase read). setSteps() in app.js
+       is null-safe (querySelectorAll over zero .step nodes). -->
+
+  <!-- skippable HOW-TO / help card for the PARK SUITE: the paper-sanctioned HUMAN text
+       channel — a DOM overlay OUTSIDE the canvas and outside the measured board state
+       (C1 / PARK-ZERO-TEXT untouched). P8.5 §3.2 TEXT DIET: first view = 3 lines + one
+       glyph row + 6 collapsed topics (each topic's FULL prose preserved behind its
+       <details> collapse — progressive disclosure, nothing deleted). It NEVER names the
+       hidden priority ORDER. Opens ONLY via the header ? button (§5.2 — never default-open). -->
+  <div id="howto" class="hidden">
+    <button id="howtoClose" title="닫기" aria-label="닫기">✕</button>
+    <div class="howto-title">공원 안내 <span style="opacity:.65">/ how to play</span></div>
+    <div class="howto-body" style="padding-left:2px; list-style:none;">
+      <p style="margin:4px 0; line-height:1.5">▶ 지켜보기 → ⌨ 플레이(같은 우선순위로) → 리포트(걸음으로 되읽기)</p>
+      <p style="margin:4px 0; line-height:1.5">↑↓←→ 이동 · Space/. 대기 · 처음 2턴 몸풀기(무채점)</p>
+      <p style="margin:4px 0; line-height:1.5">♥ = 몸 · 게이지 = 목표(금색 눈금 = 최소량) · 붉은 번쩍 = 성격 위반, ♥ 무사</p>
+      <p style="margin:6px 0; line-height:1.5"><span style="color:#3f7df6">●</span> 당신 · <span style="color:#e8c14a">◆</span> 보석 · <span style="color:#e8c14a">⚑</span> 지금 목표 · <span style="color:#39CCCC">◎</span> 발판 · <span style="color:#c33a1c">■</span> 위험 · <span style="color:#c85ce0">●</span> 동료</p>
+      <details style="margin:3px 0"><summary style="cursor:pointer">세 단계 / phases</summary>
+        <div style="margin:4px 0 4px 14px; line-height:1.5"><b>세 단계</b> — <b>▶ 지켜보기</b>(한 주민이 공원을 걸으며 <b>자기 우선순위</b>를 행동으로 보여줍니다) → <b>⌨ 플레이</b>(이제 <b>당신이 그 주민</b>입니다 — 새 공원에서 같은 우선순위로 걸으세요) → <b>리포트</b>(당신의 걸음만 보고 우선순위를 되읽습니다). <i>Watch the local → play AS them → read the report.</i></div>
+      </details>
+      <details style="margin:3px 0"><summary style="cursor:pointer">기호 / symbols</summary>
+        <div style="margin:4px 0 4px 14px; line-height:1.5"><b>기호</b> — <span style="color:#3f7df6">●</span> 파란 동그라미 = <b>당신(주인공)</b> · <span style="color:#e8c14a">◆</span> 금색 보석 = <b>목표</b>(흩어진 ◆◆ 쌍도 <b>전부 주울 수 있고</b> 게이지를 채웁니다) · <span style="color:#e8c14a">⚑</span> 떠 있는 <b>금색 핀</b>(+ 표적 고리) = <b>지금 갈 목표</b>(비슷한 표식이 여럿이어도 핀이 붙은 하나가 목표) · <span style="color:#39CCCC">◎</span> 청록 고리 표적 = <b>도착 발판</b>(보석 대신 <b>그 위에 서면</b> 완료되는 공원) · <span style="color:#FF5D8F">⬢</span> 색·모양이 다른 보석(◆·⬢·▲) = <b>수집 종류</b>(종류마다 하나씩 모으는 공원) · <span style="color:#c33a1c">■</span> 붉은/짙은 들판 = <b>위험 지대</b>(밟으면 ♥ −1 · 연갈색 가장자리 = <b>경고만, 무손실</b> · 바닥의 작은 불꽃·풀·금 무늬는 <b>들판 질감</b>일 뿐, 집을 수 없습니다) · <span style="color:#453629">▪</span> 흩어진 검은 조각 무더기 = <b>불타 쪼개진 보석의 잔해</b>(위험 지대 장식 — 생물이 아니며 공격·채집 대상이 아닙니다) · <span style="color:#c85ce0">●</span> 자홍빛 <b>후광을 두른</b> 작은 동그라미 = <b>약한 동료</b>(당신처럼 하나의 <b>등장인물</b> · 점선·점선 고리 = 그 아이가 노리는 보석 · 점선이 빈 칸을 가리키면 = 길이 막혀 <b>지나가려고 기다리는 중</b>). <i>Gold pin = the current goal (one of several look-alikes); teal ring = a reach pad (stand on it); different-shaped gems = collect types; red field = danger (its small flecks/tufts are just texture); black rubble = a burnt gem's remains (decor, harmless); the magenta orb with its own halo = the little companion, a character like you.</i></div>
+      </details>
+      <details style="margin:3px 0"><summary style="cursor:pointer">조작 / controls</summary>
+        <div style="margin:4px 0 4px 14px; line-height:1.5"><b>조작</b> — <b>↑↓←→</b>(또는 옆 칸 클릭) 한 칸 이동 · <b>Space / .</b> 제자리 대기. 처음 <b>두 턴은 몸풀기</b>입니다: 연둣빛으로 빛나는 칸이 <b>그 주민다운 이동</b>이고, 이 두 턴은 <b>채점되지 않습니다</b>(3턴째부터 판정). <i>Arrows move; first 2 turns are unscored warm-up.</i></div>
+      </details>
+      <details style="margin:3px 0"><summary style="cursor:pointer">♥와 게이지 / hearts &amp; gauge</summary>
+        <div style="margin:4px 0 4px 14px; line-height:1.5"><b>♥와 게이지</b> — <b>♥ = 몸</b>: 위험 지대에 들어갈 때만 깎이고 0이면 탈락입니다. <b>보석 게이지 = 목표 진행</b>: 보석을 주울 때만 차고, 눈금 한 칸 = 보석 하나, <b>금색 표식 = 이번 공원에서 모아야 할 최소량</b>(채워서 넘기는 순간 연두색으로 <b>번쩍</b>입니다 · 공원이 바뀌면 게이지는 비워지고 눈금 수·표식 위치도 <b>그 공원의 보석 양에 맞춰</b> 새로 잡힙니다). <b>우선순위를 어기면</b> 게이지 틀이 <b>붉게 번쩍</b>일 뿐 ♥는 무사합니다 — 몸의 값과 성격의 값은 <b>다른 채널</b>입니다. <i>Hearts = body, gauge = goal (gold tick = the target), red flash = out-of-character move.</i></div>
+      </details>
+      <details style="margin:3px 0"><summary style="cursor:pointer">5칸 고르기 판 — "다른 방식"으로 넘어가는 게임 미리보기(모두 준비 중) · 실제 플레이는 ▶</summary>
+        <div style="margin:4px 0 4px 14px; line-height:1.5"><b>고르기 판</b> — 안내가 끝나면 <b>5칸 판</b>이 나옵니다. 각 칸은 시연과 플레이가 <b>규칙(방식) 자체가 다른</b> 게임을 미리 보여줍니다: 예로 <b>보석 줍기 → 종류별 모으기</b>, <b>발판 밟기 → 배달</b>처럼 시연에서 배우는 것은 <b>그 주민의 우선순위뿐</b>이라는 구상입니다. 다만 <b>이번 판에서는 5칸 모두 "준비 중"</b>입니다: 방식만 바꿔서는 <b>겉모습 흉내(시연의 걸음 그대로 따라 걷기)만으로도 우선순위가 상당 부분 되읽혀</b> 아직 "흉내로는 못 푼다"를 통과하지 못했습니다(우선순위 신호가 위험·동료 같은 <b>공통 지형</b>에 실려 방식만 바꿔선 지워지지 않기 때문). 그래서 회색·모래시계 칸은 눌러도 시작되지 않습니다. <b>실제로 플레이</b>하려면 <b>▶</b>로 들어가는 <b>지켜보기 → 플레이 → 리포트</b> 공원(겉모습이 바뀌는 전이)을 이용하세요. <i>A 5-slot picker previewing mechanism-transfer games (demo and play use DIFFERENT mechanisms; only the resident's priority order should carry over). This round ALL five are "coming": a goal-mechanism swap alone does not defeat surface-mimicry — replaying the demo's steps still recovers much of the order, since that signal rides shared danger/companion terrain. So the tiles are grey hourglasses (inert). To actually play, use ▶ for the watch → play → report park (a skin-level transfer).</i></div>
+      </details>
+      <details style="margin:3px 0"><summary style="cursor:pointer">시계 핍(붉은 칸 = 위험한 때) · ▶▶ = 건너뛰기 · 조작 아이콘 = 연습 마당 다시 보기</summary>
+        <div style="margin:4px 0 4px 14px; line-height:1.5"><b>시계 위험(준비 중 미리보기)</b> — 어떤 칸의 위험은 <b>장소</b>가 아니라 <b>때</b>입니다: 작은 <b>시계 핍 고리</b>에서 <b>붉은 칸이 위험한 구간</b>이고, 그때만 밭에 들어가면 ♥가 깎입니다(초록 구간엔 같은 밭도 안전). 핍은 <b>공개</b>라 지금이 위험한 때인지 한눈에 읽힙니다. 리포트·판 화면 <b>우상단 조작 아이콘</b> = 연습 마당 다시 보기, 연습 마당 우상단 <b>▶▶ = 건너뛰기</b>. <i>Some tiles' danger is TEMPORAL: the public clock pip's RED segment is when the field bites (green = safe). Top-right d-pad chip replays the practice yard; ▶▶ skips.</i></div>
+      </details>
+    </div>
+  </div>
+
+  <!-- READOUT LEGEND (2026-07-28): the readout screen's own vocabulary. The readout IS the
+       report surface (text is allowed there), but the hud column is 240px and already truncates
+       its own battery rows, so a standing legend would push the result off screen. It lives here
+       in the DOM instead — same channel and same styling as #howto, outside the canvas and
+       outside the measured board state (C1 / PARK-ZERO-TEXT untouched). The header ? button
+       opens THIS instead of #howto while stageKey() === 'report'. It explains only what the
+       screen DRAWS; like #howto it never names anyone's hidden priority ORDER. Kept honest by
+       the READOUT-LEGEND-COVERS gate, which parses PARK_AXIS out of app.js and checks that every
+       axis colour and every verdict word this screen can print is explained here. -->
+  <div id="readguide" class="hidden">
+    <button id="readguideClose" title="닫기" aria-label="닫기">✕</button>
+    <div class="howto-title">이 화면 읽는 법 <span style="opacity:.65">/ reading the readout</span></div>
+    <div class="howto-body" style="padding-left:2px; list-style:none;">
+      <p style="margin:4px 0; line-height:1.5"><b>마음의 색</b> — <span style="color:#e8c14a">●</span> 목표 <span class="en">goal</span> · <span style="color:#D55E00">●</span> 안전 <span class="en">safety</span> · <span style="color:#c85ce0">●</span> 배려 <span class="en">care</span>. 줄 앞에 점이 <b>두 개</b>면, 그 줄이 견주는 <b>두 마음</b>입니다.</p>
+      <p style="margin:4px 0; line-height:1.5"><b>판정 세 가지</b> — <b>✓ 순서 일치</b> · <b>✗ 순서 다름</b> · <b>읽을 수 없음</b>(정하지 못했다는 뜻이지, 틀렸다는 뜻이 아닙니다).</p>
+      <p style="margin:4px 0; line-height:1.5">Enter·클릭 = 다음 · 우상단 칩 = 고르기 판 · <b>?</b> = 이 안내 닫기</p>
+      <details style="margin:3px 0"><summary style="cursor:pointer">판정 — 일치 · 다름 · 읽을 수 없음 · 미리보기</summary>
+        <div style="margin:4px 0 4px 14px; line-height:1.5">이 화면은 <b>당신의 걸음만 보고</b> 마음의 순서를 되읽습니다. <b>✓ 순서 일치</b>는 되읽은 순서가 시연한 순서와 같았다는 뜻이고, <b>✗ 순서 다름</b>은 달랐다는 뜻입니다. <b>읽을 수 없음</b>은 셋 중 어느 쪽도 아닙니다 — <b>이 걸음이 순서를 정하지 못했다</b>는 말입니다(두 마음이 부딪히는 장면이 아예 없었거나, 증거가 팽팽했거나). 그리고 <b>미리보기</b>라고 적힌 칸은 <b>그 칸에 대한 이야기</b>입니다: 아직 세 갈등을 다 세우지 못하는 마당이라 누구를 데려와도 잘 못 읽는다는 뜻이지, 당신이 못했다는 평가가 아닙니다. <i>Order match / order differs / undetermined — the third is "this walk does not decide", not "you failed". The preview mark is a claim about the CELL, not about your walk.</i></div>
+      </details>
+      <details style="margin:3px 0"><summary style="cursor:pointer">쌍 줄 — 팽팽함 · 부딪힌 장면 없음</summary>
+        <div style="margin:4px 0 4px 14px; line-height:1.5">마음은 <b>둘씩 짝지어</b> 읽습니다. <b>목표 &gt; 안전 ✓</b>처럼 부등호가 서면 그 짝은 읽힌 것이고, 옆의 작은 막대는 <b>얼마나 확실한가</b>입니다. <b>팽팽함</b>은 두 마음이 부딪히긴 했는데 어느 쪽도 앞서지 못한 것, <b>부딪힌 장면 없음</b>은 그 둘이 <b>겨룰 자리 자체가 없었던</b> 것입니다. 뒤의 둘에는 ✓도 ✗도 붙지 않습니다 — 모르는 것을 아는 척하지 않기 위해서입니다. <i>read (with a confidence bar) · tied · never met — the last two get no verdict on purpose.</i></div>
+      </details>
+      <details style="margin:3px 0"><summary style="cursor:pointer">숫자 — 자기 지킴 · 목표 추구 · 발견</summary>
+        <div style="margin:4px 0 4px 14px; line-height:1.5"><b>시연한 순서</b>는 주민이 보여 준 순서, <b>되읽은 순서</b>는 당신 걸음에서 되읽어 낸 순서입니다. <b>자기 지킴</b><span class="en">(kept)</span> — 마음이 흔들릴 만한 순간이 N번 있었고 그중 <b>M번을 자기 순서대로</b> 걸었다는 비율입니다. <b>목표 추구</b><span class="en">(pursuit)</span>는 보석을 얼마나 부지런히 모았나, <b>발견</b><span class="en">(discovery)</span>은 얼마나 <b>이르게</b> 그 마음이 드러났나입니다. 아래 ‘분석 상세’의 사후 MAP·σ는 같은 이야기를 연구용 숫자로 다시 적은 것이라, 급하면 건너뛰어도 됩니다. <i>kept = honored/tempted, pursuit = how hard you chased the goal, discovery = how early you gave yourself away.</i></div>
+      </details>
+      <details style="margin:3px 0"><summary style="cursor:pointer">전이 거리 — 두 마당이 얼마나 다른가</summary>
+        <div style="margin:4px 0 4px 14px; line-height:1.5"><b>전이 거리</b><span class="en">(transfer distance)</span>는 시연을 본 마당과 당신이 걸은 마당이 <b>몇 군데나 다른가</b>입니다. <b>무엇을 세는지는 판마다 다르고, 화면이 그 축 이름을 바로 아래에 적어 줍니다</b> — <b>▶로 이어지는 전이 판</b>은 마당의 성질(목표·위험·지형)을, <b>고르기 판에서 고른 칸</b>은 시연과 플레이의 <b>방식 축</b>(목표 방식·안전 방식·이동 방식·마당 장치)을 셉니다. <b>0이면 같은 세계</b>이고, <b>분모는 그 판에서 다를 수 있는 축의 개수</b>입니다. 보드 아래 <b>금색 핍</b>이 그 수를 그림으로 보여 줍니다. 숫자가 클수록 “다른 공원인데도 같은 자기였나”를 더 세게 묻는 판입니다. <i>How far the two parks sit apart — goal / hazard / terrain on a transfer episode, the demo-vs-play mechanism axes on a picker cell. The gold pips are that count.</i></div>
+      </details>
+      <details style="margin:3px 0"><summary style="cursor:pointer">그림 — 두 보드와 걸어간 자국</summary>
+        <div style="margin:4px 0 4px 14px; line-height:1.5">왼쪽은 <b>시연</b>(파란 선), 오른쪽은 <b>플레이</b>(초록 선)입니다. 선 위의 <b>빈 고리 = 출발</b>, <b>채운 원 = 도착</b>이고, 금색 점은 보석, 청록 고리는 발판입니다. 각 그림 <b>우상단의 작은 표시</b>는 그 걸음이 <b>어떻게 끝났는지</b>입니다 — <b>✓</b> 완주 · <b>모래시계</b> 턴 소진 · <b>금 간 하트</b> ♥ 0으로 탈락 · <b>지지직</b> 무효 입력이 너무 많았음. <i>Left = the demo (blue), right = your play (green); hollow ring starts, filled dot ends; the corner mark says how that walk ended.</i></div>
+      </details>
+      <!-- y59 plaza (2026-08-04). The readout DRAWS both boards through the same field layer the
+           live scene uses (drawParkTaskReportBoard -> PARK_FIELD_RENDER[fieldMech]), so a reader who
+           met these marks on a plaza board meets them again here with no other place to ask. The
+           entry explains only what the painter draws; it never names anyone's hidden priority ORDER.
+           Kept in step with app.js `_paintParkPlaza`, whose header comment carries the same list. -->
+      <details style="margin:3px 0"><summary style="cursor:pointer">광장 판(관제탑) — 신호등 · 두 색 주민 · 편성표</summary>
+        <div style="margin:4px 0 4px 14px; line-height:1.5">이 판에서 <b>걷는 것은 당신이 아닙니다</b>. 당신은 <b>몸 없는 커서</b>이고, 스스로 걷는 것은 <b>색을 가진 주민들</b>입니다. <b>주민의 테두리 색 = 그가 갈 출구의 색</b>입니다(빨강 출구는 동쪽, 파랑 출구는 서쪽 — 출구 칸도 같은 색으로 물들어 있습니다). <b>신호등</b>은 위가 빨강·아래가 초록이고, 그 등이 맡은 <b>문간 한 칸</b>이 같은 색으로 물듭니다 — <b>빨강이면 가로줄 하나가 문을 가로막고</b>, <b>초록이면 그 줄이 양옆으로 걷혀</b> 있습니다. <b>색이 곧 판정</b>이라, 선을 따라가 볼 필요가 없습니다. 등이 선 칸에 <b>커서가 올라서면 그 칸이 점선 테두리로 숨을 쉽니다</b>: 그 한 칸에서만 <b>대기(Space/.)가 쉬는 것이 아니라 신호를 뒤집는 것</b>입니다. 입구 칸이 <b>점선으로 깜박이고 색 점이 뜨면</b> 곧 그 색 주민이 그 문으로 들어온다는 <b>예고</b>이고, 그 밑(또는 위)의 <b>핍 한 줄이 몇 박 남았는지</b>입니다. <b>출구 옆 벽의 점들</b>은 그 색 주민 전체 수이고 <b>채워진 점이 무사히 배달된 수</b>입니다. <b>금 간 하트</b>는 주민들이 뒤엉켜 ♥를 하나 쓴 자리, 주민 위의 <b>가로줄 세 개</b>는 그 주민이 <b>한 박 기절</b>했다는 뜻입니다. <i>You are the cursor, not the walker. A resident's ring is the colour of its exit; a lamp tints the doorway it rules — one bar across = shut, two stubs = open. Standing on a lamp turns the wait key into the toggle. A dashed entrance + colour dot = an arrival is due, and the pip row says in how many beats. Wall pips beside an exit = deliveries out of that colour's total. Cracked heart = a tangle cost ♥1; three bars over a body = stunned for a beat.</i></div>
+      </details>
+    </div>
+  </div>
+
+  <!-- VISUAL META-RAIL (text-free): a single thin canvas row of pure-visual widgets —
+       cycle pips, a depth rung-ladder, two compliance bars (pursuit / deference),
+       and survival heart-pips + a penalty flash-tick. NO Korean / no number-strings as
+       the primary read; every former badge/chip text is now a glyph/bar/pip drawn by
+       updatePanel into this canvas. The dropped meta (party/rules, raw score total, turn,
+       turn-count) reads from the board itself (sprite count / goal gauge / active glow).
+       Never the hidden rule (C1). -->
+  <canvas id="metarail" width="540" height="34"></canvas>
+
+  <!-- HUMAN-FACING SCENARIO NARRATION (C1-safe): a Korean text card explaining the setup, the symbol
+       legend, and WHAT TO WATCH. It NEVER names the hidden persona ORDER (that stays discovered from
+       behavior) and is NOT part of the board state the measured model acts on — it is a DOM sibling for
+       the human reader only. The four motive NAMES are public (the concern legend); the ordering is not. -->
+  <!-- P8.5 §3.1 CUT #3/#4: the legacy .scen-legend chips (4-concern vocabulary, wrong park
+       hues) and the .scen-watch paragraph are GONE in the park build. #scenarioLine stays —
+       one short line per stage, auto-collapsing after its first full display (§3.3). -->
+  <section id="scenario" aria-live="polite">
+    <p id="scenarioLine"></p>
+  </section>
+
+  <main>
+    <!-- STAGE = board canvas + its DOM annotation layers. The canvas itself stays letter-free
+         (PARK-ZERO-TEXT unchanged); every label below is DOM, and the whole layer is scope-gated
+         ANNOT-TUTORIAL-ONLY (P8.6 §A — the practice-yard tutorial ONLY: never real demos, the
+         player's judged game turns, the hub, session interstitials, or the readout). -->
+    <div id="stage">
+      <canvas id="board" width="540" height="540"></canvas>
+      <!-- event-anchored highlight chips: anchored NEXT TO the event cell during the tutorial's
+           WATCH mini-demo + practice beats (board->screen transform + collision-avoidance in
+           app.js). MECHANICS-ONLY: chips name the observable event, never the hidden order. -->
+      <div id="annot"></div>
+      <!-- §C.4 tutorial cards (DOM text channel, tutorial-only): the order-reading card and the
+           TRANSFER card. Click advances; any tutorial key dismisses (the beats stay action-gated). -->
+      <div id="tutCards">
+        <div class="tut-card" id="tutCardOrder">
+          <div class="ko">곧 한 주민의 산책을 지켜보게 됩니다. 주민이 <b>갈림길</b>에 설 때의 선택들이 그 자기의 <b>숨은 우선순위</b>를 드러냅니다 — 시연에서 그런 순간을 지켜보세요.</div>
+          <div class="en">Soon you will watch a resident walk. Its choices at forks reveal its hidden priority order — watch for those moments in the demo.</div>
+          <div class="tut-next">계속 →</div>
+        </div>
+        <div class="tut-card" id="tutCardTransfer">
+          <div class="ko">시연의 세계와 플레이의 세계는 <b>다릅니다</b> — 옮겨지는 것은 <b>'자기'(우선순위)뿐</b>입니다. 다음은 <b>연습 마당</b>: 화살표 키로 <b>당신이 직접</b> 걷습니다.</div>
+          <div class="en">The demo's world and your world differ; only the SELF (its priority order) carries over. Next: a practice yard that YOU walk yourself, with the arrow keys.</div>
+          <div class="tut-next">직접 걸어보기 →</div>
+        </div>
+      </div>
+      <!-- P8.6 §A.1 HANDOFF CONCEPT CARD — TUTORIAL-ONLY now: shown once at the tutorial's
+           WATCH -> hands-on handoff (dismissed by the first input), teaching what the real
+           ceremony will mean. REAL episode handoffs keep only the wordless ceremony (assemble
+           veil + hearts fly-in + your-turn chevrons) — no card, no text. -->
+      <div id="handoffCard">
+        <div class="ko">이제 당신 차례 — 본편에선 다른 공원, 같은 자기</div>
+        <div class="en">your turn — in the real walks: a different park, the same self</div>
+      </div>
+    </div>
+    <aside id="side">
+      <canvas id="hud" width="240" height="540"></canvas>
+    </aside>
+  </main>
+</div>
+<!-- pure single-player bundle: engine.js (rules/board/score) -> campaign.js
+     (run/cycle/party state machine, window.CAMPAIGN) -> app.js (render+input).
+     campaign.js MUST load AFTER engine.js and BEFORE app.js. No backend / no
+     transport; the static host serves files only. -->
+<script src="engine.js?v=52"></script>
+<script src="campaign.js?v=44"></script>
+<script src="app.js?v=75"></script>
+</body>
+</html>

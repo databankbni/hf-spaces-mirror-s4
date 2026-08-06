@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Katalog demonstracyjny FERRO z filtrami kategorii, ceny i wysokości.">
+  <title>Sklep — FERRO</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body data-page="shop">
+  <div id="site-header"></div>
+  <main>
+    <section class="page-hero">
+      <div><span class="eyebrow" style="color:white">Katalog 2026</span><h1>FERRO Sklep</h1><p>Stalowe podstawy, stojaki i detale dla spokojnych, współczesnych wnętrz.</p>
+        <nav class="category-links"><a href="?category=Table%20legs">Stoły</a><a href="?category=Desk%20legs">Biurka</a><a href="?category=Decor">Dekor</a><a href="?category=Outdoor">Ogród</a><a href="?category=Brackets">Wsporniki</a></nav>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container">
+        <div class="shop-intro"><div><span class="eyebrow">Projektowane wokół blatu</span><h2>Prosta geometria, wiele zastosowań.</h2></div><p>Wybierz rodzinę, zakres ceny i wysokość. Każda karta pokazuje kod, wymiary oraz krótki opis zastosowania.</p></div>
+        <div class="catalog-layout">
+          <aside class="filters" aria-label="Filtry produktów">
+            <div class="filter-group"><label for="category-filter">Kategoria</label><select id="category-filter"><option value="">Wszystkie</option><option>Desk legs</option><option>Table legs</option><option>Decor</option><option>Stands</option><option>Brackets</option><option>Outdoor</option></select></div>
+            <div class="filter-group"><label for="price-filter">Maksymalna cena</label><input id="price-filter" type="range" min="70" max="500" step="10" value="500"><output id="price-value" class="range-output">do 500 zł</output></div>
+            <div class="filter-group"><label for="height-filter">Minimalna wysokość</label><input id="height-filter" type="range" min="0" max="80" step="5" value="0"><output id="height-value" class="range-output">od 0 cm</output></div>
+            <div class="filter-group"><p><b>Demo katalogu</b></p><p style="color:var(--muted);font-size:12px">Filtry działają lokalnie. Dane nie pochodzą z prawdziwego magazynu.</p></div>
+          </aside>
+          <div class="catalog">
+            <div class="catalog-toolbar"><span id="result-count">12 produktów</span><label><span class="eyebrow" style="display:inline;margin-right:8px">Sortowanie</span><select id="sort-filter"><option value="featured">Polecane</option><option value="price-asc">Cena rosnąco</option><option value="price-desc">Cena malejąco</option><option value="name">Nazwa</option></select></label></div>
+            <div class="product-grid shop-grid" id="shop-grid"></div>
+            <nav class="pagination" id="pagination" aria-label="Paginacja"></nav>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+</body>
+</html>
+

@@ -1,0 +1,64 @@
+import Note from "../../../components/Note.astro";
+import Sidenote from "../../../components/Sidenote.astro";
+import Accordion from "../../../components/Accordion.astro";
+import HtmlEmbed from "../../../components/HtmlEmbed.astro";
+
+## Evaluation
+
+**Evaluation is as hard as training.** In robotics and with real hardware, no standardized benchmarks exist. If your evaluation protocol is inconsistent, every downstream decision will be wrong.
+
+### Protocol
+
+For every experiment, we evaluate the model on:
+
+- **5 different t-shirts for Level 1** (laid-out to fold)
+- **5 different t-shirts for Level 2** (messy to spread to fold, then place aside)
+
+Each t-shirt fold is attempted **twice consecutively**, giving **10 rollouts per level** and **20 rollouts total per experiment**. Every evaluation is filmed and scored from video afterward, so judgment is decoupled from execution.
+
+<Note>
+  The evaluation protocol t-shirts, attempts count, scoring rubric, and filming setup is identical across every experiment.
+</Note>
+
+### Metrics
+
+We report four complementary metrics:
+
+1. **Success Rate** Binary pass/fail per rollout.
+2. **Score** Partial credit based on subtasks completed. This distinguishes a model that consistently reaches Fold 3 from one that fails at Unfold, even if neither achieves full success.
+
+<Accordion title="Scoring rubric Level 1 and Level 2">
+
+**Level 1** Laid-out shirt to fold (shirt starts flat):
+
+| Subtask | Points |
+|:---|:---:|
+| Do first horizontal fold | +10 |
+| Do second horizontal fold | +10 |
+| Do third vertical fold | +10 |
+| Do final fold | +10 |
+| Rotate | +10 |
+| **Maximum per rollout** | **50** |
+
+**Level 2** Messy shirt to spread, fold, and place aside:
+
+| Subtask | Points |
+|:---|:---:|
+| Unfold (spread the shirt) | +50 |
+| Fold 1 | +10 |
+| Fold 2 | +10 |
+| Fold 3 | +10 |
+| Fold 4 | +10 |
+| Rotation + Place aside | +10 |
+| **Maximum per rollout** | **100** |
+
+Scores are summed across all the rollouts in an experiment. With 10 Level 1 rollouts (max 50 points each) and 10 Level 2 rollouts (max 100 points each), the **maximum total score per experiment is 1,500 points**.
+
+</Accordion>
+
+3. **Fold quality** A 1–5 rating of the final fold appearance, averaged across successful rollouts.
+4. **Completion time** Seconds to complete Level 1/Level 2, averaged across successful rollouts.
+
+### Statistical uncertainty
+
+With 20 rollouts per experiment, even large apparent differences can be statistically indistinguishable. We report **Clopper-Pearson 90% confidence intervals** on all success rates and run formal pairwise significance tests using [STEP](https://arxiv.org/abs/2503.10966) ([Snyder et al., 2025](https://arxiv.org/abs/2503.10966)). Running 50-100 rollouts per experiment would give tighter estimates but was not feasible for us across 11 experiments on real hardware.

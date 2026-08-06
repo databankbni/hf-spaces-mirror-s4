@@ -1,0 +1,21 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN addgroup --system app && adduser --system --ingroup app app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY core/ ./core/
+COPY examples/ ./examples/
+COPY README.md ./README.md
+
+RUN chown -R app:app /app
+USER app
+
+ENTRYPOINT ["python", "-m", "core.app"]
+CMD ["examples/N_example1.json", "examples/N_example2.json"]

@@ -1,0 +1,5 @@
+elastic: /usr/share/elasticsearch/bin/elasticsearch
+redis: /usr/bin/redis-server
+worker_high: /bin/bash wait_for_services.sh redis -- rq worker-pool --num-workers 2 high
+worker_default: /bin/bash wait_for_services.sh redis -- rq worker-pool --num-workers 1 default
+argilla: /bin/bash wait_for_services.sh redis elastic -- /bin/bash start_argilla_server.sh

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini-Tutor: ครูฟ้าพาคิด</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;700&display=swap');
+        body { 
+            background: radial-gradient(circle at top right, #1e1b4b, #0f172a, #000000); 
+            font-family: 'Kanit', sans-serif;
+            min-height: 100vh;
+            color: white;
+            margin: 0;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .chat-bubble-bot { background: rgba(79, 70, 229, 0.2); border: 1px solid #4f46e5; color: #e0e7ff; }
+        .chat-bubble-user { background: linear-gradient(135deg, #3b82f6, #8b5cf6); color: white; }
+    </style>
+</head>
+<body class="p-4 flex flex-col items-center">
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm p-4">
+        <div class="glass p-8 rounded-3xl w-full max-w-sm text-center border border-indigo-500 shadow-2xl">
+            <div class="text-6xl mb-4">👩‍💻</div>
+            <h2 class="text-2xl font-bold mb-6">Mini-Tutor: ครูฟ้าพาคิด</h2>
+            <input type="text" id="student-name" class="w-full bg-indigo-950/50 text-white p-4 rounded-xl border border-indigo-500 mb-6 outline-none focus:border-blue-400" placeholder="ใส่ชื่อเล่นของคุณ...">
+            <button id="start-btn" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-4 rounded-xl font-bold hover:scale-105 transition-transform shadow-lg shadow-indigo-600/50">เริ่มเรียนกับครูฟ้า</button>
+        </div>
+    </div>
+
+    <!-- Main UI -->
+    <header class="w-full max-w-3xl glass p-6 rounded-3xl mb-6 text-center border-b-2 border-indigo-500/30">
+        <h1 id="app-title" class="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400">Loading...</h1>
+        <p id="app-subtitle" class="text-indigo-300 mt-2 text-sm italic"></p>
+    </header>
+
+    <main id="chat-container" class="w-full max-w-3xl flex-grow glass rounded-3xl p-6 overflow-y-auto h-[500px] mb-6 shadow-2xl">
+        <div id="messages" class="space-y-6"></div>
+    </main>
+
+    <div class="w-full max-w-3xl glass p-3 rounded-2xl flex gap-2">
+        <input type="text" id="user-input" class="flex-grow bg-transparent text-white p-3 outline-none placeholder-indigo-400" placeholder="พิมพ์อธิบายให้ครูฟ้าฟัง...">
+        <button id="send-btn" class="bg-indigo-600 hover:bg-indigo-500 transition-all text-white px-8 py-3 rounded-xl font-bold shadow-lg shadow-indigo-600/50">ส่งข้อความ</button>
+    </div>
+
+    <script>
+        let history = [];
+        let turn = 1;
+        let ksaState = { K: false, S: false, A: false };
+        let userName = "";
+
+        // ป้องกัน Error ด้วยการรอให้ DOM โหลดเสร็จก่อน
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // ปุ่มเริ่มแอป
+            document.getElementById('start-btn').addEventListener('click', async () => {
+                const nameInput = document.getElementById('student-name').value;
+                if (!nameInput.trim()) {
+                    alert("กรุณาใส่ชื่อก่อนเริ่มกิจกรรมจ้า!");
+                    return;
+                }
+                userName = nameInput;
+                document.getElementById('login-modal').style.display = 'none';
+                
+                // ดึงข้อมูลเริ่มต้น
+                const res = await fetch('/api/bootstrap');
+                const data = await res.json();
+                
+                document.getElementById('app-title').innerText = data.app_config.title;
+                document.getElementById('app-subtitle').innerText = `ยินดีต้อนรับคุณ ${userName} สู่บทเรียน ${data.app_config.topic}`;
+                
+                const welcomeMsg = data.persona.opening_message.replace("คนเก่ง", userName);
+                appendMessage('bot', welcomeMsg);
+                history.push({ role: 'assistant', content: welcomeMsg });
+            });
+
+            // ปุ่มส่งแชท
+            document.getElementById('send-btn').addEventListener('click', async () => {
+                const input = document.getElementById('user-input');
+                const msg = input.value;
+                if(!msg.trim()) return;
+
+                appendMessage('user', msg);
+                history.push({ role: 'user', content: msg });
+                input.value = '';
+
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: msg, conversation_history: history, turn_count: turn, ksa_state: ksaState })
+                });
+
+                const reader = response.body.getReader();
+                let botMsg = "";
+                appendMessage('bot', "...");
+                const botBubble = document.getElementById('messages').lastElementChild;
+                
+                while(true) {
+                    const { done, value } = await reader.read();
+                    if(done) break;
+                    const chunk = new TextDecoder().decode(value);
+                    chunk.split('\n').forEach(line => {
+                        if(line.startsWith('data: ')) {
+                            const dataStr = line.replace('data: ', '').trim();
+                            if(dataStr === '[DONE]') return;
+                            try {
+                                const json = JSON.parse(dataStr);
+                                if(json.token) {
+                                    botMsg += json.token;
+                                    botBubble.innerText = botMsg;
+                                }
+                            } catch(e) {}
+                        }
+                    });
+                }
+                history.push({ role: 'assistant', content: botMsg });
+                turn++;
+                
+                // อัปเดต KSA
+                const evalRes = await fetch('/api/evaluate', { method: 'POST', body: JSON.stringify({ conversation_history: history }), headers: {'Content-Type':'application/json'} });
+                const ksa = await evalRes.json();
+                ksaState = { K: ksa.K || false, S: ksa.S || false, A: ksa.A || false };
+            });
+        });
+
+        function appendMessage(role, text) {
+            const container = document.getElementById('messages');
+            const div = document.createElement('div');
+            div.className = `p-4 rounded-2xl max-w-[85%] ${role === 'bot' ? 'chat-bubble-bot mr-auto' : 'chat-bubble-user ml-auto'}`;
+            div.innerText = text;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+    </script>
+</body>
+</html>

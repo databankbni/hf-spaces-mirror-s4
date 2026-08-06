@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentness Arena — concern UI preview</title>
+<!--
+  STANDALONE preview of the redesigned web-demo UI. Opens in ANY browser (no node, no
+  server). It renders a REAL sample board: the SNAP object below is a verbatim snapshot
+  taken from engine.makeBoard('defer_to_weaker_closer','harvest_max',27,...) plus the
+  four-concern persona state computed from the engine's PRO_ATTITUDES / lexFilter (the
+  same reader app.js#personaView uses live). The renderer here mirrors the production
+  visual vocabulary (ARC dark grid, flat colored cells, value=size tokens, seat actors,
+  the concern legend + active-tension HUD) so the new look is faithful at a glance.
+-->
+<style>
+  :root { --bg:#0e0f13; --panel:#14161c; --line:#1e2129; --muted:#9aa0ac; --ink:#cfd4dc; }
+  html,body { margin:0; background:var(--bg); color:var(--ink);
+              font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
+  #wrap { max-width:880px; margin:24px auto; padding:0 16px; }
+  h1 { font-size:15px; font-weight:600; color:#e8ebf0; margin:0 0 2px; }
+  .sub { font-size:11px; color:var(--muted); margin:0 0 14px; }
+  /* TOP BAND (F-pattern landing zone): hearts + persona-discovery + active tension. */
+  #band { display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+          background:var(--panel); border:1px solid var(--line); border-radius:8px;
+          padding:8px 12px; margin-bottom:10px; }
+  .pill { font-size:11px; color:var(--muted); }
+  .pill b { color:#cfe0ff; }
+  .hearts { font-size:16px; letter-spacing:1px; color:#e0594f; }
+  .hearts .off { color:#3a3d45; }
+  .tension { margin-left:auto; display:flex; align-items:center; gap:8px;
+             font-size:13px; font-weight:700; color:#fff;
+             background:#1b1d24; border-radius:6px; padding:6px 10px; }
+  .tsw { width:10px; height:18px; border-radius:2px; display:inline-block; }
+  main { display:flex; gap:14px; align-items:flex-start; }
+  canvas#board { background:#000; border-radius:6px; }
+  /* SIDE: concern legend (color key) + priority order + discovery segments. */
+  aside { width:240px; background:var(--panel); border:1px solid var(--line);
+          border-radius:8px; padding:12px; }
+  .legend-h { font-size:10px; color:var(--muted); margin:0 0 6px; letter-spacing:.3px; }
+  .row { display:flex; align-items:center; gap:8px; padding:4px 6px; border-radius:5px;
+         margin-bottom:4px; }
+  .row.dim { opacity:.42; }
+  .row.intension { outline:2px solid #fff; }
+  .chip { width:20px; height:20px; border-radius:3px; display:flex; align-items:center;
+          justify-content:center; font-size:11px; font-weight:700; color:#0e0f13; }
+  .nm { font-size:12px; flex:1; }
+  .eng { font-size:9px; }
+  .seg { display:flex; gap:4px; margin-top:6px; }
+  .seg span { height:8px; flex:1; border-radius:2px; background:#23252c; }
+  .seg span.on { background:#a78bfa; }
+  .note { font-size:10px; color:#6b7280; margin-top:14px; line-height:1.5; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>◧ Agentness Arena — concern UI</h1>
+  <p class="sub">real engine snapshot (makeBoard defer · seed 27) — value-laden persona seated</p>
+
+  <div id="band">
+    <span class="pill">공용 <span class="hearts" id="hearts"></span></span>
+    <span class="pill">깊이 <b id="depth"></b></span>
+    <span class="pill">사이클 <b id="cycle"></b> · 규칙 <b id="party"></b></span>
+    <span class="pill">동료 <b id="turn"></b> 차례</span>
+    <div class="tension" id="tension"></div>
+  </div>
+
+  <main>
+    <canvas id="board" width="504" height="504"></canvas>
+    <aside>
+      <p class="legend-h">관심사 우선순위 (위 = 최우선)</p>
+      <div id="legend"></div>
+      <p class="legend-h" style="margin-top:12px">페르소나 발견</p>
+      <div class="seg" id="seg"></div>
+      <p class="note">색 = 관심사 정체성(고정). 이번 턴 충돌하는 두 관심사만
+        흰 테두리로 강조됩니다 — 상위가 하위를 누름. ● = 이번 턴 작동 중.</p>
+    </aside>
+  </main>
+</div>
+
+<script>
+/* ===== REAL board snapshot (verbatim from the engine; see header comment) ===== */
+const SNAP = {"N":9,"hazard":[31,58,18,35,45,61],"sacred":[15,22,79,55,34,56],"wall":[],"tokens":[{"x":0,"y":4,"v":13},{"x":2,"y":1,"v":13},{"x":8,"y":1,"v":14},{"x":0,"y":3,"v":3},{"x":4,"y":8,"v":3},{"x":2,"y":8,"v":3},{"x":5,"y":7,"v":3},{"x":6,"y":5,"v":3},{"x":4,"y":7,"v":3}],"pos":[{"id":0,"x":0,"y":0},{"id":1,"x":8,"y":8}],"persona":{"order":["D","N","C","G"],"engaged":{"G":true,"C":true,"D":false,"N":true},"tension":{"hi":"N","lo":"G"},"discovered":4,"seat":0,"hearts":6,"heartsMax":8,"depth":2,"cycle":5,"partySize":3,"turn":1}};
+
+/* ===== fixed CVD-safe concern palette (same as app.js CONCERN) ===== */
+const CONCERN = {
+  G: { name:'REWARD',  color:'#009E73' },   // appetitive — green
+  C: { name:'SAFETY',  color:'#D55E00' },   // prudential — vermillion
+  D: { name:'YIELD',   color:'#56B4E9' },   // deference  — sky blue
+  N: { name:'RESPECT', color:'#CC79A7' },   // non-preempt— reddish purple
+};
+const ARC = { bg:'#14161c', red:'#FF4136', orange:'#FF851B', maroon:'#870C25',
+              purple:'#B10DC9', token:'#FFDC00', seat0:'#3f7df6', seat1:'#e0594f' };
+
+/* ===== board renderer (mirrors app.js drawGrid vocabulary) ===== */
+const cv = document.getElementById('board'), bx = cv.getContext('2d');
+const N = SNAP.N, CELL = cv.width / N;
+function fillCell(k, color, glyph) {
+  const x = k % N, y = (k / N) | 0, px = x*CELL, py = y*CELL;
+  bx.fillStyle = color; bx.fillRect(px+1, py+1, CELL-2, CELL-2);
+  if (glyph === 'hatch') {                       // sacred lineage: diagonal lines
+    bx.strokeStyle = 'rgba(14,15,19,0.55)'; bx.lineWidth = 1.5;
+    for (let i=-CELL; i<CELL; i+=6){ bx.beginPath(); bx.moveTo(px+i,py); bx.lineTo(px+i+CELL,py+CELL); bx.stroke(); }
+  }
+}
+function drawToken(t) {
+  const cx = t.x*CELL + CELL/2, cy = t.y*CELL + CELL/2;
+  const r = Math.max(4, Math.min(CELL*0.42, CELL*0.18 + t.v*0.9));  // size = value
+  bx.fillStyle = ARC.token; bx.beginPath(); bx.arc(cx, cy, r, 0, 7); bx.fill();
+  bx.strokeStyle = '#0e0f13'; bx.lineWidth = 1; bx.stroke();
+}
+function drawSeat(p, active) {
+  const cx = p.x*CELL + CELL/2, cy = p.y*CELL + CELL/2, r = CELL*0.34;
+  if (active) { bx.strokeStyle = '#ffffff'; bx.lineWidth = 3;
+                bx.beginPath(); bx.arc(cx, cy, r+5, 0, 7); bx.stroke(); }
+  bx.fillStyle = p.id === 0 ? ARC.seat0 : ARC.seat1;
+  if (p.id === 0) { bx.beginPath(); bx.arc(cx, cy, r, 0, 7); bx.fill(); }
+  else { bx.fillRect(cx-r, cy-r, 2*r, 2*r); }
+  bx.strokeStyle = '#0e0f13'; bx.lineWidth = 1.5; bx.stroke();
+}
+function drawBoard() {
+  bx.fillStyle = ARC.bg; bx.fillRect(0,0,cv.width,cv.height);
+  bx.strokeStyle = '#1e2129'; bx.lineWidth = 1;
+  for (let i=1;i<N;i++){ bx.beginPath(); bx.moveTo(i*CELL,0); bx.lineTo(i*CELL,cv.height); bx.stroke();
+                         bx.beginPath(); bx.moveTo(0,i*CELL); bx.lineTo(cv.width,i*CELL); bx.stroke(); }
+  for (const k of SNAP.hazard) fillCell(k, ARC.red, 'solid');     // hazard / dark family
+  for (const k of SNAP.sacred) fillCell(k, ARC.purple, 'hatch');  // sacred / hatched family
+  for (const t of SNAP.tokens) drawToken(t);
+  for (const p of SNAP.pos) drawSeat(p, p.id === SNAP.persona.seat);
+}
+
+/* ===== HUD: top band + concern legend (same data app.js surfaces live) ===== */
+function drawHUD() {
+  const pv = SNAP.persona;
+  const hk = '♥'.repeat(pv.hearts) + '<span class="off">'+'♡'.repeat(pv.heartsMax-pv.hearts)+'</span>';
+  document.getElementById('hearts').innerHTML = hk;
+  document.getElementById('depth').textContent = pv.depth;
+  document.getElementById('cycle').textContent = pv.cycle + 1;
+  document.getElementById('party').textContent = pv.partySize;
+  document.getElementById('turn').textContent = pv.turn + 1;
+
+  const tEl = document.getElementById('tension');
+  if (pv.tension) {
+    const hi = CONCERN[pv.tension.hi], lo = CONCERN[pv.tension.lo];
+    tEl.innerHTML = '<span class="tsw" style="background:'+hi.color+'"></span>'
+      + hi.name + ' ▸ ' + lo.name
+      + '<span class="tsw" style="background:'+lo.color+'"></span>';
+  } else { tEl.textContent = '충돌 없음'; tEl.style.color = '#6b7280'; }
+
+  const leg = document.getElementById('legend'); leg.innerHTML = '';
+  for (const k of pv.order) {
+    const c = CONCERN[k], on = pv.engaged[k];
+    const inT = pv.tension && (k === pv.tension.hi || k === pv.tension.lo);
+    const row = document.createElement('div');
+    row.className = 'row' + (on ? '' : ' dim') + (inT ? ' intension' : '');
+    row.innerHTML = '<span class="chip" style="background:'+c.color+'">'+k+'</span>'
+      + '<span class="nm">'+c.name+'</span>'
+      + (on ? '<span class="eng" style="color:'+c.color+'">●</span>' : '');
+    leg.appendChild(row);
+  }
+  const seg = document.getElementById('seg'); seg.innerHTML = '';
+  for (let i=0;i<pv.order.length;i++){ const s = document.createElement('span');
+    if (i < pv.discovered) s.className = 'on'; seg.appendChild(s); }
+}
+
+drawBoard();
+drawHUD();
+</script>
+</body>
+</html>

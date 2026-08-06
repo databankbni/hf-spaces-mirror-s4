@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="generator" content="Astro v5.18.2">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- SEO -->
+    <title>Terraform for AI Infrastructure: Complete Learning Guide from Zero to Production | Field Notes</title>
+
+
+
+<link rel="canonical" href="https://startaitools.com/posts/terraform-complete-learning-guide-infrastructure-as-code/">
+
+<meta name="description" content="Comprehensive Terraform learning resource covering core concepts, best practices, state management, modules, and real-world examples for AI and cloud infrastructure deployment.">
+
+<meta name="robots" content="index, follow">
+
+<meta property="og:title" content="Terraform for AI Infrastructure: Complete Learning Guide from Zero to Production | Field Notes">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://intentsolutions.io/og-image.svg">
+<meta property="og:url" content="https://startaitools.com/posts/terraform-complete-learning-guide-infrastructure-as-code/">
+
+<meta property="og:description" content="Comprehensive Terraform learning resource covering core concepts, best practices, state management, modules, and real-world examples for AI and cloud infrastructure deployment.">
+
+
+
+<meta property="og:site_name" content="intent solutions io">
+
+
+
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="twitter:title" content="Terraform for AI Infrastructure: Complete Learning Guide from Zero to Production | Field Notes">
+<meta name="twitter:image" content="https://intentsolutions.io/og-image.svg">
+
+<meta name="twitter:description" content="Comprehensive Terraform learning resource covering core concepts, best practices, state management, modules, and real-world examples for AI and cloud infrastructure deployment.">
+
+
+
+
+    <!-- Site-level structured data (Organization + WebSite) -->
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","name":"Intent Solutions","url":"https://intentsolutions.io/","logo":"https://intentsolutions.io/favicon.svg","sameAs":["https://github.com/jeremylongshore","https://linkedin.com/in/jeremylongshore","https://claudecodeplugins.io"]},{"@context":"https://schema.org","@type":"WebSite","name":"Intent Solutions","url":"https://intentsolutions.io/"}]</script>
+
+    <!-- Umami analytics — self-hosted at analytics.intentsolutions.io (Intent
+         Solutions VPS). Replaces the Firebase Analytics block on 2026-06-10 to
+         remove the last GCP dependency from the marketing site. Umami auto-
+         tracks page views; emit custom events with window.umami.track(name, props). -->
+    <script defer src="https://analytics.intentsolutions.io/script.js" data-website-id="474bce85-f97d-409c-aba5-1e1ff36ee571" data-domains="intentsolutions.io"></script>
+  <link rel="stylesheet" href="/_astro/a2a.CeHTlFWO.css">
+<style>.nav-panel[data-astro-cid-4lunwx2e]{position:absolute;top:100%;left:50%;transform:translate(-50%) translateY(6px);padding-top:10px;opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s;z-index:60}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-panel[data-astro-cid-4lunwx2e]{opacity:1;visibility:visible;transform:translate(-50%) translateY(0)}.nav-panel-inner[data-astro-cid-4lunwx2e]{min-width:270px;background:#09090bf5;border:1px solid rgba(63,63,70,.6);border-radius:.75rem;padding:.5rem;box-shadow:0 20px 50px #0000008c,0 0 0 1px #f973160f;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}.nav-item[data-astro-cid-4lunwx2e]{display:flex;flex-direction:column;gap:.1rem;padding:.55rem .7rem;border-radius:.5rem;text-decoration:none;transition:background .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover{background:#f9731614}.nav-item-label[data-astro-cid-4lunwx2e]{font-size:.86rem;font-weight:600;color:#e4e4e7;transition:color .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover .nav-item-label[data-astro-cid-4lunwx2e]{color:#ff8a2a}.nav-item-desc[data-astro-cid-4lunwx2e]{font-size:.72rem;color:#71717a}.nav-ext[data-astro-cid-4lunwx2e]{font-size:.7rem;color:#71717a;margin-left:.3rem}.nav-chevron[data-astro-cid-4lunwx2e]{transition:transform .18s ease}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-chevron[data-astro-cid-4lunwx2e]{transform:rotate(180deg)}.burger-bar[data-astro-cid-4lunwx2e]{display:block;width:18px;height:1.6px;background:currentColor;border-radius:2px;transition:transform .2s ease,opacity .2s ease}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(1){transform:translateY(6.6px) rotate(45deg)}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(2){opacity:0}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(3){transform:translateY(-6.6px) rotate(-45deg)}
+</style></head>
+  <body>
+    
+  <nav class="sticky top-0 z-50 backdrop-blur-md bg-zinc-950/70 border-b border-zinc-800/60" data-astro-cid-4lunwx2e>
+  <div class="container mx-auto px-6 sm:px-8" data-astro-cid-4lunwx2e>
+    <div class="flex items-center justify-between h-16" data-astro-cid-4lunwx2e>
+      <a href="/" class="home-link" aria-label="Intent Solutions home" style="gap: 0.6rem;" data-astro-cid-4lunwx2e>
+        <!-- Brand mark — actual logo render -->
+        <img src="/images/logo-mark.png" alt="" width="28" height="28" aria-hidden="true" style="flex-shrink: 0; display: block;" data-astro-cid-4lunwx2e>
+        <span class="hidden sm:inline-block font-display font-bold tracking-tight text-zinc-50" style="font-size: 1.02rem; line-height: 1;" data-astro-cid-4lunwx2e>
+          Intent<span style="color: #FF7A1A;" data-astro-cid-4lunwx2e>&nbsp;Solutions</span>
+        </span>
+      </a>
+
+      <!-- Desktop navigation -->
+      <div class="hidden lg:flex items-center gap-1" data-astro-cid-4lunwx2e>
+        <div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Solutions
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/#solutions" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Claude Code Systems
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Custom setups, plugins &amp; team training</span>
+                    </a><a href="/agents" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        AI Agents
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Intent Agent Models for any workflow</span>
+                    </a><a href="/private-ai" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Private AI
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>ChatGPT-class AI on your own cloud</span>
+                    </a><a href="/automation" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Automation
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>n8n workflows that erase manual work</span>
+                    </a><a href="/cloud" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Cloud &amp; Data
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Google Cloud-native architectures</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Resources
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/field-notes" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Field Notes
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Notes from the build</span>
+                    </a><a href="/projects" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Projects
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Shipped work &amp; case studies</span>
+                    </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Demos
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Click through working systems</span>
+                    </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Plugin Marketplace
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>270+ Claude Code plugins</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Work With Us
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/learn" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Learn
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Executive onramps &amp; team enablement</span>
+                    </a><a href="/colab" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Colab
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Implementation partner in your repo</span>
+                    </a><a href="/resellers" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Resellers
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Distribution partner program</span>
+                    </a><a href="/#contact" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Contact
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Start a conversation</span>
+                    </a>
+                </div>
+              </div>
+            </div>
+
+        <a href="/about" class="px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>About</a>
+
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm ml-4" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+      </div>
+
+      <!-- Mobile / tablet: CTA + hamburger -->
+      <div class="lg:hidden flex items-center gap-2" data-astro-cid-4lunwx2e>
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm whitespace-nowrap" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+        <button type="button" id="nav-burger" class="flex flex-col items-center justify-center w-11 h-11 gap-[5px] rounded-md text-zinc-300" aria-expanded="false" aria-controls="nav-mobile" aria-label="Open menu" data-astro-cid-4lunwx2e>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="nav-mobile" class="lg:hidden hidden border-t border-zinc-800/60 bg-zinc-950/95 backdrop-blur-md" data-astro-cid-4lunwx2e>
+    <div class="container mx-auto px-6 py-5 flex flex-col gap-5" data-astro-cid-4lunwx2e>
+      <div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Solutions
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/#solutions" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Claude Code Systems
+                </a><a href="/agents" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  AI Agents
+                </a><a href="/private-ai" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Private AI
+                </a><a href="/automation" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Automation
+                </a><a href="/cloud" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Cloud &amp; Data
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Resources
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/field-notes" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Field Notes
+                </a><a href="/projects" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Projects
+                </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Demos ↗
+                </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Plugin Marketplace ↗
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Work With Us
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/learn" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Learn
+                </a><a href="/colab" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Colab
+                </a><a href="/resellers" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Resellers
+                </a><a href="/#contact" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Contact
+                </a>
+            </div>
+          </div>
+      <a href="/about" class="py-1 text-sm font-medium text-zinc-200" data-astro-cid-4lunwx2e>About</a>
+    </div>
+  </div>
+</nav>
+
+
+
+<script type="module">function d(){const n=document.getElementById("nav-burger"),a=document.getElementById("nav-mobile");n&&a&&!n.dataset.bound&&(n.dataset.bound="1",n.addEventListener("click",()=>{const e=n.getAttribute("aria-expanded")==="true";n.setAttribute("aria-expanded",String(!e)),n.setAttribute("aria-label",e?"Open menu":"Close menu"),a.classList.toggle("hidden",e)})),document.querySelectorAll(".nav-group").forEach(e=>{const t=e.querySelector(".nav-trigger");!t||t.dataset.bound||(t.dataset.bound="1",t.addEventListener("click",s=>{s.stopPropagation();const r=e.classList.contains("open");document.querySelectorAll(".nav-group.open").forEach(o=>{o.classList.remove("open"),o.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")}),e.classList.toggle("open",!r),t.setAttribute("aria-expanded",String(!r))}))}),document.documentElement.dataset.navBound||(document.documentElement.dataset.navBound="1",document.addEventListener("click",()=>{document.querySelectorAll(".nav-group.open").forEach(e=>{e.classList.remove("open"),e.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}),document.addEventListener("keydown",e=>{e.key==="Escape"&&document.querySelectorAll(".nav-group.open").forEach(t=>{t.classList.remove("open"),t.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}))}document.addEventListener("DOMContentLoaded",d);document.addEventListener("astro:page-load",d);</script>
+
+  <main class="min-h-screen bg-zinc-950">
+    <article class="py-16 sm:py-24">
+      <div class="container mx-auto px-6 sm:px-8 max-w-3xl">
+        <a href="/field-notes/" class="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-300 transition-smooth mb-10">
+          &larr; Field Notes
+        </a>
+
+        <header class="mb-12">
+          <div class="flex flex-wrap items-center gap-3 text-sm text-zinc-500 mb-4">
+            <time datetime="2025-10-07">October 7, 2025</time>
+            
+                <span class="text-zinc-700">&middot;</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      terraform
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      infrastructure-as-code
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      devops
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      cloud
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      gcp
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      aws
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      azure
+                    </span>
+                </div>
+              
+          </div>
+          <h1 class="text-h1 font-bold text-zinc-50 mb-4">Terraform for AI Infrastructure: Complete Learning Guide from Zero to Production</h1>
+          <p class="text-body-lg text-zinc-400">Comprehensive Terraform learning resource covering core concepts, best practices, state management, modules, and real-world examples for AI and cloud infrastructure deployment.</p>
+        </header>
+
+        <div class="prose-field-notes">
+          <h1 id="terraform-for-ai-infrastructure-complete-learning-guide">Terraform for AI Infrastructure: Complete Learning Guide</h1>
+<p><strong>TL;DR</strong>: Learn Infrastructure as Code with Terraform from beginner to advanced. Covers core concepts, state management, modules, best practices, and production deployment patterns for AI infrastructure.</p>
+<h2 id="what-is-terraform">What is Terraform?</h2>
+<p>Terraform is an <strong>Infrastructure as Code (IaC)</strong> tool that lets you define and provision cloud infrastructure using declarative configuration files instead of manual clicking in web consoles.</p>
+<h3 id="key-benefits">Key Benefits</h3>
+<ul>
+<li><strong>Declarative Configuration</strong>: Describe <em>what</em> you want, not <em>how</em> to get there</li>
+<li><strong>Plan Before Apply</strong>: Preview all changes before execution</li>
+<li><strong>Version Control</strong>: Track infrastructure changes in Git</li>
+<li><strong>Multi-Cloud</strong>: Works with AWS, GCP, Azure, and 100+ providers</li>
+<li><strong>Idempotent</strong>: Safe to run multiple times without side effects</li>
+</ul>
+<h3 id="how-it-works">How It Works</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>1. Write Configuration (.tf files)</span></span>
+<span class="line"><span>   ↓</span></span>
+<span class="line"><span>2. terraform init (Download providers)</span></span>
+<span class="line"><span>   ↓</span></span>
+<span class="line"><span>3. terraform plan (Preview changes)</span></span>
+<span class="line"><span>   ↓</span></span>
+<span class="line"><span>4. terraform apply (Execute changes)</span></span>
+<span class="line"><span>   ↓</span></span>
+<span class="line"><span>5. Infrastructure Created/Updated</span></span></code></pre>
+<h2 id="core-concepts">Core Concepts</h2>
+<h3 id="1-providers">1. Providers</h3>
+<p>Providers are plugins that interact with cloud platform APIs:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#6A737D"># Configure the Google Cloud Provider</span></span>
+<span class="line"><span style="color:#B392F0">provider</span><span style="color:#79B8FF"> "google"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  project</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "my-ai-project"</span></span>
+<span class="line"><span style="color:#E1E4E8">  region</span><span style="color:#F97583">  =</span><span style="color:#9ECBFF"> "us-central1"</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Configure AWS Provider</span></span>
+<span class="line"><span style="color:#B392F0">provider</span><span style="color:#79B8FF"> "aws"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  region</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "us-west-2"</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h3 id="2-resources">2. Resources</h3>
+<p>Resources describe infrastructure objects:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#6A737D"># Create a Cloud Storage bucket for ML models</span></span>
+<span class="line"><span style="color:#B392F0">resource</span><span style="color:#79B8FF"> "google_storage_bucket"</span><span style="color:#79B8FF"> "ml_models"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  name</span><span style="color:#F97583">     =</span><span style="color:#9ECBFF"> "my-ai-project-models"</span></span>
+<span class="line"><span style="color:#E1E4E8">  location</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "US"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  versioning</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    enabled</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> true</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  lifecycle_rule</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#B392F0">    action</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">      type</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "Delete"</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#B392F0">    condition</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">      age</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> 90</span><span style="color:#6A737D">  # Delete old models after 90 days</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Create Compute Instance for training</span></span>
+<span class="line"><span style="color:#B392F0">resource</span><span style="color:#79B8FF"> "google_compute_instance"</span><span style="color:#79B8FF"> "training_vm"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  name</span><span style="color:#F97583">         =</span><span style="color:#9ECBFF"> "ml-training-vm"</span></span>
+<span class="line"><span style="color:#E1E4E8">  machine_type</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "n1-standard-8"</span></span>
+<span class="line"><span style="color:#E1E4E8">  zone</span><span style="color:#F97583">         =</span><span style="color:#9ECBFF"> "us-central1-a"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  boot_disk</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#B392F0">    initialize_params</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">      image</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "deeplearning-platform-release/tf2-gpu-2-11-cu113"</span></span>
+<span class="line"><span style="color:#E1E4E8">      size</span><span style="color:#F97583">  =</span><span style="color:#79B8FF"> 100</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  network_interface</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    network</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "default"</span></span>
+<span class="line"><span style="color:#B392F0">    access_config</span><span style="color:#E1E4E8"> {}</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h3 id="3-variables">3. Variables</h3>
+<p>Make configurations reusable:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#6A737D"># variables.tf</span></span>
+<span class="line"><span style="color:#B392F0">variable</span><span style="color:#79B8FF"> "project_id"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  description</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "GCP Project ID"</span></span>
+<span class="line"><span style="color:#E1E4E8">  type</span><span style="color:#F97583">        =</span><span style="color:#F97583"> string</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">variable</span><span style="color:#79B8FF"> "environment"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  description</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "Environment (dev, staging, prod)"</span></span>
+<span class="line"><span style="color:#E1E4E8">  type</span><span style="color:#F97583">        =</span><span style="color:#F97583"> string</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  validation</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    condition</span><span style="color:#F97583">     =</span><span style="color:#79B8FF"> contains</span><span style="color:#E1E4E8">([</span><span style="color:#9ECBFF">"dev"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"staging"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"prod"</span><span style="color:#E1E4E8">], var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">environment)</span></span>
+<span class="line"><span style="color:#E1E4E8">    error_message</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "Environment must be dev, staging, or prod"</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">variable</span><span style="color:#79B8FF"> "ml_model_bucket"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  description</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "Bucket for ML models"</span></span>
+<span class="line"><span style="color:#E1E4E8">  type</span><span style="color:#F97583">        =</span><span style="color:#F97583"> string</span></span>
+<span class="line"><span style="color:#E1E4E8">  default</span><span style="color:#F97583">     =</span><span style="color:#9ECBFF"> "ml-models"</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Use variables</span></span>
+<span class="line"><span style="color:#B392F0">resource</span><span style="color:#79B8FF"> "google_storage_bucket"</span><span style="color:#79B8FF"> "models"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  name</span><span style="color:#F97583">     =</span><span style="color:#9ECBFF"> "</span><span style="color:#F97583">${</span><span style="color:#E1E4E8">var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">project_id</span><span style="color:#F97583">}</span><span style="color:#9ECBFF">-</span><span style="color:#F97583">${</span><span style="color:#E1E4E8">var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">environment</span><span style="color:#F97583">}</span><span style="color:#9ECBFF">-</span><span style="color:#F97583">${</span><span style="color:#E1E4E8">var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">ml_model_bucket</span><span style="color:#F97583">}</span><span style="color:#9ECBFF">"</span></span>
+<span class="line"><span style="color:#E1E4E8">  location</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "US"</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h3 id="4-outputs">4. Outputs</h3>
+<p>Expose information about your infrastructure:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#6A737D"># outputs.tf</span></span>
+<span class="line"><span style="color:#B392F0">output</span><span style="color:#79B8FF"> "bucket_url"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  description</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "URL of ML models bucket"</span></span>
+<span class="line"><span style="color:#E1E4E8">  value</span><span style="color:#F97583">       =</span><span style="color:#E1E4E8"> google_storage_bucket</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">models</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">url</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">output</span><span style="color:#79B8FF"> "training_vm_ip"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  description</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "Public IP of training VM"</span></span>
+<span class="line"><span style="color:#E1E4E8">  value</span><span style="color:#F97583">       =</span><span style="color:#E1E4E8"> google_compute_instance</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">training_vm</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">network_interface[</span><span style="color:#79B8FF">0</span><span style="color:#E1E4E8">]</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">access_config[</span><span style="color:#79B8FF">0</span><span style="color:#E1E4E8">]</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">nat_ip</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h3 id="5-data-sources">5. Data Sources</h3>
+<p>Query existing infrastructure:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#6A737D"># Get current project info</span></span>
+<span class="line"><span style="color:#B392F0">data</span><span style="color:#79B8FF"> "google_project"</span><span style="color:#79B8FF"> "current"</span><span style="color:#E1E4E8"> {}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Get latest GPU-enabled image</span></span>
+<span class="line"><span style="color:#B392F0">data</span><span style="color:#79B8FF"> "google_compute_image"</span><span style="color:#79B8FF"> "gpu_image"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  family</span><span style="color:#F97583">  =</span><span style="color:#9ECBFF"> "pytorch-latest-gpu"</span></span>
+<span class="line"><span style="color:#E1E4E8">  project</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "deeplearning-platform-release"</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Use in resource</span></span>
+<span class="line"><span style="color:#B392F0">resource</span><span style="color:#79B8FF"> "google_compute_instance"</span><span style="color:#79B8FF"> "gpu_vm"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  name</span><span style="color:#F97583">         =</span><span style="color:#9ECBFF"> "gpu-training"</span></span>
+<span class="line"><span style="color:#E1E4E8">  machine_type</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "n1-standard-8"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  boot_disk</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#B392F0">    initialize_params</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">      image</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> data</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">google_compute_image</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">gpu_image</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">self_link</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h2 id="state-management">State Management</h2>
+<p>Terraform tracks infrastructure state in a <code>.tfstate</code> file.</p>
+<h3 id="local-state-development">Local State (Development)</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#6A737D"># Default: state stored locally</span></span>
+<span class="line"><span style="color:#6A737D"># terraform.tfstate in current directory</span></span></code></pre>
+<h3 id="remote-state-production">Remote State (Production)</h3>
+<p><strong>Google Cloud Storage:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#6A737D"># backend.tf</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#B392F0">  backend</span><span style="color:#79B8FF"> "gcs"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    bucket</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "my-terraform-state"</span></span>
+<span class="line"><span style="color:#E1E4E8">    prefix</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "ai-infrastructure/state"</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><strong>AWS S3:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#B392F0">terraform</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#B392F0">  backend</span><span style="color:#79B8FF"> "s3"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    bucket</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "my-terraform-state"</span></span>
+<span class="line"><span style="color:#E1E4E8">    key</span><span style="color:#F97583">    =</span><span style="color:#9ECBFF"> "ai-infra/terraform.tfstate"</span></span>
+<span class="line"><span style="color:#E1E4E8">    region</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "us-west-2"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">    dynamodb_table</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "terraform-locks"</span></span>
+<span class="line"><span style="color:#E1E4E8">    encrypt</span><span style="color:#F97583">        =</span><span style="color:#79B8FF"> true</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h3 id="state-management-commands">State Management Commands</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># View state</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> show</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># List resources in state</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> state</span><span style="color:#9ECBFF"> list</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Remove resource from state (doesn't delete resource)</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> state</span><span style="color:#9ECBFF"> rm</span><span style="color:#9ECBFF"> google_storage_bucket.example</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Move resource in state (rename)</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> state</span><span style="color:#9ECBFF"> mv</span><span style="color:#9ECBFF"> google_storage_bucket.old</span><span style="color:#9ECBFF"> google_storage_bucket.new</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Refresh state from real infrastructure</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> refresh</span></span></code></pre>
+<h2 id="modules-reusable-infrastructure-components">Modules: Reusable Infrastructure Components</h2>
+<h3 id="module-structure">Module Structure</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>terraform/</span></span>
+<span class="line"><span>├── modules/</span></span>
+<span class="line"><span>│   └── ml-training-vm/</span></span>
+<span class="line"><span>│       ├── main.tf       # Resources</span></span>
+<span class="line"><span>│       ├── variables.tf  # Input variables</span></span>
+<span class="line"><span>│       └── outputs.tf    # Output values</span></span>
+<span class="line"><span>└── environments/</span></span>
+<span class="line"><span>    ├── dev/</span></span>
+<span class="line"><span>    │   └── main.tf      # Uses modules</span></span>
+<span class="line"><span>    └── prod/</span></span>
+<span class="line"><span>        └── main.tf</span></span></code></pre>
+<h3 id="creating-a-module">Creating a Module</h3>
+<p><strong>modules/ml-training-vm/main.tf:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#B392F0">resource</span><span style="color:#79B8FF"> "google_compute_instance"</span><span style="color:#79B8FF"> "training_vm"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  name</span><span style="color:#F97583">         =</span><span style="color:#9ECBFF"> "</span><span style="color:#F97583">${</span><span style="color:#E1E4E8">var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">name_prefix</span><span style="color:#F97583">}</span><span style="color:#9ECBFF">-training-vm"</span></span>
+<span class="line"><span style="color:#E1E4E8">  machine_type</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">machine_type</span></span>
+<span class="line"><span style="color:#E1E4E8">  zone</span><span style="color:#F97583">         =</span><span style="color:#E1E4E8"> var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">zone</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  boot_disk</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#B392F0">    initialize_params</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">      image</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">boot_image</span></span>
+<span class="line"><span style="color:#E1E4E8">      size</span><span style="color:#F97583">  =</span><span style="color:#E1E4E8"> var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">disk_size_gb</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  network_interface</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    network</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">network</span></span>
+<span class="line"><span style="color:#B392F0">    access_config</span><span style="color:#E1E4E8"> {}</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  metadata</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    environment </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> var.environment</span></span>
+<span class="line"><span style="color:#E1E4E8">    managed_by  </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> "terraform"</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><strong>modules/ml-training-vm/variables.tf:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#B392F0">variable</span><span style="color:#79B8FF"> "name_prefix"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  description</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "Prefix for resource names"</span></span>
+<span class="line"><span style="color:#E1E4E8">  type</span><span style="color:#F97583">        =</span><span style="color:#F97583"> string</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">variable</span><span style="color:#79B8FF"> "machine_type"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  description</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "Machine type for VM"</span></span>
+<span class="line"><span style="color:#E1E4E8">  type</span><span style="color:#F97583">        =</span><span style="color:#F97583"> string</span></span>
+<span class="line"><span style="color:#E1E4E8">  default</span><span style="color:#F97583">     =</span><span style="color:#9ECBFF"> "n1-standard-8"</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">variable</span><span style="color:#79B8FF"> "zone"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  description</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "GCP zone"</span></span>
+<span class="line"><span style="color:#E1E4E8">  type</span><span style="color:#F97583">        =</span><span style="color:#F97583"> string</span></span>
+<span class="line"><span style="color:#E1E4E8">  default</span><span style="color:#F97583">     =</span><span style="color:#9ECBFF"> "us-central1-a"</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">variable</span><span style="color:#79B8FF"> "environment"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  description</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "Environment name"</span></span>
+<span class="line"><span style="color:#E1E4E8">  type</span><span style="color:#F97583">        =</span><span style="color:#F97583"> string</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h3 id="using-a-module">Using a Module</h3>
+<p><strong>environments/prod/main.tf:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#B392F0">module</span><span style="color:#79B8FF"> "training_vm"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  source</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "../../modules/ml-training-vm"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  name_prefix</span><span style="color:#F97583">  =</span><span style="color:#9ECBFF"> "prod-ml"</span></span>
+<span class="line"><span style="color:#E1E4E8">  machine_type</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "n1-highmem-16"</span></span>
+<span class="line"><span style="color:#E1E4E8">  zone</span><span style="color:#F97583">         =</span><span style="color:#9ECBFF"> "us-central1-a"</span></span>
+<span class="line"><span style="color:#E1E4E8">  environment</span><span style="color:#F97583">  =</span><span style="color:#9ECBFF"> "production"</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Access module outputs</span></span>
+<span class="line"><span style="color:#B392F0">output</span><span style="color:#79B8FF"> "training_vm_ip"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  value</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> module</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">training_vm</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">instance_ip</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h2 id="best-practices">Best Practices</h2>
+<h3 id="1-project-structure">1. Project Structure</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>terraform/</span></span>
+<span class="line"><span>├── environments/</span></span>
+<span class="line"><span>│   ├── dev/</span></span>
+<span class="line"><span>│   │   ├── main.tf</span></span>
+<span class="line"><span>│   │   ├── variables.tf</span></span>
+<span class="line"><span>│   │   ├── terraform.tfvars</span></span>
+<span class="line"><span>│   │   └── backend.tf</span></span>
+<span class="line"><span>│   ├── staging/</span></span>
+<span class="line"><span>│   └── prod/</span></span>
+<span class="line"><span>├── modules/</span></span>
+<span class="line"><span>│   ├── compute/</span></span>
+<span class="line"><span>│   ├── networking/</span></span>
+<span class="line"><span>│   └── storage/</span></span>
+<span class="line"><span>└── shared/</span></span>
+<span class="line"><span>    ├── providers.tf</span></span>
+<span class="line"><span>    └── versions.tf</span></span></code></pre>
+<h3 id="2-naming-conventions">2. Naming Conventions</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#6A737D"># Resource naming: project-environment-service-resource</span></span>
+<span class="line"><span style="color:#B392F0">resource</span><span style="color:#79B8FF"> "google_storage_bucket"</span><span style="color:#79B8FF"> "ml_models"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  name</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "</span><span style="color:#F97583">${</span><span style="color:#E1E4E8">var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">project_id</span><span style="color:#F97583">}</span><span style="color:#9ECBFF">-</span><span style="color:#F97583">${</span><span style="color:#E1E4E8">var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">environment</span><span style="color:#F97583">}</span><span style="color:#9ECBFF">-ml-models"</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Variable naming: descriptive and clear</span></span>
+<span class="line"><span style="color:#B392F0">variable</span><span style="color:#79B8FF"> "ml_training_instance_tier"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  description</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "Machine tier for ML training instance"</span></span>
+<span class="line"><span style="color:#E1E4E8">  type</span><span style="color:#F97583">        =</span><span style="color:#F97583"> string</span></span>
+<span class="line"><span style="color:#E1E4E8">  default</span><span style="color:#F97583">     =</span><span style="color:#9ECBFF"> "n1-standard-8"</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h3 id="3-version-constraints">3. Version Constraints</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#6A737D"># versions.tf</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  required_version</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> ">= 1.0"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  required_providers</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    google</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">      source  </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> "hashicorp/google"</span></span>
+<span class="line"><span style="color:#E1E4E8">      version </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> "~> 5.0"</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">    aws</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">      source  </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> "hashicorp/aws"</span></span>
+<span class="line"><span style="color:#E1E4E8">      version </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> "~> 5.0"</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h3 id="4-resource-tagginglabeling">4. Resource Tagging/Labeling</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#6A737D"># Consistent labeling across all resources</span></span>
+<span class="line"><span style="color:#B392F0">locals</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  common_labels</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    environment </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> var.environment</span></span>
+<span class="line"><span style="color:#E1E4E8">    project     </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> var.project_name</span></span>
+<span class="line"><span style="color:#E1E4E8">    managed_by  </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> "terraform"</span></span>
+<span class="line"><span style="color:#E1E4E8">    team        </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> var.team_name</span></span>
+<span class="line"><span style="color:#E1E4E8">    cost_center </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> var.cost_center</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">resource</span><span style="color:#79B8FF"> "google_storage_bucket"</span><span style="color:#79B8FF"> "ml_models"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  name</span><span style="color:#F97583">   =</span><span style="color:#E1E4E8"> var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">bucket_name</span></span>
+<span class="line"><span style="color:#E1E4E8">  labels</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> local</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">common_labels</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">resource</span><span style="color:#79B8FF"> "google_compute_instance"</span><span style="color:#79B8FF"> "training"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  name</span><span style="color:#F97583">   =</span><span style="color:#E1E4E8"> var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">instance_name</span></span>
+<span class="line"><span style="color:#E1E4E8">  labels</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> local</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">common_labels</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h3 id="5-secrets-management">5. Secrets Management</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#6A737D"># Don't store secrets in .tf files!</span></span>
+<span class="line"><span style="color:#B392F0">variable</span><span style="color:#79B8FF"> "database_password"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  description</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "Database password"</span></span>
+<span class="line"><span style="color:#E1E4E8">  type</span><span style="color:#F97583">        =</span><span style="color:#F97583"> string</span></span>
+<span class="line"><span style="color:#E1E4E8">  sensitive</span><span style="color:#F97583">   =</span><span style="color:#79B8FF"> true</span><span style="color:#6A737D">  # Marks as sensitive in outputs</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Use random provider for generated secrets</span></span>
+<span class="line"><span style="color:#B392F0">resource</span><span style="color:#79B8FF"> "random_password"</span><span style="color:#79B8FF"> "db_password"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  length</span><span style="color:#F97583">           =</span><span style="color:#79B8FF"> 32</span></span>
+<span class="line"><span style="color:#E1E4E8">  special</span><span style="color:#F97583">          =</span><span style="color:#79B8FF"> true</span></span>
+<span class="line"><span style="color:#E1E4E8">  override_special</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "!#$%&#x26;*()-_=+[]{}&#x3C;>:?"</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Store in Secret Manager</span></span>
+<span class="line"><span style="color:#B392F0">resource</span><span style="color:#79B8FF"> "google_secret_manager_secret"</span><span style="color:#79B8FF"> "db_password"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  secret_id</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "db-password"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  replication</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    automatic</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> true</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">resource</span><span style="color:#79B8FF"> "google_secret_manager_secret_version"</span><span style="color:#79B8FF"> "db_password_version"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  secret</span><span style="color:#F97583">      =</span><span style="color:#E1E4E8"> google_secret_manager_secret</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">db_password</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">id</span></span>
+<span class="line"><span style="color:#E1E4E8">  secret_data</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> random_password</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">db_password</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">result</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h2 id="advanced-topics">Advanced Topics</h2>
+<h3 id="1-terraform-workspaces">1. Terraform Workspaces</h3>
+<p>Manage multiple environments with one configuration:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># Create workspace</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> workspace</span><span style="color:#9ECBFF"> new</span><span style="color:#9ECBFF"> staging</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># List workspaces</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> workspace</span><span style="color:#9ECBFF"> list</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Switch workspace</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> workspace</span><span style="color:#9ECBFF"> select</span><span style="color:#9ECBFF"> prod</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Current workspace</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> workspace</span><span style="color:#9ECBFF"> show</span></span></code></pre>
+<p><strong>Use in configuration:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#B392F0">locals</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  environment</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> terraform</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">workspace</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  machine_types</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    dev     </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> "n1-standard-2"</span></span>
+<span class="line"><span style="color:#E1E4E8">    staging </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> "n1-standard-4"</span></span>
+<span class="line"><span style="color:#E1E4E8">    prod    </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> "n1-standard-8"</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  machine_type</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> local</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">machine_types[terraform</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">workspace]</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">resource</span><span style="color:#79B8FF"> "google_compute_instance"</span><span style="color:#79B8FF"> "app"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  name</span><span style="color:#F97583">         =</span><span style="color:#9ECBFF"> "</span><span style="color:#F97583">${</span><span style="color:#E1E4E8">terraform</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">workspace</span><span style="color:#F97583">}</span><span style="color:#9ECBFF">-app-server"</span></span>
+<span class="line"><span style="color:#E1E4E8">  machine_type</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> local</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">machine_type</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h3 id="2-dependencies">2. Dependencies</h3>
+<p><strong>Implicit dependency (recommended):</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#B392F0">resource</span><span style="color:#79B8FF"> "google_storage_bucket"</span><span style="color:#79B8FF"> "ml_data"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  name</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "ml-training-data"</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">resource</span><span style="color:#79B8FF"> "google_storage_bucket_object"</span><span style="color:#79B8FF"> "dataset"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  bucket</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> google_storage_bucket</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">ml_data</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">name  </span><span style="color:#6A737D"># Implicit dependency</span></span>
+<span class="line"><span style="color:#E1E4E8">  name</span><span style="color:#F97583">   =</span><span style="color:#9ECBFF"> "dataset.csv"</span></span>
+<span class="line"><span style="color:#E1E4E8">  source</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "data/dataset.csv"</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><strong>Explicit dependency:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#B392F0">resource</span><span style="color:#79B8FF"> "google_compute_instance"</span><span style="color:#79B8FF"> "training_vm"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  name</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "training-vm"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  depends_on</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> [</span></span>
+<span class="line"><span style="color:#E1E4E8">    google_storage_bucket</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">ml_data,</span></span>
+<span class="line"><span style="color:#E1E4E8">    google_storage_bucket</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">ml_models</span></span>
+<span class="line"><span style="color:#E1E4E8">  ]</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h3 id="3-import-existing-infrastructure">3. Import Existing Infrastructure</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># Import existing bucket</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> import</span><span style="color:#9ECBFF"> google_storage_bucket.existing</span><span style="color:#9ECBFF"> my-existing-bucket</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Then write configuration to match</span></span>
+<span class="line"><span style="color:#B392F0">resource</span><span style="color:#9ECBFF"> "google_storage_bucket"</span><span style="color:#9ECBFF"> "existing"</span><span style="color:#9ECBFF"> {</span></span>
+<span class="line"><span style="color:#B392F0">  name</span><span style="color:#9ECBFF">     =</span><span style="color:#9ECBFF"> "my-existing-bucket"</span></span>
+<span class="line"><span style="color:#B392F0">  location</span><span style="color:#9ECBFF"> =</span><span style="color:#9ECBFF"> "US"</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Verify import</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> plan</span><span style="color:#6A737D">  # Should show no changes</span></span></code></pre>
+<h2 id="real-world-example-ml-training-infrastructure">Real-World Example: ML Training Infrastructure</h2>
+<p>Complete setup for machine learning training:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#6A737D"># main.tf</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  required_version</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> ">= 1.0"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  backend</span><span style="color:#79B8FF"> "gcs"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    bucket</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "my-terraform-state"</span></span>
+<span class="line"><span style="color:#E1E4E8">    prefix</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "ml-infrastructure/state"</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  required_providers</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    google</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">      source  </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> "hashicorp/google"</span></span>
+<span class="line"><span style="color:#E1E4E8">      version </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> "~> 5.0"</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">provider</span><span style="color:#79B8FF"> "google"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  project</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">project_id</span></span>
+<span class="line"><span style="color:#E1E4E8">  region</span><span style="color:#F97583">  =</span><span style="color:#E1E4E8"> var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">region</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Locals for common values</span></span>
+<span class="line"><span style="color:#B392F0">locals</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  common_labels</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    environment </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> var.environment</span></span>
+<span class="line"><span style="color:#E1E4E8">    project     </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> "ml-training"</span></span>
+<span class="line"><span style="color:#E1E4E8">    managed_by  </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> "terraform"</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Storage buckets</span></span>
+<span class="line"><span style="color:#B392F0">resource</span><span style="color:#79B8FF"> "google_storage_bucket"</span><span style="color:#79B8FF"> "training_data"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  name</span><span style="color:#F97583">          =</span><span style="color:#9ECBFF"> "</span><span style="color:#F97583">${</span><span style="color:#E1E4E8">var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">project_id</span><span style="color:#F97583">}</span><span style="color:#9ECBFF">-</span><span style="color:#F97583">${</span><span style="color:#E1E4E8">var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">environment</span><span style="color:#F97583">}</span><span style="color:#9ECBFF">-training-data"</span></span>
+<span class="line"><span style="color:#E1E4E8">  location</span><span style="color:#F97583">      =</span><span style="color:#E1E4E8"> var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">region</span></span>
+<span class="line"><span style="color:#E1E4E8">  force_destroy</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> false</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  labels</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> local</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">common_labels</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  versioning</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    enabled</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> true</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  lifecycle_rule</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#B392F0">    action</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">      type</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "Delete"</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#B392F0">    condition</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">      age</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> 90</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">resource</span><span style="color:#79B8FF"> "google_storage_bucket"</span><span style="color:#79B8FF"> "ml_models"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  name</span><span style="color:#F97583">          =</span><span style="color:#9ECBFF"> "</span><span style="color:#F97583">${</span><span style="color:#E1E4E8">var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">project_id</span><span style="color:#F97583">}</span><span style="color:#9ECBFF">-</span><span style="color:#F97583">${</span><span style="color:#E1E4E8">var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">environment</span><span style="color:#F97583">}</span><span style="color:#9ECBFF">-models"</span></span>
+<span class="line"><span style="color:#E1E4E8">  location</span><span style="color:#F97583">      =</span><span style="color:#E1E4E8"> var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">region</span></span>
+<span class="line"><span style="color:#E1E4E8">  force_destroy</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> false</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  labels</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> local</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">common_labels</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  versioning</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    enabled</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> true</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Training VM with GPU</span></span>
+<span class="line"><span style="color:#B392F0">resource</span><span style="color:#79B8FF"> "google_compute_instance"</span><span style="color:#79B8FF"> "gpu_training"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  name</span><span style="color:#F97583">         =</span><span style="color:#9ECBFF"> "</span><span style="color:#F97583">${</span><span style="color:#E1E4E8">var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">environment</span><span style="color:#F97583">}</span><span style="color:#9ECBFF">-gpu-training"</span></span>
+<span class="line"><span style="color:#E1E4E8">  machine_type</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">gpu_machine_type</span></span>
+<span class="line"><span style="color:#E1E4E8">  zone</span><span style="color:#F97583">         =</span><span style="color:#E1E4E8"> var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">zone</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  labels</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> local</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">common_labels</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  boot_disk</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#B392F0">    initialize_params</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">      image</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "deeplearning-platform-release/pytorch-latest-gpu"</span></span>
+<span class="line"><span style="color:#E1E4E8">      size</span><span style="color:#F97583">  =</span><span style="color:#79B8FF"> 100</span></span>
+<span class="line"><span style="color:#E1E4E8">      type</span><span style="color:#F97583">  =</span><span style="color:#9ECBFF"> "pd-ssd"</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  guest_accelerator</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    type</span><span style="color:#F97583">  =</span><span style="color:#9ECBFF"> "nvidia-tesla-t4"</span></span>
+<span class="line"><span style="color:#E1E4E8">    count</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> 1</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  scheduling</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    on_host_maintenance</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "TERMINATE"</span><span style="color:#6A737D">  # Required for GPU instances</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  network_interface</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    network</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "default"</span></span>
+<span class="line"><span style="color:#B392F0">    access_config</span><span style="color:#E1E4E8"> {}</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  service_account</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    scopes</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> [</span><span style="color:#9ECBFF">"cloud-platform"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  metadata_startup_script</span><span style="color:#F97583"> =</span><span style="color:#79B8FF"> file</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"</span><span style="color:#F97583">${</span><span style="color:#E1E4E8">path</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">module</span><span style="color:#F97583">}</span><span style="color:#9ECBFF">/scripts/startup.sh"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># BigQuery dataset for analytics</span></span>
+<span class="line"><span style="color:#B392F0">resource</span><span style="color:#79B8FF"> "google_bigquery_dataset"</span><span style="color:#79B8FF"> "ml_analytics"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  dataset_id</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "</span><span style="color:#F97583">${</span><span style="color:#E1E4E8">var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">environment</span><span style="color:#F97583">}</span><span style="color:#9ECBFF">_ml_analytics"</span></span>
+<span class="line"><span style="color:#E1E4E8">  location</span><span style="color:#F97583">   =</span><span style="color:#E1E4E8"> var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">region</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">  labels</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> local</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">common_labels</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  access</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    role</span><span style="color:#F97583">          =</span><span style="color:#9ECBFF"> "OWNER"</span></span>
+<span class="line"><span style="color:#E1E4E8">    user_by_email</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">admin_email</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Outputs</span></span>
+<span class="line"><span style="color:#B392F0">output</span><span style="color:#79B8FF"> "training_data_bucket"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  value</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> google_storage_bucket</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">training_data</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">name</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">output</span><span style="color:#79B8FF"> "models_bucket"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  value</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> google_storage_bucket</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">ml_models</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">name</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">output</span><span style="color:#79B8FF"> "gpu_vm_ip"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  value</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> google_compute_instance</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">gpu_training</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">network_interface[</span><span style="color:#79B8FF">0</span><span style="color:#E1E4E8">]</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">access_config[</span><span style="color:#79B8FF">0</span><span style="color:#E1E4E8">]</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">nat_ip</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">output</span><span style="color:#79B8FF"> "bigquery_dataset"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  value</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> google_bigquery_dataset</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">ml_analytics</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">dataset_id</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><strong>variables.tf:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#B392F0">variable</span><span style="color:#79B8FF"> "project_id"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  description</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "GCP Project ID"</span></span>
+<span class="line"><span style="color:#E1E4E8">  type</span><span style="color:#F97583">        =</span><span style="color:#F97583"> string</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">variable</span><span style="color:#79B8FF"> "region"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  description</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "GCP region"</span></span>
+<span class="line"><span style="color:#E1E4E8">  type</span><span style="color:#F97583">        =</span><span style="color:#F97583"> string</span></span>
+<span class="line"><span style="color:#E1E4E8">  default</span><span style="color:#F97583">     =</span><span style="color:#9ECBFF"> "us-central1"</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">variable</span><span style="color:#79B8FF"> "zone"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  description</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "GCP zone"</span></span>
+<span class="line"><span style="color:#E1E4E8">  type</span><span style="color:#F97583">        =</span><span style="color:#F97583"> string</span></span>
+<span class="line"><span style="color:#E1E4E8">  default</span><span style="color:#F97583">     =</span><span style="color:#9ECBFF"> "us-central1-a"</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">variable</span><span style="color:#79B8FF"> "environment"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  description</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "Environment name"</span></span>
+<span class="line"><span style="color:#E1E4E8">  type</span><span style="color:#F97583">        =</span><span style="color:#F97583"> string</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">  validation</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    condition</span><span style="color:#F97583">     =</span><span style="color:#79B8FF"> contains</span><span style="color:#E1E4E8">([</span><span style="color:#9ECBFF">"dev"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"staging"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"prod"</span><span style="color:#E1E4E8">], var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">environment)</span></span>
+<span class="line"><span style="color:#E1E4E8">    error_message</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "Must be dev, staging, or prod"</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">variable</span><span style="color:#79B8FF"> "gpu_machine_type"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  description</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "Machine type for GPU training"</span></span>
+<span class="line"><span style="color:#E1E4E8">  type</span><span style="color:#F97583">        =</span><span style="color:#F97583"> string</span></span>
+<span class="line"><span style="color:#E1E4E8">  default</span><span style="color:#F97583">     =</span><span style="color:#9ECBFF"> "n1-standard-8"</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">variable</span><span style="color:#79B8FF"> "admin_email"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  description</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "Admin email for BigQuery access"</span></span>
+<span class="line"><span style="color:#E1E4E8">  type</span><span style="color:#F97583">        =</span><span style="color:#F97583"> string</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><strong>terraform.tfvars:</strong></p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#E1E4E8">project_id</span><span style="color:#F97583">       =</span><span style="color:#9ECBFF"> "my-ai-project"</span></span>
+<span class="line"><span style="color:#E1E4E8">region</span><span style="color:#F97583">           =</span><span style="color:#9ECBFF"> "us-central1"</span></span>
+<span class="line"><span style="color:#E1E4E8">zone</span><span style="color:#F97583">             =</span><span style="color:#9ECBFF"> "us-central1-a"</span></span>
+<span class="line"><span style="color:#E1E4E8">environment</span><span style="color:#F97583">      =</span><span style="color:#9ECBFF"> "prod"</span></span>
+<span class="line"><span style="color:#E1E4E8">gpu_machine_type</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "n1-standard-8"</span></span>
+<span class="line"><span style="color:#E1E4E8">admin_email</span><span style="color:#F97583">      =</span><span style="color:#9ECBFF"> "admin@example.com"</span></span></code></pre>
+<h2 id="common-pitfalls--solutions">Common Pitfalls &#x26; Solutions</h2>
+<h3 id="1-state-file-conflicts">1. State File Conflicts</h3>
+<p><strong>Problem</strong>: Multiple team members modifying infrastructure simultaneously</p>
+<p><strong>Solution</strong>: Use remote state with locking</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#B392F0">terraform</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#B392F0">  backend</span><span style="color:#79B8FF"> "gcs"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    bucket</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "terraform-state"</span></span>
+<span class="line"><span style="color:#E1E4E8">    prefix</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "prod"</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h3 id="2-hardcoded-values">2. Hardcoded Values</h3>
+<p><strong>Problem</strong>: Credentials and secrets in code</p>
+<p><strong>Solution</strong>: Use variables and secret management</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#6A737D"># Bad</span></span>
+<span class="line"><span style="color:#B392F0">resource</span><span style="color:#79B8FF"> "google_sql_database_instance"</span><span style="color:#79B8FF"> "db"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  root_password</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> "hardcoded-password-123"</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Good</span></span>
+<span class="line"><span style="color:#B392F0">resource</span><span style="color:#79B8FF"> "google_sql_database_instance"</span><span style="color:#79B8FF"> "db"</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">  root_password</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> var</span><span style="color:#F97583">.</span><span style="color:#E1E4E8">db_password  </span><span style="color:#6A737D"># From env var or secret manager</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h3 id="3-no-version-constraints">3. No Version Constraints</h3>
+<p><strong>Problem</strong>: Provider updates break infrastructure</p>
+<p><strong>Solution</strong>: Pin provider versions</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="hcl"><code><span class="line"><span style="color:#B392F0">terraform</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#B392F0">  required_providers</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    google</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">      source  </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> "hashicorp/google"</span></span>
+<span class="line"><span style="color:#E1E4E8">      version </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> "~> 5.0"</span><span style="color:#6A737D">  # Allow 5.x updates, not 6.0</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<h2 id="essential-commands">Essential Commands</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># Initialize working directory</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> init</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Validate configuration</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> validate</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Format code</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> fmt</span><span style="color:#79B8FF"> -recursive</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Preview changes</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> plan</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Apply changes</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> apply</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Destroy infrastructure</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> destroy</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Show current state</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> show</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># List resources</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> state</span><span style="color:#9ECBFF"> list</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Import existing resource</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> import</span><span style="color:#F97583"> &#x3C;</span><span style="color:#9ECBFF">resource_typ</span><span style="color:#E1E4E8">e</span><span style="color:#F97583">></span><span style="color:#9ECBFF">.</span><span style="color:#F97583">&#x3C;</span><span style="color:#9ECBFF">nam</span><span style="color:#E1E4E8">e</span><span style="color:#F97583">></span><span style="color:#F97583"> &#x3C;</span><span style="color:#9ECBFF">i</span><span style="color:#E1E4E8">d</span><span style="color:#F97583">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Refresh state</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> refresh</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Output values</span></span>
+<span class="line"><span style="color:#B392F0">terraform</span><span style="color:#9ECBFF"> output</span></span></code></pre>
+<h2 id="learning-resources">Learning Resources</h2>
+<h3 id="official-documentation">Official Documentation</h3>
+<ul>
+<li><a href="https://www.terraform.io/docs">Terraform Documentation</a></li>
+<li><a href="https://registry.terraform.io/">Terraform Registry</a></li>
+<li><a href="https://registry.terraform.io/providers/hashicorp/google/latest/docs">Google Provider Docs</a></li>
+</ul>
+<h3 id="best-practices-1">Best Practices</h3>
+<ul>
+<li><a href="https://www.terraform-best-practices.com/">Terraform Best Practices</a></li>
+<li><a href="https://cloud.google.com/architecture">Google Cloud Architecture Center</a></li>
+</ul>
+<h3 id="tutorials">Tutorials</h3>
+<ul>
+<li><a href="https://learn.hashicorp.com/terraform">HashiCorp Learn</a></li>
+<li><a href="https://cloud.google.com/docs/terraform">Google Cloud Terraform Tutorials</a></li>
+</ul>
+<h2 id="key-takeaways">Key Takeaways</h2>
+<ol>
+<li><strong>Infrastructure as Code</strong> - Treat infrastructure like software</li>
+<li><strong>State Management</strong> - Always use remote state in production</li>
+<li><strong>Modules</strong> - Build reusable components</li>
+<li><strong>Version Control</strong> - Track all infrastructure changes in Git</li>
+<li><strong>Plan First</strong> - Always review <code>terraform plan</code> before applying</li>
+<li><strong>Security</strong> - Never commit secrets, use Secret Manager</li>
+<li><strong>Consistency</strong> - Use naming conventions and labels</li>
+</ol>
+<h2 id="whats-next">What’s Next</h2>
+<ol>
+<li>Set up remote state backend</li>
+<li>Create reusable modules for common patterns</li>
+<li>Implement CI/CD for infrastructure changes</li>
+<li>Add automated testing with <code>terraform validate</code> and <code>tflint</code></li>
+<li>Explore advanced features like <code>for_each</code> and dynamic blocks</li>
+</ol>
+<p><strong>Questions or feedback</strong>: <a href="mailto:jeremy@intentsolutions.io">jeremy@intentsolutions.io</a>
+<strong>GitHub</strong>: <a href="https://github.com/jeremylongshore">@jeremylongshore</a></p>
+<p><em>Educational resource from Intent Solutions for AI infrastructure and DevOps practitioners.</em></p>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZHlEDc" prefix="r1" component-url="/_astro/Footer.D_bfTucM.js" component-export="default" renderer-url="/_astro/client.B_PwMJWB.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;Footer&quot;,&quot;value&quot;:true}" await-children><footer style="background:rgb(9 9 11);border-top:1px solid rgba(39,39,42,0.6);padding:4.5rem 0 2rem"><div style="max-width:72rem;margin:0 auto;padding:0 2rem"><div class="footer-top" style="display:grid;grid-template-columns:1.4fr 0.8fr 0.9fr 1.4fr;gap:2.5rem;margin-bottom:3.5rem"><div><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem"><span style="width:0.5rem;height:0.5rem;border-radius:50%;background:rgb(251 146 60);box-shadow:0 0 8px rgba(249,115,22,0.55);flex-shrink:0"></span><span style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:0.04em;color:rgb(228 228 231)">Intent <span style="color:#FF7A1A">Solutions</span></span></div><p style="font-size:0.875rem;color:rgb(82 82 91);line-height:1.7;max-width:22rem;margin-bottom:1.5rem">creating industries that don&#x27;t exist</p><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgb(63 63 70);margin:0">gulf shores, alabama</p></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Services</p><a href="/learn" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Learn</a><a href="/colab" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Colab</a><a href="/agents" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Agents</a><a href="/private-ai" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Private AI</a><a href="/automation" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Automation</a><a href="/cloud" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cloud &amp; Data</a><a href="/resellers" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Resellers</a></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Resources</p><a href="/field-notes" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Field Notes</a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Claude Code Plugins</a><a href="https://github.com/jeremylongshore" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">GitHub</a><a href="https://huggingface.co/intent-solutions-io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Hugging Face</a><a href="https://whop.com/claude-code-cowork-accelerator/" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cowork Accelerator</a><div style="margin-top:1.25rem"><a href="mailto:jeremy@intentsolutions.io" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">jeremy@intentsolutions.io</a></div></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">FAQ</p><div style="display:flex;flex-direction:column"><details class="footer-faq"><summary><span>What exactly is a Claude Code setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>We configure Claude Code for your specific tech stack, team size, and workflows — custom CLAUDE.md files, curated plugin packs, slash commands, MCP connections, and hooks, tuned so your team gets value from day one.</p></details><details class="footer-faq"><summary><span>Do I need to know how to code?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Not at all. The Learn track is built for decision-makers and team leads — we show you what Claude Code can do and how it fits your org, no coding required.</p></details><details class="footer-faq"><summary><span>What&#x27;s included in the discovery call?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>A 30-minute conversation where we learn about your team, workflows, and goals. You&#x27;ll get honest recommendations — or an honest &#x27;not a fit.&#x27; No pressure, no pitch deck.</p></details><details class="footer-faq"><summary><span>What happens after the initial setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Every engagement includes a support window. We stay available for questions, plugin tweaks, and workflow adjustments — enterprise clients get ongoing retainers with quarterly workshops.</p></details></div></div></div><div aria-hidden="true" style="height:1px;background:linear-gradient(to right, transparent, rgba(39,39,42,0.8), transparent);margin-bottom:1.75rem"></div><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem"><p style="font-size:0.75rem;color:rgb(63 63 70);margin:0">© 2025 intent solutions io. all rights reserved.</p><div style="display:flex;align-items:center;gap:1.5rem"><a href="/terms" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Terms of Service</a><a href="/privacy" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Privacy Policy</a><a href="/acceptable-use" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Acceptable Use</a></div></div></div></footer><!--astro:end--></astro-island>
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Terraform for AI Infrastructure: Complete Learning Guide from Zero to Production","description":"Comprehensive Terraform learning resource covering core concepts, best practices, state management, modules, and real-world examples for AI and cloud infrastructure deployment.","datePublished":"2025-10-07","author":{"@type":"Person","name":"Jeremy Longshore"},"publisher":{"@type":"Organization","name":"intent solutions io","url":"https://intentsolutions.io"},"mainEntityOfPage":"https://startaitools.com/posts/terraform-complete-learning-guide-infrastructure-as-code/"}</script>
+
+  </body></html>

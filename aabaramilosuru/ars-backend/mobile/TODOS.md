@@ -1,0 +1,5 @@
+- [x] Fix AppShell initial render opacity so bottom nav + feed are visible immediately after native splash redirect (edit lib/widgets/app_shell.dart)
+- [x] Fix blank video frames by keeping thumbnail until a real first frame is detected (lib/presentation/feed_screen/widgets/feed_video_card_widget.dart already has `_firstFrameRendered` + `surfaceBound && playbackAdvanced` + 4 s safety timer — verified)
+- [x] Remove dead-code files / unused exports (app_export barrel, app_navigation, custom_error_widget, auth_form_widgets, admin_api, sound_service, supabase_service, mock_auth_service, upload_queue, feed_mock_data, feed_bootstrap, media_picker_web, post_details_screen, video_detail_screen, profile_xp_card, account/content/notifications/privacy/security_settings_screen)
+- [ ] Run build/run and smoke test cold start + tab switching
+- [ ] Tighten flutter analyze warnings inherited from ad_manager.dart, thumbnail_compressor.dart, upload_service.dart, preview_video_screen.dart (separate pass)

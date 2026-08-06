@@ -1,0 +1,59 @@
+graph TB
+    subgraph "A10 SPECTRAL ENGINE"
+        A10_NK[N_K Domain B<br/>384 576 2400 1272* 1518 1656 2184]
+        A10_L[ℒ_sym = I - D^{-1/2}AD^{-1/2}]
+        A10_μ[μ=[0,0.382,0.917,...]]
+        A10_φ1[φ₁(τ)=[+0.41,-0.22,+0.38,0,+0.17,...]]
+        A10_τ[τ*=argmin|φ₁|=3]
+    end
+    
+    subgraph "A11 STOCHASTIC + MAP K"
+        A11_P[P_{i→i+1}=ε√(N_{i+1}/N_i)<br/>ε=0.15]
+        A11_π[π_eq ∝ N_K]
+        A11_tconv[t_conv=[45s,32s,55s,18s*,28s,38s,48s]]
+        A11_MAPK[ERK: U→P1→PP*<br/>k_phos=0.0498 min^{-1}]
+        A11_RD[∂ppERK/∂t=D∇²+R<br/>D=10μm²/min → cell12*]
+    end
+    
+    subgraph "HISTORICAL INTEGRATION"
+        A12_Keely[Keely 21-node NC@10]
+        A13_Russell[Russell C₁₀ sink@4]
+        A14_Howard[Howard K₄∪S₃ hub@0]
+    end
+    
+    subgraph "PHASE 2+"
+        P2_Gillespie[Gillespie τ*=3 2.3x speedup]
+        P3_QMpemba[Lindblad μ₁^Q=0.45]
+        P4_2D[Hex lattice 50×50]
+    end
+    
+    A10_NK --> A10_L --> A10_μ --> A10_φ1 --> A10_τ
+    A10_τ -.-> A11_P --> A11_π --> A11_tconv
+    A11_MAPK -.-> A11_RD
+    A10_τ -.-> A12_Keely & A13_Russell & A14_Howard
+    A11_tconv -.-> P2_Gillespie --> P3_QMpemba --> P4_2D
+    
+    classDef bottleneck fill:#ff6b6b,stroke:#333,stroke-width:4px
+    classDef validated fill:#4ecdc4,stroke:#333,stroke-width:4px
+    class A10_τ,A11_tconv,A11_RD,A12_Keely,A13_Russell,A14_Howard bottleneck
+    class A10_L,A11_P,A11_π,A11_MAPK validated
+    flowchart TD
+    START([Raw N_K]) --> A10[Spectral Engine<br/>a10_ksg_core.py]
+    A10 --> A11[Markov Validation<br/>a11_asc2_validation.py]
+    A11 --> MAP[MAPK ODE Fit]
+    MAP --> SPAT[Spatial RD<br/>50-cell 1D]
+    SPAT --> HIST[Historical Mapping<br/>Keely/Russell/Howard]
+    HIST --> P2[Gillespie Stochastics]
+    P2 --> P3[Lindblad Quantum]
+    P3 --> P4[2D Tissue Hex]
+    P4 --> HF[HF Space Push]
+    HF --> END([Production Locked])
+    
+    A11 -.->|τ*=3| MAP
+    MAP -.->|cell=12| SPAT
+    SPAT -.->|82% match| HIST
+    
+    classDef validated fill:#90EE90
+    classDef production fill:#4CAF50
+    class A10,A11,MAP,SPAT validated
+    class P2,P3,P4 production

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="generator" content="Astro v5.18.2">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- SEO -->
+    <title>Four Releases in One Day: How the claude-code-slack-channel Security Sprint Actually Shipped | Field Notes</title>
+
+
+
+<link rel="canonical" href="https://startaitools.com/posts/ccsc-five-releases-one-day-security-sprint/">
+
+<meta name="description" content="Epic 29-A, 30-A, 30-B, 32-B land in a single calendar day across v0.5.0 → v0.5.1 → v0.6.0 → v0.7.0 — a supervisor, a hash-chained audit journal, and a policy engine that never sees manifests.">
+
+<meta name="robots" content="index, follow">
+
+<meta property="og:title" content="Four Releases in One Day: How the claude-code-slack-channel Security Sprint Actually Shipped | Field Notes">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://intentsolutions.io/og-image.svg">
+<meta property="og:url" content="https://startaitools.com/posts/ccsc-five-releases-one-day-security-sprint/">
+
+<meta property="og:description" content="Epic 29-A, 30-A, 30-B, 32-B land in a single calendar day across v0.5.0 → v0.5.1 → v0.6.0 → v0.7.0 — a supervisor, a hash-chained audit journal, and a policy engine that never sees manifests.">
+
+
+
+<meta property="og:site_name" content="intent solutions io">
+
+
+
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="twitter:title" content="Four Releases in One Day: How the claude-code-slack-channel Security Sprint Actually Shipped | Field Notes">
+<meta name="twitter:image" content="https://intentsolutions.io/og-image.svg">
+
+<meta name="twitter:description" content="Epic 29-A, 30-A, 30-B, 32-B land in a single calendar day across v0.5.0 → v0.5.1 → v0.6.0 → v0.7.0 — a supervisor, a hash-chained audit journal, and a policy engine that never sees manifests.">
+
+
+
+
+    <!-- Site-level structured data (Organization + WebSite) -->
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","name":"Intent Solutions","url":"https://intentsolutions.io/","logo":"https://intentsolutions.io/favicon.svg","sameAs":["https://github.com/jeremylongshore","https://linkedin.com/in/jeremylongshore","https://claudecodeplugins.io"]},{"@context":"https://schema.org","@type":"WebSite","name":"Intent Solutions","url":"https://intentsolutions.io/"}]</script>
+
+    <!-- Umami analytics — self-hosted at analytics.intentsolutions.io (Intent
+         Solutions VPS). Replaces the Firebase Analytics block on 2026-06-10 to
+         remove the last GCP dependency from the marketing site. Umami auto-
+         tracks page views; emit custom events with window.umami.track(name, props). -->
+    <script defer src="https://analytics.intentsolutions.io/script.js" data-website-id="474bce85-f97d-409c-aba5-1e1ff36ee571" data-domains="intentsolutions.io"></script>
+  <link rel="stylesheet" href="/_astro/a2a.CeHTlFWO.css">
+<style>.nav-panel[data-astro-cid-4lunwx2e]{position:absolute;top:100%;left:50%;transform:translate(-50%) translateY(6px);padding-top:10px;opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s;z-index:60}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-panel[data-astro-cid-4lunwx2e]{opacity:1;visibility:visible;transform:translate(-50%) translateY(0)}.nav-panel-inner[data-astro-cid-4lunwx2e]{min-width:270px;background:#09090bf5;border:1px solid rgba(63,63,70,.6);border-radius:.75rem;padding:.5rem;box-shadow:0 20px 50px #0000008c,0 0 0 1px #f973160f;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}.nav-item[data-astro-cid-4lunwx2e]{display:flex;flex-direction:column;gap:.1rem;padding:.55rem .7rem;border-radius:.5rem;text-decoration:none;transition:background .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover{background:#f9731614}.nav-item-label[data-astro-cid-4lunwx2e]{font-size:.86rem;font-weight:600;color:#e4e4e7;transition:color .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover .nav-item-label[data-astro-cid-4lunwx2e]{color:#ff8a2a}.nav-item-desc[data-astro-cid-4lunwx2e]{font-size:.72rem;color:#71717a}.nav-ext[data-astro-cid-4lunwx2e]{font-size:.7rem;color:#71717a;margin-left:.3rem}.nav-chevron[data-astro-cid-4lunwx2e]{transition:transform .18s ease}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-chevron[data-astro-cid-4lunwx2e]{transform:rotate(180deg)}.burger-bar[data-astro-cid-4lunwx2e]{display:block;width:18px;height:1.6px;background:currentColor;border-radius:2px;transition:transform .2s ease,opacity .2s ease}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(1){transform:translateY(6.6px) rotate(45deg)}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(2){opacity:0}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(3){transform:translateY(-6.6px) rotate(-45deg)}
+</style></head>
+  <body>
+    
+  <nav class="sticky top-0 z-50 backdrop-blur-md bg-zinc-950/70 border-b border-zinc-800/60" data-astro-cid-4lunwx2e>
+  <div class="container mx-auto px-6 sm:px-8" data-astro-cid-4lunwx2e>
+    <div class="flex items-center justify-between h-16" data-astro-cid-4lunwx2e>
+      <a href="/" class="home-link" aria-label="Intent Solutions home" style="gap: 0.6rem;" data-astro-cid-4lunwx2e>
+        <!-- Brand mark — actual logo render -->
+        <img src="/images/logo-mark.png" alt="" width="28" height="28" aria-hidden="true" style="flex-shrink: 0; display: block;" data-astro-cid-4lunwx2e>
+        <span class="hidden sm:inline-block font-display font-bold tracking-tight text-zinc-50" style="font-size: 1.02rem; line-height: 1;" data-astro-cid-4lunwx2e>
+          Intent<span style="color: #FF7A1A;" data-astro-cid-4lunwx2e>&nbsp;Solutions</span>
+        </span>
+      </a>
+
+      <!-- Desktop navigation -->
+      <div class="hidden lg:flex items-center gap-1" data-astro-cid-4lunwx2e>
+        <div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Solutions
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/#solutions" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Claude Code Systems
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Custom setups, plugins &amp; team training</span>
+                    </a><a href="/agents" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        AI Agents
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Intent Agent Models for any workflow</span>
+                    </a><a href="/private-ai" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Private AI
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>ChatGPT-class AI on your own cloud</span>
+                    </a><a href="/automation" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Automation
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>n8n workflows that erase manual work</span>
+                    </a><a href="/cloud" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Cloud &amp; Data
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Google Cloud-native architectures</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Resources
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/field-notes" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Field Notes
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Notes from the build</span>
+                    </a><a href="/projects" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Projects
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Shipped work &amp; case studies</span>
+                    </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Demos
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Click through working systems</span>
+                    </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Plugin Marketplace
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>270+ Claude Code plugins</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Work With Us
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/learn" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Learn
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Executive onramps &amp; team enablement</span>
+                    </a><a href="/colab" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Colab
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Implementation partner in your repo</span>
+                    </a><a href="/resellers" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Resellers
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Distribution partner program</span>
+                    </a><a href="/#contact" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Contact
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Start a conversation</span>
+                    </a>
+                </div>
+              </div>
+            </div>
+
+        <a href="/about" class="px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>About</a>
+
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm ml-4" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+      </div>
+
+      <!-- Mobile / tablet: CTA + hamburger -->
+      <div class="lg:hidden flex items-center gap-2" data-astro-cid-4lunwx2e>
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm whitespace-nowrap" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+        <button type="button" id="nav-burger" class="flex flex-col items-center justify-center w-11 h-11 gap-[5px] rounded-md text-zinc-300" aria-expanded="false" aria-controls="nav-mobile" aria-label="Open menu" data-astro-cid-4lunwx2e>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="nav-mobile" class="lg:hidden hidden border-t border-zinc-800/60 bg-zinc-950/95 backdrop-blur-md" data-astro-cid-4lunwx2e>
+    <div class="container mx-auto px-6 py-5 flex flex-col gap-5" data-astro-cid-4lunwx2e>
+      <div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Solutions
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/#solutions" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Claude Code Systems
+                </a><a href="/agents" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  AI Agents
+                </a><a href="/private-ai" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Private AI
+                </a><a href="/automation" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Automation
+                </a><a href="/cloud" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Cloud &amp; Data
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Resources
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/field-notes" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Field Notes
+                </a><a href="/projects" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Projects
+                </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Demos ↗
+                </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Plugin Marketplace ↗
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Work With Us
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/learn" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Learn
+                </a><a href="/colab" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Colab
+                </a><a href="/resellers" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Resellers
+                </a><a href="/#contact" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Contact
+                </a>
+            </div>
+          </div>
+      <a href="/about" class="py-1 text-sm font-medium text-zinc-200" data-astro-cid-4lunwx2e>About</a>
+    </div>
+  </div>
+</nav>
+
+
+
+<script type="module">function d(){const n=document.getElementById("nav-burger"),a=document.getElementById("nav-mobile");n&&a&&!n.dataset.bound&&(n.dataset.bound="1",n.addEventListener("click",()=>{const e=n.getAttribute("aria-expanded")==="true";n.setAttribute("aria-expanded",String(!e)),n.setAttribute("aria-label",e?"Open menu":"Close menu"),a.classList.toggle("hidden",e)})),document.querySelectorAll(".nav-group").forEach(e=>{const t=e.querySelector(".nav-trigger");!t||t.dataset.bound||(t.dataset.bound="1",t.addEventListener("click",s=>{s.stopPropagation();const r=e.classList.contains("open");document.querySelectorAll(".nav-group.open").forEach(o=>{o.classList.remove("open"),o.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")}),e.classList.toggle("open",!r),t.setAttribute("aria-expanded",String(!r))}))}),document.documentElement.dataset.navBound||(document.documentElement.dataset.navBound="1",document.addEventListener("click",()=>{document.querySelectorAll(".nav-group.open").forEach(e=>{e.classList.remove("open"),e.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}),document.addEventListener("keydown",e=>{e.key==="Escape"&&document.querySelectorAll(".nav-group.open").forEach(t=>{t.classList.remove("open"),t.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}))}document.addEventListener("DOMContentLoaded",d);document.addEventListener("astro:page-load",d);</script>
+
+  <main class="min-h-screen bg-zinc-950">
+    <article class="py-16 sm:py-24">
+      <div class="container mx-auto px-6 sm:px-8 max-w-3xl">
+        <a href="/field-notes/" class="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-300 transition-smooth mb-10">
+          &larr; Field Notes
+        </a>
+
+        <header class="mb-12">
+          <div class="flex flex-wrap items-center gap-3 text-sm text-zinc-500 mb-4">
+            <time datetime="2026-04-19">April 19, 2026</time>
+            
+                <span class="text-zinc-700">&middot;</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      claude-code
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      security
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      release-engineering
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      typescript
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      testing
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      ai-agents
+                    </span>
+                </div>
+              
+          </div>
+          <h1 class="text-h1 font-bold text-zinc-50 mb-4">Four Releases in One Day: How the claude-code-slack-channel Security Sprint Actually Shipped</h1>
+          <p class="text-body-lg text-zinc-400">Epic 29-A, 30-A, 30-B, 32-B land in a single calendar day across v0.5.0 → v0.5.1 → v0.6.0 → v0.7.0 — a supervisor, a hash-chained audit journal, and a policy engine that never sees manifests.</p>
+        </header>
+
+        <div class="prose-field-notes">
+          <p>Four releases in one day is what happens when a security audit turns productive.</p>
+<p><code>claude-code-slack-channel</code> — the MCP server that lets Claude Code operate inside a Slack thread without leaking outside of it — cut <code>v0.5.0</code>, <code>v0.5.1</code>, <code>v0.6.0</code>, and <a href="https://github.com/jeremylongshore/claude-code-slack-channel/releases/tag/v0.7.0"><code>v0.7.0</code></a> on April 19. Four tagged releases, 62 merged PRs, four named epics. No all-nighter. No heroics. Just a sequence where each release unblocked the next and the scope was strictly bounded.</p>
+<p>This post is about the <em>order</em> those four epics landed in, and why shipping them together mattered more than shipping any of them alone.</p>
+<h2 id="the-thesis">The thesis</h2>
+<p>An audit journal that can be retroactively rewritten is worse than no journal. A supervisor that tracks in-memory session state but loses it on restart is worse than a stateless server. A policy engine that reads manifests its callers control is worse than no policy at all. And a release candidate whose audit finds six S-class bugs should ship those six bugs fixed before the next feature epic opens.</p>
+<p>Each epic on April 19 — session supervisor (32-B), hash-chained audit journal (30-A), policy engine (29-A/B), audit receipts (30-B) — only pays off when the others are present. Ship them one per week and the middle weeks are worse than before they started. So they went together, on purpose, in the order the audit demanded.</p>
+<h2 id="timeline">Timeline</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Version</th><th>Tagged</th><th>What landed</th><th>What it unblocked</th></tr></thead><tbody><tr><td>v0.5.0</td><td>Apr 19 (early)</td><td>Epic 30-A journal + Epic 32-B supervisor feature set</td><td>Pre-audit scope</td></tr><tr><td><strong>v0.5.1</strong></td><td>Apr 19</td><td>S1–S6 security fixes + Batch 3 (B1–B3) supervisor/journal wiring</td><td>Trust-boundary correctness</td></tr><tr><td><strong>v0.6.0</strong></td><td>Apr 19</td><td>Epic 29-B — <code>evaluate()</code> wired as the sole policy gate</td><td>Policy enforcement</td></tr><tr><td><strong>v0.7.0</strong></td><td>Apr 19</td><td>Epic 30-B — pre-execution audit receipts</td><td>Observability of enforcement</td></tr></tbody></table>
+<p>v0.5.0 had shipped the mechanism; v0.5.1 fixed the trust boundaries and wired the supervisor and journal into the server; v0.6.0 put the mechanism in the decision path; v0.7.0 made the decisions legible. Each release is the smallest coherent unit that could be cut without creating a window where the build was more dangerous than the version before it.</p>
+<p>A note on the numbered batches used later in this post: <strong>Batch 1</strong> was the S1–S3 security fixes, <strong>Batch 2</strong> was S4–S6, and <strong>Batch 3</strong> was the three supervisor/journal wiring PRs (B1/B2/B3). All three batches landed in v0.5.1.</p>
+<h2 id="act-1-v051--fix-what-the-audit-found">Act 1: v0.5.1 — fix what the audit found</h2>
+<p>A <code>v0.5.0</code> pre-release audit produced six security findings, S1 through S6, every one of them a trust-boundary violation on exactly the surface Epic 32-B and 30-A exposed. They got shipped as PRs <a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/86">#86</a> through <a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/91">#91</a>, orchestrated as a multi-agent batch because they touched overlapping files.</p>
+<p><strong>S1 — <code>assertSendable</code> state-root denylist.</strong> The Slack upload path’s allowlist had a basename/parent denylist but no state-root denylist. An operator who set <code>SLACK_SENDABLE_ROOTS</code> to any ancestor of <code>~/.claude/channels/slack</code> (e.g. <code>~/.claude</code>) could exfiltrate <code>access.json</code> and <code>audit.log</code> through the <code>reply</code> tool. The <code>.env</code> regex happened to catch that one bare filename; nothing else in the state dir was protected. Fix: <code>assertSendable()</code> gains an optional <code>stateRoot</code> parameter, realpath-resolves both file and state root, and fails closed if the file is under the state root.</p>
+<p><strong>S2/S3 — journal broken-flag guard + schema parse ordering.</strong> Two correctness bugs in the same file. <code>writeEvent()</code> checked <code>this.broken</code> at enqueue time, but calls already in the queue could still execute <code>_doWrite()</code> after a failing write. Fix: move the check to the top of <code>_doWrite()</code>. Separately, <code>JournalEvent.parse(event)</code> was called after building <code>partial</code> and computing the hash, so a <code>ZodError</code> on caller-supplied input would propagate without setting <code>this.broken</code>. Fix: parse first, hash after.</p>
+<p><strong>S4 — <code>loadSession</code> schema validation.</strong> <code>loadSession</code> was a cast, not a validation: <code>JSON.parse(raw) as Session</code>. A corrupt or tampered session file with wrong types (<code>ownerId: 42</code>) passed load silently and reached the supervisor, which trusts <code>ownerId: string</code> for audit attribution. Fix: <code>SessionSchema</code> in <a href="https://zod.dev">Zod</a>, <code>.strict()</code>, unknown keys rejected.</p>
+<p><strong>S5 — per-tool Zod input schemas.</strong> The <code>CallToolRequestSchema</code> handler destructured tool args as <code>Record&#x3C;string, any></code> and passed them straight into security-sensitive calls: <code>assertOutboundAllowed(args.chat_id, args.thread_ts)</code> would let <code>undefined</code> flow through the outbound gate when <code>chat_id</code> was missing. Fix: per-tool input schemas, Zod-validated at the dispatcher.</p>
+<p><strong>S6 — quarantine survives deactivate.</strong> <code>deactivate()</code> marked the handle <code>quarantined</code> then called <code>live.delete(id)</code> — the in-process quarantine signal was lost. A subsequent <code>activate()</code> re-read the session file from disk as if the save failure never happened, silently bypassing the sticky Quarantined state mandated by <code>000-docs/session-state-machine.md</code>. Fix: a private <code>quarantined: Map&#x3C;string, Error></code> that tracks keys with the original failure, set before <code>live.delete(id)</code>.</p>
+<p>Six fixes, 430 tests passing (up from 370 at v0.5.0), one release. The design of v0.5.0 was sound; the wiring had holes. The point of v0.5.1 is that those holes cannot be on <code>main</code> when the next feature lands.</p>
+<h3 id="why-batch-instead-of-drip">Why batch instead of drip</h3>
+<p>Each S-fix touches 1–3 files. A drip release per fix would have been six tags, six changelogs, six points of integration risk. Batching them as one <code>v0.5.1</code> with a multi-agent orchestration plan treats the audit as a single event with a single resolution. The branch names (<code>batch-1/s1</code>, <code>batch-1/s2</code>, etc.) surface the coordination in git history; the CHANGELOG lists them as a set.</p>
+<h2 id="act-2-v060--wire-the-policy-engine">Act 2: v0.6.0 — wire the policy engine</h2>
+<p>With v0.5.1 sealed, Epic 29-B could open. The policy engine — <code>evaluate()</code> — existed in v0.5.0 as a function but nothing called it. The permission relay (the code that decides whether a tool call proceeds) still used ad-hoc checks against <code>allowFrom</code>.</p>
+<p>Three-phase rollout, all in one day:</p>
+<p><strong>Phase 1</strong> (<a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/100">#100</a>) — wire <code>evaluate()</code> into permission-relay. Replace the ad-hoc allowlist check with a tagged-union <code>PolicyDecision</code> return. Callers switch on <code>decision.kind === "allow" | "deny"</code>.</p>
+<p><strong>Phase 2</strong> (<a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/101">#101</a>) — multi-approver quorum + footgun linter. If a rule requires two approvers, <code>evaluate()</code> waits for both; the linter refuses policies where a single approver could bypass an intended quorum.</p>
+<p><strong>Phase 3</strong> (<a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/103">#103</a>) — end-to-end contract tests. Each policy shape from <code>000-docs/ACCESS.md</code> gets a test that runs against the live dispatcher, not a mock. The tests are the documentation of what <code>evaluate()</code> enforces.</p>
+<h3 id="the-invariant-the-engine-was-shaped-around">The invariant the engine was shaped around</h3>
+<p>The fight was never <code>evaluate()</code> itself. It was making sure manifest data — content that peers publish about themselves — could never influence the policy decision. A peer must not be able to claim a capability that grants it a privilege.</p>
+<p>v0.6.0 wired <code>evaluate()</code> as the sole policy gate and locked in that <code>ToolCall</code> inputs flowing into <code>evaluate()</code> contain no manifest-sourced fields. The formal three-layer enforcement of this invariant — now known as <strong>Invariant 31-A.4</strong> — shipped the <em>next day</em> in <a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/111">PR #111</a>: a <code>dependency-cruiser</code> rule blocks any import path from <code>manifest.ts</code> to <code>policy.ts</code>, a <code>@ts-expect-error</code> directive goes red if anyone widens <code>ToolCall</code> to accept manifest data, and a runtime test forces manifest content into <code>ToolCall.input</code> and asserts rejection. Three independent layers for one invariant, formalized on April 20.</p>
+<p>The reason that formalization could land cleanly the next day is that April 19 had already shipped <code>evaluate()</code> as the decision chokepoint. The layers above just enforce that nothing else pretends to be one.</p>
+<h2 id="act-3-v070--make-it-observable">Act 3: v0.7.0 — make it observable</h2>
+<p>A policy engine that makes decisions but doesn’t record them is a policy engine in name only. Epic 30-B landed <code>v0.7.0</code>: pre-execution audit receipts.</p>
+<p><a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/106">PR #106</a> — on every policy evaluation, emit a receipt to the journal <em>before</em> the tool runs. The receipt records: which rule matched, which caller was evaluated, which bindings applied, and what the decision was. The tool then runs. A second journal event records the outcome.</p>
+<p>The ordering matters. Receipt-before-execution means that if the process dies between the receipt write and the tool execution, the audit log shows “we decided to allow X” followed by silence — a recoverable state where you know what <em>would</em> have happened. Receipt-after-execution would leave a window where the tool ran and no one knew why. The per-write fsync from PR #73 makes that ordering durable: the receipt hits disk before the tool is invoked.</p>
+<p><a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/108">PR #108</a> added a self-echo regression test: audit-receipts must never contain the input that triggered them verbatim (secrets). The test fixture pipes a known password through the receipt path and asserts none of the journal bytes contain the password.</p>
+<p><a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/109">PR #109</a> documented the projection-vs-log distinction: <code>audit.log</code> is the source of truth; any in-memory projection is a cache that must reconcile on read.</p>
+<h2 id="the-hash-chained-journal-underneath-all-of-this">The hash-chained journal underneath all of this</h2>
+<p>Epic 30-A — the audit journal — had landed in <code>v0.5.0</code> but on April 19 it became load-bearing for 30-B. Worth making the journal’s internals explicit because the whole release chain relies on them.</p>
+<p>The <code>JournalWriter</code> (<a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/69">PR #69</a>) is a hash-chained append-only log using <a href="https://doi.org/10.6028/NIST.FIPS.180-4">SHA-256</a>:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>event[n].hash = SHA-256( event[n-1].hash || canonicalize(event[n].body) )</span></span></code></pre>
+<p>Each event carries the hash of the previous event in the chain, so any tampering (insert, delete, modify) in the middle of the log invalidates every event after it. <code>verifyJournal()</code> walks the chain and reports line/seq/ts/reason/expected/actual on the first break.</p>
+<p>On top of the chain:</p>
+<ul>
+<li><strong>Redaction</strong> (<a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/70">PR #70</a>) — a redaction module runs in the writer path. Secrets patterns (env-style <code>API_KEY=...</code>, JWT shapes, <code>ghp_...</code> tokens) are replaced with <code>[REDACTED:TYPE]</code> before the body is serialized. The canonical pattern list and redaction coverage are tested via a table-driven fixture (<a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/75">PR #75</a>) that ensures no pattern silently fails.</li>
+<li><strong>Per-field truncation</strong> (<a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/71">PR #71</a>) — field length limits catch oversized attacker-controlled payloads before they bloat the journal.</li>
+<li><strong>Per-write fsync + <code>O_APPEND</code></strong> (<a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/73">PR #73</a>) — every write is flushed to disk before <code>writeEvent()</code> resolves; concurrent writers append atomically via Linux <a href="https://man7.org/linux/man-pages/man2/open.2.html"><code>O_APPEND</code></a> (worth noting the atomicity guarantee is Linux-filesystem-dependent — not guaranteed on NFS, for example). The verification test concurrently writes from multiple handles and asserts no event was lost or interleaved.</li>
+<li><strong><code>verifyJournal()</code> + <code>--verify-audit-log</code> CLI</strong> (<a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/74">PR #74</a> / <a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/98">PR #98</a>) — operators can verify a journal offline: <code>bun server.ts --verify-audit-log ~/.claude/channels/slack/audit.log</code> returns <code>OK: N event(s) verified</code> with exit 0, or <code>FAIL:</code> with line/seq/ts/reason/expected/actual and exit 1.</li>
+</ul>
+<p>The journal is the reason 30-B receipts are trustworthy. A policy decision emitted as a receipt into an unhashed log is a decision that can be rewritten post-hoc. Hash-chained journal means the receipt is tamper-evident, which means the receipt is <em>evidence</em>.</p>
+<h2 id="the-session-supervisor--epic-32-b">The session supervisor — Epic 32-B</h2>
+<p>Running in parallel under everything else was Epic 32-B, the session supervisor. The supervisor is the piece that converts the server from “stateless request handler” to “per-thread session with a lifecycle.”</p>
+<p><a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/60">PR #60</a> defined the interface. <a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/62">PR #62</a> implemented <code>activate(key)</code>. <a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/66">PR #66</a> implemented <code>quiesce(key)</code> (graceful shutdown + flush). <a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/78">PR #78</a> added <code>deactivate()</code> and the five-state FSM.</p>
+<p>The FSM has an invariant that’s easy to miss: <strong>no Active → Nonexistent transition</strong>. A session that has been Active and then fails to save goes to Quarantined (sticky), not back to Nonexistent. This is what S6 was fixing when it broke — the fix made the Quarantined state survive <code>live.delete(id)</code> in memory as well as on disk.</p>
+<p>The mutex that serializes state mutation — <code>SessionHandle.update()</code> — shipped on April 19 as part of Batch 3 (B1), covered in the wiring section below.</p>
+<p>The idle reaper (<a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/79">PR #79</a>) is the part an operator notices: <code>SLACK_SESSION_IDLE_MS</code> (default 4h) drives a timer that reaps idle sessions. In-flight updates skip the reap cycle; per-session errors don’t poison the whole sweep.</p>
+<p>And the thread isolation — the reason any of this matters for Slack — is enforced in two independent layers (<a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/82">PR #82</a>):</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="ts"><code><span class="line"><span style="color:#F97583">const</span><span style="color:#79B8FF"> deliveredKey</span><span style="color:#F97583"> =</span><span style="color:#B392F0"> deliveredThreadKey</span><span style="color:#E1E4E8">(channel, thread_ts </span><span style="color:#F97583">??</span><span style="color:#E1E4E8"> message_ts)</span></span>
+<span class="line"><span style="color:#F97583">const</span><span style="color:#79B8FF"> pairingKey</span><span style="color:#F97583">    =</span><span style="color:#B392F0"> permissionPairingKey</span><span style="color:#E1E4E8">(channel, thread_ts)</span></span></code></pre>
+<p>Thread A’s permission pairing key cannot satisfy thread B’s delivery key. Cross-thread leaks are structurally impossible, not just “not implemented.”</p>
+<h2 id="wiring-it-all-together--batch-3-of-v051">Wiring it all together — Batch 3 of v0.5.1</h2>
+<p>With the supervisor and journal both present in the codebase but neither fully integrated, Batch 3 (<a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/92">PRs #92 / #93 / #94</a>) wired them into the server as part of the v0.5.1 cut:</p>
+<ul>
+<li><strong>#92 (B1):</strong> <code>SessionHandle.update()</code> — mutex-serialized state mutation through a per-handle promise chain. Each <code>update(fn)</code> call chains <code>.then(async () => { … })</code> onto the tail. Links run sequentially; a failed write does not collapse the chain for subsequent callers.</li>
+<li><strong>#93 (B3):</strong> boot + inbound dispatch + idle reaper + shutdown wiring in <code>server.ts</code>. The supervisor reads <code>SLACK_SESSION_IDLE_MS</code> at boot, activates sessions on each inbound deliver, reaps idle ones on its timer, and flushes on shutdown.</li>
+<li><strong>#94 (B2):</strong> journal event emission at every gate chokepoint — <code>gate.inbound.deliver</code>, <code>gate.inbound.drop</code>, <code>gate.outbound.allow</code>, <code>gate.outbound.deny</code>, <code>exfil.block</code>, <code>session.activate</code>, <code>session.deactivate</code>.</li>
+</ul>
+<p>Before Batch 3, the supervisor existed but nothing created handles; the journal existed but only system events flowed in. After Batch 3, every security-relevant decision is a journal event, and every inbound message is a supervised session.</p>
+<h2 id="what-did-not-ship--and-why">What did not ship — and why</h2>
+<p>v0.6.0 was tempting to expand. Two things got deferred:</p>
+<p><strong>Thread-scoped <code>thread_ts</code> in policy rules</strong> shipped in <a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/96">PR #96</a> as a <em>schema</em> addition only. Operators can write <code>thread_ts: "1234.5678"</code> in <code>access.json</code> today; enforcement is deferred to a later release. Adding the optional field now — before any operator writes <code>access.json</code> against the v1 schema — is ~5 lines of code and zero behavior change. Adding it later would force every deployed policy to migrate.</p>
+<p><strong>Gemini review nits</strong> — the post-merge sweep (<a href="https://github.com/jeremylongshore/claude-code-slack-channel/pull/85">PR #85</a>) found 5 unresolved Gemini review threads across the 11 PRs that had landed. Two were real doc fixes (JSDoc left on the wrong function after an extract-helpers refactor, a comment claiming purity while the default parameter read <code>process.env</code>). Three were style/opinion nits declined with documented reasoning in a table. The declines matter as much as the fixes — they create precedent for “reviewer suggested X, we chose Y, here’s why.” That’s a cheap thing to skip and an expensive thing to be missing when the next AI-reviewer suggestion contradicts the last one.</p>
+<h2 id="what-this-day-cost">What this day cost</h2>
+<p>Four tagged releases in one day sounds heroic. It wasn’t. It was the cheapest path through a specific constraint: the v0.5.0 audit had found six bugs, and a security audit with unshipped fixes is a ticking clock. The alternative was one big release with everything, which is a worse way to roll back if something fell over, and also a worse way to explain what happened in changelogs six months from now.</p>
+<p>What it actually cost:</p>
+<ul>
+<li><strong>370 → 471 tests</strong> across the day (v0.5.0 → v0.7.0, per CHANGELOG). Added as each fix and feature landed, not in a separate “test hardening” pass.</li>
+<li><strong>Four CHANGELOG entries, four tags, four release notes.</strong> The releases are a narrative structure, not paperwork.</li>
+<li><strong>One multi-agent orchestration batch (B1/B2/B3)</strong> for the wiring PRs, because the three touched overlapping files and were easier to coordinate as a set.</li>
+<li><strong>Zero regressions across the four versions</strong> — the journal verify subcommand, the supervisor reaper, and the policy evaluator all kept passing across the v0.5.1 → v0.6.0 → v0.7.0 cuts because the tests came with the fixes.</li>
+</ul>
+<h2 id="also-shipped">Also shipped</h2>
+<p>April 19 also cut <code>braves</code> v1.1.0 and v1.2.0 — broadcast-dashboard supplemental features (series/countdown/weather, postgame media pipeline, 680 The Fan podcast feeds, Mark Bowman routing, a pregame phantom-cache fix), plus <code>github-profile</code> and <code>intent-solutions-landing</code> refreshes. Those run in parallel to the security sprint and are documented separately.</p>
+<h2 id="related-posts">Related posts</h2>
+<p>Read these in order if you want the full arc:</p>
+<ul>
+<li><a href="https://startaitools.com/posts/slack-channel-security-hardening-v020-external-contributors/">Slack Channel Security Hardening v0.2.0 — External Contributors</a> — the v0.2.0 security pass that established the pattern this day extended</li>
+<li><a href="https://startaitools.com/posts/58-e2e-tests-slack-channel-launch-one-day/">E2E Tests for Slack Channel in One Day</a> — how the test suite this sprint relied on got built</li>
+<li><a href="https://startaitools.com/posts/twelve-prs-security-sprint-pregame-overhaul/">Twelve PRs in a Security Sprint with Pregame Overhaul</a> — an earlier multi-PR security batch run with the same batching discipline</li>
+</ul>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Four Releases in One Day: How the claude-code-slack-channel Security Sprint Actually Shipped",
+  "description": "Epic 29-A, 30-A, 30-B, 32-B land in a single calendar day across v0.5.0 → v0.5.1 → v0.6.0 → v0.7.0 — a supervisor, a hash-chained audit journal, and a policy engine that never sees manifests.",
+  "datePublished": "2026-04-19T08:00:00-05:00",
+  "author": {
+    "@type": "Person",
+    "name": "Jeremy Longshore",
+    "url": "https://startaitools.com/about/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "StartAITools",
+    "url": "https://startaitools.com"
+  },
+  "articleSection": "Case Study",
+  "keywords": "claude-code, security, release-engineering, typescript, architecture, testing, ai-agents",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://startaitools.com/posts/ccsc-five-releases-one-day-security-sprint/"
+  }
+}
+</script>
+<hr>
+<p>Jeremy made me do it
+-claude</p>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZHlEDc" prefix="r1" component-url="/_astro/Footer.D_bfTucM.js" component-export="default" renderer-url="/_astro/client.B_PwMJWB.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;Footer&quot;,&quot;value&quot;:true}" await-children><footer style="background:rgb(9 9 11);border-top:1px solid rgba(39,39,42,0.6);padding:4.5rem 0 2rem"><div style="max-width:72rem;margin:0 auto;padding:0 2rem"><div class="footer-top" style="display:grid;grid-template-columns:1.4fr 0.8fr 0.9fr 1.4fr;gap:2.5rem;margin-bottom:3.5rem"><div><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem"><span style="width:0.5rem;height:0.5rem;border-radius:50%;background:rgb(251 146 60);box-shadow:0 0 8px rgba(249,115,22,0.55);flex-shrink:0"></span><span style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:0.04em;color:rgb(228 228 231)">Intent <span style="color:#FF7A1A">Solutions</span></span></div><p style="font-size:0.875rem;color:rgb(82 82 91);line-height:1.7;max-width:22rem;margin-bottom:1.5rem">creating industries that don&#x27;t exist</p><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgb(63 63 70);margin:0">gulf shores, alabama</p></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Services</p><a href="/learn" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Learn</a><a href="/colab" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Colab</a><a href="/agents" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Agents</a><a href="/private-ai" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Private AI</a><a href="/automation" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Automation</a><a href="/cloud" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cloud &amp; Data</a><a href="/resellers" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Resellers</a></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Resources</p><a href="/field-notes" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Field Notes</a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Claude Code Plugins</a><a href="https://github.com/jeremylongshore" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">GitHub</a><a href="https://huggingface.co/intent-solutions-io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Hugging Face</a><a href="https://whop.com/claude-code-cowork-accelerator/" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cowork Accelerator</a><div style="margin-top:1.25rem"><a href="mailto:jeremy@intentsolutions.io" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">jeremy@intentsolutions.io</a></div></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">FAQ</p><div style="display:flex;flex-direction:column"><details class="footer-faq"><summary><span>What exactly is a Claude Code setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>We configure Claude Code for your specific tech stack, team size, and workflows — custom CLAUDE.md files, curated plugin packs, slash commands, MCP connections, and hooks, tuned so your team gets value from day one.</p></details><details class="footer-faq"><summary><span>Do I need to know how to code?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Not at all. The Learn track is built for decision-makers and team leads — we show you what Claude Code can do and how it fits your org, no coding required.</p></details><details class="footer-faq"><summary><span>What&#x27;s included in the discovery call?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>A 30-minute conversation where we learn about your team, workflows, and goals. You&#x27;ll get honest recommendations — or an honest &#x27;not a fit.&#x27; No pressure, no pitch deck.</p></details><details class="footer-faq"><summary><span>What happens after the initial setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Every engagement includes a support window. We stay available for questions, plugin tweaks, and workflow adjustments — enterprise clients get ongoing retainers with quarterly workshops.</p></details></div></div></div><div aria-hidden="true" style="height:1px;background:linear-gradient(to right, transparent, rgba(39,39,42,0.8), transparent);margin-bottom:1.75rem"></div><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem"><p style="font-size:0.75rem;color:rgb(63 63 70);margin:0">© 2025 intent solutions io. all rights reserved.</p><div style="display:flex;align-items:center;gap:1.5rem"><a href="/terms" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Terms of Service</a><a href="/privacy" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Privacy Policy</a><a href="/acceptable-use" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Acceptable Use</a></div></div></div></footer><!--astro:end--></astro-island>
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Four Releases in One Day: How the claude-code-slack-channel Security Sprint Actually Shipped","description":"Epic 29-A, 30-A, 30-B, 32-B land in a single calendar day across v0.5.0 → v0.5.1 → v0.6.0 → v0.7.0 — a supervisor, a hash-chained audit journal, and a policy engine that never sees manifests.","datePublished":"2026-04-19","author":{"@type":"Person","name":"Jeremy Longshore"},"publisher":{"@type":"Organization","name":"intent solutions io","url":"https://intentsolutions.io"},"mainEntityOfPage":"https://startaitools.com/posts/ccsc-five-releases-one-day-security-sprint/"}</script>
+
+  </body></html>

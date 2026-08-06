@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="generator" content="Astro v5.18.2">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- SEO -->
+    <title>Temporary Is Not a Plan: Fork Discipline for an Adopted LMS | Field Notes</title>
+
+
+
+<link rel="canonical" href="https://startaitools.com/posts/temporary-is-not-a-plan/">
+
+<meta name="description" content="Adopting an open source LMS got us live in days. What keeps a fork from becoming a private product: a named upstream path and a written retirement condition.">
+
+<meta name="robots" content="index, follow">
+
+<meta property="og:title" content="Temporary Is Not a Plan: Fork Discipline for an Adopted LMS | Field Notes">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://intentsolutions.io/og-image.svg">
+<meta property="og:url" content="https://startaitools.com/posts/temporary-is-not-a-plan/">
+
+<meta property="og:description" content="Adopting an open source LMS got us live in days. What keeps a fork from becoming a private product: a named upstream path and a written retirement condition.">
+
+
+
+<meta property="og:site_name" content="intent solutions io">
+
+
+
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="twitter:title" content="Temporary Is Not a Plan: Fork Discipline for an Adopted LMS | Field Notes">
+<meta name="twitter:image" content="https://intentsolutions.io/og-image.svg">
+
+<meta name="twitter:description" content="Adopting an open source LMS got us live in days. What keeps a fork from becoming a private product: a named upstream path and a written retirement condition.">
+
+
+
+
+    <!-- Site-level structured data (Organization + WebSite) -->
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","name":"Intent Solutions","url":"https://intentsolutions.io/","logo":"https://intentsolutions.io/favicon.svg","sameAs":["https://github.com/jeremylongshore","https://linkedin.com/in/jeremylongshore","https://claudecodeplugins.io"]},{"@context":"https://schema.org","@type":"WebSite","name":"Intent Solutions","url":"https://intentsolutions.io/"}]</script>
+
+    <!-- Umami analytics — self-hosted at analytics.intentsolutions.io (Intent
+         Solutions VPS). Replaces the Firebase Analytics block on 2026-06-10 to
+         remove the last GCP dependency from the marketing site. Umami auto-
+         tracks page views; emit custom events with window.umami.track(name, props). -->
+    <script defer src="https://analytics.intentsolutions.io/script.js" data-website-id="474bce85-f97d-409c-aba5-1e1ff36ee571" data-domains="intentsolutions.io"></script>
+  <link rel="stylesheet" href="/_astro/a2a.CeHTlFWO.css">
+<style>.nav-panel[data-astro-cid-4lunwx2e]{position:absolute;top:100%;left:50%;transform:translate(-50%) translateY(6px);padding-top:10px;opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s;z-index:60}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-panel[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-panel[data-astro-cid-4lunwx2e]{opacity:1;visibility:visible;transform:translate(-50%) translateY(0)}.nav-panel-inner[data-astro-cid-4lunwx2e]{min-width:270px;background:#09090bf5;border:1px solid rgba(63,63,70,.6);border-radius:.75rem;padding:.5rem;box-shadow:0 20px 50px #0000008c,0 0 0 1px #f973160f;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}.nav-item[data-astro-cid-4lunwx2e]{display:flex;flex-direction:column;gap:.1rem;padding:.55rem .7rem;border-radius:.5rem;text-decoration:none;transition:background .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover{background:#f9731614}.nav-item-label[data-astro-cid-4lunwx2e]{font-size:.86rem;font-weight:600;color:#e4e4e7;transition:color .15s ease}.nav-item[data-astro-cid-4lunwx2e]:hover .nav-item-label[data-astro-cid-4lunwx2e]{color:#ff8a2a}.nav-item-desc[data-astro-cid-4lunwx2e]{font-size:.72rem;color:#71717a}.nav-ext[data-astro-cid-4lunwx2e]{font-size:.7rem;color:#71717a;margin-left:.3rem}.nav-chevron[data-astro-cid-4lunwx2e]{transition:transform .18s ease}.nav-group[data-astro-cid-4lunwx2e]:hover .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e]:focus-within .nav-chevron[data-astro-cid-4lunwx2e],.nav-group[data-astro-cid-4lunwx2e].open .nav-chevron[data-astro-cid-4lunwx2e]{transform:rotate(180deg)}.burger-bar[data-astro-cid-4lunwx2e]{display:block;width:18px;height:1.6px;background:currentColor;border-radius:2px;transition:transform .2s ease,opacity .2s ease}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(1){transform:translateY(6.6px) rotate(45deg)}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(2){opacity:0}#nav-burger[data-astro-cid-4lunwx2e][aria-expanded=true] .burger-bar[data-astro-cid-4lunwx2e]:nth-child(3){transform:translateY(-6.6px) rotate(-45deg)}
+</style></head>
+  <body>
+    
+  <nav class="sticky top-0 z-50 backdrop-blur-md bg-zinc-950/70 border-b border-zinc-800/60" data-astro-cid-4lunwx2e>
+  <div class="container mx-auto px-6 sm:px-8" data-astro-cid-4lunwx2e>
+    <div class="flex items-center justify-between h-16" data-astro-cid-4lunwx2e>
+      <a href="/" class="home-link" aria-label="Intent Solutions home" style="gap: 0.6rem;" data-astro-cid-4lunwx2e>
+        <!-- Brand mark — actual logo render -->
+        <img src="/images/logo-mark.png" alt="" width="28" height="28" aria-hidden="true" style="flex-shrink: 0; display: block;" data-astro-cid-4lunwx2e>
+        <span class="hidden sm:inline-block font-display font-bold tracking-tight text-zinc-50" style="font-size: 1.02rem; line-height: 1;" data-astro-cid-4lunwx2e>
+          Intent<span style="color: #FF7A1A;" data-astro-cid-4lunwx2e>&nbsp;Solutions</span>
+        </span>
+      </a>
+
+      <!-- Desktop navigation -->
+      <div class="hidden lg:flex items-center gap-1" data-astro-cid-4lunwx2e>
+        <div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Solutions
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/#solutions" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Claude Code Systems
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Custom setups, plugins &amp; team training</span>
+                    </a><a href="/agents" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        AI Agents
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Intent Agent Models for any workflow</span>
+                    </a><a href="/private-ai" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Private AI
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>ChatGPT-class AI on your own cloud</span>
+                    </a><a href="/automation" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Automation
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>n8n workflows that erase manual work</span>
+                    </a><a href="/cloud" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Cloud &amp; Data
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Google Cloud-native architectures</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Resources
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/field-notes" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Field Notes
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Notes from the build</span>
+                    </a><a href="/projects" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Projects
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Shipped work &amp; case studies</span>
+                    </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Demos
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Click through working systems</span>
+                    </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Plugin Marketplace
+                        <span class="nav-ext" aria-hidden="true" data-astro-cid-4lunwx2e>↗</span>
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>270+ Claude Code plugins</span>
+                    </a>
+                </div>
+              </div>
+            </div><div class="nav-group relative" data-astro-cid-4lunwx2e>
+              <button type="button" class="nav-trigger flex items-center gap-1.5 px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth rounded-md" aria-expanded="false" aria-haspopup="true" data-astro-cid-4lunwx2e>
+                Work With Us
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true" data-astro-cid-4lunwx2e>
+                  <path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-4lunwx2e></path>
+                </svg>
+              </button>
+
+              <div class="nav-panel" role="menu" data-astro-cid-4lunwx2e>
+                <div class="nav-panel-inner" data-astro-cid-4lunwx2e>
+                  <a href="/learn" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Learn
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Executive onramps &amp; team enablement</span>
+                    </a><a href="/colab" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Colab
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Implementation partner in your repo</span>
+                    </a><a href="/resellers" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Resellers
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Distribution partner program</span>
+                    </a><a href="/#contact" class="nav-item" role="menuitem" data-astro-cid-4lunwx2e>
+                      <span class="nav-item-label" data-astro-cid-4lunwx2e>
+                        Contact
+                        
+                      </span>
+                      <span class="nav-item-desc" data-astro-cid-4lunwx2e>Start a conversation</span>
+                    </a>
+                </div>
+              </div>
+            </div>
+
+        <a href="/about" class="px-3 py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>About</a>
+
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm ml-4" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+      </div>
+
+      <!-- Mobile / tablet: CTA + hamburger -->
+      <div class="lg:hidden flex items-center gap-2" data-astro-cid-4lunwx2e>
+        <a href="https://calendar.app.google/Wqbt8EJuEh5xvvV58" target="_blank" rel="noopener" class="btn-primary btn-sm text-sm whitespace-nowrap" data-astro-cid-4lunwx2e>
+          Book a Call
+        </a>
+        <button type="button" id="nav-burger" class="flex flex-col items-center justify-center w-11 h-11 gap-[5px] rounded-md text-zinc-300" aria-expanded="false" aria-controls="nav-mobile" aria-label="Open menu" data-astro-cid-4lunwx2e>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+          <span class="burger-bar" data-astro-cid-4lunwx2e></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="nav-mobile" class="lg:hidden hidden border-t border-zinc-800/60 bg-zinc-950/95 backdrop-blur-md" data-astro-cid-4lunwx2e>
+    <div class="container mx-auto px-6 py-5 flex flex-col gap-5" data-astro-cid-4lunwx2e>
+      <div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Solutions
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/#solutions" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Claude Code Systems
+                </a><a href="/agents" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  AI Agents
+                </a><a href="/private-ai" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Private AI
+                </a><a href="/automation" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Automation
+                </a><a href="/cloud" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Cloud &amp; Data
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Resources
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/field-notes" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Field Notes
+                </a><a href="/projects" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Projects
+                </a><a href="https://demos.intentsolutions.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Demos ↗
+                </a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Plugin Marketplace ↗
+                </a>
+            </div>
+          </div><div data-astro-cid-4lunwx2e>
+            <p class="font-display text-[0.62rem] font-bold uppercase tracking-[0.26em] mb-2" style="color: #FF7A1A;" data-astro-cid-4lunwx2e>
+              Work With Us
+            </p>
+            <div class="flex flex-col" data-astro-cid-4lunwx2e>
+              <a href="/learn" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Learn
+                </a><a href="/colab" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Colab
+                </a><a href="/resellers" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Resellers
+                </a><a href="/#contact" class="py-2 text-sm text-zinc-300 hover:text-zinc-50 transition-smooth" data-astro-cid-4lunwx2e>
+                  Contact
+                </a>
+            </div>
+          </div>
+      <a href="/about" class="py-1 text-sm font-medium text-zinc-200" data-astro-cid-4lunwx2e>About</a>
+    </div>
+  </div>
+</nav>
+
+
+
+<script type="module">function d(){const n=document.getElementById("nav-burger"),a=document.getElementById("nav-mobile");n&&a&&!n.dataset.bound&&(n.dataset.bound="1",n.addEventListener("click",()=>{const e=n.getAttribute("aria-expanded")==="true";n.setAttribute("aria-expanded",String(!e)),n.setAttribute("aria-label",e?"Open menu":"Close menu"),a.classList.toggle("hidden",e)})),document.querySelectorAll(".nav-group").forEach(e=>{const t=e.querySelector(".nav-trigger");!t||t.dataset.bound||(t.dataset.bound="1",t.addEventListener("click",s=>{s.stopPropagation();const r=e.classList.contains("open");document.querySelectorAll(".nav-group.open").forEach(o=>{o.classList.remove("open"),o.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")}),e.classList.toggle("open",!r),t.setAttribute("aria-expanded",String(!r))}))}),document.documentElement.dataset.navBound||(document.documentElement.dataset.navBound="1",document.addEventListener("click",()=>{document.querySelectorAll(".nav-group.open").forEach(e=>{e.classList.remove("open"),e.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}),document.addEventListener("keydown",e=>{e.key==="Escape"&&document.querySelectorAll(".nav-group.open").forEach(t=>{t.classList.remove("open"),t.querySelector(".nav-trigger")?.setAttribute("aria-expanded","false")})}))}document.addEventListener("DOMContentLoaded",d);document.addEventListener("astro:page-load",d);</script>
+
+  <main class="min-h-screen bg-zinc-950">
+    <article class="py-16 sm:py-24">
+      <div class="container mx-auto px-6 sm:px-8 max-w-3xl">
+        <a href="/field-notes/" class="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-300 transition-smooth mb-10">
+          &larr; Field Notes
+        </a>
+
+        <header class="mb-12">
+          <div class="flex flex-wrap items-center gap-3 text-sm text-zinc-500 mb-4">
+            <time datetime="2026-07-21">July 21, 2026</time>
+            
+                <span class="text-zinc-700">&middot;</span>
+                <div class="flex flex-wrap gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      architecture
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      devops
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      docker
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      open-source
+                    </span><span class="text-xs px-2 py-0.5 rounded-full bg-zinc-800/60 text-zinc-500 border border-zinc-700/30">
+                      debugging
+                    </span>
+                </div>
+              
+          </div>
+          <h1 class="text-h1 font-bold text-zinc-50 mb-4">Temporary Is Not a Plan: Fork Discipline for an Adopted LMS</h1>
+          <p class="text-body-lg text-zinc-400">Adopting an open source LMS got us live in days. What keeps a fork from becoming a private product: a named upstream path and a written retirement condition.</p>
+        </header>
+
+        <div class="prose-field-notes">
+          <p>Calling a patch temporary is not a plan. A retirement condition written into the commit is.</p>
+<p>Every change your fork carries against someone else’s core gets a named upstream path and the condition under which it dies. Otherwise the fork quietly becomes the product you swore you would not build.</p>
+<p>That rule got written down on 2026-07-21, after a day of paying for the decision that made it necessary.</p>
+<h2 id="the-problem-an-lms-is-bigger-than-it-looks">The problem: an LMS is bigger than it looks</h2>
+<p>The Claude Partner Network cohort needs one training platform. The question was whether to extend an existing lightweight study-notes and question-bank hub into a full LMS, or adopt a mature open source one.</p>
+<p>An LMS is a deceptively large surface. Course and lesson modeling, enrollment, progress tracking, certificates, evaluations, roles and permissions, auth, sessions, payments, email, forums, coupons, uploads, PDF generation, multi-database support, i18n, admin dashboards, reporting, a public API. Four items on that list are code you should not hand-roll under any circumstance: auth, payments, uploads, sessions. Four out of nineteen, and they carry nearly all of the breach risk. They are also the parts a two-person team has the least business owning.</p>
+<p>So the call was adopt, not build. Decision record 032 puts it in one line: you don’t build a POS system to open a restaurant, you buy Aloha and put your energy into the menu.</p>
+<p>NOW-LMS (<code>bmosoluciones/now-lms</code>, Apache-2.0, Flask and Babel) ships all of it. Fork it, deploy it, put the scarce time into content and branding.</p>
+<p>The record also names the costs honestly, because “adopt” is not free:</p>
+<ul>
+<li>You inherit someone else’s architecture and someone else’s bugs, which is <a href="/posts/software-supply-chain-security/">the supply chain problem</a> wearing a different hat. Seven deployment bugs surfaced getting it live.</li>
+<li>NOW-LMS is Spanish-first. The English catalog is empty.</li>
+<li>Single-maintainer bus factor.</li>
+<li>Customization discipline is mandatory, because deep custom behavior is a merge tax forever.</li>
+</ul>
+<p>The bugs are the visible cost. They are not the real risk. The real risk is that the fixes quietly become a private fork nobody can ever merge back, and eighteen months later you are maintaining an LMS after all, except now it is a divergent one with no upstream and no community.</p>
+<h2 id="seven-bugs-none-of-them-fork-local">Seven bugs, none of them fork-local</h2>
+<p>Between 10:43 and 12:46 the deployment bugs got root-caused, five of the seven paired with a named regression test. The test is not ceremony. It is what makes the fix legible to a maintainer who has no reason to trust a stranger’s diff, and it is the difference between a fix and <a href="/posts/when-green-ci-proves-nothing/">a green check that gates nothing</a>:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Fix</th><th>Root cause</th></tr></thead><tbody><tr><td><code>fix(wsgi)</code></td><td><code>ProxyFix</code> referenced an undefined <code>app</code> instead of <code>flask_app</code>, crash-looping startup whenever <code>FORCE_HTTPS</code> was set</td></tr><tr><td><code>fix(wsgi)</code></td><td>Waitress did not trust a reverse proxy until <code>NOW_LMS_TRUSTED_PROXY</code> was honored</td></tr><tr><td><code>fix(assets)</code></td><td>Bundled frontend assets were not populated when <code>node_modules</code> was missing</td></tr><tr><td><code>fix(docker)</code></td><td><code>package-lock.json</code> was copied after <code>npm ci</code> instead of before, so the lockfile never applied</td></tr><tr><td><code>fix(db)</code></td><td>A fresh PostgreSQL database did not bootstrap correctly on first boot</td></tr><tr><td><code>fix(db)</code></td><td>The Alembic stamp used a cached connection instead of a scoped one</td></tr><tr><td><code>fix(db)</code></td><td>The Alembic stamp ran for apps never registered with the extension</td></tr></tbody></table>
+<p>The first one is the cheapest to understand and the most instructive:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D"># broken: the local variable is flask_app, so `app` is undefined here</span></span>
+<span class="line"><span style="color:#E1E4E8">flask_app.wsgi_app </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> ProxyFix(app.wsgi_app, </span><span style="color:#FFAB70">x_for</span><span style="color:#F97583">=</span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">x_proto</span><span style="color:#F97583">=</span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">x_host</span><span style="color:#F97583">=</span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">x_port</span><span style="color:#F97583">=</span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># fixed</span></span>
+<span class="line"><span style="color:#E1E4E8">flask_app.wsgi_app </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> ProxyFix(flask_app.wsgi_app, </span><span style="color:#FFAB70">x_for</span><span style="color:#F97583">=</span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">x_proto</span><span style="color:#F97583">=</span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">x_host</span><span style="color:#F97583">=</span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">, </span><span style="color:#FFAB70">x_port</span><span style="color:#F97583">=</span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">)</span></span></code></pre>
+<p>The assignment target was already right. Only the argument reached for a name that does not exist in <code>create_app()</code>, and the whole block is guarded by <code>if FORCE_HTTPS:</code>, so it never runs until you deploy behind a TLS-terminating proxy. Then it is <code>NameError: name 'app' is not defined</code> and a crash loop at startup. A one-token bug that only fires behind a reverse proxy, which is exactly the configuration nobody runs during local development. That is the shape of most of the seven: correct on the maintainer’s machine, broken the first time somebody deploys it the way a real deployment looks.</p>
+<p>The load-bearing part is not the fixes. It is that none of them became fork-local. Each was authored on a branch off <code>upstream/main</code>, one branch per defect or per tight cluster of the same defect, matching upstream’s conventional-commit and lint and test conventions. Not one squashed “fix deployment” patch sitting on a deploy branch.</p>
+<p>Worth being precise about what that means today, because “seven fixes” does not mean seven open PRs. The seven land on five branches, and exactly one of those is an open PR. The three fresh-database defects are one tight cluster and go up together as <a href="https://github.com/bmosoluciones/now-lms/pull/179">#179</a>. The assets fix, the docker lockfile-ordering fix, and the two wsgi fixes are authored and staged behind it, deliberately: the first merge banks identity with a maintainer who has never seen this contributor before, and opening five PRs at a stranger at once is how you get all five ignored.</p>
+<p>The operator direction on this was blunt and repeated: “I don’t want you to patch anything, I want root cause fixes,” and later “fix it, no shortcuts.” Root-causing costs more on the day. It is the only version of the work that is upstreamable, because a maintainer will not take a patch that papers over a symptom in someone else’s deployment.</p>
+<h2 id="the-healthcheck-that-hung-on-its-own-redirect">The healthcheck that hung on its own redirect</h2>
+<p>The best bug of the day landed at 17:20 and it is worth telling properly, because the symptom pointed at the wrong system entirely.</p>
+<p>The container flapped <code>unhealthy</code>. Meanwhile <code>learn.intentsolutions.io/health</code> returned 200 from the outside, continuously. A container reporting sick while the site it serves is demonstrably fine is the kind of contradiction that gets explained away as flakiness.</p>
+<p>It was not flaky. The same <code>docker-compose.yml</code> that defined the healthcheck also set <code>NOW_LMS_FORCE_HTTPS="1"</code>. So a plain-http request inside the container did this:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>GET http://127.0.0.1:8080/health  ->  301  ->  https://localhost/health</span></span></code></pre>
+<p>Nothing listens on 443 inside the container. TLS terminates at Caddy, upstream. The old probe used <code>urllib.request.urlopen</code>, which follows redirects by default, so it chased the 301 to a port that was never going to answer. Measured from inside the container: the old command ran over 120 seconds, well past the 10 second healthcheck timeout that killed it every interval.</p>
+<p>One honest gap worth naming, because the post’s whole argument is about root cause rather than symptom. A connection to a closed port on loopback normally returns an immediate RST, which would fail fast rather than stall. A stall over 120 seconds looks much more like a SYN that never got answered at all, which is roughly Linux’s default TCP connect timeout. The likely mechanism is <code>localhost</code> resolving to <code>::1</code> first and the SYN being silently dropped rather than refused inside the container’s network namespace, which is exactly what turns a fast failure into a full connect timeout. That last step was not proven, and the commit message does not prove it either. What was proven is the redirect, the hang, and the fix.</p>
+<p>Either way the healthcheck was inconsistent with the app’s own configuration, set four lines above it in the same file.</p>
+<p>The fix sends exactly what Caddy sends:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#85E89D">healthcheck</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  test</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">"CMD-SHELL"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"python3.12 -c </span><span style="color:#79B8FF">\"</span><span style="color:#9ECBFF">import urllib.request,sys; req=urllib.request.Request('http://127.0.0.1:8080/health', headers={'X-Forwarded-Proto': 'https'}); sys.exit(0 if urllib.request.urlopen(req, timeout=5).status==200 else 1)</span><span style="color:#79B8FF">\"</span><span style="color:#9ECBFF">"</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#85E89D">  interval</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">30s</span></span>
+<span class="line"><span style="color:#85E89D">  timeout</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">10s</span></span>
+<span class="line"><span style="color:#85E89D">  retries</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">5</span></span>
+<span class="line"><span style="color:#85E89D">  start_period</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">60s</span></span></code></pre>
+<p>Result: 200 in 0.137 seconds. Docker health flipped to <code>healthy</code>, FailingStreak 0.</p>
+<h3 id="why-not-exempt-health-from-force_https">Why not exempt /health from FORCE_HTTPS</h3>
+<p>The obvious alternative is to special-case <code>/health</code> in application code so the HTTPS redirect skips it. That is a worse fix for two reasons.</p>
+<p>First, it edits the global HTTPS-redirect path, which is security-posture code, to satisfy a probe. Second, and more important, it makes the probe test something the real traffic never does. This app is only ever reached through Caddy, loopback-bound, TLS terminated upstream. <code>NOW_LMS_TRUSTED_PROXY="*"</code> already trusts the forwarded header. So the probe should simulate the real path exactly, not carve out an exception that hides a class of production-only behavior from the healthcheck forever.</p>
+<p>The <code>timeout=5</code> is belt and suspenders. If some future redirect or stall reappears, the probe fails fast, well under the 10 second healthcheck timeout, instead of hanging the whole interval.</p>
+<p>That fix is fork-local and stays fork-local, and FORK.md classifies it that way on purpose: it is deploy manifest wiring, not core source, so there is nothing to upstream and nothing to retire. That classification is itself the discipline, and the rule set below is precise about why.</p>
+<h2 id="the-i18n-bridge-the-thesis-in-miniature">The i18n bridge: the thesis in miniature</h2>
+<p>NOW-LMS is Spanish-source with an empty English catalog, so the site renders Spanish through msgid fallback. The cohort is English-speaking. That is a hard blocker, not a polish item.</p>
+<p>The tempting move is obvious: complete the English catalog, commit it to the fork, ship, done. That move is exactly how a fork becomes a private product. Upstream routes translation through Crowdin (project 815986), so a permanently fork-carried <code>.po</code> file is a merge conflict on every single upstream sync, forever, in a file that grows every time upstream adds a string.</p>
+<p>So the work split into two paths on purpose.</p>
+<p>The bridge (fork, temporary). The bridge commit itself landed early, at 13:02, before most of the translation work existed. The bulk of the conversion followed between 18:20 and 19:35 on <code>deploy/now-lms-fixed</code>:</p>
+<ul>
+<li>18:20, the English catalog completed plus the hardcoded Spanish chrome strings fixed: 3 files, 1806 insertions.</li>
+<li>19:22, 62 authoring templates and forms wrapped in <code>_()</code> and <code>_l()</code>: 64 files, 2097 insertions, of which <code>messages.po</code> is +1301.</li>
+<li>19:35, 27 view files of hardcoded Spanish flash and return messages: 28 files, 920 insertions.</li>
+</ul>
+<p>The last two are the interesting ones. Roughly 500 Spanish strings were hardcoded in templates and views, which means they were not extractable by Babel at all. No amount of catalog work translates a string that never enters the catalog. Making them extractable is a prerequisite for anyone, upstream included, to ever translate this project properly.</p>
+<p>The permanent path (upstream). Issue <a href="https://github.com/bmosoluciones/now-lms/issues/181">#181</a> offers the completed English through the maintainer’s Crowdin project, plus the <code>_()</code> and <code>_l()</code> wrapping as its own PR if wanted. Disclosure first, routed through the pipeline upstream already chose.</p>
+<p>There was a real temptation to skip Crowdin and just PR the <code>.po</code> file. The operator shut that down with one question: “why would we assume they want to change from crowdin.” Overriding a maintainer’s existing pipeline because your path is faster is not contribution, it is a rejected PR with extra steps.</p>
+<p>And the commit that carried the bridge says what it is. Not in a planning doc, not in a body paragraph someone has to expand. In the subject line:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>chore(i18n): TEMPORARY English catalog bridge for our deploy.</span></span>
+<span class="line"><span>Retire when upstream English lands via Crowdin (issue #181)</span></span></code></pre>
+<p>That is one subject line, wrapped here for width. It is the whole thesis in a single string: the temporariness and its exit condition are attached to the change itself, in the first thing anyone sees running <code>git log --oneline</code> in two years, not an intention that lives in someone’s head until they leave.</p>
+<p>The ordering is the part worth stealing. That commit is timestamped 13:02, hours before the 62 templates and the 27 view files. The retirement condition was written when the change was still small enough to abandon, not retrofitted onto three thousand lines that had already become too expensive to throw away. Retirement conditions written after the fact are just regret with better formatting.</p>
+<p>The reasoning behind carrying it at all was a probability judgment, stated plainly at the time: what are the odds a single upstream maintainer does the translation work, and how soon? Not an assumption that he would. Not an assumption that he would not. A bridge exists because the answer is uncertain and the cohort needs English today. That is a different thing from assuming upstream will never act, which is the assumption that justifies permanent forks.</p>
+<h2 id="branding-is-data-not-code">Branding is data, not code</h2>
+<p>Theme work ran from 13:41 to 16:53: front door, mobile header and hero, the <code>/course/explore</code> catalog, auth pages, course-detail page. All of it through <code>NOW_LMS_THEMES_DIR</code>, which is a first-class extension point upstream already supports. Zero core edits.</p>
+<p>The alternative that a lot of teams reach for is renaming the package or editing core views to get the branding they want. That single decision converts every future <code>git merge upstream/main</code> into a conflict-resolution session. It is not a one-time cost, it is a subscription. Branding through the theme layer costs more up front, precisely once, and then costs nothing on every sync afterward.</p>
+<h2 id="the-rule-set">The rule set</h2>
+<p>FORK.md and CODEOWNERS landed on fork <code>main</code> at 10:45, and the deploy branch got dressed with the same governance at 20:22. This is the transferable part, and it is short enough to copy:</p>
+<ol>
+<li><strong>We do not build custom.</strong> Use the project’s native features. Where something is missing or broken, fix it upstream as a real contribution rather than carrying a private patch.</li>
+<li><strong>Branding is data, not code.</strong> Name, logo, and colors come from the theme and config layer. Never rename the package. Never edit core views for branding.</li>
+<li><strong><code>main</code> is a thin tracking mirror of upstream.</strong> Fixes branch off it. Fork-local governance files live there and nothing else does.</li>
+<li><strong>Every fork-local change is classified in writing, and anything touching core source carries a named upstream path and a retirement condition.</strong> A change that touches core and cannot say where it is going and when it dies does not get carried.</li>
+</ol>
+<p>Rule 4 is the one that does the work, and the scoping in it is a correction being made here rather than something already committed. The version that actually landed in FORK.md that night is simpler and absolute: every fork-local change has an upstream path and retires once upstream accepts it. That version does not survive contact with the table three paragraphs down, where two of the three rows are permanent by design. Writing this post is what surfaced the gap, so the scoped wording above is what FORK.md should say and currently does not.</p>
+<p>FORK.md carries one row per fork-local change: what it is, which layer it touches, and how it resolves. Three rows today, and they resolve three different ways:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Change</th><th>Layer</th><th>Resolution</th></tr></thead><tbody><tr><td><code>intent_learn</code> theme</td><td>Native theme layer, no core edit</td><td>Permitted permanently. Branding is data.</td></tr><tr><td>English i18n wrapping and catalog</td><td>Core source, the one intentional core patch</td><td>Retire once upstream accepts it via #181.</td></tr><tr><td>Healthcheck <code>X-Forwarded-Proto</code></td><td>Deploy manifest</td><td>Fork-local deploy wiring, not core. Stays.</td></tr></tbody></table>
+<p>Only the middle row is divergence. The theme is upstream’s own extension point being used as intended, and the healthcheck is a deploy manifest that upstream has no opinion about. Neither one makes the next <code>git merge upstream/main</code> harder, which is the only thing a retirement condition is actually protecting against.</p>
+<p>That distinction is the rule. Not “everything is temporary,” which is unenforceable theater, but “permanent is a classification you have to write down and defend, and core divergence is the only kind that gets a death clock.” A fork with three classified rows is a fork. A fork with an unbounded pile of “we needed this” patches, none of them classified, is a product you did not decide to build.</p>
+<p>The other half of that discipline is procedural, and it took repeated correction during the day: which branch, which repo. Upstream fixes branch off <code>upstream/main</code> and PR to <code>bmosoluciones/now-lms</code>. Fork-local work sits on <code>deploy/now-lms-fixed</code>. Governance goes to fork <code>main</code>. Getting that wrong once produces a PR that a maintainer cannot merge and will not spend time untangling.</p>
+<h2 id="how-the-day-actually-went">How the day actually went</h2>
+<p>The whole day ran with <strong>Claude Opus 4.8</strong>, and late in the evening <strong>MiniMax-M3</strong> went in as an advisory reviewer on the deploy line (fork PR #8, the same reviewer pattern already running in the other repos). The interesting part is not the roster. It is the three corrections that shaped the output more than any prompt did.</p>
+<p>The first was refusing patches. Twice, explicitly, when a symptom-level fix would have unblocked the deploy faster. The second was fork and upstream hygiene, asked repeatedly and specifically: are you on the right branch, are you opening the issue in the fork or the owner’s repo, how does that work. The third was refusing to override Crowdin.</p>
+<p>There was also a genuine surprise. Mid-day, evidence appeared of Docker and Caddy work moving in a tree nobody in this session had touched. The read at the time was correct: another human, working somewhere else. It was the upstream maintainer, pushing concurrently on the same area the fork was fixing. That is a good problem to discover early. It is also the strongest argument against the private-patch path, since a fork that diverges silently discovers those collisions at merge time instead.</p>
+<h2 id="the-same-move-twice-in-one-day">The same move, twice in one day</h2>
+<p>The morning had already made the same argument in a different repo.</p>
+<p>The intent-os CI workflow ran roughly 28 jobs, one gate per job. That repo logged 862 GitHub Actions runs in 30 days while every other private repo logged between 0 and 13. GitHub bills a one-minute-per-job minimum, so each run billed about 28 minute-floors, plus 28 redundant checkouts and installs, for about five minutes of real work. That spend is what billing-locked the org’s Actions.</p>
+<p>The consolidation collapsed it to 4 jobs (gates, drills, secret-scan, advisory), all deriving from the same <code>package.json</code> aggregators the local <code>pnpm check</code> already runs. A CI matrix was the obvious alternative and it loses, because a matrix reintroduces one job per gate, which is the cost problem. A single chain is roughly 7x cheaper in billed floors and it makes local and CI the same thing.</p>
+<p>Two threads, one instinct: refuse to own a surface you do not have to own, then install something that makes divergence visible instead of silent. For CI that is <code>scripts/validate-ci-parity.sh</code>, wired into <code>check</code> and break-tested by adding an orphan gate and watching it fail closed. For the fork it is the classification table.</p>
+<p>The two mechanisms are not the same thing, and it is worth being precise about the difference. The parity script is an alarm: it detects drift that already happened. The retirement condition is an expiration date: it declares in advance when a thing should stop existing. One catches you after the fact, the other tries to make the fact impossible to forget. What they share is the assumption that neither discipline nor good intentions survive a busy quarter, so the check has to live in the repo rather than in a person.</p>
+<h2 id="takeaway">Takeaway</h2>
+<p>Adoption is cheaper than building right up until the fixes start piling up locally, and then it is quietly more expensive than building, because you get the maintenance burden of a custom product plus the constraint of somebody else’s architecture.</p>
+<p>The line between those two outcomes is not intent. Everyone intends to upstream it later. The line is whether each carried change is classified the day it lands: permanent and defensible because it sits at an extension seam, or temporary against core with a written date of death.</p>
+<p>Classify it when it is small, or accept that you now own an LMS.</p>
+<h2 id="related-posts">Related Posts</h2>
+<ul>
+<li><a href="/posts/copying-files-is-not-installing/">Copying Files Is Not Installing</a></li>
+<li><a href="/posts/passing-is-not-validating/">Passing Is Not Validating: A Green Check With No Teeth</a></li>
+<li><a href="/posts/every-safety-gate-has-a-failure-direction/">Every Safety Gate Has a Failure Direction</a></li>
+</ul>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="ZHlEDc" prefix="r1" component-url="/_astro/Footer.D_bfTucM.js" component-export="default" renderer-url="/_astro/client.B_PwMJWB.js" props="{}" ssr client="load" opts="{&quot;name&quot;:&quot;Footer&quot;,&quot;value&quot;:true}" await-children><footer style="background:rgb(9 9 11);border-top:1px solid rgba(39,39,42,0.6);padding:4.5rem 0 2rem"><div style="max-width:72rem;margin:0 auto;padding:0 2rem"><div class="footer-top" style="display:grid;grid-template-columns:1.4fr 0.8fr 0.9fr 1.4fr;gap:2.5rem;margin-bottom:3.5rem"><div><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem"><span style="width:0.5rem;height:0.5rem;border-radius:50%;background:rgb(251 146 60);box-shadow:0 0 8px rgba(249,115,22,0.55);flex-shrink:0"></span><span style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:0.04em;color:rgb(228 228 231)">Intent <span style="color:#FF7A1A">Solutions</span></span></div><p style="font-size:0.875rem;color:rgb(82 82 91);line-height:1.7;max-width:22rem;margin-bottom:1.5rem">creating industries that don&#x27;t exist</p><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgb(63 63 70);margin:0">gulf shores, alabama</p></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Services</p><a href="/learn" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Learn</a><a href="/colab" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Colab</a><a href="/agents" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Agents</a><a href="/private-ai" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Private AI</a><a href="/automation" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Automation</a><a href="/cloud" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cloud &amp; Data</a><a href="/resellers" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Resellers</a></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">Resources</p><a href="/field-notes" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Field Notes</a><a href="https://claudecodeplugins.io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Claude Code Plugins</a><a href="https://github.com/jeremylongshore" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">GitHub</a><a href="https://huggingface.co/intent-solutions-io" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Hugging Face</a><a href="https://whop.com/claude-code-cowork-accelerator/" target="_blank" rel="noopener noreferrer" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">Cowork Accelerator</a><div style="margin-top:1.25rem"><a href="mailto:jeremy@intentsolutions.io" style="font-size:0.875rem;color:rgb(113 113 122);text-decoration:none;transition:color 0.2s ease;display:block;padding-bottom:0.5rem">jeremy@intentsolutions.io</a></div></div><div><p style="font-family:&#x27;Syne&#x27;, system-ui, sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:rgb(82 82 91);margin-bottom:1.25rem">FAQ</p><div style="display:flex;flex-direction:column"><details class="footer-faq"><summary><span>What exactly is a Claude Code setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>We configure Claude Code for your specific tech stack, team size, and workflows — custom CLAUDE.md files, curated plugin packs, slash commands, MCP connections, and hooks, tuned so your team gets value from day one.</p></details><details class="footer-faq"><summary><span>Do I need to know how to code?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Not at all. The Learn track is built for decision-makers and team leads — we show you what Claude Code can do and how it fits your org, no coding required.</p></details><details class="footer-faq"><summary><span>What&#x27;s included in the discovery call?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>A 30-minute conversation where we learn about your team, workflows, and goals. You&#x27;ll get honest recommendations — or an honest &#x27;not a fit.&#x27; No pressure, no pitch deck.</p></details><details class="footer-faq"><summary><span>What happens after the initial setup?</span><svg class="faq-chevron" width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 L5 7 L8.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><p>Every engagement includes a support window. We stay available for questions, plugin tweaks, and workflow adjustments — enterprise clients get ongoing retainers with quarterly workshops.</p></details></div></div></div><div aria-hidden="true" style="height:1px;background:linear-gradient(to right, transparent, rgba(39,39,42,0.8), transparent);margin-bottom:1.75rem"></div><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem"><p style="font-size:0.75rem;color:rgb(63 63 70);margin:0">© 2025 intent solutions io. all rights reserved.</p><div style="display:flex;align-items:center;gap:1.5rem"><a href="/terms" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Terms of Service</a><a href="/privacy" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Privacy Policy</a><a href="/acceptable-use" style="font-size:0.72rem;color:rgb(63 63 70);text-decoration:none;transition:color 0.2s ease">Acceptable Use</a></div></div></div></footer><!--astro:end--></astro-island>
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Temporary Is Not a Plan: Fork Discipline for an Adopted LMS","description":"Adopting an open source LMS got us live in days. What keeps a fork from becoming a private product: a named upstream path and a written retirement condition.","datePublished":"2026-07-21","author":{"@type":"Person","name":"Jeremy Longshore"},"publisher":{"@type":"Organization","name":"intent solutions io","url":"https://intentsolutions.io"},"mainEntityOfPage":"https://startaitools.com/posts/temporary-is-not-a-plan/"}</script>
+
+  </body></html>

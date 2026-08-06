@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brian Lupao — Systems for institutions that can't see themselves</title>
+<meta name="description" content="Full-stack engineer and researcher at Africa University, Mutare. Building institutional infrastructure for African higher education.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════════════════════════
+   RESET + ROOT TOKENS
+   ════════════════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+:root{
+  --serif:'Fraunces',Georgia,serif;
+  --sans:'Inter',system-ui,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --ease-out:cubic-bezier(0,.6,.4,1);
+
+  /* base surfaces */
+  --ink:#0a0d0a; --ink1:#0f130e; --ink2:#141911; --ink3:#1b2117;
+  --bone:#eef1e6; --bone-dim:#c7cdbc;
+  --slate:#8b9282; --slate-dim:#4d5447;
+  --line:rgba(238,241,230,.08); --line-strong:rgba(238,241,230,.16);
+
+  /* signal accents — named, fixed */
+  --amber:#e8a838;   --amber-dim:rgba(232,168,56,.13);
+  --pulse:#3ddc97;   --pulse-dim:rgba(61,220,151,.13);
+  --indigo:#8388f5;  --indigo-dim:rgba(131,136,245,.13);
+  --violet:#c79df0;  --violet-dim:rgba(199,157,240,.13);
+  --red:#ef7a72;     --red-dim:rgba(239,122,114,.13);
+
+  --r-sm:6px; --r-md:12px; --r-lg:22px;
+  --accent:var(--amber); --accent-dim:var(--amber-dim);
+}
+
+/* per-page accent + faint surface tint — content stays on --ink throughout,
+   only the signal color and a whisper of surface warmth shift */
+body[data-page="home"]       {--accent:var(--amber);  --accent-dim:var(--amber-dim);}
+body[data-page="blog"]       {--accent:var(--amber);  --accent-dim:var(--amber-dim);}
+body[data-page="article"]    {--accent:var(--amber);  --accent-dim:var(--amber-dim);}
+body[data-page="projects"]   {--accent:var(--indigo); --accent-dim:var(--indigo-dim);}
+body[data-page="about"]      {--accent:var(--pulse);  --accent-dim:var(--pulse-dim);}
+body[data-page="experience"] {--accent:var(--pulse);  --accent-dim:var(--pulse-dim);}
+body[data-page="now"]        {--accent:var(--pulse);  --accent-dim:var(--pulse-dim);}
+body[data-page="contact"]    {--accent:var(--violet);  --accent-dim:var(--violet-dim);}
+body[data-page="signin"]     {--accent:var(--violet);  --accent-dim:var(--violet-dim);}
+body[data-page="dashboard"]  {--accent:var(--pulse);  --accent-dim:var(--pulse-dim);}
+
+html,body{background:var(--ink);color:var(--bone);font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+ul{list-style:none}
+img{max-width:100%;display:block}
+
+::selection{background:var(--accent);color:#06080a}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+/* faint engineering-notebook grid watermark, fixed to viewport */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(var(--line) 1px,transparent 1px),
+    linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(0,0,0,.9),transparent 75%);
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(0,0,0,.9),transparent 75%);
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important;scroll-behavior:auto !important}
+}
+
+/* ════════════════════════════════════════════════════════════
+   TYPE SCALE
+   ════════════════════════════════════════════════════════════ */
+.dh1{font-family:var(--serif);font-weight:600;font-size:clamp(2.6rem,6vw,4.6rem);line-height:1.02;letter-spacing:-.01em}
+.dh1 em{font-style:italic;font-weight:500;color:var(--accent)}
+.h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.8rem,3.2vw,2.6rem);line-height:1.08;letter-spacing:-.005em}
+.h3{font-family:var(--serif);font-weight:600;font-size:1.4rem;line-height:1.2}
+.lede{font-size:1.05rem;line-height:1.7;color:var(--bone-dim);max-width:46ch}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);display:inline-flex;align-items:center;gap:8px}
+.eyebrow::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+.mono-lbl{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--slate)}
+
+/* ════════════════════════════════════════════════════════════
+   PULSE — the signature device. a quiet live trace under the
+   nav, and as the section divider everywhere else.
+   ════════════════════════════════════════════════════════════ */
+.pulse-rule{position:relative;height:1px;background:var(--line-strong);overflow:hidden;width:100%}
+.pulse-rule::after{
+  content:'';position:absolute;top:0;left:-30%;height:1px;width:30%;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  animation:pulse-trace 5.5s linear infinite;
+}
+@keyframes pulse-trace{0%{left:-30%}100%{left:130%}}
+
+.status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+.status-dot.live{background:var(--pulse);box-shadow:0 0 0 3px var(--pulse-dim);animation:dot-breathe 2.4s ease-in-out infinite}
+.status-dot.build{background:var(--amber);box-shadow:0 0 0 3px var(--amber-dim)}
+.status-dot.draft{background:var(--slate);box-shadow:0 0 0 3px rgba(139,146,130,.15)}
+.status-dot.archived{background:var(--slate-dim)}
+@keyframes dot-breathe{0%,100%{opacity:1}50%{opacity:.45}}
+
+.tag-status{font-family:var(--mono);font-size:10px;letter-spacing:.05em;padding:3px 8px;border-radius:5px;display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;white-space:nowrap}
+.tag-status.live{color:var(--pulse);background:var(--pulse-dim);border-color:rgba(61,220,151,.25)}
+.tag-status.build{color:var(--amber);background:var(--amber-dim);border-color:rgba(232,168,56,.25)}
+.tag-status.draft{color:var(--slate);background:rgba(139,146,130,.1);border-color:var(--line-strong)}
+.tag-status.archived{color:var(--slate-dim);background:rgba(139,146,130,.06);border-color:var(--line)}
+
+/* ════════════════════════════════════════════════════════════
+   LAYOUT
+   ════════════════════════════════════════════════════════════ */
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px;position:relative;z-index:1}
+.section{padding:5.5rem 0}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;margin-bottom:2.6rem;flex-wrap:wrap}
+
+/* page show/hide */
+.pg{display:none}
+.pg.on{display:block;animation:pg-in .5s var(--ease-out)}
+@keyframes pg-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease-out),transform .6s var(--ease-out)}
+.rv.vis{opacity:1;transform:none}
+
+/* ════════════════════════════════════════════════════════════
+   NAV
+   ════════════════════════════════════════════════════════════ */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,13,10,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:1180px;margin:0 auto;padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
+.nav-id{display:flex;align-items:center;gap:11px}
+.nav-mark{width:30px;height:30px;border-radius:8px;background:var(--accent);display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-weight:600;font-size:14px;color:#06080a;transition:background .3s}
+.nav-name{font-family:var(--mono);font-size:12.5px;font-weight:500;color:var(--bone)}
+.nav-where{font-family:var(--mono);font-size:11px;color:var(--slate);display:none}
+@media(min-width:720px){.nav-where{display:inline}}
+.nav-links{display:flex;align-items:center;gap:2px;list-style:none}
+.nav-links a{font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:var(--slate);padding:8px 13px;border-radius:7px;transition:color .2s,background .2s}
+.nav-links a:hover{color:var(--bone);background:var(--line)}
+.nav-links a.on{color:var(--accent);background:var(--accent-dim)}
+.nav-cta{font-family:var(--mono);font-size:12px;color:var(--ink);background:var(--bone);padding:8px 15px;border-radius:7px;font-weight:600;transition:opacity .2s}
+.nav-cta:hover{opacity:.85}
+.nav-burger{display:none;flex-direction:column;gap:4px;background:none;border:none;padding:8px}
+.nav-burger span{width:18px;height:1.5px;background:var(--bone)}
+@media(max-width:880px){
+  .nav-links{position:fixed;top:60px;left:0;right:0;background:var(--ink1);border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;padding:.6rem;gap:2px;display:none}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:11px 13px}
+  .nav-burger{display:flex}
+}
+
+/* ════════════════════════════════════════════════════════════
+   BUTTONS + FORMS
+   ════════════════════════════════════════════════════════════ */
+.btn{font-family:var(--mono);font-size:12.5px;letter-spacing:.01em;display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:9px;border:1px solid transparent;transition:transform .2s var(--ease),background .2s,border-color .2s,opacity .2s;font-weight:500}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent);color:#06080a}
+.btn-primary:hover{opacity:.88}
+.btn-ghost{border-color:var(--line-strong);color:var(--bone)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-sm{padding:7px 13px;font-size:11.5px}
+.btn-danger{color:var(--red);border-color:rgba(239,122,114,.3)}
+.btn-danger:hover{background:var(--red-dim)}
+
+.field{margin-bottom:14px}
+.field label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.03em;color:var(--slate);margin-bottom:6px;text-transform:uppercase}
+.inp,.txt,.sel{width:100%;background:var(--ink1);border:1px solid var(--line-strong);color:var(--bone);padding:11px 13px;border-radius:8px;font-family:var(--sans);font-size:13.5px;transition:border-color .2s}
+.inp:focus,.txt:focus,.sel:focus{border-color:var(--accent);outline:none}
+.txt{resize:vertical;min-height:120px;line-height:1.6}
+.sel{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--slate) 50%),linear-gradient(135deg,var(--slate) 50%,transparent 50%);background-position:calc(100% - 16px) center,calc(100% - 11px) center;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.inp::placeholder,.txt::placeholder{color:var(--slate-dim)}
+
+/* ════════════════════════════════════════════════════════════
+   CARDS — shared
+   ════════════════════════════════════════════════════════════ */
+.card{background:var(--ink1);border:1px solid var(--line);border-radius:var(--r-lg);padding:1.7rem;transition:border-color .3s,transform .3s var(--ease)}
+.card:hover{border-color:var(--line-strong)}
+
+/* scrollbar */
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:var(--ink)}
+::-webkit-scrollbar-thumb{background:var(--ink3);border-radius:9px}
+::-webkit-scrollbar-thumb:hover{background:var(--slate-dim)}
+
+/* ════════════════════════════════════════════════════════════
+   HERO — thesis + live systems console, split
+   ════════════════════════════════════════════════════════════ */
+.hero{padding:128px 0 4rem}
+.hero-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:3.5rem;align-items:start}
+@media(max-width:880px){.hero-grid{grid-template-columns:1fr;gap:2.5rem}}
+.hero-tag{margin-bottom:1.4rem}
+.hero h1{margin:.9rem 0 1.3rem}
+.hero-actions{display:flex;gap:10px;margin-top:1.8rem;flex-wrap:wrap}
+
+.console{background:var(--ink1);border:1px solid var(--line-strong);border-radius:var(--r-lg);overflow:hidden}
+.console-head{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid var(--line)}
+.console-head .mono-lbl{color:var(--bone-dim)}
+.console-rows{padding:6px 0}
+.console-row{display:flex;align-items:center;gap:11px;padding:13px 18px;border-bottom:1px solid var(--line)}
+.console-row:last-child{border-bottom:none}
+.console-row .crn{flex:1;min-width:0}
+.console-row .crn-t{font-size:13px;font-weight:600;color:var(--bone)}
+.console-row .crn-s{font-family:var(--mono);font-size:10.5px;color:var(--slate);margin-top:2px}
+.console-foot{padding:11px 18px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10.5px;color:var(--slate-dim);display:flex;justify-content:space-between}
+
+/* stat strip */
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;background:var(--ink1)}
+@media(max-width:680px){.stat-strip{grid-template-columns:repeat(2,1fr)}}
+.stat{padding:1.5rem 1.4rem;border-right:1px solid var(--line)}
+.stat:nth-child(4n){border-right:none}
+@media(max-width:680px){.stat:nth-child(2n){border-right:none}}
+.stat-n{font-family:var(--serif);font-size:2.1rem;font-weight:600;color:var(--accent);line-height:1}
+.stat-l{font-family:var(--mono);font-size:10.5px;color:var(--slate);margin-top:6px;letter-spacing:.02em}
+
+/* bento / grids */
+.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem}
+@media(max-width:920px){.bento{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.bento{grid-template-columns:1fr}}
+.bento .feat{grid-column:span 2}
+@media(max-width:920px){.bento .feat{grid-column:span 2}}
+@media(max-width:620px){.bento .feat{grid-column:span 1}}
+
+.card-link{display:block;cursor:pointer}
+.card-project{display:flex;flex-direction:column;height:100%}
+.card-project .cp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:1.1rem}
+.card-project .cp-icon{width:38px;height:38px;border-radius:10px;background:var(--accent-dim);display:grid;place-items:center;font-size:17px}
+.card-project h3{margin-bottom:.5rem}
+.card-project .cp-cat{font-family:var(--mono);font-size:10.5px;color:var(--slate);margin-bottom:.7rem}
+.card-project p{font-size:13px;color:var(--bone-dim);line-height:1.65;flex:1}
+.cp-field{margin-top:.85rem}
+.cp-field .fk{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--slate-dim);text-transform:uppercase;margin-bottom:3px}
+.cp-field .fv{font-size:12.5px;color:var(--bone-dim);line-height:1.55}
+.cp-stack{display:flex;flex-wrap:wrap;gap:6px;margin-top:1rem}
+.chip{font-family:var(--mono);font-size:10px;padding:4px 9px;border-radius:6px;background:var(--ink2);color:var(--slate);border:1px solid var(--line)}
+.cp-links{display:flex;gap:10px;margin-top:1.1rem;padding-top:1.1rem;border-top:1px solid var(--line)}
+.cp-links a{font-family:var(--mono);font-size:11px;color:var(--accent);display:flex;align-items:center;gap:5px}
+
+/* post cards */
+.card-post{display:flex;flex-direction:column;height:100%}
+.card-post .cpo-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:.9rem;gap:8px}
+.card-post h3{font-size:1.18rem;line-height:1.25;margin-bottom:.6rem}
+.card-post p{font-size:12.5px;color:var(--bone-dim);line-height:1.6;flex:1}
+.card-post .cpo-foot{display:flex;justify-content:space-between;align-items:center;margin-top:1.1rem;padding-top:1rem;border-top:1px solid var(--line);font-family:var(--mono);font-size:10.5px;color:var(--slate)}
+.card-post .cpo-foot .rd{color:var(--accent)}
+
+.feat-post{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line-strong);border-radius:var(--r-lg);overflow:hidden;background:var(--ink1)}
+@media(max-width:780px){.feat-post{grid-template-columns:1fr}}
+.feat-post .fp-art{padding:2.2rem;background:linear-gradient(150deg,var(--accent-dim),transparent 70%);display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--line)}
+@media(max-width:780px){.feat-post .fp-art{border-right:none;border-bottom:1px solid var(--line)}}
+.feat-post .fp-body{padding:2.2rem;display:flex;flex-direction:column}
+.fp-num{font-family:var(--mono);font-size:11px;color:var(--accent);margin-bottom:1rem}
+
+/* quote block */
+.quote-block{padding:4rem 0;text-align:center}
+.quote-block blockquote{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.4;max-width:760px;margin:0 auto 1.2rem;color:var(--bone)}
+.quote-block cite{font-family:var(--mono);font-size:11.5px;color:var(--slate);font-style:normal}
+
+/* cta banner */
+.cta-banner{border:1px solid var(--line-strong);border-radius:var(--r-lg);padding:3rem 2.5rem;display:flex;align-items:center;justify-content:space-between;gap:2rem;background:radial-gradient(ellipse 60% 100% at 100% 0%,var(--accent-dim),transparent 70%);flex-wrap:wrap}
+.cta-banner h2{font-size:clamp(1.5rem,2.6vw,2rem)}
+
+/* footer */
+.foot{padding:3.5rem 0 2.5rem;margin-top:2rem}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:2.5rem;padding-bottom:2.5rem;border-bottom:1px solid var(--line)}
+@media(max-width:780px){.foot-grid{grid-template-columns:1fr 1fr}}
+.foot-grid h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--slate);margin-bottom:1rem}
+.foot-grid a,.foot-grid li{display:block;font-size:13px;color:var(--bone-dim);margin-bottom:9px}
+.foot-grid a:hover{color:var(--accent)}
+.foot-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:1.6rem;flex-wrap:wrap;gap:1rem}
+.foot-bottom .mono-lbl{color:var(--slate-dim)}
+
+/* ════════════════════════════════════════════════════════════
+   ABOUT / EXPERIENCE / NOW
+   ════════════════════════════════════════════════════════════ */
+.about-grid{display:grid;grid-template-columns:1fr 320px;gap:3.5rem;align-items:start}
+@media(max-width:880px){.about-grid{grid-template-columns:1fr}}
+.avatar-mark{width:88px;height:88px;border-radius:18px;background:var(--accent);display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-weight:600;font-size:2.1rem;color:#06080a;margin-bottom:1.6rem}
+.manifesto{border-left:2px solid var(--accent);padding-left:1.2rem;margin:1.6rem 0}
+.manifesto li{font-family:var(--serif);font-size:1.1rem;font-style:italic;line-height:1.55;margin-bottom:.85rem;color:var(--bone-dim)}
+.tag-cloud{display:flex;flex-wrap:wrap;gap:8px}
+.side-block{padding:1.4rem 0;border-top:1px solid var(--line)}
+.side-block:first-child{border-top:none;padding-top:0}
+.side-block h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--slate);margin-bottom:.9rem}
+.edu-row,.pub-row,.aw-row{margin-bottom:.95rem}
+.edu-row .er-d{font-size:13px;font-weight:600;color:var(--bone)}
+.edu-row .er-s,.pub-row .pr-v,.aw-row .ar-o{font-size:12px;color:var(--slate);margin-top:2px}
+.pub-row .pr-t{font-size:12.5px;color:var(--bone-dim);line-height:1.45;margin-bottom:2px}
+.pub-row .pr-doi{font-family:var(--mono);font-size:10px;color:var(--slate-dim)}
+.leadership-list{display:flex;flex-direction:column;gap:1.1rem}
+.lead-item{display:flex;gap:13px}
+.lead-item .li-icon{width:34px;height:34px;border-radius:9px;background:var(--ink2);display:grid;place-items:center;font-size:15px;flex-shrink:0}
+.lead-item .li-t{font-size:13.5px;font-weight:600;color:var(--bone)}
+.lead-item .li-o{font-family:var(--mono);font-size:10.5px;color:var(--slate);margin-top:1px}
+.lead-item .li-d{font-size:12.5px;color:var(--bone-dim);margin-top:4px;line-height:1.55}
+
+.timeline{position:relative;padding-left:28px}
+.timeline::before{content:'';position:absolute;left:5px;top:6px;bottom:6px;width:1px;background:var(--line-strong)}
+.tl-item{position:relative;padding-bottom:2.6rem}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{content:'';position:absolute;left:-28px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--ink);border:2px solid var(--accent)}
+.tl-item.current::before{background:var(--accent);box-shadow:0 0 0 4px var(--accent-dim)}
+.tl-when{font-family:var(--mono);font-size:11px;color:var(--accent);margin-bottom:5px}
+.tl-org{font-family:var(--mono);font-size:11.5px;color:var(--slate);margin-top:2px;margin-bottom:.7rem}
+.tl-item ul{margin-top:.6rem;display:flex;flex-direction:column;gap:5px}
+.tl-item ul li{font-size:13px;color:var(--bone-dim);line-height:1.55;padding-left:14px;position:relative}
+.tl-item ul li::before{content:'—';position:absolute;left:0;color:var(--slate-dim)}
+.tl-tags{display:flex;gap:6px;margin-top:.8rem;flex-wrap:wrap}
+.tl-foot-note{margin-top:2.2rem;padding-top:1.4rem;border-top:1px solid var(--line);font-size:12.5px;color:var(--slate)}
+
+.now-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+@media(max-width:880px){.now-grid{grid-template-columns:1fr}}
+.now-col h3{font-size:1rem;margin-bottom:1.1rem;display:flex;align-items:center;gap:8px}
+.now-item{background:var(--ink1);border:1px solid var(--line);border-radius:var(--r-md);padding:1.1rem;margin-bottom:.8rem}
+.now-item .ni-top{display:flex;align-items:center;gap:9px;margin-bottom:.5rem}
+.now-item .ni-t{font-size:13px;font-weight:600}
+.now-item .ni-s{font-size:12px;color:var(--bone-dim);line-height:1.5}
+
+/* ════════════════════════════════════════════════════════════
+   CONTACT
+   ════════════════════════════════════════════════════════════ */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:3.5rem}
+@media(max-width:880px){.contact-grid{grid-template-columns:1fr}}
+.contact-detail{display:flex;gap:13px;padding:1rem 0;border-bottom:1px solid var(--line)}
+.contact-detail:last-child{border-bottom:none}
+.contact-detail .cd-ico{width:36px;height:36px;border-radius:9px;background:var(--accent-dim);display:grid;place-items:center;font-size:15px;flex-shrink:0}
+.contact-detail .cd-l{font-family:var(--mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--slate)}
+.contact-detail .cd-v{font-size:13.5px;color:var(--bone);margin-top:2px}
+.checklist{display:flex;flex-direction:column;gap:9px;margin-top:1rem}
+.checklist li{display:flex;gap:9px;font-size:12.5px;color:var(--bone-dim);align-items:flex-start}
+.checklist li::before{content:'✓';color:var(--accent);font-weight:700;flex-shrink:0}
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-q{display:flex;justify-content:space-between;align-items:center;padding:1.1rem 0;cursor:pointer;gap:1rem}
+.faq-q span:first-child{font-size:13.5px;font-weight:600}
+.faq-q .fa-ic{font-family:var(--mono);color:var(--accent);transition:transform .25s}
+.faq-item.open .fa-ic{transform:rotate(45deg)}
+.faq-a{font-size:13px;color:var(--bone-dim);line-height:1.65;max-height:0;overflow:hidden;transition:max-height .3s var(--ease),padding .3s}
+.faq-item.open .faq-a{max-height:200px;padding-bottom:1.1rem}
+
+/* ════════════════════════════════════════════════════════════
+   SIGN-IN
+   ════════════════════════════════════════════════════════════ */
+.signin-shell{min-height:calc(100vh - 60px);display:flex;align-items:center;justify-content:center;padding:24px}
+.signin-card{width:100%;max-width:380px;background:var(--ink1);border:1px solid var(--line-strong);border-radius:var(--r-lg);padding:2.2rem;position:relative}
+.signin-head{text-align:center;margin-bottom:1.6rem}
+.hint-box{margin-top:1rem;padding:10px 12px;border-radius:8px;background:var(--accent-dim);border:1px solid rgba(255,255,255,.06);font-family:var(--mono);font-size:11px;color:var(--bone-dim);line-height:1.6}
+
+/* ════════════════════════════════════════════════════════════
+   DASHBOARD — operations console
+   ════════════════════════════════════════════════════════════ */
+.dash-layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+@media(max-width:880px){.dash-layout{grid-template-columns:1fr}}
+.dash-side{border-right:1px solid var(--line);padding:1.3rem 1rem;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+@media(max-width:880px){.dash-side{position:relative;height:auto;border-right:none;border-bottom:1px solid var(--line)}}
+.dash-user{display:flex;align-items:center;gap:10px;padding:.6rem .5rem 1.2rem;border-bottom:1px solid var(--line);margin-bottom:1rem}
+.dash-av{width:34px;height:34px;border-radius:9px;background:var(--accent);display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-weight:600;color:#06080a}
+.dash-uname{font-size:13px;font-weight:600}
+.dash-urole{font-family:var(--mono);font-size:10px;color:var(--pulse)}
+.ds-lbl{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--slate-dim);padding:0 .5rem;margin:.9rem 0 .4rem}
+.dbl{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;font-size:13px;color:var(--bone-dim);transition:background .2s,color .2s}
+.dbl:hover{background:var(--ink2);color:var(--bone)}
+.dbl.on{background:var(--accent-dim);color:var(--accent)}
+.dbl-ico{width:16px;text-align:center;font-size:13px}
+.dash-foot{margin-top:auto;padding-top:1rem;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.dash-main{padding:2.2rem 2.6rem;max-width:1080px}
+@media(max-width:680px){.dash-main{padding:1.4rem}}
+.dash-tab{display:none}
+.dash-tab.on{display:block;animation:pg-in .35s var(--ease-out)}
+.dash-h1{font-family:var(--serif);font-weight:600;font-size:1.8rem}
+.dash-sub{font-family:var(--mono);font-size:11.5px;color:var(--slate);margin-top:5px;margin-bottom:1.8rem}
+
+.metric-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem}
+@media(max-width:780px){.metric-row{grid-template-columns:repeat(2,1fr)}}
+.mc{background:var(--ink1);border:1px solid var(--line);border-radius:var(--r-md);padding:1.2rem}
+.mc-n{font-family:var(--serif);font-size:1.9rem;font-weight:600;color:var(--accent)}
+.mc-l{font-family:var(--mono);font-size:10.5px;color:var(--slate);margin-top:4px}
+
+.log-feed{background:var(--ink1);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+.log-head{padding:11px 16px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--slate)}
+.log-row{display:flex;gap:11px;align-items:flex-start;padding:11px 16px;border-bottom:1px solid var(--line);font-size:12.5px}
+.log-row:last-child{border-bottom:none}
+.log-row .lr-t{font-family:var(--mono);font-size:10.5px;color:var(--slate-dim);flex-shrink:0;width:70px}
+.log-empty{padding:1.8rem 1rem;text-align:center;color:var(--slate);font-size:12.5px}
+
+.dash-toolbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.2rem;flex-wrap:wrap}
+.tbl-wrap{background:var(--ink1);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
+th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--slate);padding:11px 14px;border-bottom:1px solid var(--line);background:var(--ink2)}
+td{padding:12px 14px;border-bottom:1px solid var(--line);color:var(--bone-dim)}
+tr:last-child td{border-bottom:none}
+.row-acts{display:flex;gap:6px}
+.row-acts button{background:none;border:1px solid var(--line-strong);color:var(--slate);width:26px;height:26px;border-radius:6px;font-size:12px;transition:.2s}
+.row-acts button:hover{border-color:var(--accent);color:var(--accent)}
+.empty-row{text-align:center;padding:2.5rem 1rem !important;color:var(--slate)}
+
+.form-panel{background:var(--ink1);border:1px solid var(--line);border-radius:var(--r-md);padding:1.6rem;margin-bottom:1.4rem}
+.form-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+@media(max-width:680px){.form-row3{grid-template-columns:1fr}}
+.form-acts{display:flex;gap:9px;margin-top:.5rem}
+
+.settings-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:1.6rem;overflow-x:auto}
+.set-tab{font-family:var(--mono);font-size:11.5px;padding:9px 13px;color:var(--slate);border-bottom:2px solid transparent;white-space:nowrap}
+.set-tab.on{color:var(--accent);border-color:var(--accent)}
+.set-pane{display:none}
+.set-pane.on{display:block}
+
+/* toast + modal */
+.toast-stack{position:fixed;bottom:22px;right:22px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--ink2);border:1px solid var(--line-strong);border-radius:9px;padding:11px 16px;font-size:12.5px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:toast-in .3s var(--ease-out)}
+.toast.err{border-color:rgba(239,122,114,.35)}
+@keyframes toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.modal-bg{position:fixed;inset:0;background:rgba(6,8,6,.7);backdrop-filter:blur(3px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-bg.on{display:flex}
+.modal-box{background:var(--ink1);border:1px solid var(--line-strong);border-radius:var(--r-lg);max-width:480px;width:100%;max-height:85vh;overflow-y:auto;padding:1.8rem}
+.modal-box h3{margin-bottom:1.2rem}
+
+/* responsive section padding */
+@media(max-width:680px){.section{padding:3.5rem 0}.wrap{padding:0 20px}}
+
+/* dashboard / signin own their full viewport — no public nav chrome */
+body[data-page="dashboard"] .nav,
+body[data-page="dashboard"] #top-pulse,
+body[data-page="dashboard"] #global-foot,
+body[data-page="signin"] #global-foot{display:none}
+body[data-page="dashboard"] .dash-layout{min-height:100vh}
+</style>
+</head>
+<body data-page="home">
+
+<div class="toast-stack" id="toasts"></div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-id">
+      <div class="nav-mark">BL</div>
+      <span class="nav-name">brian lupao</span>
+      <span class="nav-where" id="nav-where">// home</span>
+    </div>
+    <ul class="nav-links" id="nav-links">
+      <li><a id="n-home" class="on" onclick="go('home')">Home</a></li>
+      <li><a id="n-projects" onclick="go('projects')">Projects</a></li>
+      <li><a id="n-blog" onclick="go('blog')">Writing</a></li>
+      <li><a id="n-about" onclick="go('about')">About</a></li>
+      <li><a id="n-experience" onclick="go('experience')">Experience</a></li>
+      <li><a id="n-now" onclick="go('now')">Now</a></li>
+      <li><a id="n-contact" onclick="go('contact')">Contact</a></li>
+    </ul>
+    <div style="display:flex;align-items:center;gap:8px">
+      <a class="nav-cta" onclick="go('contact')">Get in touch</a>
+      <button class="nav-burger" id="nav-burger" onclick="document.getElementById('nav-links').classList.toggle('open')" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+<div class="pulse-rule" style="position:fixed;top:59px;left:0;z-index:99" id="top-pulse"></div>
+
+<!-- ═══════════ HOME ═══════════ -->
+<div id="pg-home" class="pg on">
+
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow hero-tag">Mutare, Zimbabwe · Africa University</div>
+          <h1 class="dh1">Systems for institutions<br>that can't <em>see</em><br>themselves.</h1>
+          <p class="lede">I'm a full-stack engineer and researcher building the data infrastructure African universities don't yet have — so decisions stop happening on phone calls and start happening on evidence.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" onclick="go('projects')">See the work →</a>
+            <a class="btn btn-ghost" onclick="go('blog')">Read the research</a>
+          </div>
+        </div>
+
+        <div class="console rv">
+          <div class="console-head">
+            <span class="mono-lbl">// systems status</span>
+            <span class="status-dot live"></span>
+          </div>
+          <div class="console-rows">
+            <div class="console-row">
+              <div class="crn"><div class="crn-t">AU LecturePulse</div><div class="crn-s">AI evaluation · Africa University</div></div>
+              <span class="tag-status build">build</span>
+            </div>
+            <div class="console-row">
+              <div class="crn"><div class="crn-t">SSFWS Welfare</div><div class="crn-s">4,000+ students · since 2024</div></div>
+              <span class="tag-status live">live</span>
+            </div>
+            <div class="console-row">
+              <div class="crn"><div class="crn-t">SADC AI Governance Index</div><div class="crn-s">16 states scored · MSc research</div></div>
+              <span class="tag-status live">live</span>
+            </div>
+            <div class="console-row">
+              <div class="crn"><div class="crn-t">Student Feedback API</div><div class="crn-s">JWT auth · Railway</div></div>
+              <span class="tag-status live">live</span>
+            </div>
+          </div>
+          <div class="console-foot"><span>uptime since 2024</span><span id="console-clock">monitoring</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:1rem">
+    <div class="wrap">
+      <div class="stat-strip rv">
+        <div class="stat"><div class="stat-n"><span id="cnt-papers">0</span></div><div class="stat-l">PAPERS PUBLISHED</div></div>
+        <div class="stat"><div class="stat-n"><span id="cnt-projects">0</span>+</div><div class="stat-l">SYSTEMS SHIPPED</div></div>
+        <div class="stat"><div class="stat-n"><span id="cnt-articles">0</span></div><div class="stat-l">ARTICLES WRITTEN</div></div>
+        <div class="stat"><div class="stat-n"><span id="cnt-years">0</span></div><div class="stat-l">YEARS BUILDING</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow rv">selected work</div>
+          <h2 class="h2 rv" style="margin-top:.6rem">Built to ship, not to demo.</h2>
+        </div>
+        <a class="btn btn-ghost rv" onclick="go('projects')">All projects →</a>
+      </div>
+      <div class="bento" id="home-work-grid"></div>
+    </div>
+  </section>
+
+  <section class="quote-block">
+    <div class="wrap">
+      <div class="pulse-rule" style="margin-bottom:3rem"></div>
+      <blockquote class="rv">"The problem isn't that African universities don't generate data. The problem is that the data never becomes information."</blockquote>
+      <cite class="rv">— from <a onclick="go('blog');setTimeout(()=>openPostBySlug('digital-governance-gap'),300)" style="color:var(--accent)">The Digital Governance Gap</a></cite>
+      <div class="pulse-rule" style="margin-top:3rem"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow rv">field notes</div>
+          <h2 class="h2 rv" style="margin-top:.6rem">Recent writing.</h2>
+        </div>
+        <a class="btn btn-ghost rv" onclick="go('blog')">All writing →</a>
+      </div>
+      <div class="bento" id="home-notes-grid"></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta-banner rv">
+        <div>
+          <h2>Have an institutional problem worth solving?</h2>
+          <p class="lede" style="margin-top:.5rem">Research partnerships, consulting, or just a hard data problem you can't see the shape of yet.</p>
+        </div>
+        <a class="btn btn-primary" onclick="go('contact')">Start a conversation →</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ═══════════ PROJECTS ═══════════ -->
+<div id="pg-projects" class="pg">
+  <section class="section" style="padding-top:128px">
+    <div class="wrap">
+      <div class="eyebrow rv">// projects</div>
+      <h1 class="h2 rv" style="margin-top:.7rem;max-width:32ch">Six systems, built for institutions that actually run on them.</h1>
+      <p class="lede rv" style="margin-top:1rem">Each one started as a specific, observable problem — a paper logbook, a WhatsApp group standing in for a welfare system, a department head guessing instead of measuring. Filter by what's live versus what's still being built.</p>
+
+      <div class="dash-toolbar" style="margin-top:2.2rem">
+        <div style="display:flex;gap:8px;flex-wrap:wrap" id="proj-filters">
+          <button class="btn btn-sm btn-ghost on" data-f="all" onclick="filterProjects('all',this)">All</button>
+          <button class="btn btn-sm btn-ghost" data-f="live" onclick="filterProjects('live',this)">Live</button>
+          <button class="btn btn-sm btn-ghost" data-f="build" onclick="filterProjects('build',this)">In build</button>
+        </div>
+      </div>
+
+      <div class="bento" id="proj-grid" style="margin-top:1.6rem"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════ PROJECT DETAIL MODAL ═══════════ -->
+<div class="modal-bg" id="proj-modal">
+  <div class="modal-box" style="max-width:620px" id="proj-modal-body"></div>
+</div>
+
+
+
+<!-- ═══════════ BLOG ═══════════ -->
+<div id="pg-blog" class="pg">
+  <section class="section" style="padding-top:128px">
+    <div class="wrap">
+      <div class="eyebrow rv">// writing</div>
+      <h1 class="h2 rv" style="margin-top:.7rem;max-width:32ch">Field notes on building institutional software in Southern Africa.</h1>
+      <p class="lede rv" style="margin-top:1rem">Research, post-mortems, and arguments — mostly about why African institutions can't see their own data, and what it takes to fix that.</p>
+
+      <div class="dash-toolbar" style="margin-top:2.2rem">
+        <div style="display:flex;gap:8px;flex-wrap:wrap" id="blog-filters">
+          <button class="btn btn-sm btn-ghost on" data-c="All" onclick="filterBlog('All',this)">All</button>
+          <button class="btn btn-sm btn-ghost" data-c="Research" onclick="filterBlog('Research',this)">Research</button>
+          <button class="btn btn-sm btn-ghost" data-c="Development" onclick="filterBlog('Development',this)">Development</button>
+          <button class="btn btn-sm btn-ghost" data-c="Technology" onclick="filterBlog('Technology',this)">Technology</button>
+          <button class="btn btn-sm btn-ghost" data-c="Opinion" onclick="filterBlog('Opinion',this)">Opinion</button>
+        </div>
+        <input class="inp" id="blog-search" placeholder="Search articles…" style="max-width:220px" oninput="renderBlog(currentBlogFilter)">
+      </div>
+
+      <div style="margin:1.8rem 0" id="blog-featured"></div>
+      <div class="bento" id="blog-grid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════ ARTICLE ═══════════ -->
+<div id="pg-article" class="pg">
+  <section class="section" style="padding-top:128px;max-width:780px;margin:0 auto">
+    <div class="wrap" style="max-width:680px">
+      <a onclick="go('blog')" class="mono-lbl rv" style="cursor:pointer;display:inline-block;margin-bottom:1.6rem">← back to writing</a>
+      <div class="eyebrow rv" id="art-cat">Research</div>
+      <h1 class="h2 rv" style="margin-top:.8rem" id="art-h1">Article title</h1>
+      <div class="mono-lbl rv" style="margin-top:.8rem" id="art-meta">date · read time</div>
+      <div class="pulse-rule rv" style="margin:2.2rem 0"></div>
+      <div id="art-content" class="rv" style="font-size:15.5px;line-height:1.85;color:var(--bone-dim)"></div>
+
+      <div style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--line)">
+        <h3 class="h3" style="margin-bottom:1.2rem;font-size:1.1rem">Discussion</h3>
+        <div id="art-comments-list" style="margin-bottom:1.6rem"></div>
+        <input type="hidden" id="art-post-id">
+        <div class="field"><label>Name</label><input class="inp" id="ac-name" placeholder="Your name"></div>
+        <div class="field"><label>Comment</label><textarea class="txt" id="ac-text" style="min-height:80px" placeholder="Held for moderation before it appears publicly."></textarea></div>
+        <button class="btn btn-primary" onclick="submitComment()">Post comment</button>
+      </div>
+
+      <div style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--line)">
+        <div class="mono-lbl" style="margin-bottom:1rem">related reading</div>
+        <div class="bento" id="art-related" style="grid-template-columns:repeat(2,1fr)"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════ ABOUT ═══════════ -->
+<div id="pg-about" class="pg">
+  <section class="section" style="padding-top:128px">
+    <div class="wrap">
+      <div class="about-grid">
+        <div>
+          <div class="avatar-mark rv">BL</div>
+          <div class="eyebrow rv">// about</div>
+          <h1 class="h2 rv" style="margin-top:.7rem" id="about-headline">Hello. I'm Brian.</h1>
+          <div id="about-intro" class="rv" style="margin-top:1.2rem"></div>
+
+          <div class="manifesto rv" id="about-beliefs"></div>
+
+          <div class="side-block rv" style="border-top:1px solid var(--line);margin-top:2rem">
+            <h4>Research interests</h4>
+            <div class="tag-cloud" id="about-research"></div>
+          </div>
+
+          <div class="side-block rv">
+            <h4>Beyond the code</h4>
+            <div class="leadership-list" id="about-leadership"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="side-block rv">
+            <h4>Education</h4>
+            <div id="about-education"></div>
+          </div>
+          <div class="side-block rv">
+            <h4>Publications</h4>
+            <div id="about-publications"></div>
+          </div>
+          <div class="side-block rv">
+            <h4>Awards</h4>
+            <div id="about-awards"></div>
+          </div>
+          <div class="side-block rv">
+            <h4>Find me</h4>
+            <div class="checklist" id="about-contact" style="margin-top:0"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════ EXPERIENCE ═══════════ -->
+<div id="pg-experience" class="pg">
+  <section class="section" style="padding-top:128px">
+    <div class="wrap" style="max-width:760px">
+      <div class="eyebrow rv">// experience</div>
+      <h1 class="h2 rv" style="margin-top:.7rem">Five years, one thread: build the thing the institution is missing.</h1>
+      <p class="lede rv" style="margin-top:1rem">From budget planning in Kenya's public sector to leading AI evaluation systems back home — the throughline has always been the same: find what's broken, and build the smallest working version of what should replace it.</p>
+
+      <div class="timeline rv" style="margin-top:3rem" id="exp-timeline"></div>
+
+      <div class="tl-foot-note rv">
+        Also balanced campus commitments throughout: customer service at the Student Tuckshop (2023–2024), and active membership in the Africa University choir since 2023.
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════ NOW ═══════════ -->
+<div id="pg-now" class="pg">
+  <section class="section" style="padding-top:128px">
+    <div class="wrap">
+      <div class="eyebrow rv">// now</div>
+      <h1 class="h2 rv" style="margin-top:.7rem">What I'm building, reading, and learning.</h1>
+      <p class="lede rv" style="margin-top:1rem">A snapshot, not a résumé — updated whenever it stops being true. In the spirit of <span style="color:var(--bone-dim)">nownownow.com</span>.</p>
+      <div class="mono-lbl rv" style="margin-top:1rem" id="now-updated">last updated — november 2025</div>
+
+      <div class="now-grid rv" style="margin-top:2.6rem">
+        <div class="now-col">
+          <h3><span class="status-dot build"></span> Building</h3>
+          <div id="now-building"></div>
+        </div>
+        <div class="now-col">
+          <h3><span class="status-dot live"></span> Reading</h3>
+          <div id="now-reading"></div>
+        </div>
+        <div class="now-col">
+          <h3><span class="status-dot draft"></span> Learning</h3>
+          <div id="now-learning"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════ CONTACT ═══════════ -->
+<div id="pg-contact" class="pg">
+  <section class="section" style="padding-top:128px">
+    <div class="wrap">
+      <div class="eyebrow rv">// contact</div>
+      <h1 class="h2 rv" style="margin-top:.7rem;max-width:30ch">Tell me what's not working.</h1>
+      <p class="lede rv" style="margin-top:1rem">Research partnerships, consulting, speaking, or a genuine institutional data problem — if it's specific, I'll reply within two days.</p>
+
+      <div class="contact-grid" style="margin-top:2.8rem">
+        <div class="card rv">
+          <div class="field"><label>Name</label><input class="inp" id="ct-name" placeholder="Your name"></div>
+          <div class="field"><label>Email</label><input class="inp" id="ct-email" type="email" placeholder="you@institution.edu"></div>
+          <div class="field"><label>What's this about</label>
+            <select class="sel" id="ct-type">
+              <option>Research collaboration</option>
+              <option>Consulting / contract work</option>
+              <option>Speaking / guest writing</option>
+              <option>Booking a consultation</option>
+              <option>Something else</option>
+            </select>
+          </div>
+          <div class="field"><label>Message</label><textarea class="txt" id="ct-message" placeholder="What problem are you trying to solve?"></textarea></div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="submitContact()">Send message</button>
+        </div>
+
+        <div>
+          <div id="contact-details"></div>
+
+          <div style="margin-top:2rem">
+            <h4 class="mono-lbl" style="text-transform:uppercase;letter-spacing:.06em;margin-bottom:.9rem">What to expect</h4>
+            <ul class="checklist">
+              <li>A reply within 48 hours, even if it's just to say when I'll have a real answer</li>
+              <li>Direct, specific questions back — I'll ask about constraints before proposing solutions</li>
+              <li>No proposal until I actually understand the institutional problem</li>
+            </ul>
+          </div>
+
+          <div style="margin-top:2.2rem">
+            <h4 class="mono-lbl" style="text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem">Frequently asked</h4>
+            <div id="contact-faqs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════ SIGN IN ═══════════ -->
+<div id="pg-signin" class="pg">
+  <div class="signin-shell">
+    <div class="signin-card">
+      <div class="signin-head">
+        <div class="nav-mark" style="margin:0 auto .9rem">BL</div>
+        <div class="h3">Welcome back</div>
+        <div class="mono-lbl" style="margin-top:4px">sign in to the dashboard</div>
+      </div>
+      <div class="field"><label>Email</label><input class="inp" id="si-email" type="email" placeholder="lupaob@africau.edu"></div>
+      <div class="field"><label>Password</label><input class="inp" id="si-pass" type="password" placeholder="••••••••"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="signIn()">Sign in</button>
+      <div class="hint-box">demo credentials — test@example.com / Test@123</div>
+      <div style="text-align:center;margin-top:1.2rem"><a onclick="go('home')" class="mono-lbl" style="cursor:pointer">← back to site</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ DASHBOARD ═══════════ -->
+<div id="pg-dashboard" class="pg">
+  <div class="dash-layout">
+    <div class="dash-side">
+      <div class="dash-user">
+        <div class="dash-av">BL</div>
+        <div><div class="dash-uname">Brian Lupao</div><div class="dash-urole">● admin · owner</div></div>
+      </div>
+      <div class="ds-lbl">Overview</div>
+      <a class="dbl on" id="dt-l-overview" onclick="dt('overview')"><span class="dbl-ico">◆</span>Dashboard</a>
+      <div class="ds-lbl">Content</div>
+      <a class="dbl" id="dt-l-write" onclick="clearPostForm();dt('write')"><span class="dbl-ico">✎</span>Write post</a>
+      <a class="dbl" id="dt-l-posts" onclick="dt('posts')"><span class="dbl-ico">▤</span>Posts</a>
+      <a class="dbl" id="dt-l-comments" onclick="dt('comments')"><span class="dbl-ico">◐</span>Comments</a>
+      <a class="dbl" id="dt-l-messages" onclick="dt('messages')"><span class="dbl-ico">▣</span>Messages</a>
+      <div class="ds-lbl">Site</div>
+      <a class="dbl" id="dt-l-projects" onclick="dt('projects')"><span class="dbl-ico">▦</span>Projects</a>
+      <a class="dbl" id="dt-l-experience" onclick="dt('experience')"><span class="dbl-ico">▥</span>Experience</a>
+      <a class="dbl" id="dt-l-now" onclick="dt('now')"><span class="dbl-ico">●</span>Now page</a>
+      <a class="dbl" id="dt-l-about" onclick="dt('about')"><span class="dbl-ico">◉</span>About page</a>
+      <a class="dbl" id="dt-l-faqs" onclick="dt('faqs')"><span class="dbl-ico">?</span>FAQs</a>
+      <a class="dbl" id="dt-l-settings" onclick="dt('settings')"><span class="dbl-ico">⚙</span>Settings</a>
+      <div class="dash-foot">
+        <a onclick="go('home')" class="mono-lbl" style="cursor:pointer">← back to site</a>
+        <a onclick="signOut()" class="mono-lbl" style="cursor:pointer;color:var(--red)">sign out</a>
+      </div>
+    </div>
+
+    <div class="dash-main">
+
+      <!-- OVERVIEW -->
+      <div class="dash-tab on" id="dt-overview">
+        <div class="dash-h1">Dashboard</div>
+        <div class="dash-sub">// systems are nominal — welcome back, Brian.</div>
+        <div class="metric-row">
+          <div class="mc"><div class="mc-n" id="ov-posts">0</div><div class="mc-l">PUBLISHED POSTS</div></div>
+          <div class="mc"><div class="mc-n" id="ov-views">0</div><div class="mc-l">TOTAL VIEWS</div></div>
+          <div class="mc"><div class="mc-n" id="ov-messages">0</div><div class="mc-l">UNREAD MESSAGES</div></div>
+          <div class="mc"><div class="mc-n" id="ov-comments">0</div><div class="mc-l">PENDING COMMENTS</div></div>
+        </div>
+        <div class="log-feed">
+          <div class="log-head">// recent activity</div>
+          <div id="ov-activity"></div>
+        </div>
+      </div>
+
+      <!-- WRITE -->
+      <div class="dash-tab" id="dt-write">
+        <div class="dash-h1">Write a post</div>
+        <div class="dash-sub">// publish now or save as draft</div>
+        <input type="hidden" id="edit-post-id">
+        <div class="form-panel">
+          <div class="field"><label>Title</label><input class="inp" id="cp-title" placeholder="Post title"></div>
+          <div class="form-row3">
+            <div class="field"><label>Category</label><select class="sel" id="cp-cat"><option>Research</option><option>Development</option><option>Technology</option><option>Opinion</option></select></div>
+            <div class="field"><label>Status</label><select class="sel" id="cp-status"><option value="draft">Draft</option><option value="published">Published</option></select></div>
+            <div class="field"><label>Read time (min)</label><input class="inp" id="cp-time" type="number" min="1" placeholder="8"></div>
+          </div>
+          <div class="field"><label>Summary</label><input class="inp" id="cp-excerpt" placeholder="One-sentence summary"></div>
+          <div class="field"><label>Content — ## heading, **bold**, *italic*, blank line = new paragraph</label><textarea class="txt" id="cp-content" style="min-height:220px"></textarea></div>
+          <div class="field"><label>Tags (comma separated)</label><input class="inp" id="cp-tags" placeholder="AI, Africa, Governance"></div>
+          <div class="form-acts">
+            <button class="btn btn-primary" onclick="savePost()">Save post</button>
+            <button class="btn btn-ghost" onclick="clearPostForm();dt('posts')">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- POSTS -->
+      <div class="dash-tab" id="dt-posts">
+        <div class="dash-h1">Posts</div>
+        <div class="dash-sub">// all writing, drafts included</div>
+        <div class="dash-toolbar"><button class="btn btn-primary btn-sm" onclick="clearPostForm();dt('write')">+ New post</button></div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Views</th><th>Date</th><th></th></tr></thead>
+          <tbody id="posts-tbody"></tbody>
+        </table></div>
+      </div>
+
+      <!-- COMMENTS -->
+      <div class="dash-tab" id="dt-comments">
+        <div class="dash-h1">Comments</div>
+        <div class="dash-sub">// moderation queue</div>
+        <div id="comments-list"></div>
+      </div>
+
+      <!-- MESSAGES -->
+      <div class="dash-tab" id="dt-messages">
+        <div class="dash-h1">Messages</div>
+        <div class="dash-sub">// contact form submissions</div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>From</th><th>Type</th><th>Message</th><th>Date</th><th></th></tr></thead>
+          <tbody id="messages-tbody"></tbody>
+        </table></div>
+      </div>
+
+      <!-- PROJECTS -->
+      <div class="dash-tab" id="dt-projects">
+        <div class="dash-h1">Projects</div>
+        <div class="dash-sub">// case studies shown on the public Projects page</div>
+        <input type="hidden" id="pj-id">
+        <div class="form-panel">
+          <div class="form-row3">
+            <div class="field"><label>Name</label><input class="inp" id="pj-name" placeholder="Project name"></div>
+            <div class="field"><label>Category</label><input class="inp" id="pj-cat" placeholder="e.g. AI Platform"></div>
+            <div class="field"><label>Status</label><select class="sel" id="pj-badge"><option value="live">Live</option><option value="build">In build</option></select></div>
+          </div>
+          <div class="field"><label>Problem</label><textarea class="txt" id="pj-problem" style="min-height:70px"></textarea></div>
+          <div class="field"><label>Solution / approach</label><textarea class="txt" id="pj-solution" style="min-height:70px"></textarea></div>
+          <div class="form-row3">
+            <div class="field" style="grid-column:span 2"><label>Stack (comma separated)</label><input class="inp" id="pj-stack" placeholder="React, Node.js, MongoDB"></div>
+            <div class="field"><label>Featured</label><select class="sel" id="pj-feat"><option value="false">No</option><option value="true">Yes</option></select></div>
+          </div>
+          <div class="form-row3">
+            <div class="field"><label>Live URL</label><input class="inp" id="pj-url" placeholder="https://"></div>
+            <div class="field"><label>Repository</label><input class="inp" id="pj-github" placeholder="https://github.com/…"></div>
+          </div>
+          <div class="form-acts">
+            <button class="btn btn-primary" onclick="saveProject()">Save project</button>
+            <button class="btn btn-ghost" onclick="clearProjectForm()">Clear</button>
+          </div>
+        </div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Name</th><th>Category</th><th>Status</th><th>Featured</th><th></th></tr></thead>
+          <tbody id="projects-tbody"></tbody>
+        </table></div>
+      </div>
+
+      <!-- EXPERIENCE -->
+      <div class="dash-tab" id="dt-experience">
+        <div class="dash-h1">Experience</div>
+        <div class="dash-sub">// the career timeline shown on /experience</div>
+        <input type="hidden" id="ex-id">
+        <div class="form-panel">
+          <div class="form-row3">
+            <div class="field"><label>Role title</label><input class="inp" id="ex-title" placeholder="Role title"></div>
+            <div class="field"><label>Organisation</label><input class="inp" id="ex-org" placeholder="Organisation"></div>
+            <div class="field"><label>Period</label><input class="inp" id="ex-period" placeholder="2024 – Present"></div>
+          </div>
+          <div class="field"><label>Bullets — one per line</label><textarea class="txt" id="ex-bullets" style="min-height:90px"></textarea></div>
+          <div class="form-row3">
+            <div class="field" style="grid-column:span 2"><label>Tags (comma separated)</label><input class="inp" id="ex-tags" placeholder="MERN, Research"></div>
+            <div class="field"><label>Current role</label><select class="sel" id="ex-current"><option value="false">No</option><option value="true">Yes</option></select></div>
+          </div>
+          <div class="form-acts">
+            <button class="btn btn-primary" onclick="saveExp()">Save role</button>
+            <button class="btn btn-ghost" onclick="clearExpForm()">Clear</button>
+          </div>
+        </div>
+        <div id="exp-list"></div>
+      </div>
+
+      <!-- NOW -->
+      <div class="dash-tab" id="dt-now">
+        <div class="dash-h1">Now page</div>
+        <div class="dash-sub">// what's shown under building / reading / learning</div>
+        <input type="hidden" id="nw-id">
+        <div class="form-panel">
+          <div class="form-row3">
+            <div class="field"><label>Column</label><select class="sel" id="nw-col"><option value="building">Building</option><option value="reading">Reading</option><option value="learning">Learning</option></select></div>
+            <div class="field"><label>Icon (emoji)</label><input class="inp" id="nw-icon" placeholder="📊"></div>
+            <div class="field"><label>Title</label><input class="inp" id="nw-title" placeholder="Title"></div>
+          </div>
+          <div class="field"><label>Description</label><input class="inp" id="nw-sub" placeholder="One short line"></div>
+          <div class="form-acts">
+            <button class="btn btn-primary" onclick="saveNow()">Save item</button>
+            <button class="btn btn-ghost" onclick="clearNowForm()">Clear</button>
+          </div>
+        </div>
+        <div id="now-manager-list"></div>
+      </div>
+
+      <!-- ABOUT EDITOR -->
+      <div class="dash-tab" id="dt-about">
+        <div class="dash-h1">About page</div>
+        <div class="dash-sub">// bio, beliefs, research interests, leadership</div>
+        <div class="settings-tabs">
+          <div class="set-tab on" data-t="ab1" onclick="setTab('ab1',this)">Bio</div>
+          <div class="set-tab" data-t="ab2" onclick="setTab('ab2',this)">Beliefs</div>
+          <div class="set-tab" data-t="ab3" onclick="setTab('ab3',this)">Leadership</div>
+        </div>
+        <div class="set-pane on" id="pane-ab1">
+          <div class="form-panel">
+            <div class="field"><label>Headline</label><input class="inp" id="ab-headline"></div>
+            <div class="field"><label>Intro — one paragraph per line</label><textarea class="txt" id="ab-intro" style="min-height:120px"></textarea></div>
+            <div class="field"><label>Research interests (separate with ·)</label><input class="inp" id="ab-research"></div>
+            <button class="btn btn-primary" onclick="saveAboutBio()">Save bio</button>
+          </div>
+        </div>
+        <div class="set-pane" id="pane-ab2">
+          <div class="form-panel">
+            <div class="field"><label>Beliefs — one per line</label><textarea class="txt" id="ab-beliefs" style="min-height:120px"></textarea></div>
+            <button class="btn btn-primary" onclick="saveAboutBeliefs()">Save beliefs</button>
+          </div>
+        </div>
+        <div class="set-pane" id="pane-ab3">
+          <div class="form-panel">
+            <div class="field"><label>Leadership — one per line: icon | title | organisation | period | description</label><textarea class="txt" id="ab-leadership" style="min-height:120px"></textarea></div>
+            <button class="btn btn-primary" onclick="saveAboutLeadership()">Save leadership</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FAQS -->
+      <div class="dash-tab" id="dt-faqs">
+        <div class="dash-h1">FAQs</div>
+        <div class="dash-sub">// shown on the Contact page</div>
+        <input type="hidden" id="fq-id">
+        <div class="form-panel">
+          <div class="field"><label>Question</label><input class="inp" id="fq-q" placeholder="Question"></div>
+          <div class="field"><label>Answer</label><textarea class="txt" id="fq-a" style="min-height:70px"></textarea></div>
+          <div class="form-acts">
+            <button class="btn btn-primary" onclick="saveFAQ()">Save FAQ</button>
+            <button class="btn btn-ghost" onclick="clearFaqForm()">Clear</button>
+          </div>
+        </div>
+        <div id="faqs-list"></div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="dash-tab" id="dt-settings">
+        <div class="dash-h1">Settings</div>
+        <div class="dash-sub">// site identity and contact details</div>
+        <div class="form-panel">
+          <div class="form-row3">
+            <div class="field"><label>Name</label><input class="inp" id="st-name"></div>
+            <div class="field"><label>Tagline</label><input class="inp" id="st-tagline"></div>
+            <div class="field"><label>Location</label><input class="inp" id="st-location"></div>
+          </div>
+          <div class="field"><label>Bio (used in footer / meta)</label><textarea class="txt" id="st-bio" style="min-height:70px"></textarea></div>
+          <div class="form-row3">
+            <div class="field"><label>Email</label><input class="inp" id="st-email"></div>
+            <div class="field"><label>Phone</label><input class="inp" id="st-phone"></div>
+            <div class="field"><label>Response time</label><input class="inp" id="st-response" placeholder="Usually within 48 hours"></div>
+          </div>
+          <div class="form-row3">
+            <div class="field"><label>LinkedIn</label><input class="inp" id="st-linkedin"></div>
+            <div class="field"><label>GitHub</label><input class="inp" id="st-github"></div>
+          </div>
+          <button class="btn btn-primary" onclick="saveSite()">Save settings</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ GLOBAL FOOTER ═══════════ -->
+<footer class="foot" id="global-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="nav-id" style="margin-bottom:1rem"><div class="nav-mark">BL</div><span class="nav-name">brian lupao</span></div>
+        <p style="font-size:13px;color:var(--bone-dim);line-height:1.65;max-width:32ch">Full-stack engineer and researcher at Africa University, Mutare. Building institutional infrastructure for African higher education.</p>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <a onclick="go('projects')">Projects</a>
+        <a onclick="go('blog')">Writing</a>
+        <a onclick="go('about')">About</a>
+        <a onclick="go('experience')">Experience</a>
+      </div>
+      <div>
+        <h4>Connect</h4>
+        <a id="foot-linkedin" href="#" target="_blank" rel="noopener">LinkedIn</a>
+        <a id="foot-github" href="#" target="_blank" rel="noopener">GitHub</a>
+        <a onclick="go('contact')">Contact</a>
+      </div>
+      <div>
+        <h4>Status</h4>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:9px"><span class="status-dot live"></span><span style="font-size:13px;color:var(--bone-dim)">All systems nominal</span></div>
+        <a onclick="go('signin')">Dashboard sign in</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span class="mono-lbl">© <span id="foot-year"></span> Brian Lupao — built in Mutare, Zimbabwe</span>
+      <div class="pulse-rule" style="width:140px"></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ════════════════════════════════════════════════════════════
+   CMS DATA STORE — localStorage-backed, this is what a real
+   API + database would return/persist.
+   ════════════════════════════════════════════════════════════ */
+const CMS = {
+  defaults: {
+    site: {
+      name:'Brian Wabwile Lupao', tagline:'Developer · Researcher · Builder',
+      bio:'Full-stack developer and academic researcher at Africa University, Mutare, Zimbabwe. Building production systems that solve real institutional problems.',
+      email:'lupaob@africau.edu', phone:'+263 784 529 134', location:'Mutare, Zimbabwe',
+      linkedin:'linkedin.com/in/brian-lupao-415647211', github:'github.com/brianlupao123',
+      responseTime:'Usually within 48 hours',
+    },
+    stats:{papers:7,projects:6,articles:7,years:4},
+    projects:[
+      {id:'p1',name:'AcaNexus',cat:'Full-stack Platform',badge:'live',feat:true,
+        problem:'Universities manage academic attachment through paper logbooks — no tracking, no accountability, no way to know which students are actually being supervised.',
+        solution:'A full-stack academic attachment management system: digital logbook, dissertation tracking, AI-assisted CV generation, a document vault, and a skills passport — all in one place.',
+        stack:['FastAPI','SQLAlchemy','JavaScript','Docker','Railway','Groq AI'],
+        url:'https://attachprobackend.vercel.app',github:'https://github.com/brianlupao123'},
+      {id:'p2',name:'AU LecturePulse',cat:'AI Platform',badge:'build',feat:false,
+        problem:'Lecturers had no real-time view of student engagement or attendance — by the time a problem showed up in grades, the term was already over.',
+        solution:'Live attendance capture and in-session student pulse-checks, with AI-generated post-lecture briefings delivered straight to the DVC office.',
+        stack:['React','Node.js','MongoDB','Groq AI','Socket.io'],
+        url:'',github:'https://github.com/brianlupao123'},
+      {id:'p3',name:'AcaJournal',cat:'Research Platform',badge:'live',feat:false,
+        problem:'Research submission, peer review, and publication were handled over email and paper — reviewers lost track, editors lost track, authors waited months for silence.',
+        solution:'Streamlines submission, reviewer assignment, editorial decisions, and final publication into one auditable system.',
+        stack:['FastAPI','SQLAlchemy','Python'],
+        url:'',github:'https://github.com/brianlupao123'},
+      {id:'p4',name:'Student Feedback API',cat:'REST API',badge:'live',feat:false,
+        problem:'No structured digital channel existed for collecting and analysing student feedback at scale.',
+        solution:'A production REST API with JWT authentication, role-based access control, and built-in analytics — live on Railway since 2024.',
+        stack:['FastAPI','SQLite','Railway','JWT'],
+        url:'https://studentsfeedback-api-production.up.railway.app',github:'https://github.com/brianlupao123'},
+      {id:'p5',name:'MediVital',cat:'Healthcare Web App',badge:'live',feat:false,
+        problem:'Students and surrounding community members lacked accessible, reliable first-line health guidance.',
+        solution:'A healthcare web platform with an integrated AI assistant for symptom guidance and triage, deployed on Render.',
+        stack:['HTML','CSS','JavaScript','Python','Render'],
+        url:'https://medivital-web.onrender.com',github:'https://github.com/brianlupao123'},
+      {id:'p6',name:'SSFWS — Student Welfare',cat:'Welfare System',badge:'live',feat:false,
+        problem:'Student welfare coordination was fragmented across WhatsApp groups and paper forms — reports got lost, nobody owned follow-up.',
+        solution:'A real-time welfare platform serving 4,000+ students: multi-role dashboards, anonymous reporting, and WhatsApp-integrated notifications via Twilio.',
+        stack:['MERN','Socket.io','Twilio'],
+        url:'',github:'https://github.com/brianlupao123'},
+    ],
+    posts:[
+      {id:'b1',slug:'digital-governance-gap',title:'The Digital Governance Gap: Why African Universities Are Still Making Decisions Blind',cat:'Research',status:'published',views:342,date:'Oct 15, 2025',readTime:8,
+        excerpt:'Data infrastructure disparities are shaping institutional decision-making across Southern African higher education in ways most policy frameworks never account for.',
+        tags:['AI','Governance','Africa'],
+        content:`When a department head at a mid-sized Southern African university wants to know whether a policy change improved student outcomes, the answer often comes not from a dashboard, but from a phone call, a stack of printouts, or a best guess.\n\nThis isn't a failure of intelligence or effort. It's a structural problem: most African universities lack the data infrastructure to answer institutional questions with institutional data.\n\n## What we mean by data blindness\n\n*Data blindness* refers not to a total absence of data, but to the conditions that prevent available data from being used in institutional decisions. Three conditions define it: **fragmentation** — data exists in disconnected silos; **inaccessibility** — it's locked behind administrative bottlenecks; and **latency** — by the time it's usable, the decision has already been made.\n\n## The institutional cost\n\nWithout real-time data, budget cycles rely on stale projections. Student welfare suffers most of all — early warning signs remain invisible until a formal incident report is filed, weeks after the problem started.\n\n## What good looks like\n\nA handful of institutions in East and Southern Africa are making real progress. Their approaches share three features: they treat integration as a first-order problem, they design for actual decision-makers rather than IT departments, and they build for low-bandwidth environments from day one.\n\nThe digital governance gap isn't inevitable. It's a consequence of design choices — which means it's also a consequence we can choose differently.`},
+      {id:'b2',slug:'mern-app-scales',title:'Building a MERN App That Actually Scales: Lessons From SSFWS',cat:'Development',status:'published',views:218,date:'Sep 3, 2025',readTime:12,
+        excerpt:'Six months of building, breaking, and rebuilding — the architectural decisions that mattered most once 4,000 students were actually using the system.',
+        tags:['MERN','Node.js','Architecture'],
+        content:`Building at institutional scale teaches you more about architecture than any tutorial ever will. Six months into SSFWS, I learned this the hard way.\n\n## The real bottlenecks\n\nIt was never the database. It was always query patterns, session management, and Socket.io room logic that created pressure once real concurrent load showed up.\n\n## Schema flexibility mattered more than expected\n\nWelfare reports nest naturally — student details, an incident description, an array of follow-up actions, attached files. Forcing that into rigid relational tables would have meant either excessive joins or a graveyard of nullable columns.\n\n## Real-time needed careful room management\n\nMobile clients on intermittent connectivity reconnect constantly. Without idempotent room-join handling, this silently doubled message delivery for some users — a bug that only showed up at scale, never in local testing.\n\n## What I'd do differently\n\nIndex earlier. Design the data model before the UI. And treat every socket event handler as something that *will* fire after the component using it is gone — write the cleanup first, not as an afterthought.`},
+      {id:'b3',slug:'ai-african-developers',title:"AI Is Not Coming for African Developers — But Indifference Might Be",cat:'Opinion',status:'published',views:156,date:'Jul 29, 2025',readTime:7,
+        excerpt:'Why the displacement narrative misses who actually gets left out of the tools being built.',
+        tags:['AI','Africa','Opinion'],
+        content:`The debate about AI replacing developers misses the more pressing question for developers on this continent: will the tools being built reflect our context at all?\n\nSo far, mostly no.\n\n## What gets built, and for whom\n\nMost AI developer tools are optimised for cloud-native, high-bandwidth, Western institutional contexts. They assume infrastructure most African developers — and the institutions we build for — simply don't have.\n\n## The opportunity hiding in the gap\n\nBuilding AI-native tools for African institutional contexts isn't a niche concern. It's a gap large enough to define careers, and right now almost nobody is filling it deliberately.\n\nThe risk was never that AI replaces us. The risk is that we keep adopting tools that were never designed with us in mind, and call that progress.`},
+      {id:'b4',slug:'socketio-production',title:"Socket.io in Production: What the Tutorials Don't Warn You About",cat:'Technology',status:'published',views:97,date:'Jun 11, 2025',readTime:10,
+        excerpt:'Room management, reconnection logic, and memory leaks — patterns I wish I knew from the start.',
+        tags:['Socket.io','Real-time'],
+        content:`Real-time systems fail in ways tutorials rarely show, because tutorials don't run for six months under real network conditions.\n\n## Reconnection logic\n\nMobile clients on intermittent connectivity reconnect constantly. Without idempotent room-join handling, this silently doubled message delivery for affected users.\n\n## Memory leaks\n\nForgotten event listeners on unmounted React components kept Socket.io connections alive long after the user navigated away. The fix was disciplined cleanup in every \`useEffect\` that registered a socket listener.\n\n## The pattern that actually worked\n\nTreat every socket handler as something that *will* fire after its component is gone, and write the cleanup first.`},
+      {id:'b5',slug:'sadc-ai-readiness',title:'SADC AI Readiness Index: Methodology and Preliminary Results',cat:'Research',status:'published',views:88,date:'May 7, 2025',readTime:15,
+        excerpt:'How we scored 16 nations across five policy dimensions, and what the numbers reveal about the region.',
+        tags:['Research','SADC','Policy'],
+        content:`Comparative policy research lives or dies on methodology. Here's how the SADC AI Readiness Index was built.\n\n## Scoring dimensions\n\nFive dimensions — infrastructure, regulation, education, investment, and civil society engagement — each scored 0–20, summing to a 0–100 composite.\n\n## Data sources\n\nPublic policy documents, World Bank infrastructure indices, and structured interviews with policy officials across eight of the sixteen member states.\n\n## Preliminary findings\n\nInfrastructure and regulation scores correlate more weakly than expected — several nations have advanced regulatory frameworks well ahead of the infrastructure needed to enforce them.`},
+      {id:'b6',slug:'mongodb-vs-postgresql',title:'Why I Chose MongoDB Over PostgreSQL for SSFWS',cat:'Development',status:'published',views:64,date:'Apr 20, 2025',readTime:8,
+        excerpt:'Schema flexibility, embedded documents, and the real trade-offs at institutional scale.',
+        tags:['MongoDB','Database'],
+        content:`The database decision for SSFWS came down to how welfare reports nest naturally as documents rather than rows.\n\n## The shape of the data\n\nA welfare report has a variable, nested structure — student details, an incident description, an array of follow-up actions, attached files. Forcing this into normalised relational tables meant either excessive joins or sparse nullable columns.\n\n## The trade-off accepted\n\nMongoDB's flexibility comes at the cost of weaker cross-document consistency guarantees. For SSFWS, where most operations are document-scoped, that trade was worth making.`},
+      {id:'b7',slug:'prompt-engineering-institutional',title:'Prompt Engineering for Institutional AI',cat:'Technology',status:'draft',views:0,date:'',readTime:6,
+        excerpt:'Designing prompts that survive contact with real, messy institutional data.',
+        tags:['AI','Prompt Engineering'],
+        content:`Draft in progress — notes on what's working so far with the LecturePulse AI evaluation layer.\n\n## Early observations\n\nStructured output formatting matters more than prompt cleverness. Forcing the model to return a fixed JSON schema eliminated most of the parsing failures I was seeing with free-text responses.`},
+    ],
+    experience:[
+      {id:'e1',title:'Software Developer & MSc Researcher',org:'Africa University Innovation Hub — Mutare, Zimbabwe',period:'2024 – Present',current:true,
+        bullets:['Built and deployed six production systems addressing real institutional and community challenges','Leading development of AU LecturePulse, from student submissions to DVC executive briefings','Researching AI governance maturity across SADC higher education for an MSc dissertation'],
+        tags:['Research','Full-stack','Lead']},
+      {id:'e2',title:'IT Support Assistant & Systems Developer',org:'Africa University IT Department',period:'2023 – 2024',current:false,
+        bullets:['Designed and built SSFWS — a real-time student welfare platform serving 4,000+ students','First-line technical support for campus hardware, software, and network issues','Maintained IT asset records and supported network infrastructure across campus'],
+        tags:['MERN','Socket.io','Twilio']},
+      {id:'e3',title:'Research Assistant',org:'Centre for AI & Society Studies — Harare',period:'2022 – 2023',current:false,
+        bullets:['Comparative study of AI readiness across Southern African nations','Co-authored two conference papers on digital governance in higher education'],
+        tags:['Research','Python']},
+      {id:'e4',title:'Industrial Attaché, Economic Planning and Budget',org:'Kisii County Government — Kenya',period:'June – August 2022',current:false,
+        bullets:['Supported budget preparation, monitoring, and evaluation work in a public-sector ICT environment','First exposure to institutional decision-making at government scale'],
+        tags:['Public sector','ICT']},
+      {id:'e5',title:'Junior Web Developer (Internship)',org:'TechZim Labs — Harare',period:'2021',current:false,
+        bullets:['Built React frontends for client projects','Participated in code reviews and agile sprint planning'],
+        tags:['React','Node.js']},
+    ],
+    now:{
+      updated:'November 2025',
+      building:[
+        {id:'n1',icon:'📊',title:'AU LecturePulse',sub:'Finalising the AI evaluation layer, deploying to production this month.'},
+        {id:'n2',icon:'🎓',title:'Portfolio v6',sub:'This site — real CMS dashboard, full per-page theming, no decoration without a reason.'},
+      ],
+      reading:[
+        {id:'n3',icon:'📚',title:'The Alignment Problem',sub:'Brian Christian. Dense, but essential for thinking clearly about ML safety.'},
+        {id:'n4',icon:'📑',title:'SADC EdTech policy literature',sub:'Building the literature review for my MSc dissertation.'},
+      ],
+      learning:[
+        {id:'n5',icon:'🤖',title:'Prompt engineering & LLM APIs',sub:'Deep-diving Groq, Claude, and OpenAI for the LecturePulse AI layer.'},
+        {id:'n6',icon:'🎨',title:'Advanced CSS & motion',sub:'Committing to actually understanding this, not just copying patterns.'},
+      ],
+    },
+    about:{
+      headline:"Hello. I'm Brian.",
+      intro:["I'm a full-stack developer and academic researcher at Africa University in Mutare, Zimbabwe. My work sits at the intersection of software engineering, institutional governance, and technology policy.","I build systems that solve real institutional problems — from student welfare platforms to AI-powered evaluation tools — and write about what it takes to make African institutions legible to themselves."],
+      beliefs:['Software should solve real problems, not demonstrate technical skill.','African institutions deserve technology built for their context, not ported from elsewhere.','Good infrastructure is the foundation everything else depends on — and the part nobody notices when it works.'],
+      research:'AI governance and policy · Digital infrastructure in African higher education · EdTech and institutional intelligence · Open-source software for the Global South',
+      leadership:[
+        {icon:'🏛',title:'Social Welfare Secretary',org:'Student Representative Council, Africa University',period:'Aug 2025 – Present',desc:'Elected to represent and advocate for student welfare at institutional level.'},
+        {icon:'⚖️',title:'Member of Parliament',org:'AUSP Student Governance Organisation',period:'2025 – Present',desc:'Participant in student legislative processes, policy debate, and campus governance.'},
+        {icon:'🎵',title:'Campus choir & student clubs',org:'Africa University',period:'2023 – Present',desc:'Active member of the university choir and several student clubs.'},
+      ],
+      education:[
+        {degree:'MSc Computer Science (in progress)',school:'Africa University',years:'2024 – present'},
+        {degree:'BSc Computer Science & Information Systems',school:'Africa University',years:'2020 – 2024'},
+      ],
+      publications:[
+        {title:'Mapping AI Governance Maturity Across SADC Higher Education Institutions',venue:'IEEE AFRICON 2025',year:2025,doi:'10.1109/AFRICON.2025.001'},
+        {title:'Data Infrastructure as a Determinant of Institutional Decision Quality',venue:'African Journal of Educational Technology, 2024',year:2024,doi:'10.1234/ajet.2024.045'},
+      ],
+      awards:[
+        {icon:'🏆',title:'Best Student Paper Award',org:'IEEE AFRICON',year:2025},
+        {icon:'🎓',title:"Dean's List",org:'Africa University',year:2023},
+      ],
+    },
+    faqs:[
+      {id:'f1',q:'How can I book a consultation?',a:"Use the contact form on the Contact page and select 'Booking a consultation' as the type — include your preferred date and a sentence on what you need."},
+      {id:'f2',q:'Are your projects open source?',a:'Most of them. Check github.com/brianlupao123 for available repositories — a few institutional ones stay private at the client\'s request.'},
+      {id:'f3',q:'Do you take freelance or consulting work?',a:'Selectively, when it\'s a genuine institutional problem rather than a generic build. Tell me the problem before the budget.'},
+      {id:'f4',q:"What's the fastest way to reach you for something urgent?",a:'Email is fastest and most reliable — lupaob@africau.edu. I check it daily even when the contact form queue is slow.'},
+    ],
+    comments:[],
+    messages:[],
+  },
+  load(key){ try{ const v=JSON.parse(localStorage.getItem('cms_'+key)); return v===null?this.defaults[key]:v; }catch{ return this.defaults[key]; } },
+  save(key,val){ localStorage.setItem('cms_'+key, JSON.stringify(val)); },
+  get(key){ return this.load(key); },
+  set(key,val){ this.save(key,val); },
+};
+
+/* ════════════════════════════════════════════════════════════
+   HELPERS
+   ════════════════════════════════════════════════════════════ */
+function escH(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function uid(){ return 'i'+Math.random().toString(36).slice(2,9); }
+function mdRender(src){
+  return src
+    .replace(/^## (.+)$/gm,'<h2 style="font-family:var(--serif);font-size:1.5rem;font-weight:600;color:var(--bone);margin:2rem 0 1rem">$1</h2>')
+    .replace(/^### (.+)$/gm,'<h3 style="font-family:var(--serif);font-size:1.2rem;font-weight:600;color:var(--bone);margin:1.6rem 0 .8rem">$1</h3>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong style="color:var(--bone)">$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em style="color:var(--accent);font-style:italic">$1</em>')
+    .split(/\n\n+/).map(p=>p.startsWith('<h')?p:`<p style="margin-bottom:1.2rem">${p}</p>`).join('');
+}
+function showToast(msg,type='ok'){
+  const t=document.createElement('div'); t.className='toast'+(type==='err'?' err':'');
+  t.innerHTML=`<span class="status-dot ${type==='err'?'archived':'live'}"></span><span>${escH(msg)}</span>`;
+  document.getElementById('toasts').appendChild(t);
+  setTimeout(()=>t.remove(),3200);
+}
+
+/* ════════════════════════════════════════════════════════════
+   HOME
+   ════════════════════════════════════════════════════════════ */
+function projectCard(p,big){
+  return `<div class="card card-project ${big?'feat':''} rv" onclick="openProjectModal('${p.id}')">
+    <div class="cp-top">
+      <div class="cp-icon">${p.cat.includes('AI')?'🤖':p.cat.includes('Health')?'⚕️':p.cat.includes('Research')?'🔬':p.cat.includes('REST')?'⚙️':p.cat.includes('Welfare')?'📝':'💻'}</div>
+      <span class="tag-status ${p.badge}"><span class="status-dot ${p.badge}"></span>${p.badge==='live'?'live':'in build'}</span>
+    </div>
+    <div class="cp-cat">${escH(p.cat)}</div>
+    <h3 class="h3">${escH(p.name)}</h3>
+    <p>${escH(p.solution)}</p>
+    <div class="cp-stack">${p.stack.slice(0,big?6:4).map(s=>`<span class="chip">${escH(s)}</span>`).join('')}</div>
+  </div>`;
+}
+function renderHomeWork(){
+  const projects=CMS.get('projects');
+  const ordered=[...projects.filter(p=>p.feat),...projects.filter(p=>!p.feat)].slice(0,3);
+  document.getElementById('home-work-grid').innerHTML = ordered.map((p,i)=>projectCard(p,i===0)).join('');
+}
+function postCard(p){
+  return `<div class="card card-post rv" onclick="openPost('${p.id}')">
+    <div class="cpo-meta"><span class="eyebrow">${escH(p.cat)}</span><span class="tag-status ${p.status==='published'?'live':'draft'}">${p.status==='published'?'published':'draft'}</span></div>
+    <h3>${escH(p.title)}</h3>
+    <p>${escH(p.excerpt)}</p>
+    <div class="cpo-foot"><span>${p.date||'unpublished'}</span><span class="rd">${p.readTime} min read</span></div>
+  </div>`;
+}
+function renderHomeNotes(){
+  const posts=CMS.get('posts').filter(p=>p.status==='published').slice(0,3);
+  document.getElementById('home-notes-grid').innerHTML = posts.map(postCard).join('');
+}
+function startCounters(){
+  const s=CMS.get('stats');
+  [['cnt-papers',s.papers],['cnt-projects',s.projects],['cnt-articles',s.articles],['cnt-years',s.years]].forEach(([id,to])=>{
+    const el=document.getElementById(id); if(!el)return; let start=null;
+    function step(ts){ if(!start)start=ts; const p=Math.min((ts-start)/1100,1); const e=1-Math.pow(1-p,3); el.textContent=Math.round(e*to); if(p<1)requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  });
+}
+
+/* ════════════════════════════════════════════════════════════
+   PROJECTS
+   ════════════════════════════════════════════════════════════ */
+let projectFilter='all';
+function renderProjectsGrid(){
+  const list=CMS.get('projects').filter(p=>projectFilter==='all'||p.badge===projectFilter);
+  const grid=document.getElementById('proj-grid');
+  if(!list.length){ grid.innerHTML='<div class="card" style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--slate)">Nothing matches that filter yet.</div>'; return; }
+  grid.innerHTML=list.map((p,i)=>projectCard(p,p.feat&&i===0)).join('');
+}
+function filterProjects(f,btn){ projectFilter=f; document.querySelectorAll('#proj-filters .btn').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); renderProjectsGrid(); }
+function openProjectModal(id){
+  const p=CMS.get('projects').find(x=>x.id===id); if(!p)return;
+  document.getElementById('proj-modal-body').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:1rem">
+      <div><div class="eyebrow">${escH(p.cat)}</div><h3 class="h3" style="margin-top:.5rem">${escH(p.name)}</h3></div>
+      <span class="tag-status ${p.badge}"><span class="status-dot ${p.badge}"></span>${p.badge==='live'?'live':'in build'}</span>
+    </div>
+    <div class="cp-field"><div class="fk">Problem</div><div class="fv">${escH(p.problem)}</div></div>
+    <div class="cp-field"><div class="fk">Approach</div><div class="fv">${escH(p.solution)}</div></div>
+    <div class="cp-stack" style="margin-top:1.1rem">${p.stack.map(s=>`<span class="chip">${escH(s)}</span>`).join('')}</div>
+    <div class="cp-links">
+      ${p.url?`<a href="${escH(p.url)}" target="_blank" rel="noopener">↗ Live site</a>`:''}
+      ${p.github?`<a href="${escH(p.github)}" target="_blank" rel="noopener">↗ Repository</a>`:''}
+      ${!p.url&&!p.github?'<span class="mono-lbl">private institutional deployment</span>':''}
+    </div>
+    <button class="btn btn-ghost" style="margin-top:1.4rem;width:100%;justify-content:center" onclick="document.getElementById('proj-modal').classList.remove('on')">Close</button>`;
+  document.getElementById('proj-modal').classList.add('on');
+}
+document.addEventListener('click',e=>{ if(e.target.id==='proj-modal') e.target.classList.remove('on'); });
+
+/* ════════════════════════════════════════════════════════════
+   BLOG / ARTICLE
+   ════════════════════════════════════════════════════════════ */
+let currentBlogFilter='All';
+function filterBlog(cat,btn){ currentBlogFilter=cat; document.querySelectorAll('#blog-filters .btn').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); renderBlog(cat); }
+function renderBlog(filter){
+  filter=filter||currentBlogFilter;
+  const q=(document.getElementById('blog-search')?.value||'').toLowerCase();
+  let list=CMS.get('posts').filter(p=>p.status==='published');
+  if(filter!=='All') list=list.filter(p=>p.cat===filter);
+  if(q) list=list.filter(p=>p.title.toLowerCase().includes(q)||p.excerpt.toLowerCase().includes(q));
+  const featSlot=document.getElementById('blog-featured'), gridSlot=document.getElementById('blog-grid');
+  if(!list.length){ featSlot.innerHTML=''; gridSlot.innerHTML=`<div class="card" style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--slate)">No articles match — try a different filter or search term.</div>`; return; }
+  const [first,...rest]=list;
+  featSlot.innerHTML = `<div class="feat-post rv">
+    <div class="fp-art"><div class="fp-num">${escH(first.cat)} · featured</div><h3 class="h2" style="font-size:1.7rem">${escH(first.title)}</h3></div>
+    <div class="fp-body"><p class="lede" style="margin-bottom:1.2rem">${escH(first.excerpt)}</p>
+      <div class="mono-lbl" style="margin-bottom:1.2rem">${first.date} · ${first.readTime} min read</div>
+      <button class="btn btn-primary" style="align-self:flex-start" onclick="openPost('${first.id}')">Read article →</button>
+    </div></div>`;
+  gridSlot.innerHTML = rest.map(postCard).join('');
+  setTimeout(reveal,30);
+}
+function openPostBySlug(slug){ const p=CMS.get('posts').find(x=>x.slug===slug); if(p) openPost(p.id); }
+function openPost(id){
+  const posts=CMS.get('posts'); const idx=posts.findIndex(x=>x.id===id); if(idx<0)return;
+  posts[idx].views=(posts[idx].views||0)+1; CMS.set('posts',posts);
+  const p=posts[idx];
+  document.getElementById('art-cat').textContent=p.cat;
+  document.getElementById('art-h1').textContent=p.title;
+  document.getElementById('art-meta').textContent=`${p.date||'unpublished'} · ${p.readTime} min read · ${p.views} views`;
+  document.getElementById('art-content').innerHTML=mdRender(p.content);
+  document.getElementById('art-post-id').value=id;
+  renderArticleComments(id);
+  const related=posts.filter(x=>x.id!==id&&x.status==='published'&&x.cat===p.cat).slice(0,2);
+  document.getElementById('art-related').innerHTML=(related.length?related:posts.filter(x=>x.id!==id&&x.status==='published').slice(0,2)).map(postCard).join('');
+  go('article');
+}
+function renderArticleComments(postId){
+  const comments=CMS.get('comments').filter(c=>c.postId===postId&&c.approved);
+  const el=document.getElementById('art-comments-list');
+  el.innerHTML = comments.length ? comments.map(c=>`
+    <div style="display:flex;gap:11px;padding:11px 0;border-top:1px solid var(--line)">
+      <div style="width:28px;height:28px;border-radius:50%;background:var(--ink2);border:1px solid var(--line-strong);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--accent);flex-shrink:0">${escH((c.name||'?')[0].toUpperCase())}</div>
+      <div><div style="font-size:12.5px;font-weight:600">${escH(c.name)}</div><div style="font-size:12.5px;color:var(--bone-dim);margin-top:2px;line-height:1.55">${escH(c.text)}</div><div class="mono-lbl" style="margin-top:3px">${c.date}</div></div>
+    </div>`).join('') : '<div class="mono-lbl" style="padding:.5rem 0">No comments yet. Be the first to ask a question.</div>';
+}
+function submitComment(){
+  const name=document.getElementById('ac-name').value.trim();
+  const text=document.getElementById('ac-text').value.trim();
+  const postId=document.getElementById('art-post-id').value;
+  if(!name||!text){ showToast('Add your name and a comment first.','err'); return; }
+  const comments=CMS.get('comments');
+  comments.unshift({id:uid(),postId,name,text,approved:false,date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})});
+  CMS.set('comments',comments);
+  document.getElementById('ac-name').value=''; document.getElementById('ac-text').value='';
+  showToast('Comment submitted — held for moderation.');
+}

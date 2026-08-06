@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+  .rcp { font-family: system-ui, sans-serif; color: #e8eaf0; max-width: 920px; margin: 0 auto; }
+  .rcp * { box-sizing: border-box; }
+  .rcp .ctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; font-size: 12px; color: #8b8fa8; }
+  .rcp .ctl .cl { margin-right: 2px; }
+  .rcp .ctl button { border: 1px solid #2a2d3a; background: rgba(255,255,255,0.04); color: #e8eaf0; border-radius: 7px; width: 26px; height: 26px; cursor: pointer; font-size: 15px; line-height: 1; }
+  .rcp .ctl button:hover { border-color: #8b5cf6; }
+  .rcp .ctl .sidx { font-variant-numeric: tabular-nums; }
+  .rcp .ctl .sidx b { color: #e8eaf0; }
+  .rcp .ctl .arrowto { color: #8b8fa8; }
+  .rcp .ctl .picked { font-family: ui-monospace, monospace; color: #c4b5fd; border: 1px solid rgba(139,92,246,.4); border-radius: 6px; padding: 2px 8px; }
+  .rcp .wrap { display: grid; grid-template-columns: 230px 1fr; gap: 16px; }
+  @media (max-width: 660px){ .rcp .wrap { grid-template-columns: 1fr; } }
+  .rcp .branches { display: flex; flex-direction: column; gap: 8px; }
+  .rcp .brn { text-align: left; border: 1px solid #2a2d3a; background: rgba(255,255,255,0.02); color: #e8eaf0; border-radius: 10px; padding: 9px 11px; cursor: pointer; transition: all .14s; }
+  .rcp .brn:hover { border-color: #8b5cf6; }
+  .rcp .brn.sel { border-color: #8b5cf6; background: rgba(139,92,246,.14); }
+  .rcp .brn .nm { font-family: ui-monospace, monospace; font-size: 12.5px; }
+  .rcp .brn .wt { font-size: 11px; color: #8b8fa8; margin-top: 2px; }
+  .rcp .brn .bar { height: 3px; border-radius: 2px; background: rgba(139,92,246,.3); margin-top: 6px; }
+  .rcp .brn .bar i { display: block; height: 100%; border-radius: 2px; background: #8b5cf6; }
+  .rcp .stage { border: 1px solid #2a2d3a; border-radius: 12px; padding: 14px; background: rgba(255,255,255,0.012); }
+  .rcp .frame { font-size: 11.5px; color: #8b8fa8; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed #2a2d3a; }
+  .rcp .frame b { color: #b8bccb; }
+  .rcp .evrow { display: none; align-items: center; gap: 8px; font-size: 11.5px; color: #8b8fa8; margin-bottom: 10px; }
+  .rcp .evrow.show { display: flex; }
+  .rcp .evrow .sw { position: relative; width: 34px; height: 18px; border-radius: 999px; background: #3f4250; cursor: pointer; transition: background .15s; flex: 0 0 auto; }
+  .rcp .evrow .sw.on { background: #ec4899; }
+  .rcp .evrow .sw i { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left .15s; }
+  .rcp .evrow .sw.on i { left: 18px; }
+  .rcp .msg { border-radius: 10px; padding: 9px 12px; margin-bottom: 9px; border: 1px solid #2a2d3a; position: relative; }
+  .rcp .msg.user { background: rgba(255,255,255,0.03); }
+  .rcp .msg.assistant { background: rgba(139,92,246,.07); }
+  .rcp .msg.target { border-color: #8b5cf6; box-shadow: 0 0 0 1px rgba(139,92,246,.4) inset; }
+  .rcp .msg .role { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: #8b8fa8; display:flex; justify-content:space-between; align-items:center; margin-bottom: 4px; }
+  .rcp .msg .role .badge { background: #8b5cf6; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 9.5px; letter-spacing: .03em; }
+  .rcp .msg .content { font-size: 13.5px; line-height: 1.45; color: #e8eaf0; }
+  .rcp .msg .img { display:inline-block; font-size: 11px; color: #10b981; border:1px solid rgba(16,185,129,.4); border-radius:6px; padding:2px 7px; margin-bottom:5px; }
+  .rcp .msg .tool { margin-top: 6px; font-family: ui-monospace, monospace; font-size: 11.5px; color: #06b6d4; background: rgba(6,182,212,.08); border-radius: 6px; padding: 4px 8px; }
+  .rcp .msg .bind { font-family: ui-monospace, monospace; font-size: 10.5px; color: #8b8fa8; margin-top: 5px; }
+  .rcp .msg .bind code { color: #c4b5fd; }
+  .rcp .absent { border: 1px dashed rgba(236,72,153,.5); border-radius: 10px; padding: 16px; font-size: 13px; line-height: 1.55; color: #b8bccb; background: rgba(236,72,153,.05); }
+  .rcp .absent code { font-family: ui-monospace, monospace; color: #f9a8d4; }
+  [data-theme="light"] .rcp { color: #1f2937; }
+  [data-theme="light"] .rcp .ctl { color: #6b7280; }
+  [data-theme="light"] .rcp .ctl button { border-color: #e2e4e9; background: #fafbfc; color: #1f2937; }
+  [data-theme="light"] .rcp .ctl .sidx b { color: #111827; }
+  [data-theme="light"] .rcp .ctl .picked { color: #6d28d9; background: #f3f0fc; }
+  [data-theme="light"] .rcp .brn { border-color: #e2e4e9; background: #fafbfc; color: #1f2937; }
+  [data-theme="light"] .rcp .brn.sel { border-color: #8b5cf6; background: #f3f0fc; }
+  [data-theme="light"] .rcp .brn .wt, [data-theme="light"] .rcp .frame, [data-theme="light"] .rcp .msg .role, [data-theme="light"] .rcp .evrow { color: #6b7280; }
+  [data-theme="light"] .rcp .stage { border-color: #e2e4e9; background: #fff; }
+  [data-theme="light"] .rcp .frame { border-bottom-color: #e2e4e9; }
+  [data-theme="light"] .rcp .frame b { color: #111827; }
+  [data-theme="light"] .rcp .evrow .sw { background: #cbd0d8; }
+  [data-theme="light"] .rcp .evrow .sw.on { background: #ec4899; }
+  [data-theme="light"] .rcp .msg { border-color: #e2e4e9; }
+  [data-theme="light"] .rcp .msg.user { background: #f5f6f8; }
+  [data-theme="light"] .rcp .msg.assistant { background: #f3f0fc; }
+  [data-theme="light"] .rcp .msg .content { color: #111827; }
+  [data-theme="light"] .rcp .msg .bind { color: #6b7280; }
+  [data-theme="light"] .rcp .msg .bind code { color: #6d28d9; }
+  [data-theme="light"] .rcp .absent { color: #4b5563; background: #fff5f9; }
+  [data-theme="light"] .rcp .absent code { color: #be185d; }
+</style>
+</head>
+<body>
+<div class="rcp">
+  <div class="ctl">
+    <span class="cl">ordinary frames use a deterministic weighted branch; matching VQA events take priority:</span>
+    <button data-dec>&minus;</button>
+    <span class="sidx">sample #<b data-idx>0</b></span>
+    <button data-inc>+</button>
+    <span class="arrowto">&rarr;</span>
+    <span class="picked" data-picked>low_level</span>
+  </div>
+  <div class="wrap">
+    <div class="branches" data-branches></div>
+    <div class="stage">
+      <div class="frame">Resolving against one frame &middot; <b>t = 14.0s</b> &middot; task: <b>"Pick the kettle from the counter and place it on a burner, then turn the burner on."</b></div>
+      <div class="evrow" data-evrow>
+        <span class="sw on" data-sw><i></i></span>
+        <span data-evlabel></span>
+      </div>
+      <div data-msgs></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var root = document.querySelector('.rcp:not([data-init])') || document.querySelector('.rcp');
+  if(!root || root.dataset.init) return; root.dataset.init = '1';
+  var branches = [
+    { id:'low_level', w:0.5, msgs:[
+      {role:'user', content:'Pick the kettle from the counter and place it on a burner, then turn the burner on.', bind:'${task}'},
+      {role:'assistant', target:true, content:'place kettle on the front burner', bind:'active_at(t, style=subtask)'}
+    ]},
+    { id:'memory_update', w:0.25, msgs:[
+      {role:'user', content:'Pick the kettle from the counter and place it on a burner, then turn the burner on.', bind:'${task}'},
+      {role:'assistant', content:'Previous memory: I picked up the kettle.', bind:'nth_prev(style=memory, offset=1)'},
+      {role:'user', content:'Completed subtask: pick up the kettle', bind:'nth_prev(style=subtask, offset=1)'},
+      {role:'assistant', target:true, content:'I picked up the kettle. I placed the kettle on the front burner.', bind:'active_at(t, style=memory)'}
+    ]},
+    { id:'ask_vqa_top', w:0.15, evented:'vqa', msgs:[
+      {role:'user', img:'observation.images.top', content:'Where is the kettle?', bind:'emitted_at(t, style=vqa, role=user, camera=...top)'},
+      {role:'assistant', target:true, content:'[bbox 412, 260, 488, 360]', bind:'emitted_at(t, style=vqa, role=assistant, camera=...top)'}
+    ]},
+    { id:'interjection_response', w:0.10, evented:'interjection', msgs:[
+      {role:'user', content:'Pick the kettle from the counter and place it on a burner, then turn the burner on.', bind:'${task}'},
+      {role:'user', content:'Actually, use the front burner.', bind:'emitted_at(t, style=interjection)'},
+      {role:'assistant', target:true, content:'<say>okay, the front burner.</say>', tool:'say(text="okay, the front burner.")', bind:'tool_calls_from: speech'}
+    ]}
+  ];
+  var list = root.querySelector('[data-branches]');
+  var stage = root.querySelector('[data-msgs]');
+  var evrow = root.querySelector('[data-evrow]');
+  var evlabel = root.querySelector('[data-evlabel]');
+  var sw = root.querySelector('[data-sw]');
+  var idxEl = root.querySelector('[data-idx]');
+  var pickedEl = root.querySelector('[data-picked]');
+  var sampleIdx = 0, current = branches[0], eventPresent = true;
+
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  // deterministic branch pick from a sample index (matches "chosen from the sample index")
+  function pickForIndex(i){
+    var frac = ((i*9301 + 49297) % 233280) / 233280;
+    var acc = 0;
+    for(var k=0;k<branches.length;k++){ acc += branches[k].w; if(frac < acc) return branches[k]; }
+    return branches[branches.length-1];
+  }
+
+  function renderMsgs(b){
+    stage.innerHTML = '';
+    b.msgs.forEach(function(m){
+      var d = document.createElement('div');
+      d.className = 'msg ' + m.role + (m.target?' target':'');
+      var badge = m.target ? '<span class="badge">target</span>' : '';
+      var img = m.img ? '<div class="img">&#128444; image: '+m.img+'</div>' : '';
+      var tool = m.tool ? '<div class="tool">&rarr; '+esc(m.tool)+'</div>' : '';
+      d.innerHTML = '<div class="role"><span>'+m.role+'</span>'+badge+'</div>'+img+
+        '<div class="content">'+esc(m.content)+'</div>'+tool+
+        '<div class="bind">&larr; <code>'+esc(m.bind)+'</code></div>';
+      stage.appendChild(d);
+    });
+  }
+
+  function draw(){
+    if(current.evented){
+      evrow.classList.add('show');
+      evlabel.innerHTML = 'this frame has a <code style="color:#f9a8d4">'+current.evented+'</code> event row';
+      sw.classList.toggle('on', eventPresent);
+    } else {
+      evrow.classList.remove('show');
+    }
+    if(current.evented && !eventPresent){
+      stage.innerHTML = '<div class="absent">The <code>'+current.evented+'</code> event row is absent on this frame, so its bindings do not resolve. The processor may fall back to a task-only low-level sample; otherwise collate drops this sample. It does not automatically resample another frame.</div>';
+    } else {
+      renderMsgs(current);
+    }
+  }
+
+  function selectBranch(b){
+    current = b; eventPresent = true;
+    root.querySelectorAll('.brn').forEach(function(x){ x.classList.toggle('sel', x.getAttribute('data-id')===b.id); });
+    pickedEl.textContent = b.id;
+    draw();
+  }
+
+  function setIndex(i){
+    sampleIdx = ((i % 1000) + 1000) % 1000;
+    idxEl.textContent = sampleIdx;
+    selectBranch(pickForIndex(sampleIdx));
+  }
+
+  branches.forEach(function(b){
+    var btn = document.createElement('button');
+    btn.className = 'brn'; btn.setAttribute('data-id', b.id);
+    btn.innerHTML = '<div class="nm">'+b.id+'</div><div class="wt">weight '+b.w.toFixed(2)+'</div>'+
+      '<div class="bar"><i style="width:'+(b.w*100)+'%"></i></div>';
+    btn.addEventListener('click', function(){ selectBranch(b); });
+    list.appendChild(btn);
+  });
+
+  sw.addEventListener('click', function(){ eventPresent = !eventPresent; draw(); });
+  root.querySelector('[data-inc]').addEventListener('click', function(){ setIndex(sampleIdx+1); });
+  root.querySelector('[data-dec]').addEventListener('click', function(){ setIndex(sampleIdx-1); });
+
+  setIndex(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Audio samples for dots.tts.edit, a unified speech editing model."
+    />
+    <title>dots.tts.edit Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&amp;family=Roboto+Slab:wght@700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="page">
+      <main>
+        <article>
+          <section class="card hero" id="top">
+            <h1>dots.tts.edit</h1>
+            <p class="tagline">
+              A unified model for precise text and acoustic editing of speech.
+            </p>
+            <nav class="project-links" aria-label="Project links">
+              <a
+                href="https://whk-sjtu-dots-tts-edit-studio.hf.space"
+                rel="noreferrer"
+              >Interactive Playground</a>
+              <a
+                href="https://arxiv.org/abs/2608.02673"
+                target="_blank"
+                rel="noreferrer"
+              >Paper</a>
+            </nav>
+            <p class="abstract">
+              <strong>dots.tts.edit</strong> follows natural, localized edit
+              instructions while preserving the speaker and the acoustic context
+              outside the edited regions. The same model supports text, emotion,
+              prosody, pause, and compositional speech editing.
+            </p>
+            <p class="contents-label"><strong>Contents</strong></p>
+            <ul class="contents">
+              <li><a href="#overview">Overview</a></li>
+              <li><a href="#evaluation">Evaluation</a></li>
+              <li><a href="#text">Text Editing</a></li>
+              <li><a href="#emotion">Emotion Editing</a></li>
+              <li><a href="#prosody">Prosody Editing</a></li>
+              <li><a href="#pause">Pause Editing</a></li>
+              <li><a href="#multi">Compositional Editing</a></li>
+            </ul>
+          </section>
+
+          <section class="card" id="overview">
+            <div class="card-heading"><h2>Overview</h2></div>
+            <figure class="architecture">
+              <img
+                src="assets/dots.tts.edit.drawio.png"
+                alt="dots.tts.edit system architecture"
+              />
+            </figure>
+          </section>
+
+          <section class="card" id="evaluation">
+            <div class="card-heading"><h2>Evaluation</h2></div>
+            <div class="evaluation-charts">
+              <figure class="evaluation-chart">
+                <img
+                  src="assets/doteb_distribution.svg"
+                  alt="Task and language distribution in doteBench"
+                />
+              </figure>
+              <figure class="evaluation-chart">
+                <img
+                  src="assets/radar_models.png"
+                  alt="Comparison of speech editing models"
+                />
+              </figure>
+            </div>
+          </section>
+
+          <div id="sample-sections" aria-live="polite">
+            <section class="card loading-card">Loading audio examples…</section>
+          </div>
+        </article>
+      </main>
+
+      <footer>
+        <p><strong>dots.tts.edit</strong> · Research demo</p>
+        <p>
+          Audio samples are provided for research demonstration only. Clearly
+          identify AI-generated audio.
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="theme-color" content="#0b0f17">
+<title>Sign in — Quant X</title>
+<meta name="description" content="Sign in to your Quant X Command Deck.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0f17;--bg-raise:#0f1521;--bg-panel:#111928;--bg-deep:#080c12;
+  --line:#1d2737;--line-bright:#2a3a52;
+  --ink:#e8eef7;--ink-2:#9aa8bc;--ink-3:#5f6f86;
+  --accent:#22d3ee;--accent-dim:rgba(34,211,238,.12);--accent-line:rgba(34,211,238,.35);
+  --pos:#34d399;--neg:#f87171;--violet:#a78bfa;
+  --font-d:'Space Grotesk',system-ui,-apple-system,sans-serif;
+  --font-m:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-d);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh}
+::selection{background:var(--accent);color:#04141a}
+a{color:inherit;text-decoration:none}
+.mono{font-family:var(--font-m)}
+.page{display:grid;grid-template-columns:1.05fr 1fr;min-height:100vh}
+.page>*{min-width:0}
+
+/* left brand panel */
+.brand{
+  background:var(--bg-deep);border-right:1px solid var(--line);position:relative;overflow:hidden;
+  display:flex;flex-direction:column;padding:34px 44px;
+}
+.brand .glow{position:absolute;inset:auto -30% -50% -30%;height:110%;background:radial-gradient(600px 340px at 40% 100%,rgba(34,211,238,.13),transparent 65%);pointer-events:none}
+.grid-bg{position:absolute;inset:0;pointer-events:none;opacity:.45;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 90% 70% at 50% 30%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 30%,#000 20%,transparent 75%)}
+.logo{font-family:var(--font-m);font-weight:700;font-size:17px;letter-spacing:.06em;position:relative;z-index:2}
+.logo .sl{color:var(--accent)}.logo .vx{color:var(--ink-3);font-weight:500}
+.brand-mid{position:relative;z-index:2;margin:auto 0;max-width:460px}
+.brand-mid h1{font-size:clamp(28px,3.2vw,40px);line-height:1.12;font-weight:700;letter-spacing:-.015em;margin-bottom:18px}
+.brand-mid h1 .hl{color:var(--accent)}
+.brand-mid p{color:var(--ink-2);font-size:16px}
+.statline{position:relative;z-index:2;display:flex;gap:26px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:22px}
+.statline div b{display:block;font-family:var(--font-m);font-size:20px;font-weight:700;color:var(--ink)}
+.statline div span{font-family:var(--font-m);font-size:10px;letter-spacing:.14em;color:var(--ink-3);text-transform:uppercase}
+.ticket{
+  position:relative;z-index:2;margin:34px 0;border:1px solid var(--line-bright);border-radius:14px;
+  background:var(--bg-raise);padding:16px 18px;font-family:var(--font-m);font-size:12px;color:var(--ink-2);
+  box-shadow:0 24px 60px rgba(0,0,0,.45);max-width:430px;line-height:1.8;
+}
+.ticket b{color:var(--ink)}
+.ticket .g{color:var(--pos)}.ticket .c{color:var(--accent)}
+.ticket .hd{display:flex;align-items:center;gap:9px;margin-bottom:8px;color:var(--ink-3);letter-spacing:.12em;font-size:10px}
+.ticket .hd i{width:7px;height:7px;border-radius:50%;background:var(--pos);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.ticket .hd i{animation:none}}
+
+/* right form panel */
+.formcol{display:flex;flex-direction:column;padding:34px 44px}
+.formcol .top{display:flex;justify-content:flex-end;font-size:14px;color:var(--ink-2)}
+.formcol .top a{color:var(--accent)}
+.formbox{margin:auto;width:100%;max-width:400px}
+.formbox h2{font-size:26px;font-weight:700;letter-spacing:-.01em;margin-bottom:6px}
+.formbox .sub{color:var(--ink-3);font-size:14.5px;margin-bottom:28px}
+label{display:block;font-family:var(--font-m);font-size:10.5px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase;margin:0 0 7px 2px}
+.inp{width:100%;font-family:var(--font-m);font-size:14px;background:var(--bg-panel);border:1px solid var(--line-bright);border-radius:10px;color:var(--ink);padding:13px 15px;margin-bottom:16px;transition:border-color .15s}
+.inp::placeholder{color:var(--ink-3)}
+.inp:focus{outline:none;border-color:var(--accent-line)}
+.inp.err{border-color:var(--neg)}
+.errmsg{font-family:var(--font-m);font-size:11px;color:var(--neg);margin:-10px 2px 14px;display:none}
+.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;font-size:13.5px;color:var(--ink-2)}
+.row a{color:var(--accent);font-family:var(--font-m);font-size:12px}
+.remember{display:flex;gap:8px;align-items:center;cursor:pointer;user-select:none}
+.remember input{accent-color:var(--accent);width:15px;height:15px}
+.btn{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:var(--font-d);font-weight:600;font-size:15.5px;padding:14px;border-radius:11px;border:1px solid transparent;cursor:pointer;transition:all .15s}
+.btn:active{transform:translateY(1px)}
+.btn-acc{background:var(--accent);color:#04141a}
+.btn-acc:hover{box-shadow:0 6px 28px rgba(34,211,238,.35)}
+.btn-ghost{background:none;border-color:var(--line-bright);color:var(--ink-2);margin-top:12px}
+.btn-ghost:hover{color:var(--ink);border-color:var(--ink-3)}
+.or{display:flex;align-items:center;gap:14px;margin:22px 0;color:var(--ink-3);font-family:var(--font-m);font-size:10.5px;letter-spacing:.16em}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.demo-note{margin-top:26px;border:1px solid var(--accent-line);background:var(--accent-dim);border-radius:10px;padding:13px 16px;font-family:var(--font-m);font-size:11.5px;color:var(--ink-2);line-height:1.7}
+.demo-note b{color:var(--accent)}
+.foot{font-family:var(--font-m);font-size:10.5px;color:var(--ink-3);text-align:center;letter-spacing:.05em}
+.foot a{color:var(--ink-2)}
+.foot a:hover{color:var(--accent)}
+
+@media(max-width:900px){
+  .page{grid-template-columns:1fr}
+  .brand{display:none}
+  .formcol{padding:26px 22px;min-height:100vh}
+}
+</style>
+</head>
+<body data-qx="auth">
+<div class="page">
+  <aside class="brand">
+    <div class="glow"></div><div class="grid-bg"></div>
+    <a class="logo" href="index.html">QUANT<span class="sl"> //</span> <span class="vx">X</span></a>
+    <div class="brand-mid">
+      <h1>While you slept,<br>it worked. <span class="hl">Sign in<br>to decide.</span></h1>
+      <p>Your morning briefing is waiting on the Command Deck — survivors only, passports attached, nothing deployed without your sign-off.</p>
+      <div class="ticket">
+        <div class="hd"><i></i>OVERNIGHT SUMMARY — RUN 42</div>
+        candidates bred <b>1,240</b> · died in gauntlet <b>1,234</b><br>
+        survivors <b class="g">6</b> · top score <b class="c">88.4 (NQ · M5)</b><br>
+        awaiting sign-off <b>3</b> · portfolio corr <b>0.14</b>
+      </div>
+    </div>
+    <div class="statline">
+      <div><b>14</b><span>Data feed families</span></div>
+      <div><b>9</b><span>Validation gates</span></div>
+      <div><b>380+</b><span>Knowledge cards</span></div>
+      <div><b>0</b><span>Trades w/o approval</span></div>
+    </div>
+  </aside>
+
+  <main class="formcol">
+    <div class="top" data-qx-switch="quantx" style="gap:14px;align-items:center">New here?&nbsp;<a href="pricing.html">Create an account</a></div>
+    <div class="formbox">
+      <h2>Open your deck.</h2>
+      <p class="sub">Sign in to Quant X Command Deck.</p>
+      <form id="f" novalidate>
+        <label for="email">Email</label>
+        <input class="inp" id="email" type="email" placeholder="you@desk.com" autocomplete="email">
+        <div class="errmsg" id="e-email">Enter a valid email address.</div>
+        <label for="pw">Password</label>
+        <input class="inp" id="pw" type="password" placeholder="••••••••••" autocomplete="current-password">
+        <div class="errmsg" id="e-pw">Password required.</div>
+        <div class="row">
+          <label class="remember" style="all:unset;display:flex;gap:8px;align-items:center;cursor:pointer;font-size:13.5px;color:var(--ink-2)"><input type="checkbox" checked> Keep me signed in</label>
+          
+        </div>
+        <button class="btn btn-acc" type="submit">Sign in →</button>
+        <div class="or">OR</div>
+        <a class="btn btn-ghost" href="/" style="margin-top:0">Go to Trade X AI &rarr;</a>
+      </form>
+      <div class="errmsg" id="qx-authmsg" style="margin:14px 2px 0;display:none"></div>
+      <div class="demo-note">One account, both products. Signing in here also signs you in to <b><a href="/" style="color:inherit;text-decoration:underline">Trade X AI</a></b>.</div>
+    </div>
+    <div class="foot">© 2026 TRADE-X · <a href="legal.html#terms">TERMS</a> · <a href="legal.html#privacy">PRIVACY</a> · <a href="legal.html#risk">RISK DISCLAIMER</a></div>
+  </main>
+</div>
+
+
+<script src="/quant-x/js/shell.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+When you move to a custom domain, edit the extension's manifest.json and add
+your host to the bridge content script, then reload it at chrome://extensions:
+
+    {
+      "matches": [
+        "https://aisnsio-tradex.hf.space/*",
+        "https://app.trade-x.co/*",          <-- add this
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": ["bridge.js"],
+      "run_at": "document_idle"
+    }
+
+Without it the OPTIMIZER tab will report the extension as not installed, because
+the bridge never runs on the page that probes for it.

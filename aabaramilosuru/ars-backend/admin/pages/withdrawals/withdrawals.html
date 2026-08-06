@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Withdrawals - Aaba Ramilo Suru Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../shared/styles/variables.css">
+    <link rel="stylesheet" href="../../shared/styles/reset.css">
+    <link rel="stylesheet" href="../../shared/styles/main.css">
+    <link rel="stylesheet" href="../../shared/styles/animations.css">
+    <link rel="stylesheet" href="../../shared/styles/components.css">
+    <link rel="stylesheet" href="../../shared/styles/tables.css">
+    <link rel="stylesheet" href="../../shared/styles/forms.css">
+    <link rel="stylesheet" href="../../shared/components/sidebar/sidebar.css">
+    <link rel="stylesheet" href="../../shared/components/topbar/topbar.css">
+    <link rel="stylesheet" href="../../shared/components/modals/modals.css">
+    <link rel="stylesheet" href="withdrawals.css">
+</head>
+<body class="withdrawals-page">
+    <div class="page-wrapper">
+        <div class="sidebar-container" id="sidebarContainer"></div>
+        <div class="main-container">
+            <div class="topbar-container" id="topbarContainer"></div>
+            <main class="page-content">
+
+                <!-- Page Header -->
+                <div class="page-header">
+                    <div class="page-title-section">
+                        <h1 class="page-title-gradient">Withdrawals</h1>
+                        <p class="page-subtitle">Manage creator withdrawal requests</p>
+                    </div>
+                </div>
+
+                <!-- Stats Row -->
+                <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: var(--space-5);">
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-icon reports">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="statPending">—</div>
+                        <div class="stat-label">Pending</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-icon active">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="statApproved">—</div>
+                        <div class="stat-label">Approved</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-icon users">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="statCompleted">—</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-icon likes">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="statTotal">—</div>
+                        <div class="stat-label">Total Amount</div>
+                    </div>
+                </div>
+
+                <!-- Table Container -->
+                <div class="glass-table-container">
+                    <div class="table-toolbar">
+                        <div class="table-toolbar-left">
+                            <div class="table-search">
+                                <svg class="table-search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                                </svg>
+                                <input type="search" id="withdrawalSearch" placeholder="Search by user, method..." autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="table-toolbar-right">
+                            <select class="filter-select" id="statusFilter">
+                                <option value="all">All Status</option>
+                                <option value="pending">Pending</option>
+                                <option value="approved">Approved</option>
+                                <option value="completed">Completed</option>
+                                <option value="rejected">Rejected</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th class="table-header-gradient" style="border-radius:8px 0 0 8px;">User</th>
+                                    <th class="table-header-gradient">Amount</th>
+                                    <th class="table-header-gradient">Method</th>
+                                    <th class="table-header-gradient">Account</th>
+                                    <th class="table-header-gradient">Status</th>
+                                    <th class="table-header-gradient">Date</th>
+                                    <th class="table-header-gradient" style="border-radius:0 8px 8px 0;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="withdrawalsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Reject Modal -->
+    <div class="modal-overlay" id="rejectModal">
+        <div class="modal" style="max-width:440px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Reject Withdrawal</h3>
+                <button class="modal-close" onclick="Modal.close('rejectModal')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Reason for rejection</label>
+                    <textarea class="form-input form-textarea" id="rejectReason" placeholder="Enter reason for rejection..." rows="4"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="Modal.close('rejectModal')">Cancel</button>
+                <button class="btn btn-danger" id="rejectConfirmBtn">Reject</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals Container -->
+    <div id="modalsContainer"></div>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.2/dist/axios.min.js"></script>
+    <script src="../../shared/core/config.js"></script>
+    <script src="../../shared/core/auth.js"></script>
+    <script src="../../shared/core/common.js"></script>
+    <script src="../../shared/core/api.js"></script>
+    <script src="../../shared/utils/toast.js"></script>
+    <script src="../../shared/utils/table.js"></script>
+    <script src="../../shared/utils/form.js"></script>
+    <script src="../../shared/components/sidebar/sidebar.js"></script>
+    <script src="../../shared/components/topbar/topbar.js"></script>
+    <script src="../../shared/components/modals/modals.js"></script>
+    <script src="withdrawals.js"></script>
+</body>
+</html>

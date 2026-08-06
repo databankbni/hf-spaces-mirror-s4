@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Decision Support System</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <p class="top-banner">
+            Credit Decision Support Platform &mdash; CDAC TVM, PGCP Big Data Analytics, Mini Project (Feb 2026 batch)
+        </p>
+
+        <h1>Credit Decision Support System</h1>
+
+        <p class="subtitle">
+            Machine Learning based system for predicting customer credit approval category.
+        </p>
+
+        <div class="cards">
+
+            <div class="card">
+
+                <h2>👤 Single Customer Prediction</h2>
+
+                <p>
+                    Predict the approval category (P1–P4) for an individual customer.
+                </p>
+
+                <a href="/single">
+                    <button>
+                        Start Prediction
+                    </button>
+                </a>
+
+            </div>
+
+            <div class="card">
+
+                <h2>📄 Bulk CSV Prediction</h2>
+
+                <p>
+                    Upload a CSV file and predict approval categories for multiple customers.
+                </p>
+
+                <a href="/bulk">
+                    <button>
+                        Upload CSV
+                    </button>
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="stats-strip">
+
+            <div class="stat-box">
+                <h3>51,336</h3>
+                <p>Records Trained On</p>
+            </div>
+
+            <div class="stat-box">
+                <h3>60</h3>
+                <p>Credit Features Analyzed</p>
+            </div>
+
+            <div class="stat-box">
+                <h3>4</h3>
+                <p>Risk Categories (P1–P4)</p>
+            </div>
+
+            <div class="stat-box">
+                <h3>2</h3>
+                <p>ML Models (Quick + Full)</p>
+            </div>
+
+        </div>
+
+        <div class="section-heading">
+            <h2>How It Works</h2>
+        </div>
+
+        <p class="subtitle" style="max-width:700px; margin-left:auto; margin-right:auto; margin-bottom:30px;">
+            Banks use exactly this kind of risk category to decide, in seconds, whether to approve
+            a loan or credit card application — instead of manually reviewing someone's full financial
+            history every time.
+        </p>
+
+        <div class="cards">
+
+            <div class="card step-card">
+                <div class="step-number">1</div>
+                <h2>Enter or Upload Data</h2>
+                <p>
+                    Provide a single customer's details, or upload a CSV file for multiple customers at once.
+                </p>
+            </div>
+
+            <div class="card step-card">
+                <div class="step-number">2</div>
+                <h2>ML Model Predicts</h2>
+                <p>
+                    An XGBoost model trained on historical credit data analyzes the inputs and predicts a risk category.
+                </p>
+            </div>
+
+            <div class="card step-card">
+                <div class="step-number">3</div>
+                <h2>Get Risk Category</h2>
+                <p>
+                    Instantly view the predicted category (P1 = Very Low Risk to P4 = High Risk) for lending decisions.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="section-heading">
+            <h2>Understanding Risk Categories</h2>
+        </div>
+
+        <div class="cards">
+
+            <div class="card risk-card risk-p1">
+                <h2>P1</h2>
+                <h3>Very Low Risk</h3>
+                <p>
+                    Strong credit history, healthy income, and minimal delinquency signals. Highly likely to be approved with favorable terms.
+                </p>
+            </div>
+
+            <div class="card risk-card risk-p2">
+                <h2>P2</h2>
+                <h3>Low Risk</h3>
+                <p>
+                    Generally reliable credit behavior with minor irregularities. Approval is likely under standard terms.
+                </p>
+            </div>
+
+            <div class="card risk-card risk-p3">
+                <h2>P3</h2>
+                <h3>Medium Risk</h3>
+                <p>
+                    Some signs of financial stress or inconsistent repayment history. Requires closer review before approval.
+                </p>
+            </div>
+
+            <div class="card risk-card risk-p4">
+                <h2>P4</h2>
+                <h3>High Risk</h3>
+                <p>
+                    Significant delinquency history or unstable financial indicators. High likelihood of rejection or added scrutiny.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="section-heading">
+            <h2>How Banks Use This in Practice</h2>
+        </div>
+
+        <div class="practice-two-col">
+
+            <div class="card practice-text-col">
+
+                <p style="margin-bottom:16px;">
+                    <strong>P1 and P2</strong> are the "safe zone" — a bank can approve these customers
+                    by default without much scrutiny. <strong>P4</strong> customers, if approved, directly
+                    increase a bank's <strong>NPA (Non-Performing Assets)</strong> — loans that stop being
+                    repaid — which is a metric banks are closely regulated on.
+                </p>
+
+                <p style="margin-bottom:16px;">
+                    <strong>The real strategic lever is "Risk Appetite":</strong> a bank that has already
+                    met its lending targets for the period will often approve <em>only P1</em> customers,
+                    staying conservative. A bank under pressure to grow its loan book faster will widen
+                    approval to include <em>P2 and even P3</em> customers, deliberately accepting more risk
+                    to hit growth targets. P1/P2 "cover the safe risk" — P3/P4 are the categories a bank
+                    dips into when it needs to hit a number.
+                </p>
+
+                <p style="font-size:12px; color:#888;">
+                    Note: this P1–P4 scheme reflects a common internal bank customer-risk-tiering approach
+                    used in real credit risk modeling — it is not an RBI-mandated grading scale (unlike the
+                    CIBIL score itself, which is standardized 300–900 nationwide). Naming and exact bucket
+                    boundaries vary bank to bank.
+                </p>
+
+            </div>
+
+            <div class="practice-sidebar-col">
+
+                <div class="card sidebar-box sidebar-safe">
+                    <h3>🟢 Low Risk Appetite Mode</h3>
+                    <p class="sidebar-label">Bank has met its targets</p>
+                    <p class="sidebar-approves">Approves: <strong>P1 only</strong></p>
+                </div>
+
+                <div class="card sidebar-box sidebar-growth">
+                    <h3>🔴 High Risk Appetite Mode</h3>
+                    <p class="sidebar-label">Bank needs loan growth</p>
+                    <p class="sidebar-approves">Approves: <strong>P1, P2, P3</strong></p>
+                </div>
+
+                <div class="card sidebar-box sidebar-npa">
+                    <h3>⚠️ NPA Watch</h3>
+                    <p class="sidebar-label">P4 approvals directly risk becoming</p>
+                    <p class="sidebar-approves">Non-Performing Assets</p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

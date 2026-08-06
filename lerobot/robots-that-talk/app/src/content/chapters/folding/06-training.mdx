@@ -1,0 +1,112 @@
+import Note from "../../../components/Note.astro";
+import Sidenote from "../../../components/Sidenote.astro";
+import Accordion from "../../../components/Accordion.astro";
+import Wide from "../../../components/Wide.astro";
+import HtmlEmbed from "../../../components/HtmlEmbed.astro";
+
+## Model and Evaluation Setup
+
+Before diving into experiments, let's establish the model we're training and how we measure performance. These stay constant across every iteration.
+
+### Model Architecture
+
+The dominant approach in robot learning today is to train a **Vision-Language-Action (VLA)** model: a single neural network that takes in camera images and a task description and outputs motor commands. The recipe most labs follow is to **pretrain** a VLA on large, multi-robot, multi-task datasets to learn general visual and manipulation priors, then **fine-tune** it on data from your specific robot and task. Several strong pretrained VLAs exist: [π0](https://huggingface.co/docs/lerobot/v0.5.1/pi0), [π0.5](https://huggingface.co/docs/lerobot/v0.5.1/pi05), [GR00T](https://developer.nvidia.com/isaac/gr00t), [SmolVLA](https://huggingface.co/docs/lerobot/v0.5.1/smolvla), among others. We chose to use **π0 and π0.5** because they showed the strongest performance in our early experiments, likely due to the scale of their pretraining data. We start from the **pretrained checkpoints** and fine-tune on our folding data.
+
+<Wide>
+<HtmlEmbed
+  id="pi05-sarm-arch"
+  src="folding/pi05-sarm-architecture.html"
+  title="π0.5 Architecture"
+  desc="Data flows left to right. Three inputs are fused in the VLM backbone, then the action expert generates motor commands via flow matching. Hover any component for details."
+  config={{ initialTab: "pi05", hideTabBar: true }}
+  frameless
+/>
+</Wide>
+
+The model takes in three things: **camera images** (3 views: base + 2 wrist), **joint angles** (16D: 7 joints + gripper per arm), and a **language prompt** ("fold the t-shirt"). The images pass through a frozen **SigLIP** vision encoder that converts raw pixels into visual tokens, a compact representation the rest of the model can work with. Those visual tokens, the text, and the joint state all feed into the **Gemma VLM backbone** (2B parameters), which fuses the three modalities through cross-attention. This is where the model builds its understanding of the scene: what the shirt looks like, where the arms are, and what it's supposed to do. The backbone's output then conditions the **Action Expert** (300M parameters), which uses **flow matching** to turn random Gaussian noise into a coherent sequence of 30 actions, which equals one second of joint targets and gripper commands. Flow matching lets the model represent **multi-modal action distributions**: when there are multiple valid ways to grasp a sleeve, it can capture that ambiguity rather than averaging to a meaningless middle ground.
+
+<Sidenote>
+  Flow matching is closely related to diffusion models but uses a simpler, more direct interpolation path between noise and data. 
+</Sidenote>
+
+#### [Real-Time Chunking (RTC)](https://huggingface.co/docs/lerobot/v0.5.1/rtc)
+
+The model outputs 30 actions at once (a "chunk"), but generating that chunk takes ~100–200ms, during which the robot is still moving. Without RTC, the robot would **pause** between chunks while waiting for the next prediction, producing jerky stop-and-go motion. RTC solves this by generating the next chunk **while the current one is still executing**. The key idea: by the time the new chunk is ready, several actions from the old chunk have already been executed and can't be changed, so RTC **freezes** those committed actions and **inpaints** the rest of the new chunk to be consistent with them. This produces smooth, continuous motion with no pauses.
+
+<HtmlEmbed
+  id="rtc-explainer"
+  src="folding/rtc-explainer.html"
+  title="Real-Time Chunking"
+  desc="Toggle between synchronous and RTC mode. In synchronous mode, the robot idles during inference. RTC overlaps inference with execution, freezing committed actions (locked) and inpainting the rest. Press play to see the timing."
+  frameless
+/>
+
+In practice, RTC sped up our rollouts by at least a factor of 2 compared to synchronous inference.
+
+All experiments use **RTC** with an action queue size of 30 and a maximum action horizon of 20, along with **action interpolation** (upsampling from 30 Hz to 90 Hz) which makes the robot much quieter and smoother.
+
+### Training recipe
+
+We fine-tune two variants of this architecture: **π0**, the base flow-matching VLA, and **π0.5**, an improved version with more pretraining data and refinements to the denoising process. Both start from pretrained checkpoints. Training runs on **8× H100 GPUs** with a per-GPU batch size of 32 (a total batch size of 256), gradient accumulation, and using **AdamW** with a learning rate of **1e-4** (warmup + cosine decay). The large batch size is important for stable VLA training, and it's what drives the multi-GPU requirement.
+
+With ~131 hours of video-encoded demonstrations, keeping data close to compute matters. [Hugging Face Storage Buckets](https://huggingface.co/storage) now make this straightforward: they provide S3-like object storage with a built-in CDN that can be pre-warmed in your training region, and Xet deduplication means re-uploading a slightly modified dataset only transfers the diff. Datasets stored on the Hub or in buckets can be streamed directly to GPUs with no extra infrastructure.
+
+---
+
+### Evaluation Protocol
+
+**Evaluation is as hard as training.** In robotics and with real hardware, no standardized benchmarks exist. If your evaluation protocol is inconsistent, every downstream decision will be wrong.
+
+For every experiment, we evaluate the model on:
+
+- **5 different t-shirts for Level 1** (laid-out to fold)
+- **5 different t-shirts for Level 2** (messy to spread to fold, then place aside)
+
+Each t-shirt fold is attempted **twice consecutively**, giving **10 rollouts per level** and **20 rollouts total per experiment**. Every evaluation is filmed and scored from video afterward, so judgment is decoupled from execution.
+
+<Note>
+  The evaluation protocol (t-shirts, attempts count, scoring rubric, and filming setup) is identical across every experiment.
+</Note>
+
+### Metrics
+
+We report four complementary metrics:
+
+1. **Success Rate.** Binary pass/fail per rollout.
+2. **Score.** Partial credit based on subtasks completed. This distinguishes a model that consistently reaches Fold 3 from one that fails at Unfold, even if neither achieves full success.
+
+<Accordion title="Scoring rubric Level 1 and Level 2">
+
+**Level 1** Laid-out shirt to fold (shirt starts flat):
+
+| Subtask | Points |
+|:---|:---:|
+| Do first horizontal fold | +10 |
+| Do second horizontal fold | +10 |
+| Do third vertical fold | +10 |
+| Do final fold | +10 |
+| Rotate | +10 |
+| **Maximum per rollout** | **50** |
+
+**Level 2** Messy shirt to spread, fold, and place aside:
+
+| Subtask | Points |
+|:---|:---:|
+| Unfold (spread the shirt) | +50 |
+| Fold 1 | +10 |
+| Fold 2 | +10 |
+| Fold 3 | +10 |
+| Fold 4 | +10 |
+| Rotation + Place aside | +10 |
+| **Maximum per rollout** | **100** |
+
+Scores are summed across all the rollouts in an experiment. With 10 Level 1 rollouts (max 50 points each) and 10 Level 2 rollouts (max 100 points each), the **maximum total score per experiment is 1,500 points**.
+
+</Accordion>
+
+3. **Fold quality.** A 1–5 rating of the final fold appearance, averaged across successful rollouts.
+4. **Completion time.** Seconds to complete Level 1/Level 2, averaged across successful rollouts.
+
+### Statistical uncertainty
+
+With 20 rollouts per experiment, even large apparent differences can be statistically indistinguishable. We report **Clopper-Pearson 90% confidence intervals** on all success rates and run formal pairwise significance tests using [STEP](https://arxiv.org/abs/2503.10966) ([Snyder et al., 2025](https://arxiv.org/abs/2503.10966)). Running 50-100 rollouts per experiment would give tighter estimates but was not feasible for us across 11 experiments on real hardware.

@@ -1,0 +1,815 @@
+/* ============================================================================ */
+/* US–China comparison hub & cards (embeds + prototypes)                        */
+/* Uses design tokens from _variables.css — do not redefine --page-bg here.   */
+/* ============================================================================ */
+
+:root {
+  --primary-muted: color-mix(in oklab, var(--primary-color) 55%, var(--text-color));
+  --side-us: oklch(0.52 0.09 255);
+  --side-cn: oklch(0.62 0.13 47);
+  --side-us-bg: color-mix(in oklab, var(--side-us) 9%, var(--surface-bg));
+  --side-cn-bg: color-mix(in oklab, var(--side-cn) 9%, var(--surface-bg));
+  --side-us-border: color-mix(in oklab, var(--side-us) 22%, var(--border-color));
+  --side-cn-border: color-mix(in oklab, var(--side-cn) 22%, var(--border-color));
+  --compare-gradient: linear-gradient(
+    90deg,
+    var(--side-us) 0%,
+    color-mix(in oklab, var(--side-us) 45%, var(--side-cn)) 50%,
+    var(--side-cn) 100%
+  );
+  --compare-module-bg: color-mix(in oklab, var(--primary-color) 5%, var(--page-bg));
+  --compare-module-border: color-mix(in oklab, var(--primary-color) 22%, var(--border-color));
+  --compare-header-bg: color-mix(in oklab, var(--primary-color) 6%, var(--page-bg));
+  --transition-fast: 150ms ease;
+}
+
+[data-theme="dark"] {
+  --primary-muted: color-mix(in oklab, var(--primary-color) 65%, var(--text-color));
+  --side-us: oklch(0.68 0.08 255);
+  --side-cn: oklch(0.78 0.11 47);
+  --side-us-bg: color-mix(in oklab, var(--side-us) 11%, var(--surface-bg));
+  --side-cn-bg: color-mix(in oklab, var(--side-cn) 11%, var(--surface-bg));
+  --side-us-border: color-mix(in oklab, var(--side-us) 28%, var(--border-color));
+  --side-cn-border: color-mix(in oklab, var(--side-cn) 28%, var(--border-color));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comparison-index *,
+  .comparison-index *::before,
+  .comparison-index *::after,
+  .comparison-card *,
+  .comparison-card *::before,
+  .comparison-card *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Comparison card (unified chrome) ── */
+.comparison-card {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--surface-bg);
+  box-shadow: 0 1px 3px color-mix(in oklab, var(--text-color) 6%, transparent);
+  overflow: hidden;
+}
+
+[data-theme="dark"] .comparison-card {
+  box-shadow: 0 2px 8px color-mix(in oklab, #000 40%, transparent);
+}
+
+.comparison-card__header {
+  position: relative;
+  padding: 10px 14px 12px 11px;
+  border-bottom: 1px solid var(--border-color);
+  border-left: 3px solid var(--primary-color);
+  background: var(--compare-header-bg);
+}
+
+.comparison-card__sides {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.comparison-card__side-label {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.comparison-card__side-label--us {
+  color: var(--side-us);
+}
+
+.comparison-card__side-label--cn {
+  color: var(--side-cn);
+}
+
+.comparison-card__side-label::before {
+  content: "";
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.comparison-card__side-rule {
+  flex: 1 1 auto;
+  height: 2px;
+  min-width: 2.5rem;
+  border-radius: 999px;
+  background: var(--compare-gradient);
+  opacity: 0.75;
+}
+
+.comparison-card__eyebrow {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  text-transform: none;
+  color: var(--primary-muted);
+}
+
+.comparison-card__title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.comparison-card__subtitle {
+  margin: 4px 0 0;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  color: color-mix(in oklab, var(--text-color) 70%, var(--muted-color));
+  font-weight: 400;
+}
+
+.comparison-card__thesis {
+  margin: 8px 0 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: color-mix(in oklab, var(--text-color) 78%, var(--muted-color));
+  font-weight: 400;
+}
+
+.content-grid main :is(.comparison-widget, .comparison-inline-slot) .comparison-card__thesis {
+  margin: 8px 0 0;
+}
+
+.content-grid main :is(.comparison-widget, .comparison-inline-slot) .comparison-card__eyebrow {
+  margin: 0;
+}
+
+.comparison-band + .comparison-band {
+  border-top: 1px solid var(--border-color);
+}
+
+.comparison-band__label {
+  margin: 0;
+  padding: 8.5px 12px 5.5px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--muted-color);
+  background: transparent;
+  border-left: none;
+}
+
+.content-grid main :is(.comparison-widget, .comparison-inline-slot) h3.comparison-band__label {
+  margin: 0;
+  padding: 8.5px 12px 5.5px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  border-bottom: none;
+  border-left: none;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-color);
+}
+
+.comparison-card__header + .comparison-band .comparison-band__label,
+.comparison-band:first-child .comparison-band__label {
+  padding-top: 9px;
+}
+
+.comparison-band + .comparison-band .comparison-band__label {
+  padding-top: 8.5px;
+}
+
+.hub-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 6px 10px 10px;
+}
+
+.hub-grid::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  bottom: 10px;
+  width: 2px;
+  transform: translateX(-50%);
+  border-radius: 1px;
+  background: linear-gradient(
+    180deg,
+    var(--side-us) 0%,
+    color-mix(in oklab, var(--side-us) 45%, var(--side-cn)) 50%,
+    var(--side-cn) 100%
+  );
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+@media (max-width: 480px) {
+  .hub-grid { grid-template-columns: 1fr; }
+  .hub-grid::before { display: none; }
+}
+
+.hub-col {
+  padding: 10px 10px 6px;
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.hub-col--us {
+  --side-color: var(--side-us);
+  background: var(--side-us-bg);
+  border: 1px solid var(--side-us-border);
+}
+
+.hub-col--cn {
+  --side-color: var(--side-cn);
+  background: var(--side-cn-bg);
+  border: 1px solid var(--side-cn-border);
+}
+
+.hub-col__country {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--side-color);
+}
+
+.hub-col__country::before {
+  content: "";
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--side-color);
+}
+
+.hub-point {
+  margin: 0 0 6px;
+  border-radius: 8px;
+  border-left: 2px solid transparent;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.hub-point:last-child { margin-bottom: 0; }
+
+.hub-col .hub-point[open] {
+  border-left-color: var(--side-color);
+  background: color-mix(in oklab, var(--side-color) 7%, transparent);
+}
+
+.hub-point > summary {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 22px 6px 14px;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text-color);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  border-radius: 6px;
+  transition: background var(--transition-fast);
+}
+
+.hub-point__head {
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-color);
+}
+
+.hub-point__gloss {
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: color-mix(in oklab, var(--text-color) 58%, var(--muted-color));
+  padding-right: 4px;
+}
+
+.hub-point > summary::-webkit-details-marker { display: none; }
+
+.hub-point > summary::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  transition: transform var(--transition-fast);
+}
+
+.hub-col .hub-point > summary::before {
+  background: var(--side-color);
+}
+
+.hub-point[open] > summary::before { transform: scale(1.35); }
+
+.hub-point > summary::after {
+  content: "+";
+  position: absolute;
+  right: 4px;
+  top: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted-color);
+  opacity: 0.65;
+}
+
+.hub-point[open] > summary::after {
+  content: "−";
+  opacity: 0.9;
+}
+
+.hub-col .hub-point > summary:hover {
+  background: color-mix(in oklab, var(--side-color) 10%, transparent);
+}
+
+.hub-col .hub-point > summary:focus-visible {
+  outline: 2px solid var(--side-color);
+  outline-offset: 1px;
+}
+
+.hub-point__body {
+  margin: 2px 0 8px 10px;
+  padding: 10px 12px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: color-mix(in oklab, var(--text-color) 65%, var(--muted-color));
+  background: var(--page-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.hub-point__body p { margin: 0 0 0.5em; }
+.hub-point__body p:last-child { margin-bottom: 0; }
+.hub-point__body ul { margin: 0.35em 0 0; padding-left: 1.1em; }
+.hub-point__body li { margin-bottom: 0.25em; }
+
+.hub-point__sources {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.86rem;
+}
+
+.hub-point__sources a { color: var(--primary-color); }
+
+.comparison-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--border-color);
+}
+
+.comparison-card__foot-label {
+  font-size: 0.78rem;
+  color: var(--muted-color);
+  margin-right: 2px;
+}
+
+.comparison-card__pill {
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-color);
+  text-decoration: none;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--page-bg);
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.comparison-card__pill:hover {
+  border-color: color-mix(in oklab, var(--primary-color) 45%, var(--border-color));
+  background: color-mix(in oklab, var(--primary-color) 8%, var(--page-bg));
+}
+
+.comparison-card__pill[aria-current="page"] {
+  border-color: color-mix(in oklab, var(--primary-color) 50%, var(--border-color));
+  background: color-mix(in oklab, var(--primary-color) 12%, var(--page-bg));
+  pointer-events: none;
+}
+
+/* Inline card clones in report body (Cards 1–4 at section openings) */
+.content-grid main figure.comparison-inline-figure {
+  margin: var(--spacing-6) 0 var(--spacing-1);
+}
+
+.comparison-inline-slot {
+  margin: 0;
+}
+
+.comparison-inline-slot .comparison-card--inline {
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--surface-bg);
+  overflow: hidden;
+}
+
+.content-grid main .comparison-inline-slot .comparison-card--inline {
+  max-width: 100%;
+}
+
+/* Keep hub-point typography inside inline cards isolated from article prose */
+.content-grid main .comparison-inline-slot .hub-point__body p {
+  margin: 0 0 0.5em;
+}
+
+.content-grid main .comparison-inline-slot .hub-point__body p:last-child {
+  margin-bottom: 0;
+}
+
+.content-grid main .comparison-inline-slot .hub-point__body ul {
+  padding-left: 1.1em;
+  margin: 0.35em 0 0;
+}
+
+.content-grid main .comparison-inline-slot .hub-point__body li {
+  margin-bottom: 0.25em;
+}
+
+.content-grid main .comparison-inline-slot .hub-point__body li:last-child {
+  margin-bottom: 0;
+}
+
+.content-grid main .comparison-inline-slot .hub-point__sources a {
+  background: transparent;
+  border-bottom: none;
+}
+
+.content-grid main .comparison-inline-slot .hub-point__sources a:hover {
+  border-bottom: none;
+}
+
+.html-embed__card:not(.is-frameless) .comparison-card {
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+.html-embed__card.is-frameless > div[id^="frag-"] > .comparison-index {
+  margin: 0;
+}
+
+.html-embed__card.is-frameless > div[id^="frag-"] > .comparison-widget {
+  margin: 0;
+}
+
+.content-grid main figure.html-embed:has(.comparison-widget) {
+  margin-top: var(--spacing-6);
+  margin-bottom: var(--spacing-1);
+}
+
+/* ── Widget shell (hub + in-container cards) ── */
+.comparison-widget {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--compare-module-border);
+  border-radius: 12px;
+  background: var(--compare-module-bg);
+}
+
+.comparison-widget__viewport {
+  overflow: visible;
+}
+
+.comparison-widget .comparison-index {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.comparison-widget .comparison-card {
+  margin: 0;
+}
+
+.comparison-widget [hidden] {
+  display: none !important;
+}
+
+button.comparison-card__pill {
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  cursor: pointer;
+  line-height: inherit;
+}
+
+.comparison-card__pill--hub {
+  margin-right: 4px;
+}
+
+.content-grid main .comparison-widget button.comparison-card__pill {
+  background: var(--page-bg);
+  color: var(--text-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.content-grid main .comparison-widget button.comparison-card__pill:hover {
+  color: var(--text-color);
+  background: color-mix(in oklab, var(--primary-color) 8%, var(--page-bg));
+}
+
+.content-grid main .comparison-widget button.comparison-card__pill[aria-current="page"] {
+  pointer-events: none;
+}
+
+.content-grid main :is(.comparison-widget, .comparison-inline-slot) .comparison-card__subtitle {
+  margin: 4px 0 0;
+}
+
+/* ── Index hub (2×2, article-column width) ── */
+.comparison-index {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--compare-module-border);
+  border-radius: 12px;
+  background: var(--compare-module-bg);
+}
+
+.comparison-index__intro {
+  text-align: center;
+  margin: 0 0 10px;
+  padding: 0 4px 8px;
+}
+
+.comparison-index__subtitle {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--primary-muted);
+  line-height: 1.4;
+}
+
+.comparison-index__intro::after {
+  content: "";
+  display: block;
+  width: min(140px, 45%);
+  height: 2px;
+  margin: 8px auto 0;
+  border-radius: 1px;
+  background: var(--compare-gradient);
+  opacity: 0.5;
+}
+
+.comparison-index__grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+@media (max-width: 480px) {
+  .comparison-index__grid { grid-template-columns: 1fr; }
+}
+
+.comparison-index__grid > li {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comparison-index__tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 10px 10px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--page-bg);
+  color: var(--text-color);
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.comparison-index__tile:hover {
+  border-color: color-mix(in oklab, var(--primary-color) 40%, var(--border-color));
+  background: color-mix(in oklab, var(--primary-color) 4%, var(--page-bg));
+}
+
+.comparison-index__card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.comparison-index__card-link:hover .comparison-index__title {
+  color: var(--primary-color);
+}
+
+.comparison-index__card-link:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.comparison-index__num {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--primary-muted);
+  margin-bottom: 5px;
+}
+
+.comparison-index__title {
+  display: block;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--text-color);
+  transition: color var(--transition-fast);
+}
+
+.comparison-index__desc {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: color-mix(in oklab, var(--text-color) 72%, var(--muted-color));
+}
+
+.comparison-index__sections {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+}
+
+.comparison-index__sections-label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-color);
+  margin-bottom: 4px;
+}
+
+.comparison-index__section-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.comparison-index__section-list > li {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Override article prose list styles inside the hub embed */
+.content-grid main .comparison-index ul {
+  padding-left: 0;
+  margin: 0;
+}
+
+.content-grid main .comparison-index li {
+  margin-bottom: 0;
+}
+
+.content-grid main .comparison-index__subtitle {
+  margin: 0;
+}
+
+/* Reset article inline-link styling inside hub tiles */
+.content-grid main .comparison-index a {
+  background: transparent;
+  border-bottom: none;
+}
+
+.content-grid main .comparison-index a:hover {
+  border-bottom: none;
+}
+
+.content-grid main .comparison-index__card-link {
+  color: inherit;
+}
+
+.content-grid main .comparison-index__card-link:hover {
+  color: inherit;
+}
+
+.content-grid main .comparison-index__section-link {
+  color: var(--primary-color);
+  background: var(--page-bg);
+}
+
+.content-grid main .comparison-index__section-link:hover,
+.content-grid main .comparison-index__section-link:focus-visible {
+  color: var(--primary-color);
+  background: color-mix(in oklab, var(--primary-color) 8%, var(--page-bg));
+}
+
+.comparison-index__section-link {
+  position: relative;
+  display: inline-block;
+  padding: 2px 7px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+  color: var(--primary-color);
+  text-decoration: none;
+  border: 1px solid color-mix(in oklab, var(--primary-color) 30%, var(--border-color));
+  border-radius: 4px;
+  background: var(--page-bg);
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.comparison-index__section-link:hover,
+.comparison-index__section-link:focus-visible {
+  z-index: 21;
+  border-color: color-mix(in oklab, var(--primary-color) 55%, var(--border-color));
+  background: color-mix(in oklab, var(--primary-color) 8%, var(--page-bg));
+  outline: none;
+}
+
+.comparison-index__tooltip {
+  position: fixed;
+  z-index: 1000;
+  left: var(--tooltip-x, -9999px);
+  top: var(--tooltip-y, -9999px);
+  width: max-content;
+  max-width: min(240px, 70vw);
+  padding: 8px 10px;
+  font-family: var(--default-font-family);
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text-color);
+  background: var(--page-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px color-mix(in oklab, var(--text-color) 12%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition-fast), visibility var(--transition-fast);
+}
+
+.comparison-index__section-link:hover .comparison-index__tooltip,
+.comparison-index__section-link:focus-visible .comparison-index__tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (max-width: 480px) {
+  .comparison-index__tooltip {
+    max-width: min(200px, 85vw);
+    font-size: 0.75rem;
+  }
+}

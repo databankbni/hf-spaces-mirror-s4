@@ -1,0 +1,23 @@
+import Sidenote from "../../../components/Sidenote.astro";
+
+## Get involved
+
+This release is a foundation, not a finish line. The dataset format, annotation pipeline, and recipes were built to be extended, and the most useful next language style or training objective may come from your data.
+
+### Three ways to contribute
+
+**1. Annotate a dataset.** Grab an existing LeRobot dataset, run `lerobot-annotate` through [HF Jobs](https://huggingface.co/docs/lerobot/main/en/annotation_pipeline), and inspect the generated subtasks, plans, memory, and VQA in `.annotate_staging/` and the two language columns. Share the annotated dataset and what the pipeline got wrong.
+
+**2. Write a recipe.** Combine the same annotations into a new objective, inspect the rendered messages, and share the YAML. Recipes deliberately stay independent of tokenizers and model implementations.
+
+**3. Add a pipeline module or tool.** Add trajectory traces, affordances, grasp points, a sharper grounding flow, or a prompt-quality fix to `plan` / `interjections` / `vqa`. The tool-execution layer that turns a generated `say` into real speech is also still open.
+
+### Why this matters
+
+Robotics is deeply multimodal, but model progress depends on data that makes the right intermediate concepts visible. Putting language beside robot trajectories gives researchers a common substrate for testing how subtasks, memory, grounded answers, and interaction affect learning.
+
+So annotate something, train something, break something, and tell us all about it.
+
+<Sidenote>
+  Share what you build on the <a href="https://discord.com/invite/q8Dzzpym3f" target="_blank">LeRobot Discord</a> or tag us on the Hub. Nothing makes our day like seeing the datasets and models you create.
+</Sidenote>

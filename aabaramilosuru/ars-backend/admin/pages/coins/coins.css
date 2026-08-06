@@ -1,0 +1,247 @@
+/* ========================================
+   Coins Page - Premium Redesign
+   ======================================== */
+
+/* ── Stats Grid ──────────────────────────────── */
+
+.coins-page .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-5);
+    margin-bottom: var(--space-6);
+}
+
+.coins-page .stat-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-5);
+    text-align: center;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.4s ease both;
+}
+
+.coins-page .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--gradient-primary);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.coins-page .stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-xl);
+    border-color: rgba(99, 102, 241, 0.2);
+}
+
+.coins-page .stat-card:hover::before { opacity: 1; }
+
+.coins-page .stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-xl);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto var(--space-3);
+    font-size: 24px;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.coins-page .stat-card:hover .stat-icon { transform: scale(1.1) rotate(-5deg); }
+
+.coins-page .stat-value {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-extrabold);
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.coins-page .stat-label {
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
+    margin-top: 4px;
+    font-weight: var(--font-weight-medium);
+}
+
+/* ── Tabs ────────────────────────────────────── */
+
+.coins-page .tabs-container {
+    display: flex;
+    gap: var(--space-1);
+    padding: 4px;
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    width: fit-content;
+    border: 1px solid var(--border);
+    margin-bottom: var(--space-6);
+}
+
+.coins-page .tab-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-5);
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.coins-page .tab-btn:hover { color: var(--text-primary); }
+.coins-page .tab-btn.active { background: var(--gradient-primary); color: white; box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3); }
+
+/* ── Packages Grid ───────────────────────────── */
+
+.coins-page .packages-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: var(--space-5);
+}
+
+.coins-page .package-card {
+    background: var(--glass-bg);
+    border: 2px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-6);
+    text-align: center;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    animation: fadeInUp 0.4s ease both;
+}
+
+.coins-page .package-card:not(.add-new):hover {
+    border-color: var(--primary);
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-xl);
+}
+
+.coins-page .package-card.featured { border-color: var(--secondary); }
+
+.coins-page .package-card.add-new {
+    cursor: pointer;
+    border-style: dashed;
+    min-height: 250px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+}
+
+.coins-page .package-card.add-new:hover {
+    border-color: var(--primary);
+    background: var(--bg-secondary);
+    color: var(--primary-light);
+}
+
+.coins-page .package-badge {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--gradient-secondary);
+    color: white;
+    padding: 4px 16px;
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.02em;
+    box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);
+}
+
+.coins-page .package-icon { font-size: 40px; margin-bottom: var(--space-3); }
+.coins-page .package-name { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); color: var(--text-primary); margin-bottom: var(--space-2); }
+.coins-page .package-coins { font-size: var(--font-size-2xl); font-weight: var(--font-weight-extrabold); color: var(--primary); margin-bottom: var(--space-2); font-variant-numeric: tabular-nums; }
+.coins-page .package-price { font-size: var(--font-size-base); color: var(--text-secondary); margin-bottom: var(--space-4); }
+.coins-page .package-bonus { font-size: var(--font-size-sm); color: var(--success); margin-bottom: var(--space-4); font-weight: var(--font-weight-semibold); }
+
+.coins-page .package-actions { display: flex; gap: var(--space-2); justify-content: center; }
+
+/* ── Transaction Table ───────────────────────── */
+
+.coins-page .transaction-table {
+    width: 100%;
+    background: var(--glass-bg);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--glass-border);
+    overflow: hidden;
+}
+
+.coins-page .transaction-table th,
+.coins-page .transaction-table td {
+    padding: 14px 20px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+.coins-page .transaction-table th {
+    background: var(--bg-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-extrabold);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.coins-page .transaction-table tbody tr {
+    transition: all var(--transition-fast);
+}
+
+.coins-page .transaction-table tbody tr:hover {
+    background: rgba(99, 102, 241, 0.06);
+}
+
+.coins-page .transaction-type {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+}
+
+.coins-page .transaction-type.purchase { background: var(--success-bg); color: var(--success); }
+.coins-page .transaction-type.redeem { background: var(--info-bg); color: var(--info); }
+.coins-page .transaction-type.bonus { background: var(--warning-bg); color: var(--warning); }
+
+.coins-page .amount-positive { color: var(--success); font-weight: var(--font-weight-bold); }
+.coins-page .amount-negative { color: var(--error); font-weight: var(--font-weight-bold); }
+
+/* ── Loading State ───────────────────────────── */
+
+.coins-page .loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+    color: var(--text-muted);
+}
+
+.coins-page .loading-state .spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: var(--space-4);
+}
+
+/* ── Responsive ──────────────────────────────── */
+
+@media (max-width: 768px) {
+    .coins-page .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .coins-page .packages-grid { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,36 @@
+import Note from "../../../components/Note.astro";
+import Sidenote from "../../../components/Sidenote.astro";
+import Stack from "../../../components/Stack.astro";
+import Accordion from "../../../components/Accordion.astro";
+import Wide from "../../../components/Wide.astro";
+import Video from "../../../components/Video.astro";
+
+## Results
+
+No cherry-picked clips. Here are two **uncut, full-length** runs from our best model, no human intervention.
+
+### Level 1: Fold a laid-out t-shirt <span style="font-weight: 400; font-size: 0.8em; opacity: 0.6;">(15 min continuous folding)</span>
+<Wide>
+<Video src="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/lerobot/level1.mp4" />
+</Wide>
+
+### Level 2: Untangle, spread, fold, and place aside <span style="font-weight: 400; font-size: 0.8em; opacity: 0.6;">(5 shirts back-to-back)</span>
+<Wide>
+<Video src="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/lerobot/level2.mp4" />
+</Wide>
+
+### Key Metrics
+
+How well does it actually work? We evaluated our best model (Experiment 2.5) across 20 rollouts.
+
+| Task | Success Rate (SR) | Avg. Completion Time |
+|:---|:---:|:---:|
+| **Level 1** Laid-out to Fold | **100%** | **40.8 s** |
+| **Level 2** Messy to Spread to Fold to Place aside | **80%** | **95.9 s** |
+| **Combined** (Total SR) | **90%** | |
+
+<Sidenote>
+  All evaluations filmed and scored from video. 20 rollouts per experiment (10 per level). Full methodology in the [Model and Evaluation Setup](#model-and-evaluation-setup) section.
+</Sidenote>
+
+These numbers are the result of 11 experiments, each testing a different combination of model, data, and training strategies. The full breakdown is in the [From Data to Deployment](#from-data-to-deployment) section. But let's start from the beginning: the hardware.

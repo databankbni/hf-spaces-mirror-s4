@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: spm-server
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn server:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: ADMIN_TOKEN
+        sync: false   # set this to a long random secret in the Render dashboard

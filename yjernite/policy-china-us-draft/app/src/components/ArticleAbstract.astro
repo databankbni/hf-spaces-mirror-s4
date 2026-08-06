@@ -1,0 +1,16 @@
+---
+import { readAbstractParagraphs } from '../lib/read-abstract';
+import Accordion from './Accordion.astro';
+
+const paragraphs = readAbstractParagraphs();
+---
+
+{
+  paragraphs.length > 0 && (
+    <Accordion title="Abstract" variant="abstract" class="article-abstract">
+      {paragraphs.map((text) => (
+        <p>{text}</p>
+      ))}
+    </Accordion>
+  )
+}

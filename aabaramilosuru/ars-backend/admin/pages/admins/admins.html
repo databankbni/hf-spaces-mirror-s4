@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admins - Aaba Ramilo Suru Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../shared/styles/variables.css">
+    <link rel="stylesheet" href="../../shared/styles/reset.css">
+    <link rel="stylesheet" href="../../shared/styles/main.css">
+    <link rel="stylesheet" href="../../shared/styles/animations.css">
+    <link rel="stylesheet" href="../../shared/styles/components.css">
+    <link rel="stylesheet" href="../../shared/styles/tables.css">
+    <link rel="stylesheet" href="../../shared/styles/forms.css">
+    <link rel="stylesheet" href="../../shared/components/sidebar/sidebar.css">
+    <link rel="stylesheet" href="../../shared/components/topbar/topbar.css">
+    <link rel="stylesheet" href="../../shared/components/modals/modals.css">
+    <link rel="stylesheet" href="admins.css">
+</head>
+<body class="admins-page">
+    <div class="page-wrapper">
+        <div class="sidebar-container" id="sidebarContainer"></div>
+        <div class="main-container">
+            <div class="topbar-container" id="topbarContainer"></div>
+            <main class="page-content">
+                <div class="page-header">
+                    <div class="page-title-section">
+                        <h1 class="page-title-gradient">Admins</h1>
+                        <p class="page-subtitle">Manage administrator accounts and permissions</p>
+                    </div>
+                    <div class="page-actions">
+                        <button class="btn btn-primary" id="addAdminBtn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                            </svg>
+                            Add Admin
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Admins Grid -->
+                <div class="admins-grid" id="adminsGrid"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Admin Form Modal -->
+    <div class="modal-overlay" id="adminFormModal">
+        <div class="modal" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="adminFormTitle">Add New Admin</h3>
+                <button class="modal-close" onclick="Modal.close('adminFormModal')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Full Name <span class="required">*</span></label>
+                    <input type="text" class="form-input" id="adminFormName" placeholder="Enter full name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-input" id="adminFormUsername" placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email <span class="required">*</span></label>
+                    <input type="email" class="form-input" id="adminFormEmail" placeholder="Enter email address">
+                </div>
+                <div class="form-group" id="adminPasswordGroup">
+                    <label class="form-label">Password <span class="required">*</span></label>
+                    <input type="password" class="form-input" id="adminFormPassword" placeholder="Enter password">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Role <span class="required">*</span></label>
+                    <select class="form-input" id="adminFormRole">
+                        <option value="moderator">Moderator</option>
+                        <option value="admin" selected>Admin</option>
+                        <option value="super_admin">Super Admin</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="adminFormCancel">Cancel</button>
+                <button class="btn btn-primary" id="adminFormSubmit">Create Admin</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals Container -->
+    <div id="modalsContainer"></div>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.2/dist/axios.min.js"></script>
+    <script src="../../shared/core/config.js"></script>
+    <script src="../../shared/core/auth.js"></script>
+    <script src="../../shared/core/common.js"></script>
+    <script src="../../shared/core/api.js"></script>
+    <script src="../../shared/utils/toast.js"></script>
+    <script src="../../shared/utils/table.js"></script>
+    <script src="../../shared/utils/form.js"></script>
+    <script src="../../shared/components/sidebar/sidebar.js"></script>
+    <script src="../../shared/components/topbar/topbar.js"></script>
+    <script src="../../shared/components/modals/modals.js"></script>
+    <script src="admins.js"></script>
+</body>
+</html>

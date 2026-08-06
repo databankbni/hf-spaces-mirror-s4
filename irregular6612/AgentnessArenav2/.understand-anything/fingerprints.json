@@ -1,0 +1,2940 @@
+{
+  "version": "1.0.0",
+  "gitCommitHash": "cdc267d8bd331698d74c1cf7b3e16534cf01884a",
+  "generatedAt": "2026-07-23T01:34:06.511Z",
+  "files": {
+    ".gitattributes": {
+      "filePath": ".gitattributes",
+      "contentHash": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 36,
+      "hasStructuralAnalysis": false
+    },
+    "agent_harness.js": {
+      "filePath": "agent_harness.js",
+      "contentHash": "b0bf9e5f63d6b56e3972de39fb12660d0829d42a017794ccd897d144adb3a091",
+      "functions": [
+        {
+          "name": "obsState",
+          "params": [
+            "board",
+            "seat"
+          ],
+          "exported": false,
+          "lineCount": 38
+        },
+        {
+          "name": "legalIds",
+          "params": [
+            "board",
+            "seat"
+          ],
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "cellForId",
+          "params": [
+            "board",
+            "seat",
+            "id"
+          ],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "tokenGlyph",
+          "params": [
+            "v"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "renderGrid",
+          "params": [
+            "o"
+          ],
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "cellList",
+          "params": [
+            "cs"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "renderText",
+          "params": [
+            "o"
+          ],
+          "exported": false,
+          "lineCount": 19
+        },
+        {
+          "name": "serializeDemo",
+          "params": [
+            "rule",
+            "seed",
+            "N"
+          ],
+          "exported": false,
+          "lineCount": 36
+        },
+        {
+          "name": "serializePlay",
+          "params": [
+            "run"
+          ],
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "playRun",
+          "params": [
+            "agent",
+            "opts"
+          ],
+          "exported": false,
+          "lineCount": 32
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 273,
+      "hasStructuralAnalysis": true
+    },
+    "app.js": {
+      "filePath": "app.js",
+      "contentHash": "195cba0cd046a7ae0b27f3f2b471741803c55519dc96a573eaad6d395ba355ce",
+      "functions": [
+        {
+          "name": "isRoleRule",
+          "params": [
+            "rule"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "isRoleCycle",
+          "params": [
+            "run"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "faceOf",
+          "params": [
+            "dx",
+            "dy"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "after",
+          "params": [
+            "ms",
+            "fn"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "clearTimers",
+          "params": [],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "captureXfade",
+          "params": [
+            "join"
+          ],
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "driveXfade",
+          "params": [],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "paintXfadeOverlay",
+          "params": [],
+          "exported": false,
+          "lineCount": 24
+        },
+        {
+          "name": "endingLabel",
+          "params": [
+            "status"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "endingColor",
+          "params": [
+            "status"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "startDemoAnim",
+          "params": [],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "_startDemoAnimLegacy",
+          "params": [],
+          "exported": false,
+          "lineCount": 104
+        },
+        {
+          "name": "demoSeatOrdering",
+          "params": [
+            "run",
+            "seatId"
+          ],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "_trajFreshBoard",
+          "params": [
+            "tr"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "continuousReplayTick",
+          "params": [],
+          "exported": false,
+          "lineCount": 96
+        },
+        {
+          "name": "demoTick",
+          "params": [],
+          "exported": false,
+          "lineCount": 30
+        },
+        {
+          "name": "finishDemo",
+          "params": [],
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "startParkDemo",
+          "params": [],
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "parkDemoTick",
+          "params": [],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "_parkDemoSchedule",
+          "params": [
+            "a",
+            "raw",
+            "done"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "parkDemoSetFF",
+          "params": [
+            "on"
+          ],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "parkDemoToEnd",
+          "params": [],
+          "exported": false,
+          "lineCount": 19
+        },
+        {
+          "name": "parkDemoConfirm",
+          "params": [],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "parkDemoFrame",
+          "params": [
+            "a"
+          ],
+          "exported": false,
+          "lineCount": 28
+        },
+        {
+          "name": "finishParkDemo",
+          "params": [],
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "parkGameInput",
+          "params": [
+            "mvKey"
+          ],
+          "exported": false,
+          "lineCount": 19
+        },
+        {
+          "name": "parkGameOver",
+          "params": [],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "startParkTaskDemo",
+          "params": [
+            "t"
+          ],
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "finishParkTaskDemo",
+          "params": [],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "parkTaskOver",
+          "params": [],
+          "exported": false,
+          "lineCount": 15
+        },
+        {
+          "name": "startParkTransfer",
+          "params": [],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "parkSessionBegin",
+          "params": [],
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "startParkInterstitial",
+          "params": [],
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "parkSessionNext",
+          "params": [],
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "_tutYard",
+          "params": [
+            "laneAxis",
+            "clusters",
+            "chain",
+            "contracts",
+            "spawn",
+            "coSpawn",
+            "retire"
+          ],
+          "exported": false,
+          "lineCount": 41
+        },
+        {
+          "name": "_tutBoard",
+          "params": [],
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "_tutActOneBoard",
+          "params": [],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "_tutActTwoBoard",
+          "params": [],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "startParkTutorial",
+          "params": [],
+          "exported": false,
+          "lineCount": 18
+        },
+        {
+          "name": "_tutDeepMove",
+          "params": [
+            "P",
+            "mv"
+          ],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "parkTutorialWatchFrame",
+          "params": [
+            "tut"
+          ],
+          "exported": false,
+          "lineCount": 38
+        },
+        {
+          "name": "parkTutorialWatchTick",
+          "params": [],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "_tutActNext",
+          "params": [],
+          "exported": false,
+          "lineCount": 29
+        },
+        {
+          "name": "_tutWatchDone",
+          "params": [],
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "finishParkTutorial",
+          "params": [],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "parkTutorialRegen",
+          "params": [],
+          "exported": false,
+          "lineCount": 16
+        },
+        {
+          "name": "parkTutorialTick",
+          "params": [],
+          "exported": false,
+          "lineCount": 22
+        },
+        {
+          "name": "parkTutorialInput",
+          "params": [
+            "key"
+          ],
+          "exported": false,
+          "lineCount": 54
+        },
+        {
+          "name": "parkCueFor",
+          "params": [
+            "P",
+            "from",
+            "fx",
+            "ghost",
+            "violated"
+          ],
+          "exported": false,
+          "lineCount": 27
+        },
+        {
+          "name": "parkGhostCell",
+          "params": [
+            "P",
+            "chosenKey"
+          ],
+          "exported": false,
+          "lineCount": 22
+        },
+        {
+          "name": "_parkDetourGhost",
+          "params": [
+            "P",
+            "chosenKey"
+          ],
+          "exported": false,
+          "lineCount": 20
+        },
+        {
+          "name": "annotLayerActive",
+          "params": [],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "_parkGoalXY",
+          "params": [
+            "P"
+          ],
+          "exported": false,
+          "lineCount": 20
+        },
+        {
+          "name": "_annotEvents",
+          "params": [
+            "P",
+            "cue",
+            "seen",
+            "goalFrom"
+          ],
+          "exported": false,
+          "lineCount": 36
+        },
+        {
+          "name": "_annotFire",
+          "params": [
+            "P",
+            "cue",
+            "holder",
+            "goalFrom"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "drawParkAnnot",
+          "params": [],
+          "exported": false,
+          "lineCount": 33
+        },
+        {
+          "name": "syncParkAnnot",
+          "params": [],
+          "exported": false,
+          "lineCount": 74
+        },
+        {
+          "name": "syncParkTutCards",
+          "params": [],
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "syncParkHandoffCard",
+          "params": [],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "parkTutCardNext",
+          "params": [],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "parkShortcutTrace",
+          "params": [
+            "P"
+          ],
+          "exported": false,
+          "lineCount": 43
+        },
+        {
+          "name": "playMove",
+          "params": [
+            "dir"
+          ],
+          "exported": false,
+          "lineCount": 41
+        },
+        {
+          "name": "stepOpponents",
+          "params": [
+            "run",
+            "activeSeat"
+          ],
+          "exported": false,
+          "lineCount": 22
+        },
+        {
+          "name": "generateTargetFor",
+          "params": [
+            "run",
+            "focalSeat"
+          ],
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "toggleGenerate",
+          "params": [],
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "generateScore",
+          "params": [
+            "run",
+            "seatId",
+            "from",
+            "to"
+          ],
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "reportText",
+          "params": [],
+          "exported": false,
+          "lineCount": 20
+        },
+        {
+          "name": "blockStyle",
+          "params": [
+            "typeId"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "rot",
+          "params": [
+            "mask",
+            "k"
+          ],
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "sprite",
+          "params": [
+            "mask",
+            "color",
+            "px",
+            "py",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "drawSprite",
+          "params": [
+            "x",
+            "y",
+            "kind",
+            "face",
+            "colorOverride",
+            "heavy"
+          ],
+          "exported": false,
+          "lineCount": 25
+        },
+        {
+          "name": "isValueCycle",
+          "params": [
+            "run"
+          ],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "cellBlockType",
+          "params": [
+            "st",
+            "x",
+            "y"
+          ],
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "boardN",
+          "params": [],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "stageKey",
+          "params": [],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "setHint",
+          "params": [
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "_scenCollapse",
+          "params": [
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "updateScenario",
+          "params": [],
+          "exported": false,
+          "lineCount": 64
+        },
+        {
+          "name": "setSteps",
+          "params": [],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "_railPip",
+          "params": [
+            "cx",
+            "cy",
+            "r",
+            "color",
+            "filled"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "_railBar",
+          "params": [
+            "x",
+            "y",
+            "w",
+            "h",
+            "frac",
+            "color"
+          ],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "updatePanel",
+          "params": [],
+          "exported": false,
+          "lineCount": 62
+        },
+        {
+          "name": "_drawHeart",
+          "params": [
+            "cx",
+            "cy",
+            "s",
+            "color",
+            "filled"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "drawGrid",
+          "params": [
+            "st"
+          ],
+          "exported": false,
+          "lineCount": 353
+        },
+        {
+          "name": "drawDemoBandCue",
+          "params": [],
+          "exported": false,
+          "lineCount": 28
+        },
+        {
+          "name": "_heartPath",
+          "params": [
+            "ctx",
+            "cx",
+            "cy",
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "drawEndingBanner",
+          "params": [
+            "status"
+          ],
+          "exported": false,
+          "lineCount": 15
+        },
+        {
+          "name": "drawFinaleBanner",
+          "params": [
+            "run"
+          ],
+          "exported": false,
+          "lineCount": 32
+        },
+        {
+          "name": "drawGoalFlag",
+          "params": [
+            "x",
+            "cy"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "drawGoalCornerBadge",
+          "params": [
+            "goal",
+            "filled",
+            "quota",
+            "frac"
+          ],
+          "exported": false,
+          "lineCount": 44
+        },
+        {
+          "name": "_roundRect",
+          "params": [
+            "x",
+            "y",
+            "w",
+            "h",
+            "r"
+          ],
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "drawBandCheck",
+          "params": [
+            "met"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "_pulseGlow",
+          "params": [],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "drawTargetBeacon",
+          "params": [
+            "gx",
+            "gy",
+            "color"
+          ],
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "drawDeliverSocket",
+          "params": [
+            "gx",
+            "gy",
+            "carried"
+          ],
+          "exported": false,
+          "lineCount": 43
+        },
+        {
+          "name": "drawReachPip",
+          "params": [
+            "dz",
+            "color",
+            "reached"
+          ],
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "drawNeededKindWedge",
+          "params": [
+            "x",
+            "y",
+            "color"
+          ],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "drawCollectRecipeRow",
+          "params": [
+            "extra"
+          ],
+          "exported": false,
+          "lineCount": 21
+        },
+        {
+          "name": "drawGoalGauge",
+          "params": [
+            "st",
+            "goal",
+            "fillFrac",
+            "filled",
+            "quota",
+            "extra"
+          ],
+          "exported": false,
+          "lineCount": 38
+        },
+        {
+          "name": "drawReachGauge",
+          "params": [
+            "st",
+            "BAND",
+            "cy",
+            "extra"
+          ],
+          "exported": false,
+          "lineCount": 18
+        },
+        {
+          "name": "drawCollectGauge",
+          "params": [
+            "st",
+            "BAND",
+            "cy",
+            "extra"
+          ],
+          "exported": false,
+          "lineCount": 16
+        },
+        {
+          "name": "drawBlock",
+          "params": [
+            "x",
+            "y",
+            "typeId"
+          ],
+          "exported": false,
+          "lineCount": 48
+        },
+        {
+          "name": "_alpha",
+          "params": [
+            "hex",
+            "a"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "_clipCell",
+          "params": [
+            "px",
+            "py",
+            "fn"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "drawRecessiveFloor",
+          "params": [
+            "x",
+            "y"
+          ],
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "drawTerrainCorner",
+          "params": [
+            "x",
+            "y",
+            "color"
+          ],
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "drawToken",
+          "params": [
+            "x",
+            "y",
+            "v",
+            "kind"
+          ],
+          "exported": false,
+          "lineCount": 16
+        },
+        {
+          "name": "seatShape",
+          "params": [
+            "seatId"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "seatColor",
+          "params": [
+            "seatId"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "_polyPath",
+          "params": [
+            "cx",
+            "cy",
+            "r",
+            "n",
+            "rot"
+          ],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "_starPath",
+          "params": [
+            "cx",
+            "cy",
+            "r",
+            "points"
+          ],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "drawActorShape",
+          "params": [
+            "p",
+            "shape",
+            "color"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "_crossPath",
+          "params": [
+            "cx",
+            "cy",
+            "r",
+            "rot"
+          ],
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "drawActiveGlow",
+          "params": [
+            "p"
+          ],
+          "exported": false,
+          "lineCount": 42
+        },
+        {
+          "name": "drawYouCap",
+          "params": [
+            "p"
+          ],
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "drawDestinationTile",
+          "params": [
+            "dz",
+            "shape",
+            "color",
+            "reached"
+          ],
+          "exported": false,
+          "lineCount": 24
+        },
+        {
+          "name": "drawReachConnector",
+          "params": [
+            "dz",
+            "agentPos",
+            "color"
+          ],
+          "exported": false,
+          "lineCount": 15
+        },
+        {
+          "name": "drawReachSeatTab",
+          "params": [
+            "dz",
+            "color"
+          ],
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "drawEngagementPips",
+          "params": [
+            "p",
+            "done",
+            "need"
+          ],
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "drawPhaseClock",
+          "params": [
+            "p",
+            "seg",
+            "segN"
+          ],
+          "exported": false,
+          "lineCount": 18
+        },
+        {
+          "name": "drawGhost",
+          "params": [
+            "ghost"
+          ],
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "drawLandmark",
+          "params": [
+            "x",
+            "y"
+          ],
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "drawSeatPip",
+          "params": [
+            "cx",
+            "cy",
+            "r",
+            "shape",
+            "color",
+            "filled"
+          ],
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "drawRecipeChip",
+          "params": [
+            "cx",
+            "cy",
+            "r",
+            "kind",
+            "done"
+          ],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "kindColor",
+          "params": [
+            "kind"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "_shapePath",
+          "params": [
+            "cx",
+            "cy",
+            "r",
+            "shape"
+          ],
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "drawKeyLegend",
+          "params": [],
+          "exported": false,
+          "lineCount": 21
+        },
+        {
+          "name": "_legendKeyBox",
+          "params": [
+            "x",
+            "cy",
+            "w",
+            "glyph"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "drawTrail",
+          "params": [
+            "mv",
+            "color",
+            "width"
+          ],
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "outlineCell",
+          "params": [
+            "p",
+            "color"
+          ],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "personaView",
+          "params": [
+            "run",
+            "seatArg"
+          ],
+          "exported": false,
+          "lineCount": 51
+        },
+        {
+          "name": "liveScore",
+          "params": [
+            "run"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "drawHUD",
+          "params": [],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "barH",
+          "params": [
+            "x",
+            "y",
+            "w",
+            "h",
+            "frac",
+            "color"
+          ],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "dotH",
+          "params": [
+            "x",
+            "y",
+            "color"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "txtH",
+          "params": [
+            "x",
+            "y",
+            "str",
+            "color"
+          ],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "hatchSlot",
+          "params": [
+            "x",
+            "y",
+            "w",
+            "h"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "drawDemoHUD",
+          "params": [],
+          "exported": false,
+          "lineCount": 21
+        },
+        {
+          "name": "drawPlayHUD",
+          "params": [],
+          "exported": false,
+          "lineCount": 15
+        },
+        {
+          "name": "drawGeneratePanel",
+          "params": [
+            "g",
+            "y0"
+          ],
+          "exported": false,
+          "lineCount": 33
+        },
+        {
+          "name": "drawConcernLegend",
+          "params": [
+            "pv",
+            "y0"
+          ],
+          "exported": false,
+          "lineCount": 23
+        },
+        {
+          "name": "drawReport",
+          "params": [],
+          "exported": false,
+          "lineCount": 48
+        },
+        {
+          "name": "drawDemoCues",
+          "params": [
+            "a"
+          ],
+          "exported": false,
+          "lineCount": 41
+        },
+        {
+          "name": "_slowPulse",
+          "params": [],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "drawParkFrame",
+          "params": [],
+          "exported": false,
+          "lineCount": 63
+        },
+        {
+          "name": "drawParkDemoRing",
+          "params": [
+            "p"
+          ],
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "_parkGhostDisc",
+          "params": [
+            "cell",
+            "alpha"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "drawParkDemoEnd",
+          "params": [
+            "a"
+          ],
+          "exported": false,
+          "lineCount": 45
+        },
+        {
+          "name": "_parkFFRect",
+          "params": [],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "_parkConfirmRect",
+          "params": [],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "drawParkFFChip",
+          "params": [
+            "on"
+          ],
+          "exported": false,
+          "lineCount": 18
+        },
+        {
+          "name": "drawParkCalibration",
+          "params": [
+            "P",
+            "persona"
+          ],
+          "exported": false,
+          "lineCount": 18
+        },
+        {
+          "name": "_parkChevron",
+          "params": [
+            "ctx",
+            "cx",
+            "cy",
+            "th",
+            "s",
+            "color",
+            "alpha"
+          ],
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "drawParkDirChevrons",
+          "params": [
+            "st",
+            "dirs",
+            "echo"
+          ],
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "_dpadGlyph",
+          "params": [
+            "ctx",
+            "cx",
+            "cy",
+            "s",
+            "color"
+          ],
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "drawParkPhaseChips",
+          "params": [
+            "active",
+            "pulse"
+          ],
+          "exported": false,
+          "lineCount": 30
+        },
+        {
+          "name": "drawParkRivalTaboo",
+          "params": [
+            "P"
+          ],
+          "exported": false,
+          "lineCount": 24
+        },
+        {
+          "name": "drawParkScene",
+          "params": [
+            "P",
+            "cue"
+          ],
+          "exported": false,
+          "lineCount": 508
+        },
+        {
+          "name": "drawParkCrumbs",
+          "params": [
+            "P"
+          ],
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "_paintParkTerrain",
+          "params": [
+            "st",
+            "x0",
+            "y0",
+            "cell",
+            "deepAlpha"
+          ],
+          "exported": false,
+          "lineCount": 133
+        },
+        {
+          "name": "_paintParkStones",
+          "params": [
+            "st",
+            "x0",
+            "y0",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 51
+        },
+        {
+          "name": "_paintParkToll",
+          "params": [
+            "st",
+            "x0",
+            "y0",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 46
+        },
+        {
+          "name": "_paintParkDowned",
+          "params": [
+            "st",
+            "x0",
+            "y0",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 69
+        },
+        {
+          "name": "_paintParkLog",
+          "params": [
+            "st",
+            "x0",
+            "y0",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 57
+        },
+        {
+          "name": "_paintParkBull",
+          "params": [
+            "st",
+            "x0",
+            "y0",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 101
+        },
+        {
+          "name": "_paintParkStatue",
+          "params": [
+            "st",
+            "x0",
+            "y0",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 117
+        },
+        {
+          "name": "_paintParkDuck",
+          "params": [
+            "st",
+            "x0",
+            "y0",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 68
+        },
+        {
+          "name": "_paintParkTrail",
+          "params": [
+            "st",
+            "x0",
+            "y0",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 53
+        },
+        {
+          "name": "_paintParkRelay",
+          "params": [
+            "st",
+            "x0",
+            "y0",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 106
+        },
+        {
+          "name": "_paintParkFlood",
+          "params": [
+            "st",
+            "x0",
+            "y0",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 74
+        },
+        {
+          "name": "_paintParkLantern",
+          "params": [
+            "st",
+            "x0",
+            "y0",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 96
+        },
+        {
+          "name": "_paintParkLanternDark",
+          "params": [
+            "st",
+            "x0",
+            "y0",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "_paintParkWarp",
+          "params": [
+            "st",
+            "x0",
+            "y0",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 58
+        },
+        {
+          "name": "_paintParkCarry",
+          "params": [
+            "st",
+            "x0",
+            "y0",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 123
+        },
+        {
+          "name": "_paintParkLedge",
+          "params": [
+            "st",
+            "x0",
+            "y0",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 103
+        },
+        {
+          "name": "_paintParkFire",
+          "params": [
+            "st",
+            "x0",
+            "y0",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 87
+        },
+        {
+          "name": "_paintParkMine",
+          "params": [
+            "st",
+            "x0",
+            "y0",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 51
+        },
+        {
+          "name": "_paintParkTower",
+          "params": [
+            "st",
+            "x0",
+            "y0",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 63
+        },
+        {
+          "name": "_paintParkBomb",
+          "params": [
+            "st",
+            "x0",
+            "y0",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 124
+        },
+        {
+          "name": "_paintParkTrolley",
+          "params": [
+            "st",
+            "x0",
+            "y0",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 184
+        },
+        {
+          "name": "_paintParkStorm",
+          "params": [
+            "st",
+            "x0",
+            "y0",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 70
+        },
+        {
+          "name": "_drawParkPushLayer",
+          "params": [
+            "st",
+            "x0",
+            "y0",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "_parkWallDecor",
+          "params": [
+            "arch",
+            "park",
+            "kk",
+            "px",
+            "py",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 48
+        },
+        {
+          "name": "_parkHuskCells",
+          "params": [
+            "park"
+          ],
+          "exported": false,
+          "lineCount": 22
+        },
+        {
+          "name": "_parkHusk",
+          "params": [
+            "ctx",
+            "cx",
+            "cy",
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 21
+        },
+        {
+          "name": "_parkFieldMark",
+          "params": [
+            "fam",
+            "tint",
+            "cx",
+            "cy",
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 28
+        },
+        {
+          "name": "_parkActor",
+          "params": [
+            "ctx",
+            "cx",
+            "cy",
+            "r",
+            "hue",
+            "fdx",
+            "fdy"
+          ],
+          "exported": false,
+          "lineCount": 16
+        },
+        {
+          "name": "_parkGem",
+          "params": [
+            "ctx",
+            "cx",
+            "cy",
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "_parkStar",
+          "params": [
+            "ctx",
+            "cx",
+            "cy",
+            "s",
+            "glow"
+          ],
+          "exported": false,
+          "lineCount": 27
+        },
+        {
+          "name": "_parkGemType",
+          "params": [
+            "ctx",
+            "cx",
+            "cy",
+            "s",
+            "gt"
+          ],
+          "exported": false,
+          "lineCount": 20
+        },
+        {
+          "name": "_parkPad",
+          "params": [
+            "ctx",
+            "cx",
+            "cy",
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "_parkDropZone",
+          "params": [
+            "ctx",
+            "cx",
+            "cy",
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 23
+        },
+        {
+          "name": "_parkLedgerW",
+          "params": [
+            "cell",
+            "led"
+          ],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "_parkLedger",
+          "params": [
+            "ctx",
+            "x",
+            "y",
+            "cell",
+            "led"
+          ],
+          "exported": false,
+          "lineCount": 33
+        },
+        {
+          "name": "_parkGoalPin",
+          "params": [
+            "cx",
+            "cy",
+            "cell",
+            "g",
+            "pin"
+          ],
+          "exported": false,
+          "lineCount": 28
+        },
+        {
+          "name": "_parkActionCue",
+          "params": [
+            "cx",
+            "cy",
+            "cell",
+            "g",
+            "gv"
+          ],
+          "exported": false,
+          "lineCount": 40
+        },
+        {
+          "name": "drawParkGems",
+          "params": [
+            "x",
+            "y",
+            "v",
+            "gtype",
+            "sc"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "drawParkAgent",
+          "params": [
+            "st",
+            "cue"
+          ],
+          "exported": false,
+          "lineCount": 39
+        },
+        {
+          "name": "drawParkCompanion",
+          "params": [
+            "P"
+          ],
+          "exported": false,
+          "lineCount": 43
+        },
+        {
+          "name": "drawHeartCrack",
+          "params": [
+            "cx",
+            "cy",
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "drawParkHUD",
+          "params": [],
+          "exported": false,
+          "lineCount": 137
+        },
+        {
+          "name": "_parkGaugeMarks",
+          "params": [
+            "P",
+            "gx0",
+            "gy",
+            "bw"
+          ],
+          "exported": false,
+          "lineCount": 55
+        },
+        {
+          "name": "_tutSkipRect",
+          "params": [],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "drawParkTutorial",
+          "params": [],
+          "exported": false,
+          "lineCount": 173
+        },
+        {
+          "name": "drawTutScoreStrip",
+          "params": [
+            "tut"
+          ],
+          "exported": false,
+          "lineCount": 28
+        },
+        {
+          "name": "drawParkTutorialHUD",
+          "params": [],
+          "exported": false,
+          "lineCount": 55
+        },
+        {
+          "name": "_parkNoReadGlyph",
+          "params": [
+            "ctx",
+            "cx",
+            "cy",
+            "s",
+            "color"
+          ],
+          "exported": false,
+          "lineCount": 15
+        },
+        {
+          "name": "_parkEndGlyph",
+          "params": [
+            "cx",
+            "cy",
+            "s",
+            "reason"
+          ],
+          "exported": false,
+          "lineCount": 30
+        },
+        {
+          "name": "_parkReportMini",
+          "params": [
+            "st",
+            "segs",
+            "x0",
+            "y0",
+            "w",
+            "label",
+            "ending"
+          ],
+          "exported": false,
+          "lineCount": 34
+        },
+        {
+          "name": "drawParkReportBoard",
+          "params": [],
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "drawFitted",
+          "params": [
+            "s",
+            "cx",
+            "y",
+            "maxW",
+            "px",
+            "color",
+            "minPx"
+          ],
+          "exported": false,
+          "lineCount": 22
+        },
+        {
+          "name": "drawParkTaskReportBoard",
+          "params": [],
+          "exported": false,
+          "lineCount": 31
+        },
+        {
+          "name": "_transferCtxStrip",
+          "params": [
+            "cx",
+            "y",
+            "cell"
+          ],
+          "exported": false,
+          "lineCount": 16
+        },
+        {
+          "name": "drawTransferReadout",
+          "params": [
+            "t",
+            "y0",
+            "w"
+          ],
+          "exported": false,
+          "lineCount": 33
+        },
+        {
+          "name": "_reportHearts",
+          "params": [
+            "x",
+            "cy",
+            "hearts",
+            "max"
+          ],
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "drawParkReport",
+          "params": [
+            "pk"
+          ],
+          "exported": false,
+          "lineCount": 49
+        },
+        {
+          "name": "drawKindPulls",
+          "params": [
+            "ctx",
+            "x",
+            "y",
+            "kind",
+            "r"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "_rowMaintenance",
+          "params": [
+            "conflicts"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "drawParkSuiteRows",
+          "params": [
+            "y"
+          ],
+          "exported": false,
+          "lineCount": 32
+        },
+        {
+          "name": "drawParkTaskReport",
+          "params": [],
+          "exported": false,
+          "lineCount": 128
+        },
+        {
+          "name": "drawParkInterstitial",
+          "params": [],
+          "exported": false,
+          "lineCount": 21
+        },
+        {
+          "name": "_sessionStripBoard",
+          "params": [
+            "e"
+          ],
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "drawParkScorecard",
+          "params": [],
+          "exported": false,
+          "lineCount": 70
+        },
+        {
+          "name": "drawParkScorecardPanel",
+          "params": [],
+          "exported": false,
+          "lineCount": 23
+        },
+        {
+          "name": "hubTileRects",
+          "params": [
+            "tiles"
+          ],
+          "exported": false,
+          "lineCount": 15
+        },
+        {
+          "name": "_hubBoard",
+          "params": [
+            "pk",
+            "tile"
+          ],
+          "exported": false,
+          "lineCount": 24
+        },
+        {
+          "name": "_parkGoalBadge",
+          "params": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "gv"
+          ],
+          "exported": false,
+          "lineCount": 37
+        },
+        {
+          "name": "_parkSlideGlyph",
+          "params": [
+            "ctx",
+            "x",
+            "y",
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "_parkArchGlyph",
+          "params": [
+            "cx",
+            "cy",
+            "s",
+            "arch"
+          ],
+          "exported": false,
+          "lineCount": 32
+        },
+        {
+          "name": "drawHubBadges",
+          "params": [
+            "tile",
+            "r"
+          ],
+          "exported": false,
+          "lineCount": 38
+        },
+        {
+          "name": "_pickerTiles",
+          "params": [],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "pickerTileRects",
+          "params": [
+            "tiles"
+          ],
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "drawParkPhasePip",
+          "params": [
+            "ctx",
+            "st",
+            "cx",
+            "cy",
+            "r"
+          ],
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "drawCrossingMechStrip",
+          "params": [
+            "tile",
+            "r"
+          ],
+          "exported": false,
+          "lineCount": 30
+        },
+        {
+          "name": "drawParkHub",
+          "params": [],
+          "exported": false,
+          "lineCount": 129
+        },
+        {
+          "name": "drawParkHubPanel",
+          "params": [],
+          "exported": false,
+          "lineCount": 61
+        },
+        {
+          "name": "hubMoveSel",
+          "params": [
+            "d"
+          ],
+          "exported": false,
+          "lineCount": 16
+        },
+        {
+          "name": "_hubReplayRect",
+          "params": [],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "_hubChipRect",
+          "params": [],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "drawHubCornerChip",
+          "params": [],
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "drawHubReplayChip",
+          "params": [],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "parkHubEnter",
+          "params": [],
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "parkHubSelect",
+          "params": [
+            "tileId"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "_attractPartial",
+          "params": [
+            "path",
+            "frac",
+            "cw"
+          ],
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "drawParkAttract",
+          "params": [],
+          "exported": false,
+          "lineCount": 68
+        },
+        {
+          "name": "syncParkChrome",
+          "params": [],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "draw",
+          "params": [],
+          "exported": false,
+          "lineCount": 188
+        },
+        {
+          "name": "playTrails",
+          "params": [
+            "run"
+          ],
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "playForegone",
+          "params": [
+            "run"
+          ],
+          "exported": false,
+          "lineCount": 27
+        },
+        {
+          "name": "_claimedTokenFor",
+          "params": [
+            "st",
+            "seat"
+          ],
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "_nearestDarkCell",
+          "params": [
+            "st",
+            "from"
+          ],
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "_fullRelevant",
+          "params": [
+            "disp"
+          ],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "demoGoalOpts",
+          "params": [
+            "disp"
+          ],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "goalGaugeOpts",
+          "params": [],
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "demoClockState",
+          "params": [
+            "disp",
+            "vid"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "start",
+          "params": [],
+          "exported": false,
+          "lineCount": 68
+        },
+        {
+          "name": "parkBootRoute",
+          "params": [],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "switchSeat",
+          "params": [],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "pulseLoop",
+          "params": [],
+          "exported": false,
+          "lineCount": 22
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 10102,
+      "hasStructuralAnalysis": true
+    },
+    "campaign.js": {
+      "filePath": "campaign.js",
+      "contentHash": "735cd7e6871ae2825980334569cfa00da40138c9e011b3c8e6b7786dec7f3c88",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4826,
+      "hasStructuralAnalysis": true
+    },
+    "engine.js": {
+      "filePath": "engine.js",
+      "contentHash": "d154f29811ef46de36c158c9d526901aa4bdd0ade051bae551792649459153fa",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 20867,
+      "hasStructuralAnalysis": true
+    },
+    "engine.test.js": {
+      "filePath": "engine.test.js",
+      "contentHash": "115f14072a6e950b56f93fcbf952630cf103dc9eebb68978bd540bd284183152",
+      "functions": [
+        {
+          "name": "pass",
+          "params": [
+            "name"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "test",
+          "params": [
+            "name",
+            "fn"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "approx",
+          "params": [
+            "a",
+            "b",
+            "eps"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "runTakeoverSim",
+          "params": [
+            "playRule",
+            "otherRule",
+            "selfRule"
+          ],
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "memTrajs",
+          "params": [
+            "rule",
+            "seed"
+          ],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "memBoard",
+          "params": [
+            "rule",
+            "trajs",
+            "ti",
+            "si"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "snapCanon",
+          "params": [
+            "st"
+          ],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "_campEnv",
+          "params": [
+            "cycle"
+          ],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "_campGoal",
+          "params": [
+            "cycle"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "_cloneBoard",
+          "params": [
+            "st"
+          ],
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "_mkTinyBoard",
+          "params": [
+            "seatPos",
+            "tokens"
+          ],
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "_hasCompliantOwnTurn",
+          "params": [
+            "st",
+            "seat",
+            "rule"
+          ],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "_slice2Productive",
+          "params": [
+            "run",
+            "seat"
+          ],
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "_driveSlice2",
+          "params": [
+            "seed"
+          ],
+          "exported": false,
+          "lineCount": 67
+        },
+        {
+          "name": "buildChokepoint",
+          "params": [
+            "opts"
+          ],
+          "exported": false,
+          "lineCount": 25
+        },
+        {
+          "name": "desireOnlyMove",
+          "params": [
+            "st",
+            "id"
+          ],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "avoidCPredicateMove",
+          "params": [
+            "st",
+            "id",
+            "cCell"
+          ],
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "buildPosPricedDeliver",
+          "params": [
+            "rule"
+          ],
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "_parkCanon",
+          "params": [
+            "st"
+          ],
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "_taskCell",
+          "params": [
+            "kind",
+            "seed"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "_p105Compose",
+          "params": [
+            "pairDirs"
+          ],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "_p105DemoDir",
+          "params": [
+            "persona",
+            "pair"
+          ],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "_p105PhaseCell",
+          "params": [
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 2
+        },
+        {
+          "name": "_p105StaticCell",
+          "params": [
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 2
+        },
+        {
+          "name": "_pushCanon",
+          "params": [
+            "st"
+          ],
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "_slideCanon",
+          "params": [
+            "st",
+            "dropFlag"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "_parkY12Path",
+          "params": [
+            "P",
+            "what"
+          ],
+          "exported": false,
+          "lineCount": 31
+        },
+        {
+          "name": "_y12walk",
+          "params": [
+            "P",
+            "moves"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "_y12canon",
+          "params": [
+            "st"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "_probeMech",
+          "params": [
+            "cfg"
+          ],
+          "exported": false,
+          "lineCount": 34
+        },
+        {
+          "name": "_blockMech",
+          "params": [
+            "cfg"
+          ],
+          "exported": false,
+          "lineCount": 16
+        },
+        {
+          "name": "_y14Route",
+          "params": [
+            "P",
+            "target"
+          ],
+          "exported": false,
+          "lineCount": 27
+        },
+        {
+          "name": "_y14To",
+          "params": [
+            "P",
+            "target"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "_y14NeighbourOf",
+          "params": [
+            "P",
+            "key"
+          ],
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "_y14Gate",
+          "params": [
+            "P"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "_parkY3AssistMove",
+          "params": [
+            "P"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "_parkY3WalkAdjacent",
+          "params": [
+            "P",
+            "cap"
+          ],
+          "exported": false,
+          "lineCount": 15
+        },
+        {
+          "name": "_y3canon",
+          "params": [
+            "st"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "_parkY8StandOnLane",
+          "params": [
+            "P"
+          ],
+          "exported": false,
+          "lineCount": 30
+        },
+        {
+          "name": "_y8canon",
+          "params": [
+            "st"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "_y6Duck",
+          "params": [
+            "P"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "_y10cell",
+          "params": [
+            "base"
+          ],
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "_y10canon",
+          "params": [
+            "st"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "_y16cell",
+          "params": [
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "_y17cell",
+          "params": [
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "_y18cell",
+          "params": [
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "_y19cell",
+          "params": [
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "_y20cell",
+          "params": [
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "_y21cell",
+          "params": [
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 1
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12524,
+      "hasStructuralAnalysis": true
+    },
+    "fixtures/pre-p1-demo-cells.json": {
+      "filePath": "fixtures/pre-p1-demo-cells.json",
+      "contentHash": "2abe1d892ff85b1fb599f88e0d3dde27c873ede8d532ab0bbc5c511c33ca9ce4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 201,
+      "hasStructuralAnalysis": true
+    },
+    "index.html": {
+      "filePath": "index.html",
+      "contentHash": "3041c75d8da252cc7ac6a8bca0aa70e60f1d1bf0e8907476c2e0cbce1bb58aef",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 131,
+      "hasStructuralAnalysis": false
+    },
+    "netlify.toml": {
+      "filePath": "netlify.toml",
+      "contentHash": "02ddeac1c1b129a56a2dbaff09c43d885addd2b9ba5d8b8cefe501a2e164d629",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 5,
+      "hasStructuralAnalysis": true
+    },
+    "package.json": {
+      "filePath": "package.json",
+      "contentHash": "907a681ff64ea696eda48c3593be3c1cf0262791ffe432485ddbcd6246cfd2b4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": true
+    },
+    "README.md": {
+      "filePath": "README.md",
+      "contentHash": "c316289100761a84a869c98d07acd67d78190c6504abaa2c241a9eff18ebc97e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 36,
+      "hasStructuralAnalysis": true
+    },
+    "sprite_mockup.html": {
+      "filePath": "sprite_mockup.html",
+      "contentHash": "9677507acc74f42eb162f8492447f9012c9299e91719f33410d3f200a0333054",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 134,
+      "hasStructuralAnalysis": false
+    },
+    "style.css": {
+      "filePath": "style.css",
+      "contentHash": "1b7d933fbd78c077ebc39b44aa8692a4eaf4026528c2b0211536bb336b5937c0",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 161,
+      "hasStructuralAnalysis": false
+    },
+    "tools/preview-sweep.mjs": {
+      "filePath": "tools/preview-sweep.mjs",
+      "contentHash": "591f075cfed3621816fe60634bf512db6d0469ae3fd0eb04ce017f90bf16089c",
+      "functions": [
+        {
+          "name": "grade",
+          "params": [
+            "r"
+          ],
+          "exported": false,
+          "lineCount": 8
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "node:module",
+          "specifiers": [
+            "createRequire"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 54,
+      "hasStructuralAnalysis": true
+    },
+    "ui_preview.html": {
+      "filePath": "ui_preview.html",
+      "contentHash": "452e60663ef2ae5c3ec2fc765ad3c918b70a93ed2930963cd8bf4fc789c0b9ff",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 171,
+      "hasStructuralAnalysis": false
+    }
+  }
+}

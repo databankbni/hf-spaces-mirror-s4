@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>llamafile-generator</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+           max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+    h1 { font-size: 1.4rem; margin-bottom: .25rem; }
+    p.lede { color: #555; margin-top: 0; }
+    label { display:block; font-weight: 600; margin: 1rem 0 .25rem; }
+    input[type=text], select, textarea { width: 100%; box-sizing: border-box;
+      padding: .5rem; font: inherit; border: 1px solid #aaa; border-radius: 6px; background: #fff; color: #222; }
+    textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
+    .row { display: flex; gap: 1rem; }
+    .row > div { flex: 1; }
+    button { margin-top: 1.5rem; padding: .7rem 1.2rem; font: inherit; font-weight: 700;
+      border: 0; border-radius: 8px; background: #2563eb; color: #fff; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    .notice { margin-top: 2rem; padding: .75rem 1rem; border-radius: 8px;
+      background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; font-size: .9rem; }
+    code { background: #00000018; padding: .1rem .3rem; border-radius: 4px; font-size: .9em; }
+    .help { color: #666; font-size: .85rem; margin-top: .25rem; }
+    details { margin-top: 1rem; }
+    summary { cursor: pointer; font-weight: 600; }
+    @media (prefers-color-scheme: dark) {
+      body { color: #e5e7eb; }
+      input, select, textarea { background: #1f2937; color: #e5e7eb; border-color: #374151; }
+      .notice { background: #431407; border-color: #7c2d12; color: #fed7aa; }
+      code { background: #ffffff20; }
+      .help { color: #9ca3af; }
+    }
+  </style>
+</head>
+<body>
+  <h1>🦙 llamafile-generator</h1>
+  <p class="lede">Turn a Hugging Face GGUF into a single self-contained
+    <code>.llamafile</code> you can run on Linux / macOS / Windows — streamed
+    to you on demand, never stored.</p>
+
+  <form action="/download" method="get" enctype="application/x-www-form-urlencoded">
+    <label for="model">Hugging Face model reference</label>
+    <input type="text" id="model" name="model" required
+      placeholder="owner/repo  ·  owner/repo:Q8_0  ·  owner/repo:path/file.gguf"
+      value="{{.Model}}">
+    <div class="help">Accepts <code>owner/repo</code>, a subdirectory like
+      <code>owner/repo:Q8_0</code>, an exact file
+      <code>owner/repo:path/name.gguf</code>, or a full huggingface.co URL.</div>
+
+    <div class="row">
+      <div>
+        <label for="version">llamafile version</label>
+        <input type="text" id="version" name="version" list="version-tags"
+          value="{{.Version}}" placeholder="latest">
+        <datalist id="version-tags">
+          <option value="latest">
+          {{- range .Tags}}
+          <option value="{{.}}">
+          {{- end}}
+        </datalist>
+        <div class="help">Type a tag (e.g. <code>0.10.3</code>) or leave as
+          <code>latest</code>. Known releases appear as suggestions.</div>
+      </div>
+      <div>
+        <label for="mode">Mode</label>
+        <select id="mode" name="mode">
+          <option value="auto"{{if eq .Mode "auto"}} selected{{end}}>auto (minimal .args)</option>
+          <option value="custom"{{if eq .Mode "custom"}} selected{{end}}>custom .args</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="mmproj">mmproj path (optional)</label>
+    <input type="text" id="mmproj" name="mmproj"
+      placeholder="auto-detected if omitted; otherwise a path or filename"
+      value="{{.Mmproj}}">
+
+    <label for="extra">Extra args (optional, one per line, added before <code>...</code>)</label>
+    <textarea id="extra" name="extra" rows="3"
+      placeholder="--ctx-size
+4096">{{.Extra}}</textarea>
+
+    <details>
+      <summary>Custom .args (used when Mode = “custom”)</summary>
+      <label for="custom" class="help" style="font-weight:400">
+        Provide the full <code>.args</code> contents, one argument per line.
+        A trailing <code>...</code> line is appended automatically if you
+        omit it. Ignored unless Mode = custom.
+      </label>
+      <textarea id="custom" name="custom" rows="5"
+        placeholder="-m
+/zip/model.gguf
+--ctx-size
+4096">{{.Custom}}</textarea>
+    </details>
+
+    <button type="submit">⬇ Download llamafile</button>
+  </form>
+
+  <div class="notice">
+    ⚠️ <strong>Ephemeral:</strong> the download is generated on demand and is
+    not stored anywhere. If the Space is asleep the link won't work until a
+    request wakes it. The first download after a cold start also fetches the
+    ~320 MB llamafile loader from GitHub (a few seconds).
+  </div>
+
+  <details>
+    <summary>Power-user / API usage</summary>
+    <p>The form submits to <code>GET /download?model=...&amp;version=...&amp;mode=...&amp;mmproj=...&amp;extra=...&amp;custom=...</code>,
+      so the URL is shareable and works with <code>curl</code>:</p>
+    <pre><code>curl -L -O 'https://&lt;space&gt;.hf.space/download?model=owner/repo:Q8_0'</code></pre>
+    <p>Preflight with JSON (no bytes streamed):</p>
+    <pre><code>curl 'https://&lt;space&gt;.hf.space/api/validate?model=owner/repo:Q8_0'</code></pre>
+  </details>
+</body>
+</html>

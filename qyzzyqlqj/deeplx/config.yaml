@@ -1,0 +1,48 @@
+# =========================================================
+# 基础通用配置
+# =========================================================
+port: 7890
+socks-port: 7891
+redir-port: 7892
+mixed-port: 7893
+allow-lan: false
+mode: rule
+log-level: info
+external-controller: '127.0.0.1:9090'
+secret: ""
+
+# =========================================================
+# 代理集合 (Proxy Provider) - 动态抓取你的公开代理池
+# =========================================================
+proxy-providers:
+  airport-pool:
+    type: http
+    url: "https://ipspool.qsairport.dpdns.org/provider.yaml"
+    interval: 3600             # 每小时自动更新一次整个代理池节点列表
+    path: ./providers/airport.yaml
+    health-check:
+      enable: true
+      url: http://cp.cloudflare.com/generate_204
+      interval: 360            # 每 6 分钟对节点库做一次全量基础存活体检
+
+# =========================================================
+# 策略组 (Proxy Groups) - 核心动态健康度控制中心
+# =========================================================
+proxy-groups:
+  # 💡 核心策略：利用 url-test 机制，只将流量分发给最健康的节点
+  - name: "DeepL-Translate"
+    type: url-test
+    # 🎯 核心绝杀：直接用 DeepL 官方翻译接口做健康度测试，只有它返回 200 才是真正能跑通的健康节点！
+    url: https://api-free.deepl.com/v2/translate
+    interval: 10               # ⏳ 每 30 秒高频探测一次。一旦节点被 DeepL 限流（429）或封锁（403），立即自动切走
+    tolerance: 250             # 延迟差在 250ms 以内不频繁切线，保障连接稳定性
+    lazy: false                # 🚨 必须为 false！强制保持后台持续轮询探测，确保随时有即时可用的“绿灯节点”
+    use:
+      - airport-pool           # 绑定上面的公开代理池
+
+# =========================================================
+# 路由规则 (Routing Rules)
+# =========================================================
+rules:
+  # 所有的翻译流量和兜底流量全部无条件走我们清洗干净后的 DeepL-Translate 策略组
+  - MATCH,DeepL-Translate

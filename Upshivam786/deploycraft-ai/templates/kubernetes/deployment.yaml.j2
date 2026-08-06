@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ namespace }}-{{ service.name }}
+  namespace: {{ namespace }}
+  labels:
+{% for key, value in labels.items() %}
+    {{ key }}: "{{ value }}"
+{% endfor %}
+    app.kubernetes.io/component: {{ service.name }}
+spec:
+  replicas: {{ service.replicas }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: {{ service.name }}
+{% for key, value in labels.items() %}
+      {{ key }}: "{{ value }}"
+{% endfor %}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: {{ service.name }}
+{% for key, value in labels.items() %}
+        {{ key }}: "{{ value }}"
+{% endfor %}
+    spec:
+      containers:
+        - name: {{ service.name }}
+          image: {{ service.image }}
+{% if service.container_ports %}
+          ports:
+{% for port in service.container_ports %}
+            - containerPort: {{ port }}
+{% endfor %}
+{% endif %}
+{% if service.has_configmap or service.has_secret %}
+          envFrom:
+{% if service.has_configmap %}
+            - configMapRef:
+                name: {{ namespace }}-{{ service.name }}-config
+{% endif %}
+{% if service.has_secret %}
+            - secretRef:
+                name: {{ namespace }}-{{ service.name }}-secret
+{% endif %}
+{% endif %}
+{% if service.volume_mounts %}
+          volumeMounts:
+{% for vm in service.volume_mounts %}
+            - name: {{ vm.name }}
+              mountPath: {{ vm.mount_path }}
+{% endfor %}
+{% endif %}
+          resources:
+            requests:
+              cpu: "{{ service.cpu_request }}"
+              memory: "{{ service.memory_request }}"
+            limits:
+              cpu: "{{ service.cpu_limit }}"
+              memory: "{{ service.memory_limit }}"
+{% if service.volume_mounts %}
+      volumes:
+{% for vm in service.volume_mounts %}
+        - name: {{ vm.name }}
+          persistentVolumeClaim:
+            claimName: {{ namespace }}-{{ vm.name }}-pvc
+{% endfor %}
+{% endif %}

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+  :root { --bg: transparent; --text: #e8eaf0; --subtext: #8b8fa8; --grid: #2a2d3a; --border: #2a2d3a; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); font-family: system-ui, sans-serif; color: var(--text); }
+
+  .legend { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--subtext); }
+  .legend-pip { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 1.5px solid #1a1d27; }
+  .legend-size { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--subtext); }
+  .legend-size circle { fill: none; stroke: var(--subtext); stroke-width: 1; }
+
+  .tooltip {
+    position: absolute; background: #1a1d27; border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 14px; pointer-events: none;
+    opacity: 0; transition: opacity .15s; z-index: 10; min-width: 200px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.4); font-size: 13px;
+  }
+  .tooltip strong { display: block; margin-bottom: 5px; }
+  .tooltip-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 3px; font-size: 12px; color: var(--subtext); }
+  .tooltip-row span:last-child { color: var(--text); font-weight: 600; }
+
+  .axis text { fill: var(--subtext); font-size: 11px; }
+  .axis line, .axis path { stroke: var(--grid); }
+  .grid line { stroke: var(--grid); stroke-dasharray: 3,3; }
+
+  .annotation-line { stroke: #3a3d4a; stroke-dasharray: 4,3; stroke-width: 1; }
+</style>
+</head>
+<body>
+<div class="legend">
+  <div class="legend-item"><div class="legend-pip" style="background:#f7934f"></div>Fine-tuned (2.x)</div>
+  <div class="legend-item"><div class="legend-pip" style="background:#4f8ef7"></div>Initial (1.x)</div>
+  <div class="legend-item" style="margin-left:8px; font-size:10px; color:#555">
+    Bubble size = Total SR
+  </div>
+</div>
+<div style="position:relative">
+  <svg id="tq-chart" style="overflow:visible"></svg>
+  <div class="tooltip" id="tq-tooltip"></div>
+</div>
+<script>
+function _initL1TimeQuality() {
+const raw = [
+  {label:"1.1 π0",series:"1",l1time:121.5, quality:2.70, total_sr:40},
+  {label:"1.2 π0.5",series:"1",l1time:90.75, quality:2.50, total_sr:20},
+  {label:"1.3 Relative",series:"1",l1time:113.86,quality:2.80, total_sr:35},
+  {label:"1.4 RABC low",series:"1",l1time:78.33, quality:2.20, total_sr:15},
+  {label:"1.5 RABC high",series:"1",l1time:null,  quality:1.00, total_sr:0 },
+  {label:"1.7 Δ+RABC",series:"1",l1time:99.5,  quality:2.30, total_sr:40},
+  {label:"2.1 HQ",series:"2",l1time:57.57, quality:2.80, total_sr:40},
+  {label:"2.2 HQ+RABC+Δ",series:"2",l1time:43.2,  quality:3.30, total_sr:75},
+  {label:"2.3 HQ+mirror",series:"2",l1time:null,  quality:1.00, total_sr:5 },
+  {label:"2.4 HQ chunk45",series:"2",l1time:72.5,  quality:1.80, total_sr:20},
+  {label:"2.5 HQ+RABC+Δ★",series:"2",l1time:40.8,  quality:4.10, total_sr:90},
+];
+
+const data = raw.filter(d => d.l1time !== null);
+const noData = raw.filter(d => d.l1time === null);
+
+const seriesColor = s => s === "2" ? "#f7934f" : "#4f8ef7";
+const margin = {top:40, right:24, bottom:48, left:54};
+const svg = d3.select("#tq-chart");
+const container = svg.node().parentElement;
+const tooltip = d3.select("#tq-tooltip");
+
+const rScale = d3.scaleSqrt().domain([0, 100]).range([4, 22]);
+
+function render() {
+  svg.selectAll("*").remove();
+  const W = container.clientWidth;
+  const H = Math.max(300, Math.min(400, W * 0.52));
+  const w = W - margin.left - margin.right;
+  const h = H - margin.top - margin.bottom;
+  svg.attr("width",W).attr("height",H);
+  const g = svg.append("g").attr("transform",`translate(${margin.left},${margin.top})`);
+
+  const xTime = d3.scaleLinear().domain([30, 135]).range([0,w]);
+  const yQual = d3.scaleLinear().domain([1.5, 4.5]).range([h,0]);
+
+  // Grid
+  g.append("g").attr("class","grid").selectAll("line.h").data(yQual.ticks(5)).join("line")
+    .attr("x1",0).attr("x2",w).attr("y1",d=>yQual(d)).attr("y2",d=>yQual(d));
+  g.append("g").attr("class","grid").selectAll("line.v").data(xTime.ticks(6)).join("line")
+    .attr("y1",0).attr("y2",h).attr("x1",d=>xTime(d)).attr("x2",d=>xTime(d));
+
+  // "Better" direction annotation
+  g.append("text").attr("x",4).attr("y",8).attr("fill","#4dc98a").attr("font-size",9).attr("opacity",0.6)
+    .text("← faster, better quality ↑");
+
+  // Axes
+  g.append("g").attr("class","axis").attr("transform",`translate(0,${h})`).call(
+    d3.axisBottom(xTime).ticks(6).tickFormat(d=>d+"s").tickSize(0))
+    .call(gg=>gg.select(".domain").remove());
+
+  g.append("g").attr("class","axis").call(
+    d3.axisLeft(yQual).ticks(5).tickFormat(d=>d.toFixed(1)).tickSize(0))
+    .call(ax=>ax.select(".domain").remove());
+
+  // Axis labels
+  g.append("text").attr("x",w/2).attr("y",h+38).attr("text-anchor","middle")
+    .attr("fill","#8b8fa8").attr("font-size",11).text("Level 1 Completion Time (s) →  slower");
+  g.append("text").attr("x",-h/2).attr("y",-40).attr("text-anchor","middle")
+    .attr("transform","rotate(-90)").attr("fill","#8b8fa8").attr("font-size",11).text("Fold Quality (1–5)");
+
+  // Quality = 3.0 reference line
+  g.append("line").attr("class","annotation-line")
+    .attr("x1",0).attr("x2",w).attr("y1",yQual(3.0)).attr("y2",yQual(3.0));
+  g.append("text").attr("x",w-2).attr("y",yQual(3.0)-5).attr("text-anchor","end")
+    .attr("fill","#3a3d4a").attr("font-size",8).text("quality = 3.0");
+
+  // Draw bubbles (larger ones first so smaller ones are on top)
+  const sorted = [...data].sort((a,b) => b.total_sr - a.total_sr);
+
+  sorted.forEach(d => {
+    const cx = xTime(d.l1time);
+    const cy = yQual(d.quality);
+    const r = rScale(d.total_sr);
+    const c = seriesColor(d.series);
+
+    // Bubble
+    g.append("circle")
+      .attr("cx",cx).attr("cy",cy).attr("r",r)
+      .attr("fill",c).attr("fill-opacity",0.25)
+      .attr("stroke",c).attr("stroke-width",1.5)
+      .style("cursor","pointer")
+      .on("mousemove",function(event){
+        tooltip.style("opacity",1).html(`
+          <strong>${d.label} <small style="color:${c}">(Series ${d.series})</small></strong>
+          <div class="tooltip-row"><span>L1 Completion Time</span><span>${d.l1time.toFixed(1)}s</span></div>
+          <div class="tooltip-row"><span>Fold Quality</span><span>${d.quality.toFixed(2)} / 5</span></div>
+          <div class="tooltip-row"><span>Total Success Rate</span><span>${d.total_sr}%</span></div>
+        `);
+        const bx=container.getBoundingClientRect();
+        const ex=event.clientX-bx.left, ey=event.clientY-bx.top;
+        tooltip.style("left",Math.min(ex+12,W-210)+"px").style("top",Math.max(ey-90,0)+"px");
+      })
+      .on("mouseleave",()=>tooltip.style("opacity",0));
+
+    // Label below bubble
+    g.append("text")
+      .attr("x",cx).attr("y", cy + r + 12)
+      .attr("text-anchor","middle")
+      .attr("fill","#e8eaf0").attr("font-size",9).attr("font-weight","500")
+      .text(d.label);
+  });
+
+  // "No data" annotation for experiments with null L1 time
+  if (noData.length > 0) {
+    const noDataText = noData.map(d => d.label).join(", ");
+    g.append("text").attr("x",w).attr("y",h-4).attr("text-anchor","end")
+      .attr("fill","#3a3d4a").attr("font-size",9)
+      .text(`No L1 completions: ${noDataText}`);
+  }
+}
+
+render();
+window.addEventListener("resize", render);
+}
+
+if (typeof d3 !== "undefined") {
+  _initL1TimeQuality();
+} else {
+  var s = document.createElement("script");
+  s.src = "https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js";
+  s.onload = _initL1TimeQuality;
+  document.head.appendChild(s);
+}
+</script>
+</body>
+</html>

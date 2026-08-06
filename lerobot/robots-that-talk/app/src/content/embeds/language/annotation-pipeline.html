@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+  .apl { font-family: system-ui, sans-serif; color: #e8eaf0; max-width: 900px; margin: 0 auto; }
+  .apl * { box-sizing: border-box; }
+  .apl svg { width: 100%; height: auto; display: block; }
+  .apl svg text { font-family: system-ui, sans-serif; }
+  .apl .node { cursor: pointer; }
+  .apl .node rect { transition: stroke .15s, fill-opacity .15s; }
+  .apl .node:hover rect, .apl .node.on rect { stroke-width: 2; }
+  .apl .detail { margin-top: 12px; border: 1px solid #2a2d3a; border-left: 3px solid #8b8fa8; border-radius: 8px; padding: 11px 13px; font-size: 13px; color: #c8ccda; min-height: 46px; }
+  .apl .detail b { color: #e8eaf0; }
+  .apl .ds { display:flex; align-items:center; gap:10px; margin-top:9px; }
+  .apl .dstep { flex:1; border:1px solid #2a2d3a; border-radius:7px; padding:7px 9px; font-size:11.5px; color:#b8bccb; background:rgba(255,255,255,0.02); line-height:1.35; }
+  .apl .dstep b { color:#c4b5fd; }
+  .apl .dsar { color:#8b8fa8; font-size:16px; flex:0 0 auto; }
+  [data-theme="light"] .apl { color: #1f2937; }
+  [data-theme="light"] .apl .detail { border-color: #e2e4e9; color: #374151; }
+  [data-theme="light"] .apl .detail b { color: #111827; }
+  [data-theme="light"] .apl .dstep { border-color:#e2e4e9; color:#4b5563; background:#fafbfc; }
+  [data-theme="light"] .apl .dstep b { color:#6d28d9; }
+  .apl .flow { stroke-dasharray: 4 6; animation: apl-dash 1.2s linear infinite; }
+  @keyframes apl-dash { to { stroke-dashoffset: -20; } }
+  @media (prefers-reduced-motion: reduce){ .apl .flow { animation: none; } }
+</style>
+</head>
+<body>
+<div class="apl">
+  <svg viewBox="0 0 900 330" id="apl-svg"></svg>
+  <div class="detail" data-detail>Hover any stage. One shared <b>Qwen-VL</b> server drives all three modules, each stages raw output to disk, the validator checks every row, and the writer rewrites parquet plus the tool metadata in meta/info.json.</div>
+</div>
+<script>
+(function(){
+  var root = document.querySelector('.apl:not([data-init])') || document.querySelector('.apl');
+  if(!root || root.dataset.init) return; root.dataset.init = '1';
+  var svg = root.querySelector('#apl-svg');
+  var ns = 'http://www.w3.org/2000/svg';
+  function E(n,a,txt){ var e=document.createElementNS(ns,n); for(var k in a) e.setAttribute(k,a[k]); if(txt!=null) e.textContent=txt; return e; }
+  var detail = root.querySelector('[data-detail]');
+  var SUB = 'var(--muted-color)';
+
+  // arrow marker
+  var defs = E('defs',{});
+  var mk = E('marker',{id:'apl-ar', viewBox:'0 0 8 8', refX:6, refY:4, markerWidth:7, markerHeight:7, orient:'auto'});
+  mk.appendChild(E('path',{d:'M0,1 L6,4 L0,7 Z', fill:'var(--muted-color)'})); defs.appendChild(mk); svg.appendChild(defs);
+
+  function edge(x1,y1,x2,y2,flow){ svg.appendChild(E('line',{x1:x1,y1:y1,x2:x2,y2:y2, stroke:'var(--muted-color)', 'stroke-opacity':0.55, 'stroke-width':1.6, 'marker-end':'url(#apl-ar)', class:flow?'flow':''})); }
+
+  var nodes = [
+    {id:'data', x:20, y:135, w:96, h:58, c:'#64748b', t:['Dataset','(LeRobot v3.1)'], d:'<b>Your dataset.</b> A LeRobot v3.1 dataset with video and a task string, but no language columns yet. The pipeline reads episodes from it and (optionally) writes back to a new repo.'},
+    {id:'vlm', x:300, y:18, w:150, h:56, c:'#8b5cf6', t:['Qwen-VL server','(vLLM · OpenAI API)'], d:'<b>One shared VLM.</b> One vLLM server is started by default and drives all three modules over the OpenAI-compatible API. Multiple one-GPU replicas are opt-in through parallel_servers.'},
+    {id:'plan', x:248, y:108, w:118, h:46, c:'#6366f1', t:['plan'], d:'<b>plan module.</b> The numbered plan, MEM-style memory, and task rephrasings \u2014 all persistent styles. Subtasks come from a two-step grounding flow:<div class="ds"><span class="dstep"><b>1 &middot; describe</b><br/>narrate only what the camera actually shows</span><span class="dsar">&rarr;</span><span class="dstep"><b>2 &middot; segment</b><br/>split that grounded description into atomic subtasks</span></div>'},
+    {id:'intj', x:248, y:162, w:118, h:46, c:'#ec4899', t:['interjections'], d:'<b>interjections module.</b> User interjections from the Hi-Robot taxonomy, paired with a spoken say() tool-call atom. Both are events.'},
+    {id:'vqa', x:248, y:216, w:118, h:46, c:'#10b981', t:['vqa'], d:'<b>vqa module.</b> Grounded user/assistant question-answer pairs per camera (bounding boxes, keypoints, counts). Events, tagged by camera.'},
+    {id:'stage', x:430, y:140, w:104, h:48, c:'#94a3b8', t:['staging','.jsonl'], d:'<b>Staging.</b> Each module writes raw JSONL to .annotate_staging/episode_N/. Re-running one module overwrites only its own file, so prompt iteration is cheap.'},
+    {id:'val', x:566, y:140, w:104, h:48, c:'#f59e0b', t:['validator'], d:'<b>Validator.</b> Confirms every event lands on a real frame, no orphaned speech pairs, plan refreshed at each interjection, VQA answers are valid JSON, and every row goes to the right column. Any error aborts the writer.'},
+    {id:'write', x:702, y:140, w:96, h:48, c:'#22c55e', t:['writer'], d:'<b>Writer.</b> Composes the staged rows into the two language columns and rewrites the dataset shards in place, also ensuring the canonical say schema is in meta/info.json tools.'},
+    {id:'out', x:822, y:130, w:62, h:68, c:'#64748b', t:['parquet','+ tools'], d:'<b>Output.</b> data/chunk-*/file-*.parquet now carries language_persistent and language_events, and meta/info.json carries the tool catalog. Ready for recipes and training.'}
+  ];
+
+  // edges
+  edge(116,164, 246,131, false); edge(116,164, 246,185, false); edge(116,164, 246,239, false);
+  // one shared VLM drives all three modules
+  edge(360,74, 322,110, true); edge(368,74, 340,164, true); edge(372,74, 322,214, true);
+  svg.appendChild(E('text',{x:398, y:92, fill:SUB, 'font-size':10.5}, 'drives all 3'));
+  edge(368,131, 428,160, false); edge(368,185, 428,166, false); edge(368,239, 428,172, false);
+  edge(534,164, 564,164, true); edge(670,164, 700,164, true); edge(798,164, 820,164, true);
+
+  nodes.forEach(function(n){
+    var g = E('g',{class:'node'}); g.setAttribute('data-id', n.id);
+    g.appendChild(E('rect',{x:n.x, y:n.y, width:n.w, height:n.h, rx:9, fill:n.c, 'fill-opacity':0.16, stroke:n.c, 'stroke-width':1.4}));
+    var cy = n.y + n.h/2 - (n.t.length-1)*7;
+    n.t.forEach(function(line,i){
+      g.appendChild(E('text',{x:n.x+n.w/2, y:cy+i*14+4, 'text-anchor':'middle', fill:i===0?'var(--text-color)':SUB, 'font-size':i===0?12.5:10.5, 'font-weight':i===0?600:400, 'font-family':i===0?'system-ui':'ui-monospace, monospace'}, line));
+    });
+    function on(){ svg.querySelectorAll('.node').forEach(function(x){x.classList.remove('on');}); g.classList.add('on'); detail.innerHTML = n.d; }
+    g.addEventListener('mouseenter', on); g.addEventListener('click', on);
+    svg.appendChild(g);
+  });
+})();
+</script>
+</body>
+</html>

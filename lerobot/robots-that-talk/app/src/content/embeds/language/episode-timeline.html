@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+  .ltl { font-family: system-ui, sans-serif; color: #e8eaf0; max-width: 900px; margin: 0 auto; }
+  .ltl * { box-sizing: border-box; }
+  .ltl svg text { font-family: system-ui, sans-serif; }
+  .ltl svg .track, .ltl svg .empty-segment { fill: rgba(255,255,255,0.04); fill: color-mix(in srgb, var(--text-color) 4%, transparent); }
+  .ltl svg .segment-label { fill: var(--text-color); }
+  .ltl svg .playhead { stroke: var(--text-color); }
+  .ltl .controls { display: flex; align-items: center; gap: 12px; margin: 6px 2px 14px; }
+  .ltl button { border: 1px solid #2a2d3a; background: rgba(255,255,255,0.04); color: #e8eaf0; border-radius: 8px; padding: 6px 14px; cursor: pointer; font-size: 13px; }
+  .ltl button:hover { border-color: #8b5cf6; }
+  .ltl input[type=range] { flex: 1; accent-color: #8b5cf6; }
+  .ltl .tnow { font-variant-numeric: tabular-nums; font-size: 12px; color: #8b8fa8; min-width: 56px; text-align: right; }
+  .ltl .panel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  @media (max-width: 620px){ .ltl .panel { grid-template-columns: 1fr; } }
+  .ltl .pcard { border: 1px solid #2a2d3a; border-left: 3px solid #8b8fa8; border-radius: 8px; padding: 9px 12px; font-size: 13px; background: rgba(255,255,255,0.015); }
+  .ltl .pcard .k { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: #8b8fa8; margin-bottom: 3px; }
+  .ltl .pcard .v { color: #e8eaf0; line-height: 1.4; min-height: 18px; }
+  .ltl .pcard.subtask { border-left-color: #8b5cf6; }
+  .ltl .pcard.plan { border-left-color: #6366f1; }
+  .ltl .pcard.memory { border-left-color: #f59e0b; }
+  .ltl .pcard.event { border-left-color: #ec4899; }
+  .ltl .pcard.event.idle { opacity: .5; }
+  .ltl .pcard .v em { color: #8b8fa8; font-style: normal; }
+  [data-theme="light"] .ltl { color: #1f2937; }
+  [data-theme="light"] .ltl svg .track, [data-theme="light"] .ltl svg .empty-segment { fill: rgba(0,0,0,0.04); fill: color-mix(in srgb, var(--text-color) 4%, transparent); }
+  [data-theme="light"] .ltl button { border-color: #e2e4e9; background: #fafbfc; color: #1f2937; }
+  [data-theme="light"] .ltl .tnow, [data-theme="light"] .ltl .pcard .k { color: #6b7280; }
+  [data-theme="light"] .ltl .pcard { border-color: #e2e4e9; background: #fafbfc; }
+  [data-theme="light"] .ltl .pcard .v { color: #111827; }
+</style>
+</head>
+<body>
+<div class="ltl">
+  <svg id="ltl-svg" style="width:100%;display:block"></svg>
+  <div class="controls">
+    <button data-play>▶ Play</button>
+    <input type="range" data-scrub min="0" max="1000" value="320"/>
+    <span class="tnow" data-tnow>9.6s</span>
+  </div>
+  <div class="panel">
+    <div class="pcard plan"><div class="k">Plan (persistent)</div><div class="v" data-out="plan"></div></div>
+    <div class="pcard subtask"><div class="k">Active subtask (persistent)</div><div class="v" data-out="subtask"></div></div>
+    <div class="pcard memory"><div class="k">Memory (persistent)</div><div class="v" data-out="memory"></div></div>
+    <div class="pcard event idle"><div class="k">Event (this frame)</div><div class="v" data-out="event"></div></div>
+  </div>
+</div>
+<script>
+(function(){
+  var root = document.querySelector('.ltl:not([data-init])') || document.querySelector('.ltl');
+  if(!root || root.dataset.init) return; root.dataset.init = '1';
+  var T = 30;
+  var subtasks = [
+    {t0:0, t1:6, v:'go to the counter'},
+    {t0:6, t1:13, v:'pick up the kettle'},
+    {t0:13, t1:21, v:'place kettle on the front burner'},
+    {t0:21, t1:27, v:'turn the burner on'},
+    {t0:27, t1:30, v:'task complete'}
+  ];
+  var plans = [
+    {t:0, v:'1. pick up kettle  2. place on burner  3. turn burner on'},
+    {t:13, v:'1. place kettle on FRONT burner  2. turn it on'}
+  ];
+  var mems = [
+    {t:0, v:''},
+    {t:6, v:'I went to the counter.'},
+    {t:13, v:'I picked up the kettle.'},
+    {t:21, v:'I placed the kettle on the front burner.'}
+  ];
+  var events = [
+    {t:8, kind:'vqa', col:'#10b981', label:'VQA', v:'Q: where is the kettle?  A: [bbox 412,260,488,360]'},
+    {t:12, kind:'interjection', col:'#ec4899', label:'Interjection', v:'User: actually, use the front burner.'},
+    {t:12.4, kind:'say', col:'#06b6d4', label:'say()', v:'Assistant: okay, the front burner. (spoken)'}
+  ];
+  var persLanes = [
+    {key:'plan', name:'Plan', col:'#6366f1', segs: plans},
+    {key:'subtask', name:'Subtask', col:'#8b5cf6', segsFull: subtasks},
+    {key:'memory', name:'Memory', col:'#f59e0b', segs: mems}
+  ];
+  var svg = root.querySelector('#ltl-svg');
+  var scrub = root.querySelector('[data-scrub]');
+  var tnowEl = root.querySelector('[data-tnow]');
+  var playBtn = root.querySelector('[data-play]');
+  var outs = {};
+  root.querySelectorAll('[data-out]').forEach(function(o){ outs[o.getAttribute('data-out')] = o; });
+  var eventCard = root.querySelector('.pcard.event');
+  var SUB = 'var(--muted-color)';
+  var W, H, m = {l:78, r:14, t:8, b:24}, iw;
+  var laneH = 26, laneGap = 10, eventsY;
+
+  function activeIdx(arr, t){ var i = 0; for(var k=0;k<arr.length;k++){ if(arr[k].t <= t) i = k; } return i; }
+
+  function build(){
+    W = Math.max(320, svg.parentElement.clientWidth || 700);
+    eventsY = m.t + persLanes.length*(laneH+laneGap);
+    H = eventsY + laneH + m.b + 14;
+    iw = W - m.l - m.r;
+    svg.setAttribute('width', W); svg.setAttribute('height', H);
+    svg.setAttribute('viewBox', '0 0 '+W+' '+H);
+    var x = function(t){ return m.l + (t/T)*iw; };
+    var ns = 'http://www.w3.org/2000/svg';
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    function el(n, a){ var e = document.createElementNS(ns, n); for(var k in a) e.setAttribute(k, a[k]); return e; }
+
+    // group tint: persistent lanes vs the events lane — echoes the two-column split
+    var persH = (persLanes.length-1)*(laneH+laneGap) + laneH;
+    svg.appendChild(el('rect', {x:m.l-4, y:m.t-3, width:iw+8, height:persH+6, rx:8, fill:'#8b5cf6', 'fill-opacity':0.05}));
+    svg.appendChild(el('rect', {x:m.l-4, y:eventsY-3, width:iw+8, height:laneH+6, rx:8, fill:'#ec4899', 'fill-opacity':0.05}));
+
+    // gridlines + ticks
+    for(var s=0;s<=T;s+=5){
+      svg.appendChild(el('line', {x1:x(s), x2:x(s), y1:m.t, y2:eventsY+laneH, stroke:'var(--grid-color)', 'stroke-width':1}));
+      var tk = el('text', {x:x(s), y:H-8, 'text-anchor':'middle', fill:SUB, 'font-size':11}); tk.textContent = s+'s'; svg.appendChild(tk);
+    }
+
+    persLanes.forEach(function(lane, li){
+      var ly = m.t + li*(laneH+laneGap);
+      var nm = el('text', {x:m.l-10, y:ly+laneH/2+4, 'text-anchor':'end', fill:lane.col, 'font-size':12, 'font-weight':600}); nm.textContent = lane.name; svg.appendChild(nm);
+      // track bg
+      svg.appendChild(el('rect', {x:m.l, y:ly, width:iw, height:laneH, rx:5, class:'track'}));
+      var segs;
+      if(lane.segsFull){ segs = lane.segsFull.map(function(s){return {t0:s.t0,t1:s.t1,v:s.v};}); }
+      else { segs = []; for(var k=0;k<lane.segs.length;k++){ var t1 = (k+1<lane.segs.length)? lane.segs[k+1].t : T; segs.push({t0:lane.segs[k].t, t1:t1, v:lane.segs[k].v}); } }
+      segs.forEach(function(sg){
+        var bx = x(sg.t0), bw = x(sg.t1)-x(sg.t0)-2;
+        var empty = (sg.v==='' || sg.v==null);
+        svg.appendChild(el('rect', {x:bx+1, y:ly+3, width:Math.max(2,bw), height:laneH-6, rx:4, fill:empty?'':lane.col, class:empty?'empty-segment':'', 'fill-opacity':empty?1:0.28, stroke:lane.col, 'stroke-opacity':empty?0.25:0.6, 'stroke-width':1}));
+        if(bw>34 && !empty){
+          var maxChars = Math.max(3, Math.floor((bw-14)/6.3));
+          var txt = sg.v.length > maxChars ? sg.v.slice(0, maxChars-1).trimEnd()+'…' : sg.v;
+          var tt = el('text', {x:bx+8, y:ly+laneH/2+4, class:'segment-label', 'font-size':11}); tt.textContent = txt; svg.appendChild(tt);
+        }
+      });
+    });
+
+    // events lane
+    var ely = eventsY;
+    var en = el('text', {x:m.l-10, y:ely+laneH/2+4, 'text-anchor':'end', fill:'#ec4899', 'font-size':12, 'font-weight':600}); en.textContent='Events'; svg.appendChild(en);
+    svg.appendChild(el('rect', {x:m.l, y:ely, width:iw, height:laneH, rx:5, class:'track'}));
+    var lastLabelX = -999, level = 0;
+    events.forEach(function(ev){
+      var ex = x(ev.t);
+      svg.appendChild(el('line', {x1:ex, x2:ex, y1:ely+3, y2:ely+laneH-3, stroke:ev.col, 'stroke-width':2}));
+      svg.appendChild(el('circle', {cx:ex, cy:ely+5, r:4, fill:ev.col}));
+      // alternate label band when a label sits close to the previous one
+      level = (ex - lastLabelX < 70) ? (level + 1) % 2 : 0;
+      lastLabelX = ex;
+      var ly2 = level === 0 ? ely+laneH-8 : ely+laneH+12;
+      var lb = el('text', {x:ex+6, y:ly2, fill:ev.col, 'font-size':10.5, 'font-weight':600}); lb.textContent=ev.label; svg.appendChild(lb);
+    });
+
+    // playhead
+    var ph = el('line', {x1:0, x2:0, y1:m.t-2, y2:eventsY+laneH+4, class:'playhead', 'stroke-width':1.5, 'stroke-opacity':0.85}); ph.setAttribute('data-ph','1'); svg.appendChild(ph);
+    root._x = x; root._ph = ph;
+    render();
+  }
+
+  function render(){
+    var t = (+scrub.value/1000)*T;
+    tnowEl.textContent = t.toFixed(1)+'s';
+    if(root._ph){ var px = root._x(t); root._ph.setAttribute('x1', px); root._ph.setAttribute('x2', px); }
+    // active values
+    var st = subtasks[0].v; for(var i=0;i<subtasks.length;i++){ if(t>=subtasks[i].t0 && t<subtasks[i].t1) st = subtasks[i].v; }
+    outs.subtask.textContent = st;
+    var pl = plans[activeIdx(plans, t)].v; outs.plan.textContent = pl;
+    var mv = mems[activeIdx(mems, t)].v; outs.memory.innerHTML = mv ? mv : '<em>(empty so far)</em>';
+    // event within window
+    var hit = null; events.forEach(function(ev){ if(Math.abs(ev.t - t) < 0.5) hit = ev; });
+    if(hit){ eventCard.classList.remove('idle'); eventCard.style.borderLeftColor = hit.col; outs.event.innerHTML = '<strong style="color:'+hit.col+'">'+hit.label+'</strong>: '+hit.v; }
+    else { eventCard.classList.add('idle'); eventCard.style.borderLeftColor=''; outs.event.innerHTML = '<em>no event on this frame</em>'; }
+  }
+
+  scrub.addEventListener('input', render);
+  var playing = false, raf = null, last = null;
+  function tick(now){ if(!playing) return; if(last==null) last=now; var dt=(now-last)/1000; last=now; var v=+scrub.value + dt*(1000/T)*1.0; if(v>=1000){ v=0; } scrub.value=v; render(); raf=requestAnimationFrame(tick); }
+  playBtn.addEventListener('click', function(){ playing=!playing; playBtn.textContent = playing? '❚❚ Pause':'▶ Play'; last=null; if(playing) raf=requestAnimationFrame(tick); else if(raf) cancelAnimationFrame(raf); });
+
+  build();
+  var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt=setTimeout(build, 150); });
+})();
+</script>
+</body>
+</html>
